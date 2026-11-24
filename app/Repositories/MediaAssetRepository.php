@@ -6,6 +6,7 @@ use App\Models\MediaAsset;
 use App\Support\UploadedFileName;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Webkul\Core\Eloquent\Repository;
@@ -67,6 +68,45 @@ class MediaAssetRepository extends Repository
         ]);
 
         return [$asset, false];
+    }
+
+    /**
+     * Copy a file that already sits on this server into the bank, or give back the asset holding the same file.
+     *
+     * @return array{0: MediaAsset, 1: bool} the asset and whether it already existed
+     */
+    public function importLocalFile(string $path, string $collection): array
+    {
+        $dimensions = @getimagesize($path) ?: null;
+
+        return $this->storeUpload(new UploadedFile($path, basename($path), null, null, true), $collection, $dimensions);
+    }
+
+    /**
+     * List the newest pictures (not videos), for pickers.
+     */
+    public function images(int $limit = 200): Collection
+    {
+        return $this->model->newQuery()
+            ->where('mime_type', 'like', 'image/%')
+            ->latest()
+            ->limit($limit)
+            ->get(['id', 'original_name', 'collection']);
+    }
+
+    /**
+     * Find a picture by id, or nothing when it was deleted or is not a picture.
+     */
+    public function findImage(mixed $id): ?MediaAsset
+    {
+        if (! is_numeric($id)) {
+            return null;
+        }
+
+        return $this->model->newQuery()
+            ->whereKey((int) $id)
+            ->where('mime_type', 'like', 'image/%')
+            ->first();
     }
 
     /**

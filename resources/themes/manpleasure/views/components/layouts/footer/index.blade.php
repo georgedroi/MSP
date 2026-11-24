@@ -132,7 +132,7 @@
             @if (core()->getConfigData('general.content.footer.copyright_content'))
                 {!! clean_content((string) core()->getConfigData('general.content.footer.copyright_content')) !!}
             @else
-                @lang('shop::app.components.layouts.footer.footer-text', ['current_year'=> date('Y') ])
+                @lang('manpleasure.footer-copyright', ['current_year' => date('Y')])
             @endif
         </div>
 

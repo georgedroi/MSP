@@ -1,56 +1,22 @@
 @php
     $currencyBadge = 'display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid currentColor; border-radius: 9999px; font-size: 10px; font-weight: 700; line-height: 1;';
+
+    $topbar = app(\App\Support\StoreTopbar::class);
+
+    $hasSwitchers = core()->getCurrentChannel()->locales()->count() > 1 || core()->getCurrentChannel()->currencies()->count() > 1;
 @endphp
 
 {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.before') !!}
 
-<v-topbar>
-    <!-- Shimmer Effect -->
-    <div class="flex items-center justify-between border border-b border-l-0 border-r-0 border-t-0 px-16">
-        <!-- Currencies -->
-        <div class="flex w-20 items-center justify-between gap-2.5 py-3">
-            <div
-                class="shimmer h-6 w-12 rounded"
-                role="presentation"
-            >
-            </div>
-
-            <div
-                class="shimmer h-6 w-6 rounded"
-                role="presentation"
-            >
-            </div>
-        </div>
-
-        <!-- Offers -->
-        <div
-            class="shimmer h-6 w-72 rounded py-3"
-            role="presentation"
-        >
-        </div>
-
-        <!-- Locales -->
-        <div class="flex w-32 items-center justify-between gap-2.5 py-3">
-            <div
-                class="shimmer h-6 w-6"
-                role="presentation"
-            >
-            </div>
-
-            <div
-                class="shimmer h-6 w-14 rounded"
-                role="presentation"
-            >
-            </div>
-
-            <div
-                class="shimmer h-6 w-6"
-                role="presentation"
-            >
-            </div>
-        </div>
-    </div>
-</v-topbar>
+<div class="mp-topbar">
+    @if ($hasSwitchers)
+        <v-topbar>
+            @include('shop::components.layouts.header.desktop.topbar-content', ['topbar' => $topbar])
+        </v-topbar>
+    @else
+        @include('shop::components.layouts.header.desktop.topbar-content', ['topbar' => $topbar])
+    @endif
+</div>
 
 {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.after') !!}
 
@@ -59,12 +25,19 @@
         type="text/x-template"
         id="v-topbar-template"
     >
-        <div class="flex w-full items-center justify-between border border-b border-l-0 border-r-0 border-t-0 px-16">
+        <div class="mp-topbar-inner">
+            @include('shop::components.layouts.header.desktop.topbar-content', ['topbar' => $topbar, 'withSwitchers' => true])
+        </div>
+    </script>
+
+    <script
+        type="text/x-template"
+        id="v-topbar-switchers-template"
+    >
+        <div class="mp-topbar-switchers">
             {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.currency_switcher.before') !!}
 
-            <!-- Currency Switcher -->
-            <x-shop::dropdown position="bottom-{{ core()->getCurrentLocale()->direction === 'ltr' ? 'left' : 'right' }}">
-                <!-- Dropdown Toggler -->
+            <x-shop::dropdown position="bottom-{{ core()->getCurrentLocale()->direction === 'ltr' ? 'right' : 'left' }}">
                 <x-slot:toggle>
                     <div
                         class="flex cursor-pointer items-center gap-2 py-3 text-xs font-medium"
@@ -90,7 +63,6 @@
                     </div>
                 </x-slot>
 
-                <!-- Dropdown Content -->
                 <x-slot:content class="journal-scroll max-h-[500px] !p-0">
                     <v-currency-switcher></v-currency-switcher>
                 </x-slot>
@@ -98,29 +70,12 @@
 
             {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.currency_switcher.after') !!}
 
-            <p
-                class="py-3 text-xs font-medium"
-                v-pre
-            >
-                {{ core()->getConfigData('general.content.header_offer.title') }}
-                
-                <a 
-                    href="{{ core()->getConfigData('general.content.header_offer.redirection_link') }}" 
-                    class="underline"
-                    role="button"
-                >
-                    {{ core()->getConfigData('general.content.header_offer.redirection_title') }}
-                </a>
-            </p>
-
             {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.locale_switcher.before') !!}
 
-            <!-- Locales Switcher -->
             <x-shop::dropdown position="bottom-{{ core()->getCurrentLocale()->direction === 'ltr' ? 'right' : 'left' }}">
                 <x-slot:toggle>
-                    <!-- Dropdown Toggler -->
                     <div
-                        class="flex cursor-pointer items-center gap-2.5 py-3"
+                        class="flex cursor-pointer items-center gap-2.5 py-3 text-xs font-medium"
                         role="button"
                         tabindex="0"
                         @click="localeToggler = ! localeToggler"
@@ -130,25 +85,23 @@
                                     ? core()->getCurrentLocale()->logo_url
                                     : bagisto_asset('images/default-language.svg')
                                 }}"
-                            class="h-full"
                             alt="@lang('shop::app.components.layouts.header.desktop.top.default-locale')"
-                            width="24"
-                            height="16"
+                            width="20"
+                            height="14"
                         />
-                        
+
                         <span v-pre>
                             {{ core()->getCurrentChannel()->locales()->orderBy('name')->where('code', app()->getLocale())->value('name') }}
                         </span>
 
                         <span
-                            class="text-2xl"
+                            class="text-xl"
                             :class="{'icon-arrow-up': localeToggler, 'icon-arrow-down': ! localeToggler}"
                             role="presentation"
                         ></span>
                     </div>
                 </x-slot>
-            
-                <!-- Dropdown Content -->
+
                 <x-slot:content class="journal-scroll max-h-[500px] !p-0">
                     <v-locale-switcher></v-locale-switcher>
                 </x-slot>
@@ -201,6 +154,10 @@
     <script type="module">
         app.component('v-topbar', {
             template: '#v-topbar-template',
+        });
+
+        app.component('v-topbar-switchers', {
+            template: '#v-topbar-switchers-template',
 
             data() {
                 return {
