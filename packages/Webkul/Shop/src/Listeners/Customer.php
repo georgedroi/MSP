@@ -13,19 +13,23 @@ use Webkul\Shop\Mail\Customer\UpdatePasswordNotification;
 class Customer extends Base
 {
     /**
-     * After customer is created
+     * After customer is created. Customers who registered with only a phone number get no email, and a
+     * customer already verified by phone is not asked to verify an email address too.
      *
      * @param  \Webkul\Customer\Contracts\Customer  $customer
      * @return void
      */
     public function afterCreated($customer)
     {
-        if (core()->getConfigData('customer.settings.email.verification')) {
-            try {
-                if (! core()->getConfigData('customer.settings.email.verification')) {
-                    return;
-                }
+        if (! $customer->email) {
+            return;
+        }
 
+        if (
+            core()->getConfigData('customer.settings.email.verification')
+            && ! $customer->is_verified
+        ) {
+            try {
                 Mail::queue(new EmailVerificationNotification($customer));
             } catch (\Exception $e) {
                 \Log::info('EmailVerificationNotification Error');
@@ -55,6 +59,10 @@ class Customer extends Base
      */
     public function afterPasswordUpdated($customer)
     {
+        if (! $customer->email) {
+            return;
+        }
+
         try {
             Mail::queue(new UpdatePasswordNotification($customer));
         } catch (\Exception $e) {
@@ -70,6 +78,10 @@ class Customer extends Base
      */
     public function afterSubscribed($customer)
     {
+        if (! $customer->email) {
+            return;
+        }
+
         try {
             Mail::queue(new SubscriptionNotification($customer));
         } catch (\Exception $e) {

@@ -78,14 +78,13 @@
 
             <!-- Last Name -->
             <x-shop::form.control-group>
-                <x-shop::form.control-group.label class="required">
+                <x-shop::form.control-group.label>
                     @lang('shop::app.customers.account.profile.edit.last-name')
                 </x-shop::form.control-group.label>
 
                 <x-shop::form.control-group.control
                     type="text"
                     name="last_name"
-                    rules="required"
                     :value="old('last_name') ?? $customer->last_name"
                     :label="trans('shop::app.customers.account.profile.edit.last-name')"
                     :placeholder="trans('shop::app.customers.account.profile.edit.last-name')"
@@ -98,14 +97,14 @@
 
             <!-- Email -->
             <x-shop::form.control-group>
-                <x-shop::form.control-group.label class="required">
+                <x-shop::form.control-group.label>
                     @lang('shop::app.customers.account.profile.edit.email')
                 </x-shop::form.control-group.label>
 
                 <x-shop::form.control-group.control
                     type="email"
                     name="email"
-                    rules="required|email"
+                    rules="email"
                     :value="old('email') ?? $customer->email"
                     :label="trans('shop::app.customers.account.profile.edit.email')"
                     :placeholder="trans('shop::app.customers.account.profile.edit.email')"

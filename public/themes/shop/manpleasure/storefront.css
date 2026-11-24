@@ -25,6 +25,40 @@
 .mp-header-shell>.mp-header-brand-side>.mp-brand{grid-row:1;grid-column:1;margin:22px 0 18px 30px}
 .mp-brand[data-store-brand]{margin:8px 0 40px}
 @media(max-width:767px){.mp-brand[data-store-brand]{margin:0 auto 28px}}
+.mp-phone-hint{margin:-2px 0 6px;font-size:14px;line-height:1.4;color:var(--muted)}
+.mp-phone-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:start;margin-top:40px}
+.mp-phone-grid>div>p:first-child{font-size:16px;font-weight:500}
+.mp-phone-button{display:flex;align-items:center;justify-content:center;width:100%;max-width:374px;min-height:52px;margin-top:16px;padding:14px 32px;border-radius:16px;font-size:16px;text-align:center}
+.mp-phone-note{margin-top:24px;font-size:14px;color:var(--muted)}
+.mp-phone-code{display:inline-block;max-width:100%;margin-top:8px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:.15em;user-select:all;overflow-wrap:anywhere}
+.mp-phone-qr{text-align:center}
+.mp-phone-qr img{display:block;width:200px;height:200px;padding:8px;border-radius:8px;background:#fff}
+.mp-phone-qr p{max-width:200px;margin-top:8px;font-size:12px;color:var(--muted)}
+.mp-phone-status{margin-top:32px;padding:16px 20px;border:1px solid var(--line);border-radius:8px;font-size:16px;color:var(--muted)}
+.mp-phone-status.is-verified{border-color:#22c55e;color:#4ade80}
+.mp-phone-status.is-error{border-color:#ef4444;color:#f87171}
+.mp-phone-countdown{white-space:nowrap}
+.mp-phone-restart{margin-top:24px;font-size:16px}
+.mp-phone-restart button{padding:8px 0;color:#ff91bc;text-decoration:underline;text-underline-offset:3px;background:none;border:0;cursor:pointer}
+@media(max-width:767px){.mp-phone-grid{grid-template-columns:minmax(0,1fr);gap:24px;margin-top:24px}.mp-phone-qr{display:none}.mp-phone-button{max-width:none;border-radius:8px}.mp-phone-status,.mp-phone-restart{font-size:14px}.mp-phone-code{font-size:20px}}
+.mp-register{margin-top:48px}
+.mp-register-row{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:start;margin-bottom:20px}
+.mp-register-label{padding-top:13px;font-size:15px;text-align:right;color:var(--text)}
+.mp-register-label.required::after{content:" *";color:#ff91bc}
+.mp-register-field{min-width:0;max-width:420px}
+.mp-register-field input:not([type=checkbox]){margin-bottom:6px}
+.mp-register-phone{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.mp-register-phone:focus-within{border-color:#9ca3af}
+.mp-register-phone select{flex:0 0 auto;max-width:48%;padding:0 12px;border:0;border-right:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px;cursor:pointer}
+.mp-register-phone input{margin:0!important;border:0!important;border-radius:0!important;min-width:0}
+.mp-register-submit{display:block;width:100%;min-height:48px;margin-top:8px;border:0;border-radius:6px;background:linear-gradient(90deg,#ff91bc,#f12b7f);color:#fff;font-size:16px;font-weight:600;cursor:pointer;transition:filter .2s}
+.mp-register-submit:hover{filter:brightness(1.08)}
+.mp-register-note{margin-top:12px;font-size:13px;line-height:1.5;color:var(--muted)}
+.mp-register-terms{display:flex;align-items:flex-start;gap:8px;margin-top:20px;font-size:14px;line-height:1.5;color:var(--muted)}
+.mp-register-terms>label{flex:0 0 auto;margin-top:-2px;color:#ff91bc}
+.mp-register-terms span label{margin-right:.3em;cursor:pointer}
+.mp-register-terms a{color:#ff91bc;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:767px){.mp-register{margin-top:28px}.mp-register-row{grid-template-columns:minmax(0,1fr);gap:6px;margin-bottom:16px}.mp-register-row>span.mp-register-label{display:none}.mp-register-label{padding-top:0;text-align:left;font-size:14px}.mp-register-field{max-width:none}.mp-register-phone select{font-size:14px;padding:0 8px}}
 .mp-header-actions-side{grid-row:1;grid-column:1;justify-self:end;width:65%;gap:26px!important;padding:20px 30px 18px 0;min-width:0}
 .mp-header-search{flex:1;min-width:0}
 .mp-header-search form{position:relative;width:100%}

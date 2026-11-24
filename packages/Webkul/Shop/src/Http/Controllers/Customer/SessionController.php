@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Controllers\Customer;
 
+use App\Support\CustomerLogin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cookie;
@@ -33,11 +34,9 @@ class SessionController extends Controller
      */
     public function store(LoginRequest $loginRequest)
     {
-        $credentials = $loginRequest->only(['email', 'password']);
+        $credentials = CustomerLogin::credentials($loginRequest->input('email'), $loginRequest->input('password'));
 
-        $credentials['channel_id'] = core()->getCurrentChannel()->id;
-
-        if (! auth()->guard('customer')->attempt($credentials)) {
+        if (! $credentials || ! auth()->guard('customer')->attempt($credentials + ['channel_id' => core()->getCurrentChannel()->id])) {
             session()->flash('error', trans('shop::app.customers.login-form.invalid-credentials'));
 
             return redirect()->back();
@@ -54,9 +53,11 @@ class SessionController extends Controller
         if (! auth()->guard('customer')->user()->is_verified) {
             session()->flash('info', trans('shop::app.customers.login-form.verify-first'));
 
-            Cookie::queue(Cookie::make('enable-resend', 'true', 1));
+            if ($email = auth()->guard('customer')->user()->email) {
+                Cookie::queue(Cookie::make('enable-resend', 'true', 1));
 
-            Cookie::queue(Cookie::make('email-for-resend', $loginRequest->get('email'), 1));
+                Cookie::queue(Cookie::make('email-for-resend', $email, 1));
+            }
 
             auth()->guard('customer')->logout();
 

@@ -68,6 +68,10 @@ class CustomerController extends Controller
 
         $data['subscribed_to_news_letter'] = isset($data['subscribed_to_news_letter']);
 
+        if (($data['phone'] ?? null) !== auth()->guard('customer')->user()->phone) {
+            $data['phone_verified_at'] = null;
+        }
+
         if (! empty($data['current_password'])) {
             if (Hash::check($data['current_password'], auth()->guard('customer')->user()->password)) {
                 $isPasswordChanged = true;

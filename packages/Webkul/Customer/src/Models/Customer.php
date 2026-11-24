@@ -40,6 +40,7 @@ class Customer extends Authenticatable implements CustomerContract
      */
     protected $casts = [
         'subscribed_to_news_letter' => 'boolean',
+        'phone_verified_at' => 'datetime',
     ];
 
     /**
@@ -54,6 +55,7 @@ class Customer extends Authenticatable implements CustomerContract
         'date_of_birth',
         'email',
         'phone',
+        'phone_verified_at',
         'password',
         'api_token',
         'token',

@@ -2,14 +2,12 @@
 
 namespace Webkul\Shop\Http\Controllers\Customer;
 
+use App\Http\Controllers\Shop\PhoneVerificationController;
+use App\Services\PhoneVerificationService;
 use Cookie;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
-use Webkul\Core\Repositories\SubscribersListRepository;
-use Webkul\Customer\Repositories\CustomerGroupRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Shop\Http\Controllers\Controller;
 use Webkul\Shop\Http\Requests\Customer\RegistrationRequest;
@@ -24,9 +22,7 @@ class RegistrationController extends Controller
      * @return void
      */
     public function __construct(
-        protected CustomerRepository $customerRepository,
-        protected CustomerGroupRepository $customerGroupRepository,
-        protected SubscribersListRepository $subscriptionRepository
+        protected CustomerRepository $customerRepository
     ) {}
 
     /**
@@ -44,60 +40,23 @@ class RegistrationController extends Controller
      *
      * @return Response
      */
-    public function store(RegistrationRequest $registrationRequest)
+    public function store(RegistrationRequest $registrationRequest, PhoneVerificationService $phoneVerification)
     {
-        $customerGroup = core()->getConfigData('customer.settings.create_new_account_options.default_group');
+        $input = $registrationRequest->validated();
 
-        $subscription = $this->subscriptionRepository->findOneWhere(['email' => request()->input('email')]);
+        $input['password'] = bcrypt($input['password']);
 
-        $data = array_merge($registrationRequest->only([
-            'first_name',
-            'last_name',
-            'email',
-            'password_confirmation',
-            'is_subscribed',
-        ]), [
-            'password' => bcrypt(request()->input('password')),
-            'api_token' => Str::random(80),
-            'is_verified' => ! core()->getConfigData('customer.settings.email.verification'),
-            'customer_group_id' => $this->customerGroupRepository->findOneWhere(['code' => $customerGroup])->id,
-            'channel_id' => core()->getCurrentChannel()->id,
-            'token' => md5(uniqid(rand(), true)),
-            'subscribed_to_news_letter' => (bool) (request()->input('is_subscribed') ?? $subscription?->is_subscribed),
-        ]);
+        if ($phoneVerification->enabled()) {
+            [, $token] = $phoneVerification->startRegistration($input, $input['phone']);
 
-        Event::dispatch('customer.registration.before');
+            session()->put(PhoneVerificationController::SESSION_KEY, $token);
 
-        $customer = $this->customerRepository->create($data);
-
-        if ($subscription) {
-            $this->subscriptionRepository->update([
-                'customer_id' => $customer->id,
-            ], $subscription->id);
+            return redirect()->route('manpleasure.phone-verification.show');
         }
 
-        if (
-            ! empty($data['is_subscribed'])
-            && ! $subscription
-        ) {
-            Event::dispatch('customer.subscription.before');
+        $customer = $phoneVerification->createCustomer($phoneVerification->customerData($input, $input['phone'], null));
 
-            $subscription = $this->subscriptionRepository->create([
-                'email' => $data['email'],
-                'customer_id' => $customer->id,
-                'channel_id' => core()->getCurrentChannel()->id,
-                'is_subscribed' => 1,
-                'token' => uniqid(),
-            ]);
-
-            Event::dispatch('customer.subscription.after', $subscription);
-        }
-
-        Event::dispatch('customer.create.after', $customer);
-
-        Event::dispatch('customer.registration.after', $customer);
-
-        if (core()->getConfigData('customer.settings.email.verification')) {
+        if (! $customer->is_verified) {
             session()->flash('success', trans('shop::app.customers.signup-form.success-verify'));
         } else {
             session()->flash('success', trans('shop::app.customers.signup-form.success'));
