@@ -50,17 +50,18 @@
                             <!-- Email -->
                             <x-shop::form.control-group>
                                 <x-shop::form.control-group.label class="required">
-                                    @lang('shop::app.checkout.login.email')
+                                    @lang('manpleasure.phone.login-field')
                                 </x-shop::form.control-group.label>
 
                                 <x-shop::form.control-group.control
-                                    type="email"
+                                    type="text"
                                     class="px-6 py-4"
                                     name="email"
-                                    rules="required|email"
-                                    :label="trans('shop::app.checkout.login.email')"
-                                    placeholder="email@example.com"
-                                    :aria-label="trans('shop::app.checkout.login.email')"
+                                    rules="required"
+                                    autocomplete="username"
+                                    :label="trans('manpleasure.phone.login-field')"
+                                    :placeholder="trans('manpleasure.phone.login-placeholder')"
+                                    :aria-label="trans('manpleasure.phone.login-field')"
                                     aria-required="true"
                                 />
 

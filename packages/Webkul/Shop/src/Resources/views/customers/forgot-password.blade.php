@@ -96,6 +96,19 @@
                         </a>
                     </p>
 
+                    @if (app(\App\Services\PhoneVerificationService::class)->enabled())
+                        <p class="mt-3 font-medium text-zinc-500 max-sm:text-center max-sm:text-sm">
+                            @lang('manpleasure.phone.reset.no-email')
+
+                            <a
+                                class="text-navyBlue"
+                                href="{{ route('manpleasure.phone-reset.create') }}"
+                            >
+                                @lang('manpleasure.phone.reset.link')
+                            </a>
+                        </p>
+                    @endif
+
                     {!! view_render_event('bagisto.shop.customers.forget_password_form_controls.after') !!}
 
                 </x-shop::form>

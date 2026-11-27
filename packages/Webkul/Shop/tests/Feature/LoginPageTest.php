@@ -22,14 +22,16 @@ it('should fails validation errors when email and password not provided when log
         ->assertUnprocessable();
 });
 
-it('should fails validation errors when email is not valid', function () {
+it('should refuse a sign-in identifier that is neither an email nor a mobile number', function () {
     // Act and Assert.
-    postJson(route('shop.customer.session.create'), [
+    post(route('shop.customer.session.create'), [
         'email' => fake()->word(),
         'password' => 'shop123',
     ])
-        ->assertJsonValidationErrorFor('email')
-        ->assertUnprocessable();
+        ->assertRedirect()
+        ->assertSessionHas('error', trans('shop::app.customers.login-form.invalid-credentials'));
+
+    expect(auth()->guard('customer')->check())->toBeFalse();
 });
 
 it('should fails validation errors when password length not valid', function () {

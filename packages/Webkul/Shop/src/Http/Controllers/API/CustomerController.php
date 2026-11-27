@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Controllers\API;
 
+use App\Support\CustomerLogin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cookie;
@@ -17,7 +18,9 @@ class CustomerController extends APIController
      */
     public function login(LoginRequest $request)
     {
-        if (! auth()->guard('customer')->attempt($request->only(['email', 'password']))) {
+        $credentials = CustomerLogin::credentials($request->input('email'), $request->input('password'));
+
+        if (! $credentials || ! auth()->guard('customer')->attempt($credentials + ['channel_id' => core()->getCurrentChannel()->id])) {
             return response()->json([
                 'message' => trans('shop::app.customers.login-form.invalid-credentials'),
             ], Response::HTTP_FORBIDDEN);
@@ -32,9 +35,11 @@ class CustomerController extends APIController
         }
 
         if (! auth()->guard('customer')->user()->is_verified) {
-            Cookie::queue(Cookie::make('enable-resend', 'true', 1));
+            if ($email = auth()->guard('customer')->user()->email) {
+                Cookie::queue(Cookie::make('enable-resend', 'true', 1));
 
-            Cookie::queue(Cookie::make('email-for-resend', $request->get('email'), 1));
+                Cookie::queue(Cookie::make('email-for-resend', $email, 1));
+            }
 
             auth()->guard('customer')->logout();
 

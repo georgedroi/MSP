@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Mail;
 use Webkul\Admin\Mail\Customer\RegistrationNotification as AdminRegistrationNotification;
 use Webkul\Core\Models\CoreConfig;
+use Webkul\Customer\Models\Customer;
 use Webkul\Shop\Mail\Customer\EmailVerificationNotification;
 use Webkul\Shop\Mail\Customer\RegistrationNotification as ShopRegistrationNotification;
 
@@ -20,34 +21,25 @@ it('returns a successful response', function () {
 it('should fails validation error when certain inputs are invalid when register', function () {
     // Act and Assert.
     postJson(route('shop.customers.register.store'))
-        ->assertJsonValidationErrorFor('first_name')
-        ->assertJsonValidationErrorFor('last_name')
-        ->assertJsonValidationErrorFor('email')
+        ->assertJsonValidationErrorFor('username')
+        ->assertJsonValidationErrorFor('phone')
         ->assertJsonValidationErrorFor('password')
-        ->assertUnprocessable();
-});
-
-it('should fails validation error when email is not valid when register', function () {
-    // Act and Assert.
-    postJson(route('shop.customers.register.store'), [
-        'email' => 'invalid.email.com',
-    ])
-        ->assertJsonValidationErrorFor('first_name')
-        ->assertJsonValidationErrorFor('last_name')
-        ->assertJsonValidationErrorFor('email')
-        ->assertJsonValidationErrorFor('password')
+        ->assertJsonValidationErrorFor('agreement')
+        ->assertJsonMissingValidationErrors(['email', 'first_name', 'last_name'])
         ->assertUnprocessable();
 });
 
 it('should fails validation error when password length is not valid when register', function () {
     // Act and Assert.
     postJson(route('shop.customers.register.store'), [
+        'username' => 'Shopper',
+        'country_code' => '60',
+        'phone' => '0123456700',
         'password' => 'shop',
+        'agreement' => '1',
     ])
-        ->assertJsonValidationErrorFor('first_name')
-        ->assertJsonValidationErrorFor('last_name')
-        ->assertJsonValidationErrorFor('email')
         ->assertJsonValidationErrorFor('password')
+        ->assertJsonMissingValidationErrors(['username', 'phone', 'agreement'])
         ->assertUnprocessable();
 });
 
@@ -56,22 +48,25 @@ it('successfully registers a customer', function () {
         'value' => 0,
     ]);
 
-    // Arrange.
-    $requestedCustomer = [
-        'first_name' => fake()->firstName(),
-        'last_name' => fake()->lastName(),
-        'email' => fake()->email(),
-        'password' => 'admin123',
-        'password_confirmation' => 'admin123',
-    ];
-
     // Act and Assert.
-    post(route('shop.customers.register.store'), $requestedCustomer)
+    post(route('shop.customers.register.store'), [
+        'username' => 'Night Owl',
+        'country_code' => '60',
+        'phone' => '12-345 6701',
+        'password' => 'admin123',
+        'agreement' => '1',
+    ])
         ->assertRedirectToRoute('shop.customer.session.index')
         ->assertSessionHas('success', trans('shop::app.customers.signup-form.success'));
+
+    $customer = Customer::query()->where('phone', '+60123456701')->firstOrFail();
+
+    expect($customer->first_name)->toBe('Night Owl')
+        ->and($customer->last_name)->toBe('')
+        ->and($customer->email)->toBeNull();
 });
 
-it('successfully registers a customer and send mail to the customer verify the account', function () {
+it('does not ask a phone-only customer to verify an email address', function () {
     // Arrange.
     Mail::fake();
 
@@ -80,25 +75,21 @@ it('successfully registers a customer and send mail to the customer verify the a
         'value' => 1,
     ]);
 
-    $requestedCustomer = [
-        'first_name' => fake()->firstName(),
-        'last_name' => fake()->lastName(),
-        'email' => fake()->email(),
-        'password' => 'admin123',
-        'password_confirmation' => 'admin123',
-    ];
-
     // Act and Assert.
-    post(route('shop.customers.register.store'), $requestedCustomer)
+    post(route('shop.customers.register.store'), [
+        'username' => 'Shopper',
+        'country_code' => '60',
+        'phone' => '0123456702',
+        'password' => 'admin123',
+        'agreement' => '1',
+    ])
         ->assertRedirectToRoute('shop.customer.session.index')
-        ->assertSessionHas('success', trans('shop::app.customers.signup-form.success-verify'));
+        ->assertSessionHas('success', trans('shop::app.customers.signup-form.success'));
 
-    Mail::assertQueued(EmailVerificationNotification::class);
-
-    Mail::assertQueuedCount(1);
+    Mail::assertNotQueued(EmailVerificationNotification::class);
 });
 
-it('registers a customer successfully and sends a registration email to customer and admin along with a success message', function () {
+it('registers a customer and tells only the admin, as the customer has no email yet', function () {
     // Arrange.
     Mail::fake();
 
@@ -114,22 +105,18 @@ it('registers a customer successfully and sends a registration email to customer
         'value' => 0,
     ]);
 
-    $requestedCustomer = [
-        'first_name' => fake()->firstName(),
-        'last_name' => fake()->lastName(),
-        'email' => fake()->email(),
-        'password' => 'admin123',
-        'password_confirmation' => 'admin123',
-    ];
-
     // Act and Assert.
-    post(route('shop.customers.register.store'), $requestedCustomer)
+    post(route('shop.customers.register.store'), [
+        'username' => 'Shopper',
+        'country_code' => '60',
+        'phone' => '0123456703',
+        'password' => 'admin123',
+        'agreement' => '1',
+    ])
         ->assertRedirectToRoute('shop.customer.session.index')
         ->assertSessionHas('success', trans('shop::app.customers.signup-form.success'));
 
     Mail::assertQueued(AdminRegistrationNotification::class);
 
-    Mail::assertQueued(ShopRegistrationNotification::class);
-
-    Mail::assertQueuedCount(2);
+    Mail::assertNotQueued(ShopRegistrationNotification::class);
 });

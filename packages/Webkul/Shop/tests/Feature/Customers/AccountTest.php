@@ -53,7 +53,7 @@ it('should fails the validations error when certain inputs are not provided when
         'image' => 'INVALID_FORMAT_IMAGE',
     ])
         ->assertJsonValidationErrorFor('first_name')
-        ->assertJsonValidationErrorFor('last_name')
+        ->assertJsonMissingValidationErrors('last_name')
         ->assertJsonValidationErrorFor('gender')
         ->assertJsonValidationErrorFor('phone')
         ->assertJsonValidationErrorFor('date_of_birth')

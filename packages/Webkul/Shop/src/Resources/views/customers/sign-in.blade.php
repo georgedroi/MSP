@@ -32,7 +32,7 @@
             </h1>
 
             <p class="mt-4 text-xl text-zinc-500 max-sm:mt-0 max-sm:text-sm">
-                @lang('shop::app.customers.login-form.form-login-text')
+                @lang('manpleasure.phone.login-intro')
             </p>
 
             {!! view_render_event('bagisto.shop.customers.login.before') !!}
@@ -41,21 +41,22 @@
                 <x-shop::form :action="route('shop.customer.session.create')">
                     {!! view_render_event('bagisto.shop.customers.login_form_controls.before') !!}
 
-                    <!-- Email -->
+                    <!-- Phone or Email -->
                     <x-shop::form.control-group>
                         <x-shop::form.control-group.label class="required">
-                            @lang('shop::app.customers.login-form.email')
+                            @lang('manpleasure.phone.login-field')
                         </x-shop::form.control-group.label>
 
                         <x-shop::form.control-group.control
-                            type="email"
+                            type="text"
                             class="px-6 py-4 max-md:py-3 max-sm:py-2"
                             name="email"
-                            rules="required|email"
+                            rules="required"
                             value=""
-                            :label="trans('shop::app.customers.login-form.email')"
-                            :placeholder="trans('shop::app.customers.login-form.email')"
-                            :aria-label="trans('shop::app.customers.login-form.email')"
+                            autocomplete="username"
+                            :label="trans('manpleasure.phone.login-field')"
+                            :placeholder="trans('manpleasure.phone.login-placeholder')"
+                            :aria-label="trans('manpleasure.phone.login-field')"
                             aria-required="true"
                         />
 
@@ -109,7 +110,7 @@
                     <!-- Submit Button -->
                     <div class="mt-8 flex flex-wrap items-center gap-9 max-sm:justify-center max-sm:gap-5 max-sm:text-center">
                         <button
-                            class="primary-button m-0 mx-auto block w-full max-w-[374px] rounded-2xl px-11 py-4 text-center text-base max-md:max-w-full max-md:rounded-lg max-md:py-3 max-sm:py-1.5 ltr:ml-0 rtl:mr-0"
+                            class="primary-button m-0 mx-auto block w-full max-w-full rounded-2xl px-11 py-4 text-center text-base max-md:rounded-lg max-md:py-3 max-sm:py-1.5 ltr:ml-0 rtl:mr-0"
                             type="submit"
                         >
                             @lang('shop::app.customers.login-form.button-title')

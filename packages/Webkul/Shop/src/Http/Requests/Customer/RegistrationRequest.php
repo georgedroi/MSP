@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Requests\Customer;
 
+use App\Support\MobileNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Webkul\Customer\Facades\Captcha;
 
@@ -18,6 +19,16 @@ class RegistrationRequest extends FormRequest
     }
 
     /**
+     * Join the selected country code to the local number so one mobile number maps to one account.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->merge([
+            'phone' => MobileNumber::fromCountry($this->input('country_code'), $this->input('phone')) ?? $this->input('phone'),
+        ]);
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array
@@ -25,10 +36,10 @@ class RegistrationRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'first_name' => 'string|required',
-            'last_name' => 'string|required',
-            'email' => 'email|required|unique:customers,email,NULL,id,channel_id,'.core()->getCurrentChannel()->id,
-            'password' => 'confirmed|min:6|required',
+            'username' => 'required|string|max:100',
+            'phone' => ['required', 'regex:/^\+(601\d{8,9}|65[89]\d{7})$/', 'unique:customers,phone'],
+            'password' => 'required|min:6',
+            'agreement' => 'accepted',
         ];
 
         return Captcha::getValidations($rules);
@@ -41,6 +52,11 @@ class RegistrationRequest extends FormRequest
      */
     public function messages()
     {
-        return Captcha::getValidationMessages();
+        return array_merge(Captcha::getValidationMessages(), [
+            'phone.required' => trans('manpleasure.phone.invalid'),
+            'phone.regex' => trans('manpleasure.phone.invalid'),
+            'phone.unique' => trans('manpleasure.phone.taken'),
+            'agreement.accepted' => trans('manpleasure.phone.agreement-required'),
+        ]);
     }
 }
