@@ -404,6 +404,8 @@ return [
             'admin.catalog.categories.edit',
             'admin.catalog.categories.update',
             'admin.catalog.categories.organize',
+            'admin.catalog.categories.outline.preview',
+            'admin.catalog.categories.outline.apply',
             'admin.catalog.categories.mass_update',
         ],
         'sort' => 2,

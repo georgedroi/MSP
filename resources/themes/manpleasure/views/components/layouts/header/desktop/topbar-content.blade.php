@@ -31,8 +31,4 @@
             @endforeach
         </nav>
     @endif
-
-    @if (! empty($withSwitchers))
-        <v-topbar-switchers></v-topbar-switchers>
-    @endif
 </div>

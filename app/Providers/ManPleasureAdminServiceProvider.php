@@ -54,6 +54,7 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(config_path('manpleasure-product-entry-acl.php'), 'acl');
         $this->mergeConfigFrom(config_path('manpleasure-order-management-acl.php'), 'acl');
         $this->mergeConfigFrom(config_path('manpleasure-seller-workspace-acl.php'), 'acl');
+        $this->mergeConfigFrom(config_path('manpleasure-navigation-menu-acl.php'), 'acl');
     }
 
     /**
@@ -66,6 +67,7 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(base_path('routes/manpleasure-product-entry.php'));
         $this->loadRoutesFrom(base_path('routes/manpleasure-order-management.php'));
         $this->loadRoutesFrom(base_path('routes/manpleasure-seller-workspace.php'));
+        $this->loadRoutesFrom(base_path('routes/manpleasure-navigation-menu.php'));
 
         $this->registerAuthenticationRateLimiters();
 

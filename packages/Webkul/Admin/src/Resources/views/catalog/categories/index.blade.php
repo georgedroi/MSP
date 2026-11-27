@@ -22,18 +22,32 @@
     </div>
 
     <nav class="mp-category-view-switch" aria-label="@lang('admin::category-tree.view-label')">
-        <a href="{{ route('admin.catalog.categories.index') }}" @if (request()->query('view') !== 'list') aria-current="page" @endif>
+        <a href="{{ route('admin.catalog.categories.index') }}" @if ($view === 'tree') aria-current="page" @endif>
             @lang('admin::category-tree.tree-view')
         </a>
-        <a href="{{ route('admin.catalog.categories.index', ['view' => 'list']) }}" @if (request()->query('view') === 'list') aria-current="page" @endif>
+        <a href="{{ route('admin.catalog.categories.index', ['view' => 'list']) }}" @if ($view === 'list') aria-current="page" @endif>
             @lang('admin::category-tree.table-view')
         </a>
+        @if (bouncer()->hasPermission('catalog.categories.edit'))
+            <a href="{{ route('admin.catalog.categories.index', ['view' => 'text']) }}" @if ($view === 'text') aria-current="page" @endif>
+                @lang('admin::category-tree.text-view')
+            </a>
+        @endif
+        @if (bouncer()->hasPermission('catalog.categories.menu'))
+            <a href="{{ route('admin.catalog.categories.menu.index') }}" @if ($view === 'menu') aria-current="page" @endif>
+                @lang('manpleasure.menu-editor.tab')
+            </a>
+        @endif
     </nav>
 
     {!! view_render_event('bagisto.admin.catalog.categories.list.before') !!}
 
-    @if (request()->query('view') === 'list')
+    @if ($view === 'list')
         <x-admin::datagrid :src="route('admin.catalog.categories.index')" />
+    @elseif ($view === 'text')
+        @include('admin::catalog.categories.outline')
+    @elseif ($view === 'menu')
+        @include('manpleasure-admin::navigation-menu.editor')
     @else
         @include('admin::catalog.categories.tree')
     @endif

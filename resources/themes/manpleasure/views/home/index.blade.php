@@ -9,6 +9,10 @@
     $categoryLinks = $categoryTree->keyBy('name');
     $customer = auth()->guard('customer')->user();
     $homepageMedia = app(\App\Support\HomepageMedia::class);
+    $sidebar = app(\App\Support\HomepageSidebar::class);
+    $news = $sidebar->news();
+    $services = $sidebar->services();
+    $paymentMethods = $sidebar->paymentMethods();
     $branchIds = function ($node) use (&$branchIds) {
         return collect([$node['id']])->merge(collect($node['children'] ?? [])->flatMap($branchIds));
     };
@@ -17,6 +21,31 @@
         'name' => $category['name'],
         'ids' => $branchIds($category)->implode(','),
     ])->values();
+    $channelCards = collect([
+        [
+            'key' => 'new',
+            'tall' => true,
+            'title' => trans('manpleasure.market.new-title'),
+            'subtitle' => trans('manpleasure.market.new-subtitle'),
+            'url' => route('shop.search.index', ['new' => 1]),
+            'params' => ['new' => 1],
+        ],
+        [
+            'key' => 'featured',
+            'tall' => true,
+            'title' => trans('manpleasure.market.featured-title'),
+            'subtitle' => trans('manpleasure.market.featured-subtitle'),
+            'url' => route('shop.search.index', ['featured' => 1]),
+            'params' => ['featured' => 1],
+        ],
+    ])->merge($categoryTree->take(4)->map(fn ($category) => [
+        'key' => 'category-'.$category['id'],
+        'tall' => false,
+        'title' => $category['name'],
+        'subtitle' => collect($category['children'] ?? [])->take(2)->pluck('name')->implode(' · '),
+        'url' => $category['url'],
+        'params' => ['category_id' => $branchIds($category)->implode(',')],
+    ]))->values();
 @endphp
 
 @push('meta')
@@ -30,18 +59,48 @@
 
     <div class="mp-market">
         <div class="mp-market-top">
-            @if ($categoryTree->isNotEmpty())
+            @php
+                $sideMenu = app(\App\Support\NavigationMenu::class)->nestedItems($categoryTree->all());
+            @endphp
+
+            @if ($sideMenu)
                 <nav class="mp-market-categories" aria-label="{{ trans('manpleasure.market.categories') }}" v-pre>
-                    <h2>{{ trans('manpleasure.market.categories') }}</h2>
-
-                    <ul>
-                        @foreach ($categoryTree->take(10) as $category)
+                    <ul class="mp-side-menu">
+                        @foreach ($sideMenu as $index => $item)
                             <li>
-                                <a class="mp-market-category" href="{{ $category['url'] }}">{{ $category['name'] }}</a>
+                                <div class="mp-side-menu-row">
+                                    <a href="{{ $item['url'] }}">{{ $item['name'] }}</a>
 
-                                @foreach (collect($category['children'] ?? [])->take(2) as $child)
-                                    <a href="{{ $child['url'] }}">{{ $child['name'] }}</a>
-                                @endforeach
+                                    @if ($item['children'])
+                                        <button
+                                            type="button"
+                                            class="mp-side-menu-toggle"
+                                            aria-expanded="false"
+                                            aria-controls="mp-side-menu-{{ $index }}"
+                                            aria-label="{{ trans('manpleasure.market.toggle-menu', ['name' => $item['name']]) }}"
+                                        >
+                                            <span class="icon-arrow-down" aria-hidden="true"></span>
+                                        </button>
+                                    @endif
+                                </div>
+
+                                @if ($item['children'])
+                                    <ul class="mp-side-submenu" id="mp-side-menu-{{ $index }}" hidden>
+                                        @foreach ($item['children'] as $child)
+                                            <li>
+                                                <a href="{{ $child['url'] }}">{{ $child['name'] }}</a>
+
+                                                @if ($child['children'])
+                                                    <ul class="mp-side-submenu-deep">
+                                                        @foreach ($child['children'] as $grandchild)
+                                                            <li><a href="{{ $grandchild['url'] }}">{{ $grandchild['name'] }}</a></li>
+                                                        @endforeach
+                                                    </ul>
+                                                @endif
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                @endif
                             </li>
                         @endforeach
                     </ul>
@@ -86,45 +145,102 @@
             </div>
 
             <aside class="mp-market-account" aria-label="{{ trans('manpleasure.account') }}" v-pre>
-                @if ($customer)
-                    <p class="mp-market-greeting">{{ trans('manpleasure.market.hello', ['name' => $customer->first_name]) }}</p>
-                    <p class="mp-market-note">{{ trans('manpleasure.market.signed-in') }}</p>
+                <div class="mp-member">
+                    <span class="mp-member-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0" /></svg>
+                    </span>
 
-                    <a class="mp-market-primary" href="{{ route('shop.customers.account.orders.index') }}">{{ trans('manpleasure.market.orders') }}</a>
-                @else
-                    <p class="mp-market-greeting">{{ trans('manpleasure.market.welcome') }}</p>
-                    <p class="mp-market-note">{{ trans('manpleasure.market.welcome-text') }}</p>
+                    <div class="mp-member-copy">
+                        @if ($customer)
+                            <p class="mp-market-greeting">{{ trans('manpleasure.market.hello', ['name' => $customer->first_name]) }}</p>
 
-                    <a class="mp-market-primary" href="{{ route('shop.customer.session.index') }}">{{ trans('manpleasure.market.sign-in') }}</a>
-                    <a class="mp-market-secondary" href="{{ route('shop.customers.register.index') }}">{{ trans('manpleasure.market.register') }}</a>
-                @endif
+                            <p class="mp-member-links">
+                                <a href="{{ route('shop.customers.account.profile.index') }}">{{ trans('manpleasure.account') }}</a>
+                            </p>
+                        @else
+                            <p class="mp-market-greeting">{{ trans('manpleasure.market.hello-guest') }}</p>
 
-                <div class="mp-market-shortcuts">
-                    <a href="{{ route('shop.customers.account.orders.index') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z M9 7h6 M9 11h6 M9 15h4" /></svg>
-                        <span>{{ trans('manpleasure.market.orders') }}</span>
-                    </a>
-                    <a href="{{ route('shop.customers.account.wishlist.index') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z" /></svg>
-                        <span>{{ trans('manpleasure.wishlist') }}</span>
-                    </a>
-                    <a href="{{ route('shop.checkout.cart.index') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6z M9 8V6a3 3 0 0 1 6 0v2" /></svg>
-                        <span>{{ trans('manpleasure.cart') }}</span>
-                    </a>
-                    <a href="{{ route('shop.customers.account.profile.index') }}">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21a8 8 0 0 1 16 0" /></svg>
-                        <span>{{ trans('manpleasure.account') }}</span>
-                    </a>
+                            <p class="mp-member-links">
+                                <a href="{{ route('shop.customer.session.index') }}">{{ trans('manpleasure.market.sign-in') }}</a>
+                                <span aria-hidden="true">|</span>
+                                <a href="{{ route('shop.customers.register.index') }}">{{ trans('manpleasure.market.register') }}</a>
+                            </p>
+                        @endif
+                    </div>
                 </div>
 
-                @if ($benefitsSection)
-                    @include('shop::home.section', ['section' => $benefitsSection])
-                @else
-                    <x-shop::store-benefits />
+                <div class="mp-member-actions">
+                    <a class="mp-market-primary" href="{{ route('shop.customers.account.orders.index') }}">{{ trans('manpleasure.market.orders') }}</a>
+                    <a class="mp-market-secondary" href="{{ route('shop.customers.account.wishlist.index') }}">{{ trans('manpleasure.wishlist') }}</a>
+                </div>
+
+                <section class="mp-panel-block" aria-labelledby="mp-news-title">
+                    <div class="mp-panel-head">
+                        <h2 id="mp-news-title">{{ trans('manpleasure.market.news-title') }}</h2>
+                        <a href="{{ route('manpleasure.blog.index') }}">{{ trans('manpleasure.market.more') }} <span aria-hidden="true">›</span></a>
+                    </div>
+
+                    @if ($news->isNotEmpty())
+                        <ul class="mp-news">
+                            @foreach ($news as $item)
+                                <li><a href="{{ $item['url'] }}" title="{{ $item['title'] }}">{{ $item['title'] }}</a></li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <p class="mp-panel-empty">{{ trans('manpleasure.market.news-empty') }}</p>
+                    @endif
+                </section>
+
+                @if ($services->isNotEmpty())
+                    <nav class="mp-panel-services" aria-label="{{ trans('manpleasure.market.services-label') }}">
+                        @foreach ($services as $service)
+                            <a href="{{ $service['url'] }}">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $service['icon'] }}" /></svg>
+                                <span>{{ $service['title'] }}</span>
+                            </a>
+                        @endforeach
+                    </nav>
+                @endif
+
+                @if ($paymentMethods->isNotEmpty())
+                    <section class="mp-panel-block" aria-labelledby="mp-payment-title">
+                        <div class="mp-panel-head">
+                            <h2 id="mp-payment-title">{{ trans('manpleasure.market.payment-title') }}</h2>
+                        </div>
+
+                        <ul class="mp-payments">
+                            @foreach ($paymentMethods as $method)
+                                <li class="mp-payment" title="{{ $method['title'] }}">
+                                    @if ($method['image'])
+                                        <img src="{{ $method['image'] }}" alt="" width="40" height="22" loading="lazy">
+                                    @endif
+
+                                    <span>{{ $method['label'] }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
                 @endif
             </aside>
         </div>
+
+        <v-home-channels
+            src="{{ route('shop.api.products.index') }}"
+            product-url="{{ route('shop.product_or_category.index', ':slug') }}"
+            :cards="{{ json_encode($channelCards) }}"
+        >
+            <section class="mp-channels" aria-label="{{ trans('manpleasure.market.channels-title') }}">
+                <h2 class="mp-channels-title">{{ trans('manpleasure.market.channels-title') }}</h2>
+
+                <div class="mp-channels-grid">
+                    @foreach ($channelCards as $card)
+                        <div class="{{ $card['tall'] ? 'mp-channel-tall' : 'mp-channel-card' }} is-loading" aria-hidden="true">
+                            <span class="mp-channel-images shimmer"></span>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        </v-home-channels>
 
         <v-home-feed
             src="{{ route('shop.api.products.index') }}"
@@ -165,7 +281,116 @@
         </section>
     </div>
 
+    <div class="mp-service-strip">
+        @if ($benefitsSection)
+            @include('shop::home.section', ['section' => $benefitsSection])
+        @else
+            <x-shop::store-benefits />
+        @endif
+    </div>
+
     @pushOnce('scripts')
+        <script>
+            /**
+             * Open one main item's sub-menu in the homepage side menu and close the others.
+             */
+            document.addEventListener('click', function (event) {
+                const toggle = event.target.closest('.mp-side-menu-toggle');
+
+                if (! toggle) {
+                    return;
+                }
+
+                const open = toggle.getAttribute('aria-expanded') !== 'true';
+
+                toggle.closest('.mp-side-menu').querySelectorAll('.mp-side-menu-toggle').forEach(function (other) {
+                    other.setAttribute('aria-expanded', String(open && other === toggle));
+                    document.getElementById(other.getAttribute('aria-controls')).hidden = ! (open && other === toggle);
+                });
+            });
+        </script>
+
+        <script
+            type="text/x-template"
+            id="v-home-channels-template\"
+        >
+            <section class="mp-channels" aria-labelledby="mp-channels-title">
+                <h2 class="mp-channels-title" id="mp-channels-title">{{ trans('manpleasure.market.channels-title') }}</h2>
+
+                <div class="mp-channels-grid">
+                    <div
+                        v-for="card in cards"
+                        :key="card.key"
+                        :class="card.tall ? 'mp-channel-tall' : 'mp-channel-card'"
+                    >
+                        <a class="mp-channel-head" :href="card.url">
+                            <h3 v-text="card.title"></h3>
+                            <p v-if="card.subtitle" v-text="card.subtitle"></p>
+                        </a>
+
+                        <div class="mp-channel-images">
+                            <template v-if="loading[card.key]">
+                                <span class="shimmer" v-for="index in (card.tall ? 1 : 2)" :key="index"></span>
+                            </template>
+
+                            <template v-else-if="products[card.key].length">
+                                <a
+                                    v-for="product in products[card.key]"
+                                    :key="product.id"
+                                    :href="productUrl.replace(':slug', product.url_key)"
+                                    :title="product.name"
+                                >
+                                    <img
+                                        :src="product.base_image.medium_image_url"
+                                        :alt="product.base_image.alt || product.name"
+                                        loading="lazy"
+                                        width="200"
+                                        height="200"
+                                    >
+                                </a>
+                            </template>
+
+                            <a class="mp-channel-empty" :href="card.url" v-else>{{ trans('manpleasure.market.channel-browse') }}</a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </script>
+
+        <script type="module">
+            app.component('v-home-channels', {
+                template: '#v-home-channels-template',
+
+                props: ['src', 'productUrl', 'cards'],
+
+                data() {
+                    return {
+                        products: Object.fromEntries(this.cards.map((card) => [card.key, []])),
+                        loading: Object.fromEntries(this.cards.map((card) => [card.key, true])),
+                    };
+                },
+
+                mounted() {
+                    this.cards.forEach((card) => this.load(card));
+                },
+
+                methods: {
+                    load(card) {
+                        this.$axios.get(this.src, { params: { ...card.params, limit: 12 } })
+                            .then(({ data }) => {
+                                this.products[card.key] = data.data.slice(0, card.tall ? 1 : 2);
+                            })
+                            .catch(() => {
+                                this.products[card.key] = [];
+                            })
+                            .finally(() => {
+                                this.loading[card.key] = false;
+                            });
+                    },
+                },
+            });
+        </script>
+
         <script
             type="text/x-template"
             id="v-home-feed-template"

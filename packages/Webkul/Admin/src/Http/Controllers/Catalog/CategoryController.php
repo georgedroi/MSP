@@ -4,6 +4,7 @@ namespace Webkul\Admin\Http\Controllers\Catalog;
 
 use DomainException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Event;
@@ -16,12 +17,14 @@ use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Admin\Http\Requests\CategoryDeletePreviewRequest;
 use Webkul\Admin\Http\Requests\CategoryDeleteRequest;
 use Webkul\Admin\Http\Requests\CategoryMoveRequest;
+use Webkul\Admin\Http\Requests\CategoryOutlineRequest;
 use Webkul\Admin\Http\Requests\CategoryRequest;
 use Webkul\Admin\Http\Requests\MassDestroyRequest;
 use Webkul\Admin\Http\Requests\MassUpdateRequest;
 use Webkul\Admin\Http\Resources\CategoryTreeResource;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Category\Repositories\CategoryDeletionRepository;
+use Webkul\Category\Repositories\CategoryOutlineRepository;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Product\Repositories\ProductRepository;
@@ -41,21 +44,111 @@ class CategoryController extends Controller
     ) {}
 
     /**
-     * Display the complete category hierarchy or the existing datagrid.
+     * Display the complete category hierarchy, the editable text outline or the existing datagrid.
      *
      * @return View|JsonResponse
      */
-    public function index()
+    public function index(CategoryOutlineRepository $outlines)
     {
         if (request()->ajax()) {
             return datagrid(CategoryDataGrid::class)->process();
+        }
+
+        if (request()->query('view') === 'text' && bouncer()->hasPermission('catalog.categories.edit')) {
+            $snapshot = $outlines->snapshot($this->outlineRootId(), $this->outlineLocale());
+
+            return view('admin::catalog.categories.index', ['view' => 'text', 'outline' => $snapshot['outline'], 'review' => null]);
         }
 
         $snapshot = request()->query('view') === 'list'
             ? ['categories' => collect()]
             : $this->categoryRepository->getAdminTreeSnapshot($this->channelRepository->pluck('root_category_id')->all());
 
-        return view('admin::catalog.categories.index', $snapshot);
+        return view('admin::catalog.categories.index', $snapshot + ['view' => request()->query('view') === 'list' ? 'list' : 'tree']);
+    }
+
+    /**
+     * Show what the edited category text would change, without saving anything.
+     */
+    public function previewOutline(CategoryOutlineRequest $request, CategoryOutlineRepository $outlines): View
+    {
+        return $this->outlineReview($request->validated('outline'), $outlines);
+    }
+
+    /**
+     * Apply previewed category text if the categories have not changed since the preview.
+     */
+    public function applyOutline(CategoryOutlineRequest $request, CategoryOutlineRepository $outlines, CatalogApiCache $catalogCache): View|RedirectResponse
+    {
+        $text = $request->validated('outline');
+        $review = $outlines->review($this->outlineRootId(), $text, $this->outlineLocale());
+
+        if (collect($review['changes'])->contains('type', 'add') && ! bouncer()->hasPermission('catalog.categories.create')) {
+            return $this->outlineReview($text, $outlines);
+        }
+
+        try {
+            $result = $outlines->apply(
+                $this->outlineRootId(),
+                $text,
+                $request->validated('revision'),
+                $this->outlineLocale(),
+                core()->getAllLocales()->pluck('code')->all(),
+                $this->categoryRepository
+            );
+        } catch (DomainException $exception) {
+            return $this->outlineReview($text, $outlines, $exception->getMessage());
+        }
+
+        foreach ($result['created'] as $category) {
+            Event::dispatch('catalog.category.create.after', $category);
+        }
+
+        foreach ($result['updated'] as $category) {
+            Event::dispatch('catalog.category.update.after', $category);
+        }
+
+        $catalogCache->flush();
+        ResponseCache::clear();
+
+        session()->flash('success', trans('admin::category-tree.outline-applied'));
+
+        return redirect()->route('admin.catalog.categories.index', ['view' => 'text']);
+    }
+
+    /**
+     * Render the text view with a review of the given text and an optional apply error.
+     */
+    protected function outlineReview(string $text, CategoryOutlineRepository $outlines, ?string $failure = null): View
+    {
+        $review = $outlines->review($this->outlineRootId(), $text, $this->outlineLocale());
+
+        if (collect($review['changes'])->contains('type', 'add') && ! bouncer()->hasPermission('catalog.categories.create')) {
+            $review['errors'][] = ['create', []];
+            $review['changes'] = [];
+        }
+
+        if ($failure) {
+            array_unshift($review['errors'], [$failure, []]);
+        }
+
+        return view('admin::catalog.categories.index', ['view' => 'text', 'outline' => $text, 'review' => $review]);
+    }
+
+    /**
+     * The root category of the default channel, whose tree the text view edits.
+     */
+    protected function outlineRootId(): int
+    {
+        return (int) core()->getDefaultChannel()->root_category_id;
+    }
+
+    /**
+     * The locale whose category names the text view shows.
+     */
+    protected function outlineLocale(): string
+    {
+        return core()->getDefaultLocaleCodeFromDefaultChannel();
     }
 
     /**

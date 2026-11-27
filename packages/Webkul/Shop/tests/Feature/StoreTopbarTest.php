@@ -1,6 +1,8 @@
 <?php
 
 use Webkul\Core\Repositories\CoreConfigRepository;
+use Webkul\Core\Repositories\CurrencyRepository;
+use Webkul\Core\Repositories\LocaleRepository;
 
 use function Pest\Laravel\get;
 
@@ -66,6 +68,26 @@ it('shows the admin welcome text without running it as a Vue template', function
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
     expect($html)->toMatch('/<p\s+class="mp-topbar-welcome"\s+v-pre\s*>\{\{ 7\*7 \}\} &lt;b&gt;Hi&lt;\/b&gt;<\/p>/');
+});
+
+it('keeps the currency and language menus out of the top bar', function () {
+    $currencies = app(CurrencyRepository::class);
+    $locales = app(LocaleRepository::class);
+
+    $currency = $currencies->findOneByField('code', 'TST') ?? $currencies->create(['code' => 'TST', 'name' => 'Test Money', 'symbol' => 'T$']);
+    $locale = $locales->findOneByField('code', 'tst') ?? $locales->create(['code' => 'tst', 'name' => 'Testish', 'direction' => 'ltr']);
+
+    core()->getCurrentChannel()->currencies()->syncWithoutDetaching([$currency->id]);
+    core()->getCurrentChannel()->locales()->syncWithoutDetaching([$locale->id]);
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    preg_match('/<div class="mp-topbar">.*?\n<\/div>/s', $html, $bar);
+
+    expect($bar[0])->toContain('class="mp-topbar-welcome"')
+        ->not->toContain('switcher')
+        ->not->toContain('Testish')
+        ->not->toContain('TST');
 });
 
 it('hides the top bar when the admin switches it off', function () {

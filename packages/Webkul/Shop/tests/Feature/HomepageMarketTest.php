@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\MediaAsset;
+use App\Repositories\NavigationMenuRepository;
 use App\Support\HomepageMedia;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Category\Models\Category;
@@ -126,6 +127,43 @@ it('greets a signed-in customer without letting their name run as a Vue template
     expect($html)->toContain(e(trans('manpleasure.market.hello', ['name' => '{{ 7*7 }}'])))
         ->and($html)->toMatch('/<aside class="mp-market-account"[^>]*v-pre/')
         ->and($html)->toMatch('/<nav class="mp-market-categories"[^>]*v-pre/');
+});
+
+it('shows the main menu down the side with each category sub-menu folded', function () {
+    $parent = homepageCategory();
+
+    Category::factory()->create([
+        'parent_id' => $parent->id,
+        'en' => ['name' => 'Night Kit Minis', 'slug' => 'night-kit-minis', 'description' => 'Night Kit Minis'],
+    ]);
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toContain('<ul class="mp-side-menu">')
+        ->toContain('>'.trans('manpleasure.home').'</a>')
+        ->toContain('>'.trans('manpleasure.blog').'</a>')
+        ->toContain(e(trans('manpleasure.market.toggle-menu', ['name' => 'Night Kit'])))
+        ->toMatch('/<ul class="mp-side-submenu" id="mp-side-menu-\d+" hidden>\s*<li>\s*<a href="[^"]*">Night Kit Minis<\/a>/')
+        ->not->toContain('mp-side-menu-spacer')
+        ->toContain('<div class="mp-navigation mp-navigation-spacer">'.trans('manpleasure.header-spacer').'</div>')
+        ->not->toContain('<v-desktop-category')
+        ->not->toContain('mp-market-flyout');
+});
+
+it('uses the saved main menu in the side menu, renamed, in order and without hidden items', function () {
+    $category = homepageCategory();
+
+    app(NavigationMenuRepository::class)->saveMenuText(
+        core()->getCurrentChannelCode(),
+        'en',
+        "Sale | /search?sale=1\nNight Gear #{$category->id}\nGone (hidden) | /gone"
+    );
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toMatch('/<ul class="mp-side-menu">.*?Sale<\/a>.*?Night Gear<\/a>/s')
+        ->not->toContain('>Gone</a>')
+        ->not->toContain('>'.trans('manpleasure.blog').'</a>');
 });
 
 it('shows the MAN SECRET PLEASURE copyright in the footer', function () {

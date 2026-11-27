@@ -15,6 +15,14 @@ return [
                 'channel_based' => true,
                 'locale_based' => false,
             ],
+            [
+                'name' => 'navigation_menu',
+                'title' => 'manpleasure.menu-editor.title',
+                'type' => 'blade',
+                'path' => 'manpleasure-admin::navigation-menu.configuration-link',
+                'channel_based' => true,
+                'locale_based' => false,
+            ],
         ],
     ],
     [

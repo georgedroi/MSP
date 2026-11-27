@@ -9,7 +9,7 @@
             @if (core()->getCurrentChannel()->logo_url)
                 <img src="{{ core()->getCurrentChannel()->logo_url }}" width="220" height="40" alt="{{ core()->getCurrentChannel()->logo_alt ?: config('app.name') }}">
             @else
-                <span>MAN<strong>PLEASURE</strong></span>
+                <span>MAN SECRET<strong>PLEASURE</strong></span>
                 <small>{{ trans('manpleasure.tagline') }}</small>
             @endif
         </a>
@@ -19,28 +19,7 @@
         {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.category.before') !!}
 
         @if (core()->getConfigData('general.content.manpleasure.navigation_enabled'))
-        <nav class="mp-navigation" aria-label="{{ trans('manpleasure.navigation') }}">
-            <a class="mp-navigation-home {{ request()->routeIs('shop.home.index') ? 'is-active' : '' }}" href="{{ route('shop.home.index') }}">{{ trans('manpleasure.home') }}</a>
-            <v-desktop-category>
-            <div class="flex items-center gap-5">
-                <span
-                    class="w-20 h-6 rounded shimmer"
-                    role="presentation"
-                ></span>
-
-                <span
-                    class="w-20 h-6 rounded shimmer"
-                    role="presentation"
-                ></span>
-
-                <span
-                    class="w-20 h-6 rounded shimmer"
-                    role="presentation"
-                ></span>
-            </div>
-            </v-desktop-category>
-            <a class="mp-navigation-blog {{ request()->routeIs('manpleasure.blog.index') ? 'is-active' : '' }}" href="{{ route('manpleasure.blog.index') }}">{{ trans('manpleasure.blog') }}</a>
-        </nav>
+        <div class="mp-navigation mp-navigation-spacer">{{ trans('manpleasure.header-spacer') }}</div>
         @endif
 
         {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.category.after') !!}
@@ -97,27 +76,31 @@
                     </div>
                 @endif
             </form>
+
+            @php
+                $suggestedTerms = once(fn () => app(\App\Repositories\StorefrontSearchTermRepository::class)->getSuggestedTerms(
+                    core()->getCurrentChannel()->id,
+                    app()->getLocale(),
+                    5
+                ));
+            @endphp
+
+            @if ($suggestedTerms->isNotEmpty())
+                <nav
+                    class="mp-hot-searches"
+                    aria-label="@lang('manpleasure.market.hot-searches')"
+                    v-pre
+                >
+                    @foreach ($suggestedTerms as $term)
+                        <a href="{{ route('shop.search.index', ['query' => $term]) }}">{{ $term }}</a>
+                    @endforeach
+                </nav>
+            @endif
         </div>
 
         {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.search_bar.after') !!}
 
         <div class="mp-header-actions mt-1.5 flex gap-x-8 max-[1100px]:gap-x-6 max-lg:gap-x-8">
-
-            {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.compare.before') !!}
-
-            @if(core()->getConfigData('catalog.products.settings.compare_option'))
-                <a
-                    href="{{ route('shop.compare.index') }}"
-                    aria-label="@lang('shop::app.components.layouts.header.desktop.bottom.compare')"
-                >
-                    <span
-                        class="inline-block text-2xl cursor-pointer icon-compare"
-                        role="presentation"
-                    ></span>
-                </a>
-            @endif
-
-            {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.compare.after') !!}
 
             {!! view_render_event('bagisto.shop.components.layouts.header.desktop.bottom.mini_cart.before') !!}
 
@@ -300,6 +283,7 @@
         >
             <div
                 class="mp-navigation-item group relative flex h-[77px] items-center border-b-4 border-transparent hover:border-b-4 hover:border-navyBlue"
+                :class="{ 'is-active': isActive(category) }"
                 v-for="category in categories"
             >
                 <span>
@@ -527,6 +511,13 @@
         app.component('v-desktop-category', {
             template: '#v-desktop-category-template',
 
+            props: {
+                menu: {
+                    type: Array,
+                    default: null,
+                },
+            },
+
             data() {
                 return {
                     isLoading: true,
@@ -567,17 +558,65 @@
                     this.categoryRequestPending = true;
                     this.$axios.get("{{ route('shop.api.categories.tree') }}", { headers: { 'Cache-Control': 'no-cache' } })
                         .then(response => {
-                            this.categories = response.data.data;
+                            this.categories = this.withMenu(response.data.data);
                             this.currentViewLevel = 'main';
                             this.currentSecondLevelCategory = null;
                             this.currentParentCategory = null;
                             this.$nextTick(this.positionMegaMenus);
                         })
-                        .catch(() => {})
+                        .catch(() => {
+                            if (this.menu) {
+                                this.categories = this.withMenu([]);
+                            }
+                        })
                         .finally(() => {
                             this.isLoading = false;
                             this.categoryRequestPending = false;
                         });
+                },
+
+                withMenu(tree) {
+                    if (! this.menu) {
+                        return tree;
+                    }
+
+                    return this.menu.map((item, index) => {
+                        if (item.type === 'link') {
+                            return { id: 'menu-link-' + index, name: item.name, url: item.url, children: [] };
+                        }
+
+                        const category = this.findCategory(tree, item.id);
+
+                        return category ? { ...category, name: item.name || category.name } : null;
+                    }).filter(Boolean);
+                },
+
+                findCategory(nodes, id) {
+                    for (const node of nodes || []) {
+                        if (node.id === id) {
+                            return node;
+                        }
+
+                        const found = this.findCategory(node.children, id);
+
+                        if (found) {
+                            return found;
+                        }
+                    }
+
+                    return null;
+                },
+
+                isActive(item) {
+                    try {
+                        const url = new URL(item.url, window.location.origin);
+
+                        return url.origin === window.location.origin
+                            && url.pathname.replace(/\/+$/, '') === window.location.pathname.replace(/\/+$/, '')
+                            && (! url.search || url.search === window.location.search);
+                    } catch (error) {
+                        return false;
+                    }
                 },
 
                 pairCategoryChildren(category) {

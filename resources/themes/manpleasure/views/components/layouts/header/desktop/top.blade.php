@@ -2,115 +2,17 @@
     $currencyBadge = 'display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid currentColor; border-radius: 9999px; font-size: 10px; font-weight: 700; line-height: 1;';
 
     $topbar = app(\App\Support\StoreTopbar::class);
-
-    $hasSwitchers = core()->getCurrentChannel()->locales()->count() > 1 || core()->getCurrentChannel()->currencies()->count() > 1;
 @endphp
 
 {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.before') !!}
 
 <div class="mp-topbar">
-    @if ($hasSwitchers)
-        <v-topbar>
-            @include('shop::components.layouts.header.desktop.topbar-content', ['topbar' => $topbar])
-        </v-topbar>
-    @else
-        @include('shop::components.layouts.header.desktop.topbar-content', ['topbar' => $topbar])
-    @endif
+    @include('shop::components.layouts.header.desktop.topbar-content', ['topbar' => $topbar])
 </div>
 
 {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.after') !!}
 
 @pushOnce('scripts')
-    <script
-        type="text/x-template"
-        id="v-topbar-template"
-    >
-        <div class="mp-topbar-inner">
-            @include('shop::components.layouts.header.desktop.topbar-content', ['topbar' => $topbar, 'withSwitchers' => true])
-        </div>
-    </script>
-
-    <script
-        type="text/x-template"
-        id="v-topbar-switchers-template"
-    >
-        <div class="mp-topbar-switchers">
-            {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.currency_switcher.before') !!}
-
-            <x-shop::dropdown position="bottom-{{ core()->getCurrentLocale()->direction === 'ltr' ? 'right' : 'left' }}">
-                <x-slot:toggle>
-                    <div
-                        class="flex cursor-pointer items-center gap-2 py-3 text-xs font-medium"
-                        role="button"
-                        tabindex="0"
-                        @click="currencyToggler = ! currencyToggler"
-                    >
-                        <span
-                            class="flex items-center gap-2"
-                            v-pre
-                        >
-                            <span style="{{ $currencyBadge }}">{{ core()->getCurrentCurrency()->symbol }}</span>
-
-                            {{ core()->getCurrentCurrencyCode() }}
-                        </span>
-
-                        <span
-                            class="text-xl"
-                            :class="{'icon-arrow-up': currencyToggler, 'icon-arrow-down': ! currencyToggler}"
-                            role="presentation"
-                        >
-                        </span>
-                    </div>
-                </x-slot>
-
-                <x-slot:content class="journal-scroll max-h-[500px] !p-0">
-                    <v-currency-switcher></v-currency-switcher>
-                </x-slot>
-            </x-shop::dropdown>
-
-            {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.currency_switcher.after') !!}
-
-            {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.locale_switcher.before') !!}
-
-            <x-shop::dropdown position="bottom-{{ core()->getCurrentLocale()->direction === 'ltr' ? 'right' : 'left' }}">
-                <x-slot:toggle>
-                    <div
-                        class="flex cursor-pointer items-center gap-2.5 py-3 text-xs font-medium"
-                        role="button"
-                        tabindex="0"
-                        @click="localeToggler = ! localeToggler"
-                    >
-                        <img
-                            src="{{ ! empty(core()->getCurrentLocale()->logo_url)
-                                    ? core()->getCurrentLocale()->logo_url
-                                    : bagisto_asset('images/default-language.svg')
-                                }}"
-                            alt="@lang('shop::app.components.layouts.header.desktop.top.default-locale')"
-                            width="20"
-                            height="14"
-                        />
-
-                        <span v-pre>
-                            {{ core()->getCurrentChannel()->locales()->orderBy('name')->where('code', app()->getLocale())->value('name') }}
-                        </span>
-
-                        <span
-                            class="text-xl"
-                            :class="{'icon-arrow-up': localeToggler, 'icon-arrow-down': ! localeToggler}"
-                            role="presentation"
-                        ></span>
-                    </div>
-                </x-slot>
-
-                <x-slot:content class="journal-scroll max-h-[500px] !p-0">
-                    <v-locale-switcher></v-locale-switcher>
-                </x-slot>
-            </x-shop::dropdown>
-
-            {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.locale_switcher.after') !!}
-        </div>
-    </script>
-
     <script
         type="text/x-template"
         id="v-currency-switcher-template"
@@ -152,22 +54,6 @@
     </script>
 
     <script type="module">
-        app.component('v-topbar', {
-            template: '#v-topbar-template',
-        });
-
-        app.component('v-topbar-switchers', {
-            template: '#v-topbar-switchers-template',
-
-            data() {
-                return {
-                    localeToggler: '',
-
-                    currencyToggler: '',
-                };
-            },
-        });
-
         app.component('v-currency-switcher', {
             template: '#v-currency-switcher-template',
 

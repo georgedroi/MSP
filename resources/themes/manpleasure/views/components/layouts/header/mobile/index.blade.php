@@ -1,7 +1,5 @@
 
 @php
-    $showCompare = (bool) core()->getConfigData('catalog.products.settings.compare_option');
-
     $showWishlist = (bool) core()->getConfigData('customer.settings.wishlist.wishlist_option');
 @endphp
 
@@ -21,7 +19,7 @@
                 @if (core()->getCurrentChannel()->logo_url)
                     <img src="{{ core()->getCurrentChannel()->logo_url }}" width="180" height="32" alt="{{ core()->getCurrentChannel()->logo_alt ?: config('app.name') }}">
                 @else
-                    <span>MAN<strong>PLEASURE</strong></span>
+                    <span>MAN SECRET<strong>PLEASURE</strong></span>
                     <small>{{ trans('manpleasure.tagline') }}</small>
                 @endif
             </a>
@@ -36,19 +34,6 @@
                         <span class="icon-heart text-2xl" aria-hidden="true"></span>
                     </a>
                 @endif
-
-                {!! view_render_event('bagisto.shop.components.layouts.header.mobile.compare.before') !!}
-
-                @if($showCompare)
-                    <a
-                        href="{{ route('shop.compare.index') }}"
-                        aria-label="@lang('shop::app.components.layouts.header.mobile.compare')"
-                    >
-                        <span class="text-2xl cursor-pointer icon-compare"></span>
-                    </a>
-                @endif
-
-                {!! view_render_event('bagisto.shop.components.layouts.header.mobile.compare.after') !!}
 
                 {!! view_render_event('bagisto.shop.components.layouts.header.mobile.mini_cart.before') !!}
 
@@ -283,7 +268,10 @@
 
                     {!! view_render_event('bagisto.shop.components.layouts.header.mobile.drawer.categories.before') !!}
 
-                    <v-mobile-category ref="mobileCategory"></v-mobile-category>
+                    <v-mobile-category
+                        ref="mobileCategory"
+                        :menu='@json(app(\App\Support\NavigationMenu::class)->storefrontItems())'
+                    ></v-mobile-category>
 
                     {!! view_render_event('bagisto.shop.components.layouts.header.mobile.drawer.categories.after') !!}
                 </x-slot>
@@ -471,6 +459,13 @@
         app.component('v-mobile-category', {
             template: '#v-mobile-category-template',
 
+            props: {
+                menu: {
+                    type: Array,
+                    default: null,
+                },
+            },
+
             data() {
                 return  {
                     categories: [],
@@ -513,16 +508,52 @@
                     this.categoryRequestPending = true;
                     this.$axios.get("{{ route('shop.api.categories.tree') }}", { headers: { 'Cache-Control': 'no-cache' } })
                         .then(response => {
-                            this.categories = response.data.data;
+                            this.categories = this.withMenu(response.data.data);
                             this.currentViewLevel = 'main';
                             this.currentSecondLevelCategory = null;
                             this.currentParentCategory = null;
                         })
-                        .catch(() => {})
+                        .catch(() => {
+                            if (this.menu) {
+                                this.categories = this.withMenu([]);
+                            }
+                        })
                         .finally(() => {
                             this.isLoading = false;
                             this.categoryRequestPending = false;
                         });
+                },
+
+                withMenu(tree) {
+                    if (! this.menu) {
+                        return tree;
+                    }
+
+                    return this.menu.map((item, index) => {
+                        if (item.type === 'link') {
+                            return { id: 'menu-link-' + index, name: item.name, url: item.url, children: [] };
+                        }
+
+                        const category = this.findCategory(tree, item.id);
+
+                        return category ? { ...category, name: item.name || category.name } : null;
+                    }).filter(Boolean);
+                },
+
+                findCategory(nodes, id) {
+                    for (const node of nodes || []) {
+                        if (node.id === id) {
+                            return node;
+                        }
+
+                        const found = this.findCategory(node.children, id);
+
+                        if (found) {
+                            return found;
+                        }
+                    }
+
+                    return null;
                 },
 
                 showThirdLevel(secondLevelCategory, parentCategory, event) {
