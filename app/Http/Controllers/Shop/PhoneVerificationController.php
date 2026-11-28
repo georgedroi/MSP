@@ -7,7 +7,6 @@ use App\Models\PhoneVerification;
 use App\Repositories\PhoneVerificationRepository;
 use App\Services\PhoneVerificationService;
 use App\Support\MobileNumber;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -16,8 +15,8 @@ use Illuminate\View\View;
 use Webkul\Customer\Repositories\CustomerRepository;
 
 /**
- * Storefront pages for WhatsApp phone verification: the "send this code" page, its status poll,
- * and password reset by phone.
+ * Storefront pages for WhatsApp phone verification: the "type the code we sent you" page, resending
+ * the code, and password reset by phone.
  */
 class PhoneVerificationController extends Controller
 {
@@ -41,52 +40,78 @@ class PhoneVerificationController extends Controller
     ) {}
 
     /**
-     * Show the code and the WhatsApp button for the current attempt.
+     * Ask for the code that was sent to the customer's WhatsApp.
      */
     public function show(): View|RedirectResponse
     {
         $verification = $this->current();
 
-        if (! $verification) {
-            session()->flash('warning', trans('manpleasure.phone.verify.missing'));
-
-            return redirect()->route('shop.customers.register.index');
+        if (! $verification || $verification->status !== PhoneVerification::STATUS_PENDING) {
+            return $this->ended($verification);
         }
 
         return view('manpleasure-storefront::phone.verify', [
             'verification' => $verification,
-            'message' => $this->phoneVerification->message($verification),
-            'link' => $this->phoneVerification->link($verification),
-            'qr' => $this->phoneVerification->qr($verification),
-            'number' => '+'.$this->phoneVerification->number(),
-            'secondsLeft' => max(0, Carbon::now()->diffInSeconds($verification->expires_at, false)),
+            'expired' => $verification->isExpired(),
+            'resendIn' => $this->phoneVerification->secondsUntilResend($verification),
         ]);
     }
 
     /**
-     * Report the attempt's state to the polling page, signing the customer in once a registration is verified.
+     * Check the typed code and continue to the next step when it is right.
      */
-    public function status(): JsonResponse
+    public function check(Request $request): RedirectResponse
+    {
+        $verification = $this->current();
+
+        if (! $verification || $verification->status !== PhoneVerification::STATUS_PENDING) {
+            return $this->ended($verification);
+        }
+
+        $request->merge(['code' => preg_replace('/\D/', '', (string) $request->input('code'))]);
+
+        $request->validate(
+            ['code' => ['required', 'digits:6']],
+            ['code.required' => trans('manpleasure.phone.verify.code-invalid'), 'code.digits' => trans('manpleasure.phone.verify.code-invalid')]
+        );
+
+        if ($verification->isExpired()) {
+            return back()->withErrors(['code' => trans('manpleasure.phone.verify.expired')]);
+        }
+
+        $verification = $this->phoneVerification->check($verification, $request->input('code'));
+
+        return match ($verification->status) {
+            PhoneVerification::STATUS_VERIFIED => redirect()->to($this->afterVerified($verification)),
+            PhoneVerification::STATUS_PENDING => back()->withErrors(['code' => trans('manpleasure.phone.verify.code-wrong', [
+                'left' => PhoneVerification::MAX_ATTEMPTS - $verification->attempts,
+            ])]),
+            default => $this->ended($verification),
+        };
+    }
+
+    /**
+     * Send a new code for the current attempt.
+     */
+    public function resend(): RedirectResponse
     {
         $verification = $this->current();
 
         if (! $verification) {
-            return response()->json(['status' => 'missing'], 404);
+            return $this->ended(null);
         }
 
-        if ($verification->isExpired()) {
-            return response()->json(['status' => 'expired', 'message' => trans('manpleasure.phone.verify.expired')]);
+        [$token, $error] = $this->phoneVerification->resend($verification);
+
+        if ($error) {
+            return back()->withErrors(['code' => trans($error)]);
         }
 
-        return match ($verification->status) {
-            PhoneVerification::STATUS_VERIFIED => response()->json(['status' => 'verified', 'redirect' => $this->afterVerified($verification)]),
-            PhoneVerification::STATUS_CONFLICT => response()->json(['status' => 'conflict', 'message' => trans('manpleasure.phone.verify.conflict')]),
-            PhoneVerification::STATUS_NO_ACCOUNT => response()->json(['status' => 'no_account', 'message' => trans('manpleasure.phone.verify.no-account')]),
-            default => response()->json([
-                'status' => 'pending',
-                'seconds_left' => max(0, Carbon::now()->diffInSeconds($verification->expires_at, false)),
-            ]),
-        };
+        session()->put(self::SESSION_KEY, $token);
+
+        session()->flash('success', trans('manpleasure.phone.verify.resent'));
+
+        return redirect()->route('manpleasure.phone-verification.show');
     }
 
     /**
@@ -98,9 +123,7 @@ class PhoneVerificationController extends Controller
 
         session()->forget(self::SESSION_KEY);
 
-        return $verification?->purpose === PhoneVerification::PURPOSE_PASSWORD_RESET
-            ? redirect()->route('manpleasure.phone-reset.create')
-            : redirect()->route('shop.customers.register.index');
+        return $this->startPage($verification);
     }
 
     /**
@@ -131,7 +154,11 @@ class PhoneVerificationController extends Controller
             ['phone.required' => trans('manpleasure.phone.invalid'), 'phone.regex' => trans('manpleasure.phone.invalid')]
         );
 
-        [, $token] = $this->phoneVerification->startPasswordReset($request->input('phone'));
+        [$token, $error] = $this->phoneVerification->startPasswordReset($request->input('phone'));
+
+        if ($error) {
+            return back()->withInput()->withErrors(['phone' => trans($error)]);
+        }
 
         session()->put(self::SESSION_KEY, $token);
 
@@ -175,7 +202,7 @@ class PhoneVerificationController extends Controller
 
         Event::dispatch('customer.password.update.after', $customer);
 
-        $this->signIn($customer->id);
+        $this->phoneVerification->signIn($customer->id);
 
         session()->flash('success', trans('manpleasure.phone.reset.done'));
 
@@ -191,6 +218,39 @@ class PhoneVerificationController extends Controller
     }
 
     /**
+     * Leave the code page for an attempt that can no longer take a code, explaining why.
+     */
+    private function ended(?PhoneVerification $verification): RedirectResponse
+    {
+        if ($verification?->status === PhoneVerification::STATUS_VERIFIED) {
+            return redirect()->to($this->afterVerified($verification));
+        }
+
+        $message = match ($verification?->status) {
+            PhoneVerification::STATUS_CONFLICT => 'manpleasure.phone.verify.conflict',
+            PhoneVerification::STATUS_NO_ACCOUNT => 'manpleasure.phone.verify.no-account',
+            PhoneVerification::STATUS_LOCKED => 'manpleasure.phone.verify.locked',
+            default => 'manpleasure.phone.verify.missing',
+        };
+
+        session()->forget(self::SESSION_KEY);
+
+        session()->flash('warning', trans($message));
+
+        return $this->startPage($verification);
+    }
+
+    /**
+     * The form an attempt started from.
+     */
+    private function startPage(?PhoneVerification $verification): RedirectResponse
+    {
+        return $verification?->purpose === PhoneVerification::PURPOSE_PASSWORD_RESET
+            ? redirect()->route('manpleasure.phone-reset.create')
+            : redirect()->route('shop.customers.register.index');
+    }
+
+    /**
      * Where to send the browser after a verified attempt.
      */
     private function afterVerified(PhoneVerification $verification): string
@@ -199,21 +259,9 @@ class PhoneVerificationController extends Controller
             return route('manpleasure.phone-reset.edit');
         }
 
-        if ($verification->consumed_at) {
-            return route('shop.customer.session.index');
-        }
-
-        $this->phoneVerification->consume($verification);
-
-        session()->forget(self::SESSION_KEY);
-
-        $this->signIn($verification->customer_id);
-
-        session()->flash('success', trans('manpleasure.phone.verify.welcome'));
-
-        return core()->getConfigData('customer.settings.login_options.redirected_to_page') === 'account'
-            ? route('shop.customers.account.profile.index')
-            : route('shop.home.index');
+        return $verification->consumed_at
+            ? route('shop.customer.session.index')
+            : route('shop.customers.register.details');
     }
 
     /**
@@ -227,17 +275,5 @@ class PhoneVerificationController extends Controller
             && $verification->customer_id
             && ! $verification->consumed_at
             && $verification->verified_at->gt(Carbon::now()->subMinutes(self::RESET_WINDOW_MINUTES));
-    }
-
-    /**
-     * Log the customer in the same way the standard sign-in form does.
-     */
-    private function signIn(int $customerId): void
-    {
-        auth()->guard('customer')->loginUsingId($customerId);
-
-        session()->regenerate();
-
-        Event::dispatch('customer.after.login', auth()->guard('customer')->user());
     }
 }

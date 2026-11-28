@@ -51,7 +51,11 @@ Route::prefix('customer')->group(function () {
         Route::prefix('register')->group(function () {
             Route::get('', 'index')->name('shop.customers.register.index');
 
-            Route::post('', 'store')->name('shop.customers.register.store');
+            Route::post('phone', 'phone')->middleware('throttle:10,1,register-phone')->name('shop.customers.register.phone');
+
+            Route::get('details', 'details')->name('shop.customers.register.details');
+
+            Route::post('', 'store')->middleware('throttle:10,1,register-store')->name('shop.customers.register.store');
         });
 
         /**
@@ -60,7 +64,7 @@ Route::prefix('customer')->group(function () {
         Route::get('verify-account/{token}', 'verifyAccount')->name('shop.customers.verify');
 
         Route::get('resend/verification/{email}', 'resendVerificationEmail')
-            ->middleware('throttle:6,1')
+            ->middleware('throttle:6,1,resend-verification')
             ->name('shop.customers.resend.verification_email');
     });
 

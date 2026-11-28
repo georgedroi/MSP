@@ -3,27 +3,29 @@
 use App\Listeners\SaveCheckoutEmail;
 use App\Models\PhoneVerification;
 use App\Support\MobileNumber;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Customer\Models\Customer;
 use Webkul\Sales\Models\Order;
 
 use function Pest\Laravel\get;
-use function Pest\Laravel\getJson;
 use function Pest\Laravel\post;
-
-const QA_APP_SECRET = 'qa-app-secret';
 
 beforeEach(function () {
     config([
         'responsecache.enabled' => false,
-        'manpleasure-whatsapp.verification_number' => '60111222333',
-        'manpleasure-whatsapp.app_secret' => QA_APP_SECRET,
-        'manpleasure-whatsapp.verify_token' => 'qa-verify-token',
-        'manpleasure-whatsapp.phone_number_id' => null,
+        'manpleasure-whatsapp.phone_number_id' => '1234567890',
+        'manpleasure-whatsapp.access_token' => 'qa-access-token',
+        'manpleasure-whatsapp.template' => 'verification_code',
+        'manpleasure-whatsapp.template_language' => 'en',
+        'manpleasure-whatsapp.graph_version' => 'v25.0',
     ]);
+
+    Http::preventStrayRequests();
 });
 
 function phoneVerificationEnabled(bool $enabled): void
@@ -35,31 +37,51 @@ function phoneVerificationEnabled(bool $enabled): void
     ]);
 }
 
-function registrationInput(array $overrides = []): array
+function fakeWhatsApp(int $status = 200): void
+{
+    Http::fake(['graph.facebook.com/*' => Http::response(
+        $status === 200 ? ['messages' => [['id' => 'wamid.qa']]] : ['error' => ['message' => 'Recipient not allowed', 'code' => 131030]],
+        $status
+    )]);
+}
+
+function phoneInput(string $phone = '012-345 6789'): array
+{
+    return ['country_code' => '60', 'phone' => $phone];
+}
+
+function detailsInput(array $overrides = []): array
 {
     return array_merge([
-        'username' => 'Qa Phone',
-        'country_code' => '60',
-        'phone' => '012-345 6789',
+        'first_name' => 'Qa',
+        'last_name' => 'Phone',
+        'address' => ['12 Jalan Bukit', 'Unit 3A'],
+        'postcode' => '50450',
+        'city' => 'Kuala Lumpur',
+        'state' => 'KUL',
+        'country' => 'MY',
+        'email' => 'qa.phone@example.test',
         'password' => 'secret123',
-        'agreement' => '1',
     ], $overrides);
 }
 
-function whatsappDelivery(string $from, string $body, ?string $secret = QA_APP_SECRET): TestResponse
+function registerWithoutVerification(string $phone = '012-345 6789', array $overrides = []): void
 {
-    $json = json_encode(['object' => 'whatsapp_business_account', 'entry' => [['changes' => [['field' => 'messages', 'value' => [
-        'metadata' => ['phone_number_id' => '999'],
-        'messages' => [['from' => $from, 'type' => 'text', 'text' => ['body' => $body]]],
-    ]]]]]]);
+    post(route('shop.customers.register.phone'), phoneInput($phone))->assertRedirect(route('shop.customers.register.details'));
 
-    $headers = ['CONTENT_TYPE' => 'application/json'];
+    post(route('shop.customers.register.store'), detailsInput($overrides))->assertSessionHasNoErrors();
 
-    if ($secret !== null) {
-        $headers['HTTP_X_HUB_SIGNATURE_256'] = 'sha256='.hash_hmac('sha256', $json, $secret);
-    }
+    auth()->guard('customer')->logout();
+}
 
-    return test()->call('POST', route('manpleasure.whatsapp.webhook.receive'), [], [], [], $headers, $json);
+function enterCode(string $code): TestResponse
+{
+    return post(route('manpleasure.phone-verification.check'), ['code' => $code]);
+}
+
+function wrongCode(PhoneVerification $verification): string
+{
+    return $verification->code === '111111' ? '222222' : '111111';
 }
 
 function latestVerification(): PhoneVerification
@@ -96,7 +118,7 @@ it('joins the picked country code to the number as typed', function (?string $co
     'letters refused' => ['60', '12abc6789', null],
 ]);
 
-it('asks only for mobile number, username, password and the terms on the register form', function () {
+it('asks only for the mobile number on the first register step', function () {
     $response = get(route('shop.customers.register.index'))->assertOk();
 
     $document = new DOMDocument;
@@ -110,26 +132,67 @@ it('asks only for mobile number, username, password and the terms on the registe
         ->values()
         ->all();
 
-    expect($names)->toBe(['country_code', 'phone', 'username', 'password', 'agreement'])
-        ->and($xpath->query('//*[@name="phone"]')->item(0)?->getAttribute('rules'))->toBe('required');
+    expect($names)->toBe(['country_code', 'phone'])
+        ->and($xpath->query('//*[@name="phone"]')->item(0)?->getAttribute('rules'))->toBe('required')
+        ->and($response->getContent())->not->toContain(trans('shop::app.customers.signup-form.form-signup-text'));
 });
 
-it('refuses to register without agreeing to the terms', function () {
+it('asks for name, address, email, password and the terms on the details step', function () {
     phoneVerificationEnabled(false);
 
-    post(route('shop.customers.register.store'), registrationInput(['agreement' => null]))
-        ->assertSessionHasErrors(['agreement' => trans('manpleasure.phone.agreement-required')]);
+    post(route('shop.customers.register.phone'), phoneInput());
 
-    expect(Customer::query()->where('phone', '+60123456789')->exists())->toBeFalse();
+    $response = get(route('shop.customers.register.details'))->assertOk()->assertSee('+60123456789');
+
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    $names = collect(iterator_to_array($xpath->query('//*[@class="mp-register"]//*[@name]')))
+        ->map(fn ($node) => $node->getAttribute('name'))
+        ->reject(fn ($name) => $name === '_token')
+        ->unique()
+        ->values()
+        ->all();
+
+    expect($names)->toBe(['first_name', 'last_name', 'address[0]', 'address[1]', 'postcode', 'city', 'state', 'country', 'email', 'password']);
 });
 
-it('saves the checkout email to a customer who registered without one', function () {
+it('keeps the details step closed until a mobile number is given', function () {
     phoneVerificationEnabled(false);
-    post(route('shop.customers.register.store'), registrationInput());
-    post(route('shop.customers.register.store'), registrationInput(['phone' => '0123456788']));
+
+    get(route('shop.customers.register.details'))->assertRedirect(route('shop.customers.register.index'));
+
+    post(route('shop.customers.register.store'), detailsInput())->assertRedirect(route('shop.customers.register.index'));
+
+    expect(Customer::query()->where('email', 'qa.phone@example.test')->exists())->toBeFalse();
+});
+
+it('treats pressing Register as agreeing to the terms, with no tick box', function () {
+    phoneVerificationEnabled(false);
+
+    post(route('shop.customers.register.phone'), phoneInput());
+
+    get(route('shop.customers.register.details'))
+        ->assertOk()
+        ->assertDontSee('name="agreement"', false)
+        ->assertSeeText(trans('manpleasure.phone.agreement'))
+        ->assertSee(url('/page/terms-conditions'), false)
+        ->assertSee(url('/page/privacy-policy'), false);
+
+    post(route('shop.customers.register.store'), detailsInput())->assertSessionHasNoErrors();
+
+    expect(Customer::query()->where('phone', '+60123456789')->exists())->toBeTrue();
+});
+
+it('saves the checkout email to a customer who has none', function () {
+    phoneVerificationEnabled(false);
+    registerWithoutVerification();
+    registerWithoutVerification('0123456788', ['email' => 'other@example.test']);
 
     $customer = Customer::query()->where('phone', '+60123456789')->firstOrFail();
     $other = Customer::query()->where('phone', '+60123456788')->firstOrFail();
+    $customer->update(['email' => null]);
     $listener = app(SaveCheckoutEmail::class);
 
     $listener->handle(new Order(['customer_id' => $customer->id, 'customer_email' => ' Buyer@Example.test ']));
@@ -137,20 +200,38 @@ it('saves the checkout email to a customer who registered without one', function
     $listener->handle(new Order(['customer_id' => $other->id, 'customer_email' => 'buyer@example.test']));
 
     expect($customer->fresh()->email)->toBe('buyer@example.test')
-        ->and($other->fresh()->email)->toBeNull();
+        ->and($other->fresh()->email)->toBe('other@example.test');
 });
 
-it('registers with a phone only when verification is off and signs in with any phone format', function () {
+it('registers in two steps when verification is off, saves the default address and signs in with any phone format', function () {
     phoneVerificationEnabled(false);
 
-    post(route('shop.customers.register.store'), registrationInput())
-        ->assertRedirect(route('shop.customer.session.index'));
+    post(route('shop.customers.register.phone'), phoneInput())
+        ->assertRedirect(route('shop.customers.register.details'));
+
+    expect(PhoneVerification::query()->exists())->toBeFalse();
+
+    post(route('shop.customers.register.store'), detailsInput())->assertRedirect();
 
     $customer = Customer::query()->where('phone', '+60123456789')->firstOrFail();
+    $address = $customer->addresses()->firstOrFail();
 
-    expect($customer->email)->toBeNull()
+    expect($customer->first_name)->toBe('Qa')
+        ->and($customer->last_name)->toBe('Phone')
+        ->and($customer->email)->toBe('qa.phone@example.test')
         ->and($customer->phone_verified_at)->toBeNull()
-        ->and((bool) $customer->is_verified)->toBeTrue();
+        ->and(auth()->guard('customer')->id())->toBe($customer->id)
+        ->and($address->address)->toBe("12 Jalan Bukit\nUnit 3A")
+        ->and($address->postcode)->toBe('50450')
+        ->and($address->city)->toBe('Kuala Lumpur')
+        ->and($address->state)->toBe('KUL')
+        ->and($address->country)->toBe('MY')
+        ->and($address->phone)->toBe('+60123456789')
+        ->and((bool) $address->default_address)->toBeTrue();
+
+    get(route('shop.customers.register.details'))->assertRedirect(route('shop.customers.register.index'));
+
+    auth()->guard('customer')->logout();
 
     post(route('shop.customer.session.create'), ['email' => '+60 12 345 6789', 'password' => 'secret123'])
         ->assertRedirect();
@@ -158,24 +239,30 @@ it('registers with a phone only when verification is off and signs in with any p
     expect(auth()->guard('customer')->id())->toBe($customer->id);
 });
 
-it('refuses invalid and already registered phone numbers', function () {
+it('refuses invalid and already registered phone numbers, and an email already in use', function () {
     phoneVerificationEnabled(false);
 
-    post(route('shop.customers.register.store'), registrationInput(['phone' => '03-2345 6789']))
+    post(route('shop.customers.register.phone'), phoneInput('03-2345 6789'))
         ->assertSessionHasErrors('phone');
 
-    post(route('shop.customers.register.store'), registrationInput())->assertSessionHasNoErrors();
+    registerWithoutVerification();
 
-    post(route('shop.customers.register.store'), registrationInput(['phone' => '+60 12-345 6789']))
+    post(route('shop.customers.register.phone'), phoneInput('+60 12-345 6789'))
         ->assertSessionHasErrors(['phone' => trans('manpleasure.phone.taken')]);
 
-    expect(Customer::query()->where('phone', '+60123456789')->count())->toBe(1);
+    post(route('shop.customers.register.phone'), phoneInput('0123456788'))->assertSessionHasNoErrors();
+
+    post(route('shop.customers.register.store'), detailsInput())
+        ->assertSessionHasErrors(['email' => trans('manpleasure.register.email-taken')]);
+
+    expect(Customer::query()->where('phone', '+60123456789')->count())->toBe(1)
+        ->and(Customer::query()->where('phone', '+60123456788')->exists())->toBeFalse();
 });
 
 it('refuses a wrong password and an unrecognised sign-in identifier', function () {
     phoneVerificationEnabled(false);
 
-    post(route('shop.customers.register.store'), registrationInput());
+    registerWithoutVerification();
 
     post(route('shop.customer.session.create'), ['email' => '0123456789', 'password' => 'wrong-pass'])->assertRedirect();
     post(route('shop.customer.session.create'), ['email' => 'not a phone', 'password' => 'secret123'])->assertRedirect();
@@ -183,101 +270,263 @@ it('refuses a wrong password and an unrecognised sign-in identifier', function (
     expect(auth()->guard('customer')->check())->toBeFalse();
 });
 
-it('holds the registration until the code arrives from the same WhatsApp number', function () {
-    phoneVerificationEnabled(true);
+it('offers the Malaysian states and Singapore on the details step and refuses a state from another country', function () {
+    phoneVerificationEnabled(false);
 
-    post(route('shop.customers.register.store'), registrationInput())
-        ->assertRedirect(route('manpleasure.phone-verification.show'));
+    post(route('shop.customers.register.phone'), phoneInput());
+
+    get(route('shop.customers.register.details'))->assertOk()
+        ->assertSee('<option value="SGR">Selangor</option>', false)
+        ->assertSee('<option value="SBH">Sabah</option>', false)
+        ->assertSee('<option value="SG">Singapore</option>', false)
+        ->assertSee(trans('manpleasure.register.state-choose'));
+
+    post(route('shop.customers.register.store'), detailsInput(['country' => 'SG', 'state' => 'SGR']))
+        ->assertSessionHasErrors(['state' => trans('manpleasure.register.state-invalid')]);
+
+    post(route('shop.customers.register.store'), detailsInput(['state' => 'Wilayah Persekutuan']))
+        ->assertSessionHasErrors('state');
 
     expect(Customer::query()->where('phone', '+60123456789')->exists())->toBeFalse();
+});
+
+it('refuses an email that is already registered in any letter case', function () {
+    phoneVerificationEnabled(false);
+
+    registerWithoutVerification();
+
+    post(route('shop.customers.register.phone'), phoneInput('0123456788'));
+
+    post(route('shop.customers.register.store'), detailsInput(['email' => ' QA.Phone@Example.TEST ']))
+        ->assertSessionHasErrors(['email' => trans('manpleasure.register.email-taken')]);
+
+    expect(Customer::query()->where('phone', '+60123456788')->exists())->toBeFalse();
+});
+
+it('treats verification as off until the Cloud API number and token are set', function () {
+    phoneVerificationEnabled(true);
+
+    config(['manpleasure-whatsapp.access_token' => null]);
+
+    post(route('shop.customers.register.phone'), phoneInput())
+        ->assertRedirect(route('shop.customers.register.details'));
+
+    Http::assertNothingSent();
+});
+
+it('sends a code by WhatsApp and asks for the details only after the right code is typed', function () {
+    phoneVerificationEnabled(true);
+    fakeWhatsApp();
+
+    post(route('shop.customers.register.phone'), phoneInput())
+        ->assertRedirect(route('manpleasure.phone-verification.show'));
 
     $verification = latestVerification();
 
+    Http::assertSentCount(1);
+    Http::assertSent(fn (Request $request) => $request->url() === 'https://graph.facebook.com/v25.0/1234567890/messages'
+        && $request->hasHeader('Authorization', 'Bearer qa-access-token')
+        && $request['to'] === '60123456789'
+        && $request['template']['name'] === 'verification_code'
+        && $request['template']['components'][0]['parameters'][0]['text'] === $verification->code
+        && $request['template']['components'][1]['parameters'][0]['text'] === $verification->code);
+
     get(route('manpleasure.phone-verification.show'))->assertOk()
-        ->assertSee('https://wa.me/60111222333?text=VERIFY%20'.$verification->code, false)
-        ->assertSee('VERIFY '.$verification->code);
+        ->assertSee(trans('manpleasure.phone.verify.intro', ['phone' => '+60123456789']))
+        ->assertSee(trans('manpleasure.register.step', ['step' => 2, 'total' => 3]))
+        ->assertDontSee($verification->code);
 
-    getJson(route('manpleasure.phone-verification.status'))->assertJson(['status' => 'pending']);
+    get(route('shop.customers.register.details'))->assertRedirect(route('shop.customers.register.index'));
+    post(route('shop.customers.register.store'), detailsInput())->assertRedirect(route('shop.customers.register.index'));
 
-    whatsappDelivery('60199999999', 'VERIFY '.$verification->code)->assertOk();
+    enterCode(wrongCode($verification))
+        ->assertSessionHasErrors(['code' => trans('manpleasure.phone.verify.code-wrong', ['left' => 4])]);
 
-    expect(Customer::query()->where('phone', '+60123456789')->exists())->toBeFalse();
+    enterCode('12ab')->assertSessionHasErrors(['code' => trans('manpleasure.phone.verify.code-invalid')]);
 
-    whatsappDelivery('60123456789', 'verify '.$verification->code)->assertOk();
+    expect(latestVerification()->status)->toBe(PhoneVerification::STATUS_PENDING);
+
+    enterCode($verification->code)->assertRedirect(route('shop.customers.register.details'));
+
+    expect(latestVerification()->status)->toBe(PhoneVerification::STATUS_VERIFIED)
+        ->and(Customer::query()->where('phone', '+60123456789')->exists())->toBeFalse();
+
+    get(route('shop.customers.register.details'))->assertOk()
+        ->assertSee('+60123456789')
+        ->assertSee(trans('manpleasure.register.verified'));
+
+    post(route('shop.customers.register.store'), detailsInput())->assertRedirect();
 
     $customer = Customer::query()->where('phone', '+60123456789')->firstOrFail();
 
     expect($customer->phone_verified_at)->not->toBeNull()
         ->and((bool) $customer->is_verified)->toBeTrue()
-        ->and($customer->first_name)->toBe('Qa Phone')
-        ->and(latestVerification()->payload)->toBeNull();
+        ->and($customer->email)->toBe('qa.phone@example.test')
+        ->and($customer->addresses()->value('state'))->toBe('KUL')
+        ->and(latestVerification()->consumed_at)->not->toBeNull()
+        ->and(auth()->guard('customer')->id())->toBe($customer->id);
 
-    getJson(route('manpleasure.phone-verification.status'))->assertJson(['status' => 'verified']);
+    auth()->guard('customer')->logout();
 
-    expect(auth()->guard('customer')->id())->toBe($customer->id);
+    post(route('shop.customers.register.store'), detailsInput(['email' => 'again@example.test']))
+        ->assertRedirect(route('shop.customers.register.index'));
 
-    getJson(route('manpleasure.phone-verification.status'))->assertNotFound();
+    expect(Customer::query()->where('phone', '+60123456789')->count())->toBe(1);
 });
 
-it('ignores unsigned or wrongly signed webhook deliveries', function () {
+it('locks the attempt after five wrong codes', function () {
     phoneVerificationEnabled(true);
+    fakeWhatsApp();
 
-    post(route('shop.customers.register.store'), registrationInput());
+    post(route('shop.customers.register.phone'), phoneInput());
 
-    $code = latestVerification()->code;
+    $verification = latestVerification();
 
-    whatsappDelivery('60123456789', 'VERIFY '.$code, null)->assertForbidden();
-    whatsappDelivery('60123456789', 'VERIFY '.$code, 'attacker-secret')->assertForbidden();
+    foreach (range(1, 4) as $try) {
+        enterCode(wrongCode($verification))->assertSessionHasErrors('code');
+    }
 
-    expect(latestVerification()->status)->toBe(PhoneVerification::STATUS_PENDING);
+    enterCode(wrongCode($verification))
+        ->assertRedirect(route('shop.customers.register.index'))
+        ->assertSessionHas('warning', trans('manpleasure.phone.verify.locked'));
+
+    expect(latestVerification()->status)->toBe(PhoneVerification::STATUS_LOCKED);
+
+    enterCode($verification->code)->assertRedirect(route('shop.customers.register.index'));
+
+    get(route('shop.customers.register.details'))->assertRedirect(route('shop.customers.register.index'));
+});
+
+it('stays on the number step when WhatsApp refuses to deliver the code', function () {
+    phoneVerificationEnabled(true);
+    fakeWhatsApp(400);
+
+    post(route('shop.customers.register.phone'), phoneInput())
+        ->assertSessionHasErrors(['phone' => trans('manpleasure.phone.verify.send-failed')]);
+
+    get(route('manpleasure.phone-verification.show'))->assertRedirect(route('shop.customers.register.index'));
+});
+
+it('limits how often a code is sent to one number', function () {
+    phoneVerificationEnabled(true);
+    fakeWhatsApp();
+
+    post(route('shop.customers.register.phone'), phoneInput());
+
+    $first = latestVerification()->code;
+
+    post(route('manpleasure.phone-verification.resend'))
+        ->assertSessionHasErrors(['code' => trans('manpleasure.phone.verify.wait')]);
+
+    $this->travel(61)->seconds();
+
+    post(route('manpleasure.phone-verification.resend'))
+        ->assertRedirect(route('manpleasure.phone-verification.show'))
+        ->assertSessionHas('success', trans('manpleasure.phone.verify.resent'));
+
+    Http::assertSentCount(2);
+
+    $verification = latestVerification();
+
+    expect(PhoneVerification::query()->count())->toBe(2)
+        ->and($verification->attempts)->toBe(0);
+
+    if ($verification->code !== $first) {
+        enterCode($first)->assertSessionHasErrors('code');
+    }
+
+    foreach (range(1, 3) as $more) {
+        post(route('shop.customers.register.phone'), phoneInput())->assertRedirect(route('manpleasure.phone-verification.show'));
+    }
+
+    post(route('shop.customers.register.phone'), phoneInput())
+        ->assertSessionHasErrors(['phone' => trans('manpleasure.phone.verify.too-many')]);
+
+    Http::assertSentCount(5);
+});
+
+it('closes the details step when the verified number was not used in time', function () {
+    phoneVerificationEnabled(true);
+    fakeWhatsApp();
+
+    post(route('shop.customers.register.phone'), phoneInput());
+
+    enterCode(latestVerification()->code)->assertRedirect(route('shop.customers.register.details'));
+
+    latestVerification()->update(['verified_at' => Carbon::now()->subMinutes(31)]);
+
+    get(route('shop.customers.register.details'))->assertRedirect(route('shop.customers.register.index'));
+});
+
+it('refuses the details when the verified number was registered in the meantime', function () {
+    phoneVerificationEnabled(true);
+    fakeWhatsApp();
+
+    post(route('shop.customers.register.phone'), phoneInput());
+
+    enterCode(latestVerification()->code);
+
+    Customer::factory()->create(['phone' => '+60123456789']);
+
+    post(route('shop.customers.register.store'), detailsInput())
+        ->assertRedirect(route('shop.customers.register.index'))
+        ->assertSessionHas('warning', trans('manpleasure.register.number-taken'));
+
+    expect(Customer::query()->where('phone', '+60123456789')->count())->toBe(1);
 });
 
 it('does not accept an expired code', function () {
     phoneVerificationEnabled(true);
+    fakeWhatsApp();
 
-    post(route('shop.customers.register.store'), registrationInput());
+    post(route('shop.customers.register.phone'), phoneInput());
 
     $verification = latestVerification();
     $verification->update(['expires_at' => Carbon::now()->subMinute()]);
 
-    whatsappDelivery('60123456789', 'VERIFY '.$verification->code)->assertOk();
+    get(route('manpleasure.phone-verification.show'))->assertOk()->assertSee(trans('manpleasure.phone.verify.expired'));
 
-    expect(Customer::query()->where('phone', '+60123456789')->exists())->toBeFalse();
+    enterCode($verification->code)->assertSessionHasErrors(['code' => trans('manpleasure.phone.verify.expired')]);
 
-    getJson(route('manpleasure.phone-verification.status'))->assertJson(['status' => 'expired']);
+    expect(latestVerification()->status)->toBe(PhoneVerification::STATUS_PENDING);
+
+    get(route('shop.customers.register.details'))->assertRedirect(route('shop.customers.register.index'));
 });
 
 it('reports a conflict when the number was registered while the code was pending', function () {
     phoneVerificationEnabled(true);
+    fakeWhatsApp();
 
-    post(route('shop.customers.register.store'), registrationInput());
+    post(route('shop.customers.register.phone'), phoneInput());
 
-    $code = latestVerification()->code;
+    $verification = latestVerification();
 
-    phoneVerificationEnabled(false);
-    post(route('shop.customers.register.store'), registrationInput(['username' => 'Other']));
-    phoneVerificationEnabled(true);
+    Customer::factory()->create(['phone' => '+60123456789']);
 
-    whatsappDelivery('60123456789', 'VERIFY '.$code)->assertOk();
+    enterCode($verification->code)
+        ->assertRedirect(route('shop.customers.register.index'))
+        ->assertSessionHas('warning', trans('manpleasure.phone.verify.conflict'));
 
-    expect(PhoneVerification::query()->where('code', $code)->value('status'))->toBe(PhoneVerification::STATUS_CONFLICT)
+    expect($verification->fresh()->status)->toBe(PhoneVerification::STATUS_CONFLICT)
         ->and(Customer::query()->where('phone', '+60123456789')->count())->toBe(1);
+
+    get(route('shop.customers.register.details'))->assertRedirect(route('shop.customers.register.index'));
 });
 
-it('resets a password after the phone is proven over WhatsApp', function () {
+it('resets a password after the code sent over WhatsApp is typed in', function () {
     phoneVerificationEnabled(false);
-    post(route('shop.customers.register.store'), registrationInput());
+    registerWithoutVerification();
     phoneVerificationEnabled(true);
+    fakeWhatsApp();
 
     post(route('manpleasure.phone-reset.store'), ['phone' => '0123456789'])
         ->assertRedirect(route('manpleasure.phone-verification.show'));
 
+    Http::assertSent(fn (Request $request) => $request['to'] === '60123456789');
+
     get(route('manpleasure.phone-reset.edit'))->assertRedirect(route('manpleasure.phone-reset.create'));
 
-    whatsappDelivery('60123456789', 'VERIFY '.latestVerification()->code)->assertOk();
-
-    getJson(route('manpleasure.phone-verification.status'))
-        ->assertJson(['status' => 'verified', 'redirect' => route('manpleasure.phone-reset.edit')]);
+    enterCode(latestVerification()->code)->assertRedirect(route('manpleasure.phone-reset.edit'));
 
     get(route('manpleasure.phone-reset.edit'))->assertOk()->assertSee('+60123456789');
 
@@ -295,24 +544,21 @@ it('resets a password after the phone is proven over WhatsApp', function () {
     expect(Hash::check('newpass1', $customer->fresh()->password))->toBeTrue();
 });
 
-it('tells the phone owner when no account uses the number', function () {
+it('sends nothing for a reset of a number without an account but looks the same', function () {
     phoneVerificationEnabled(true);
+    fakeWhatsApp();
 
-    post(route('manpleasure.phone-reset.store'), ['phone' => '0198887777']);
+    post(route('manpleasure.phone-reset.store'), ['phone' => '0198887777'])
+        ->assertRedirect(route('manpleasure.phone-verification.show'));
 
-    whatsappDelivery('60198887777', 'VERIFY '.latestVerification()->code)->assertOk();
+    Http::assertNothingSent();
 
-    getJson(route('manpleasure.phone-verification.status'))->assertJson(['status' => 'no_account']);
+    get(route('manpleasure.phone-verification.show'))->assertOk()
+        ->assertSee(trans('manpleasure.phone.verify.intro-reset', ['phone' => '+60198887777']));
+
+    enterCode(wrongCode(latestVerification()))->assertSessionHasErrors('code');
 
     get(route('manpleasure.phone-reset.edit'))->assertRedirect(route('manpleasure.phone-reset.create'));
-});
-
-it('answers the Meta subscription check only with the configured token', function () {
-    get(route('manpleasure.whatsapp.webhook.verify', ['hub.mode' => 'subscribe', 'hub.verify_token' => 'qa-verify-token', 'hub.challenge' => '12345']))
-        ->assertOk()->assertSeeText('12345');
-
-    get(route('manpleasure.whatsapp.webhook.verify', ['hub.mode' => 'subscribe', 'hub.verify_token' => 'wrong', 'hub.challenge' => '12345']))
-        ->assertForbidden();
 });
 
 it('keeps the WhatsApp reset hidden while verification is off', function () {

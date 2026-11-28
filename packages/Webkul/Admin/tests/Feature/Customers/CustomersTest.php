@@ -99,6 +99,48 @@ it('should create a new customer', function () {
     ]);
 });
 
+it('should refuse a mobile number another customer already has, however it is typed', function () {
+    // Arrange.
+    $existing = (new CustomerFaker)->factory()->create(['phone' => '+60123456789']);
+    $other = (new CustomerFaker)->factory()->create(['phone' => null]);
+
+    // Act and Assert.
+    $this->loginAsAdmin();
+
+    postJson(route('admin.customers.customers.store'), [
+        'first_name' => fake()->firstName(),
+        'last_name' => fake()->lastName(),
+        'gender' => 'male',
+        'email' => fake()->email(),
+        'channel_id' => 1,
+        'phone' => '012-345 6789',
+    ])
+        ->assertJsonValidationErrorFor('phone')
+        ->assertUnprocessable();
+
+    putJson(route('admin.customers.customers.update', $other->id), [
+        'first_name' => $other->first_name,
+        'last_name' => $other->last_name,
+        'gender' => 'male',
+        'email' => $other->email,
+        'phone' => '+60 12-345 6789',
+    ])
+        ->assertJsonValidationErrorFor('phone')
+        ->assertUnprocessable();
+
+    putJson(route('admin.customers.customers.update', $other->id), [
+        'first_name' => $other->first_name,
+        'last_name' => $other->last_name,
+        'gender' => 'male',
+        'email' => $other->email,
+        'phone' => '011-2345 6789',
+    ])->assertOk();
+
+    expect(Customer::query()->where('phone', '+60123456789')->count())->toBe(1)
+        ->and($existing->fresh()->phone)->toBe('+60123456789')
+        ->and($other->fresh()->phone)->toBe('+601123456789');
+});
+
 it('should create a new customer and send notification to the customer', function () {
     // Arrange.
     Mail::fake();

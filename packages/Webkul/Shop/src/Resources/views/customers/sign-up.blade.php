@@ -33,12 +33,18 @@
 
         <!-- Form Container -->
         <div class="m-auto w-full max-w-[870px] rounded-xl border border-zinc-200 p-16 px-[90px] max-md:px-8 max-md:py-8 max-sm:border-none max-sm:p-0">
+            <p class="mp-register-step">@lang('manpleasure.register.step', ['step' => 1, 'total' => $verifies ? 3 : 2])</p>
+
             <h1 class="font-dmserif text-4xl max-md:text-3xl max-sm:text-xl">
                 @lang('shop::app.customers.signup-form.page-title')
             </h1>
 
+            <p class="mp-register-intro">
+                @lang($verifies ? 'manpleasure.register.phone-intro-verify' : 'manpleasure.register.phone-intro')
+            </p>
+
             <div class="mp-register">
-                <x-shop::form :action="route('shop.customers.register.store')">
+                <x-shop::form :action="route('shop.customers.register.phone')">
                     {!! view_render_event('bagisto.shop.customers.signup_form_controls.before') !!}
 
                     <!-- Mobile Number -->
@@ -87,62 +93,6 @@
 
                     {!! view_render_event('bagisto.shop.customers.signup_form.phone.after') !!}
 
-                    <!-- Username -->
-                    <div class="mp-register-row">
-                        <label
-                            class="mp-register-label required"
-                            for="username"
-                        >
-                            @lang('manpleasure.phone.username')
-                        </label>
-
-                        <div class="mp-register-field">
-                            <x-shop::form.control-group.control
-                                type="text"
-                                id="username"
-                                name="username"
-                                rules="required|max:100"
-                                autocomplete="nickname"
-                                :value="old('username')"
-                                :label="trans('manpleasure.phone.username')"
-                                :placeholder="trans('manpleasure.phone.username-placeholder')"
-                                :aria-label="trans('manpleasure.phone.username')"
-                                aria-required="true"
-                            />
-
-                            <x-shop::form.control-group.error control-name="username" />
-                        </div>
-                    </div>
-
-                    <!-- Password -->
-                    <div class="mp-register-row">
-                        <label
-                            class="mp-register-label required"
-                            for="password"
-                        >
-                            @lang('shop::app.customers.signup-form.password')
-                        </label>
-
-                        <div class="mp-register-field">
-                            <x-shop::form.control-group.control
-                                type="password"
-                                id="password"
-                                name="password"
-                                rules="required|min:6"
-                                value=""
-                                autocomplete="new-password"
-                                :label="trans('shop::app.customers.signup-form.password')"
-                                :placeholder="trans('manpleasure.phone.password-placeholder')"
-                                :aria-label="trans('shop::app.customers.signup-form.password')"
-                                aria-required="true"
-                            />
-
-                            <x-shop::form.control-group.error control-name="password" />
-                        </div>
-                    </div>
-
-                    {!! view_render_event('bagisto.shop.customers.signup_form.password.after') !!}
-
                     <!-- Captcha -->
                     @if (core()->getConfigData('customer.captcha.credentials.status'))
                         <div class="mp-register-row">
@@ -164,33 +114,8 @@
                                 class="mp-register-submit"
                                 type="submit"
                             >
-                                @lang('manpleasure.phone.register-button')
+                                @lang($verifies ? 'manpleasure.register.verify-button' : 'manpleasure.register.continue')
                             </button>
-
-                            <p class="mp-register-note">
-                                @lang(app(\App\Services\PhoneVerificationService::class)->enabled() ? 'manpleasure.phone.hint-verify' : 'manpleasure.phone.hint')
-                            </p>
-
-                            <!-- Terms -->
-                            <div class="mp-register-terms">
-                                <x-shop::form.control-group.control
-                                    type="checkbox"
-                                    name="agreement"
-                                    id="agreement"
-                                    value="1"
-                                    rules="required"
-                                    :label="trans('manpleasure.phone.agreement-label')"
-                                    for="agreement"
-                                />
-
-                                <span>
-                                    <label for="agreement">@lang('manpleasure.phone.agreement')</label>
-                                    <a href="{{ url('/page/terms-conditions') }}" target="_blank" rel="noopener">@lang('manpleasure.terms-conditions')</a>,
-                                    <a href="{{ url('/page/privacy-policy') }}" target="_blank" rel="noopener">@lang('manpleasure.privacy-policy')</a>
-                                </span>
-                            </div>
-
-                            <x-shop::form.control-group.error control-name="agreement" />
                         </div>
                     </div>
 

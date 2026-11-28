@@ -54,7 +54,7 @@ class ZoneRate extends AbstractShipping
         $quote = $this->getTable()->quote(
             $address->country,
             $address->postcode,
-            $address->state,
+            $this->stateName($address->country, $address->state),
             (float) $cart->base_sub_total
         );
 
@@ -73,6 +73,16 @@ class ZoneRate extends AbstractShipping
         $cartShippingRate->base_price = $quote['rate'];
 
         return $cartShippingRate;
+    }
+
+    /**
+     * The state's full name when the address holds a state code, so zones can list states by name.
+     */
+    protected function stateName(?string $country, ?string $state): ?string
+    {
+        $match = core()->findStateByCountryCode($country, $state);
+
+        return $match ? $match->default_name : $state;
     }
 
     /**

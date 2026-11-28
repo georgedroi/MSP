@@ -6,7 +6,9 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as BaseHandler;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
@@ -20,6 +22,8 @@ class Handler extends BaseHandler
      */
     public function register(): void
     {
+        $this->handleExpiredForm();
+
         if (config('app.debug')) {
             return;
         }
@@ -31,6 +35,23 @@ class Handler extends BaseHandler
         $this->handleValidationException();
 
         $this->handleServerException();
+    }
+
+    /**
+     * Send a form whose security token no longer matches the session back to its page with a fresh token and a
+     * short message, instead of the bare "419 Page Expired" page.
+     */
+    protected function handleExpiredForm(): void
+    {
+        $this->renderable(function (HttpException $exception, Request $request) {
+            if (! $exception->getPrevious() instanceof TokenMismatchException || $request->expectsJson()) {
+                return null;
+            }
+
+            return redirect()->to(url()->previous())
+                ->withInput($request->except(['_token', 'password', 'password_confirmation']))
+                ->with('warning', trans('manpleasure.session-expired'));
+        });
     }
 
     /**

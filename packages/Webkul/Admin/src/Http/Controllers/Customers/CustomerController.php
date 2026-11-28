@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Customers;
 
+use App\Support\MobileNumber;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -78,6 +79,8 @@ class CustomerController extends Controller
      */
     public function store(): JsonResponse
     {
+        $this->normalizePhone();
+
         $this->validate(request(), [
             'first_name' => 'string|required',
             'last_name' => 'string|required',
@@ -140,6 +143,8 @@ class CustomerController extends Controller
     public function update(int $id)
     {
         $customer = $this->customerRepository->findOrFail($id);
+
+        $this->normalizePhone();
 
         $this->validate(request(), [
             'first_name' => 'string|required',
@@ -348,6 +353,16 @@ class CustomerController extends Controller
             return new JsonResponse([
                 'message' => $exception->getMessage(),
             ], 500);
+        }
+    }
+
+    /**
+     * Store Malaysian and Singaporean mobile numbers in one format, so the unique check catches every spelling.
+     */
+    protected function normalizePhone(): void
+    {
+        if ($phone = MobileNumber::normalize(request()->input('phone'))) {
+            request()->merge(['phone' => $phone]);
         }
     }
 }

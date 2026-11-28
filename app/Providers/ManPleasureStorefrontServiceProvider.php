@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\Shop\PhoneVerificationController;
-use App\Http\Controllers\WhatsAppWebhookController;
 use App\Listeners\SaveCheckoutEmail;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -40,19 +39,13 @@ class ManPleasureStorefrontServiceProvider extends ServiceProvider
             ->prefix('customer')
             ->group(function (): void {
                 Route::get('verify-phone', 'show')->name('manpleasure.phone-verification.show');
-                Route::get('verify-phone/status', 'status')->middleware('throttle:60,1')->name('manpleasure.phone-verification.status');
+                Route::post('verify-phone', 'check')->middleware('throttle:10,1,phone-code')->name('manpleasure.phone-verification.check');
+                Route::post('verify-phone/resend', 'resend')->middleware('throttle:5,1,phone-resend')->name('manpleasure.phone-verification.resend');
                 Route::post('verify-phone/restart', 'restart')->name('manpleasure.phone-verification.restart');
                 Route::get('whatsapp-reset', 'resetRequest')->name('manpleasure.phone-reset.create');
-                Route::post('whatsapp-reset', 'resetStart')->middleware('throttle:10,1')->name('manpleasure.phone-reset.store');
+                Route::post('whatsapp-reset', 'resetStart')->middleware('throttle:10,1,phone-reset')->name('manpleasure.phone-reset.store');
                 Route::get('whatsapp-reset/new-password', 'resetEdit')->name('manpleasure.phone-reset.edit');
-                Route::post('whatsapp-reset/new-password', 'resetUpdate')->middleware('throttle:10,1')->name('manpleasure.phone-reset.update');
-            });
-
-        Route::middleware('throttle:300,1')
-            ->controller(WhatsAppWebhookController::class)
-            ->group(function (): void {
-                Route::get('whatsapp/webhook', 'verify')->name('manpleasure.whatsapp.webhook.verify');
-                Route::post('whatsapp/webhook', 'receive')->name('manpleasure.whatsapp.webhook.receive');
+                Route::post('whatsapp-reset/new-password', 'resetUpdate')->middleware('throttle:10,1,phone-reset-password')->name('manpleasure.phone-reset.update');
             });
 
         Event::listen('checkout.order.save.after', [SaveCheckoutEmail::class, 'handle']);

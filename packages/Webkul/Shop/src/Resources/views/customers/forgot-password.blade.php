@@ -37,6 +37,15 @@
                 @lang('shop::app.customers.forgot-password.forgot-password-text')
             </p>
 
+            @if (is_array($resetNotice = session('reset-notice')))
+                <p
+                    class="mp-auth-notice mp-auth-notice--{{ $resetNotice['type'] === 'success' ? 'success' : 'warning' }}"
+                    role="status"
+                >
+                    {{ $resetNotice['message'] }}
+                </p>
+            @endif
+
             {!! view_render_event('bagisto.shop.customers.forget_password.before') !!}
 
             <div class="mt-14 rounded max-sm:mt-8">

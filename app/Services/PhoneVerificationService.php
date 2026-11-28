@@ -8,24 +8,36 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use SimpleSoftwareIO\QrCode\Generator;
 use Webkul\Customer\Models\Customer;
+use Webkul\Customer\Repositories\CustomerAddressRepository;
 use Webkul\Customer\Repositories\CustomerGroupRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
 
 /**
- * Verify phone ownership by having the customer send a one-time code to the store's WhatsApp number.
- * Receiving messages through the WhatsApp Cloud API is free, so verification costs nothing per customer.
+ * Verify phone ownership by sending a one-time code to the customer's WhatsApp through the official
+ * Cloud API and asking them to type it in.
  */
 class PhoneVerificationService
 {
+    /**
+     * Codes one phone may be sent within an hour.
+     */
+    public const MAX_SENDS_PER_HOUR = 5;
+
+    /**
+     * Seconds before a new code can be requested for the same attempt.
+     */
+    public const RESEND_AFTER_SECONDS = 60;
+
     /**
      * Create a new service instance.
      */
     public function __construct(
         protected PhoneVerificationRepository $verificationRepository,
         protected CustomerRepository $customerRepository,
-        protected CustomerGroupRepository $customerGroupRepository
+        protected CustomerGroupRepository $customerGroupRepository,
+        protected CustomerAddressRepository $customerAddressRepository,
+        protected WhatsAppCodeSender $sender
     ) {}
 
     /**
@@ -34,43 +46,7 @@ class PhoneVerificationService
     public function enabled(): bool
     {
         return (bool) core()->getConfigData('customer.settings.phone_verification.enabled')
-            && $this->number() !== null;
-    }
-
-    /**
-     * The store number, digits only, that customers message.
-     */
-    public function number(): ?string
-    {
-        $number = preg_replace('/\D/', '', (string) (config('manpleasure-whatsapp.verification_number') ?: config('manpleasure-contact.whatsapp')));
-
-        return $number !== '' ? $number : null;
-    }
-
-    /**
-     * The exact message the customer sends.
-     */
-    public function message(PhoneVerification $verification): string
-    {
-        return trans('manpleasure.phone.verify.message', ['code' => $verification->code]);
-    }
-
-    /**
-     * A wa.me link that opens WhatsApp with the message already typed.
-     */
-    public function link(PhoneVerification $verification): string
-    {
-        return 'https://wa.me/'.$this->number().'?text='.rawurlencode($this->message($verification));
-    }
-
-    /**
-     * The same link as an inline SVG QR code for customers on a computer.
-     */
-    public function qr(PhoneVerification $verification): string
-    {
-        $svg = (new Generator)->format('svg')->size(200)->margin(2)->errorCorrection('M')->generate($this->link($verification));
-
-        return 'data:image/svg+xml;base64,'.base64_encode((string) $svg);
+            && $this->sender->configured();
     }
 
     /**
@@ -83,8 +59,8 @@ class PhoneVerificationService
         $email = $input['email'] ?? null;
 
         return [
-            'first_name' => $input['first_name'] ?? $input['username'],
-            'last_name' => $input['last_name'] ?? '',
+            'first_name' => $input['first_name'],
+            'last_name' => $input['last_name'],
             'email' => $email ?: null,
             'phone' => $phone,
             'phone_verified_at' => $phoneVerifiedAt,
@@ -99,13 +75,31 @@ class PhoneVerificationService
     }
 
     /**
-     * Create a customer and fire the standard registration events.
+     * Create the customer and their default address together, then fire the standard registration events.
      */
-    public function createCustomer(array $data): Customer
+    public function register(array $input, string $phone, ?Carbon $phoneVerifiedAt): Customer
     {
         Event::dispatch('customer.registration.before');
 
-        $customer = $this->customerRepository->create($data);
+        $customer = DB::transaction(function () use ($input, $phone, $phoneVerifiedAt) {
+            $customer = $this->customerRepository->create($this->customerData($input, $phone, $phoneVerifiedAt));
+
+            $this->customerAddressRepository->create([
+                'customer_id' => $customer->id,
+                'first_name' => $input['first_name'],
+                'last_name' => $input['last_name'],
+                'email' => $input['email'],
+                'phone' => $phone,
+                'address' => implode(PHP_EOL, array_filter(array_map('trim', $input['address']))),
+                'postcode' => $input['postcode'],
+                'city' => $input['city'],
+                'state' => $input['state'],
+                'country' => $input['country'],
+                'default_address' => 1,
+            ]);
+
+            return $customer;
+        });
 
         Event::dispatch('customer.create.after', $customer);
 
@@ -115,102 +109,126 @@ class PhoneVerificationService
     }
 
     /**
-     * Hold a registration until the phone is proven. The hashed password is kept encrypted in the attempt.
+     * Start proving a phone number before the registration details are asked for, and send the code.
      *
-     * @return array{0: PhoneVerification, 1: string}
+     * @return array{0: ?string, 1: ?string} the browser token, and a translation key when no code was sent
      */
-    public function startRegistration(array $input, string $phone): array
+    public function startRegistration(string $phone): array
     {
-        $payload = [
-            'first_name' => $input['first_name'] ?? $input['username'],
-            'last_name' => $input['last_name'] ?? '',
-            'email' => $input['email'] ?? null,
-            'password' => $input['password'],
-            'channel_id' => core()->getCurrentChannel()->id,
-        ];
+        if ($this->tooManySends($phone)) {
+            return [null, 'manpleasure.phone.verify.too-many'];
+        }
 
-        return $this->verificationRepository->start(PhoneVerification::PURPOSE_REGISTER, $phone, $payload);
+        [$verification, $token] = $this->verificationRepository->start(PhoneVerification::PURPOSE_REGISTER, $phone);
+
+        return $this->deliver($verification) ? [$token, null] : [null, 'manpleasure.phone.verify.send-failed'];
     }
 
     /**
-     * Start a password reset for whoever owns the phone. The result is the same whether or not an account
-     * exists, so the form does not reveal registered numbers.
+     * Start a password reset for whoever owns the phone. A code is sent only when an account exists, but the
+     * result looks the same either way, so the form does not reveal registered numbers.
      *
-     * @return array{0: PhoneVerification, 1: string}
+     * @return array{0: ?string, 1: ?string} the browser token, and a translation key when no code was sent
      */
     public function startPasswordReset(string $phone): array
     {
-        return $this->verificationRepository->start(PhoneVerification::PURPOSE_PASSWORD_RESET, $phone);
-    }
-
-    /**
-     * Handle one incoming WhatsApp text. Returns the completed verification, or null when nothing matched.
-     */
-    public function receive(string $fromDigits, string $body): ?PhoneVerification
-    {
-        if (! preg_match('/(?<!\d)(\d{6})(?!\d)/', $body, $match)) {
-            return null;
+        if ($this->tooManySends($phone)) {
+            return [null, 'manpleasure.phone.verify.too-many'];
         }
 
-        $phone = '+'.preg_replace('/\D/', '', $fromDigits);
+        $customer = $this->customerRepository->findOneWhere(['phone' => $phone]);
 
-        $verification = $this->verificationRepository->findPendingMatch($match[1], $phone);
+        [$verification, $token] = $this->verificationRepository->start(PhoneVerification::PURPOSE_PASSWORD_RESET, $phone, $customer?->id);
 
-        return $verification ? $this->complete($verification) : null;
+        if (! $customer) {
+            $this->verificationRepository->markSent($verification);
+
+            return [$token, null];
+        }
+
+        return $this->deliver($verification) ? [$token, null] : [null, 'manpleasure.phone.verify.send-failed'];
     }
 
     /**
-     * Mark a matched attempt verified and finish what it was for.
+     * Replace the attempt with a new one and send its code, so every code sent is counted.
+     *
+     * @return array{0: ?string, 1: ?string} the new browser token, and a translation key when no code was sent
      */
-    public function complete(PhoneVerification $verification): PhoneVerification
+    public function resend(PhoneVerification $verification): array
     {
-        return DB::transaction(function () use ($verification) {
+        if ($verification->status !== PhoneVerification::STATUS_PENDING) {
+            return [null, 'manpleasure.phone.verify.missing'];
+        }
+
+        if ($this->secondsUntilResend($verification) > 0) {
+            return [null, 'manpleasure.phone.verify.wait'];
+        }
+
+        if ($this->tooManySends($verification->phone)) {
+            return [null, 'manpleasure.phone.verify.too-many'];
+        }
+
+        $this->verificationRepository->update(['expires_at' => Carbon::now()], $verification->id);
+
+        [$fresh, $token] = $this->verificationRepository->start($verification->purpose, $verification->phone, $verification->customer_id);
+
+        if ($fresh->purpose === PhoneVerification::PURPOSE_PASSWORD_RESET && ! $fresh->customer_id) {
+            $this->verificationRepository->markSent($fresh);
+
+            return [$token, null];
+        }
+
+        return $this->deliver($fresh) ? [$token, null] : [null, 'manpleasure.phone.verify.send-failed'];
+    }
+
+    /**
+     * Seconds the customer must wait before asking for another code.
+     */
+    public function secondsUntilResend(PhoneVerification $verification): int
+    {
+        if (! $verification->sent_at) {
+            return 0;
+        }
+
+        return max(0, self::RESEND_AFTER_SECONDS - (int) $verification->sent_at->diffInSeconds(Carbon::now()));
+    }
+
+    /**
+     * Check a typed code. Returns the attempt with its new status; a wrong code counts towards the lock.
+     */
+    public function check(PhoneVerification $verification, string $code): PhoneVerification
+    {
+        return DB::transaction(function () use ($verification, $code) {
             $verification = $this->verificationRepository->lockForUpdate($verification->id);
 
             if ($verification->status !== PhoneVerification::STATUS_PENDING || $verification->expires_at->isPast()) {
                 return $verification;
             }
 
-            $now = Carbon::now();
+            if (! hash_equals($verification->code, $code)) {
+                $verification = $this->verificationRepository->addAttempt($verification);
 
-            if ($verification->purpose === PhoneVerification::PURPOSE_REGISTER) {
-                $payload = $verification->payload;
-
-                $taken = $this->customerRepository->findOneWhere(['phone' => $verification->phone])
-                    || (! empty($payload['email']) && $this->customerRepository->findOneWhere(['email' => $payload['email']]));
-
-                if ($taken) {
-                    $verification->update(['status' => PhoneVerification::STATUS_CONFLICT, 'verified_at' => $now, 'payload' => null]);
-
-                    return $verification;
+                if ($verification->attempts >= PhoneVerification::MAX_ATTEMPTS) {
+                    $this->verificationRepository->update(['status' => PhoneVerification::STATUS_LOCKED], $verification->id);
                 }
 
-                $customer = $this->createCustomer($this->customerData($payload, $verification->phone, $now));
-
-                $verification->update([
-                    'status' => PhoneVerification::STATUS_VERIFIED,
-                    'verified_at' => $now,
-                    'customer_id' => $customer->id,
-                    'payload' => null,
-                ]);
-
-                return $verification;
+                return $verification->fresh();
             }
 
-            $customer = $this->customerRepository->findOneWhere(['phone' => $verification->phone]);
-
-            if ($customer && ! $customer->phone_verified_at) {
-                $this->customerRepository->update(['phone_verified_at' => $now], $customer->id);
-            }
-
-            $verification->update([
-                'status' => $customer ? PhoneVerification::STATUS_VERIFIED : PhoneVerification::STATUS_NO_ACCOUNT,
-                'verified_at' => $now,
-                'customer_id' => $customer?->id,
-            ]);
-
-            return $verification;
+            return $this->complete($verification);
         });
+    }
+
+    /**
+     * Log the customer in the same way the standard sign-in form does.
+     */
+    public function signIn(int $customerId): void
+    {
+        auth()->guard('customer')->loginUsingId($customerId);
+
+        session()->regenerate();
+
+        Event::dispatch('customer.after.login', auth()->guard('customer')->user());
     }
 
     /**
@@ -219,5 +237,59 @@ class PhoneVerificationService
     public function consume(PhoneVerification $verification): void
     {
         $this->verificationRepository->update(['consumed_at' => Carbon::now()], $verification->id);
+    }
+
+    /**
+     * Whether the phone has already been sent the most codes allowed this hour.
+     */
+    private function tooManySends(string $phone): bool
+    {
+        return $this->verificationRepository->sentRecently($phone, 60) >= self::MAX_SENDS_PER_HOUR;
+    }
+
+    /**
+     * Send the attempt's code and remember when it went out.
+     */
+    private function deliver(PhoneVerification $verification): bool
+    {
+        if (! $this->sender->send($verification->phone, $verification->code)) {
+            return false;
+        }
+
+        $this->verificationRepository->markSent($verification);
+
+        return true;
+    }
+
+    /**
+     * Mark a correct code verified and finish what it was for.
+     */
+    private function complete(PhoneVerification $verification): PhoneVerification
+    {
+        $now = Carbon::now();
+
+        if ($verification->purpose === PhoneVerification::PURPOSE_REGISTER) {
+            $taken = (bool) $this->customerRepository->findOneWhere(['phone' => $verification->phone]);
+
+            $verification->update([
+                'status' => $taken ? PhoneVerification::STATUS_CONFLICT : PhoneVerification::STATUS_VERIFIED,
+                'verified_at' => $now,
+            ]);
+
+            return $verification;
+        }
+
+        $customer = $verification->customer_id ? $this->customerRepository->find($verification->customer_id) : null;
+
+        if ($customer && ! $customer->phone_verified_at) {
+            $this->customerRepository->update(['phone_verified_at' => $now], $customer->id);
+        }
+
+        $verification->update([
+            'status' => $customer ? PhoneVerification::STATUS_VERIFIED : PhoneVerification::STATUS_NO_ACCOUNT,
+            'verified_at' => $now,
+        ]);
+
+        return $verification;
     }
 }

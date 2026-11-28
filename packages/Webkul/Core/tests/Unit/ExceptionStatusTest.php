@@ -35,7 +35,7 @@ it('keeps the status of a client error the storefront has no page for', function
     'refused step as JSON' => [new HttpException(422, 'QA refused step'), 422, true],
     'wrong method' => [new MethodNotAllowedHttpException(['GET']), 405, false],
     'conflict' => [new HttpException(409, 'QA conflict'), 409, true],
-    'expired form' => [new TokenMismatchException('CSRF token mismatch.'), 419, false],
+    'expired form as JSON' => [new TokenMismatchException('CSRF token mismatch.'), 419, true],
     'too many attempts' => [new ThrottleRequestsException('Too Many Attempts.'), 429, true],
 ]);
 
@@ -108,9 +108,21 @@ it('answers client errors with the same status in either debug mode', function (
     'wrong method' => ['DELETE', 'qa-status/get-only', 405],
     'refused step' => ['POST', 'qa-status/refused', 422],
     'stale order' => ['POST', 'qa-status/stale', 409],
-    'expired form' => ['POST', 'qa-status/expired', 419],
     'prepared response' => ['POST', 'qa-status/prepared', 403],
 ]);
+
+it('sends an expired form back to its page with a message in either debug mode, but keeps 419 for JSON', function (bool $debug) {
+    config(['app.debug' => $debug]);
+
+    registerStatusProbeRoutes();
+
+    $this->postJson('qa-status/expired')->assertStatus(419);
+
+    $this->from('/customer/login')
+        ->post('qa-status/expired')
+        ->assertRedirect('/customer/login')
+        ->assertSessionHas('warning', trans('manpleasure.session-expired'));
+})->with(['debug on' => true, 'debug off' => false]);
 
 it('gives a JSON client the reason for a refused or stale step in either debug mode', function (string $uri, string $message) {
     registerStatusProbeRoutes();

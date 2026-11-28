@@ -14,7 +14,7 @@ class PhoneVerificationRepository extends Repository
     /**
      * Minutes a code stays usable.
      */
-    public const LIFETIME_MINUTES = 15;
+    public const LIFETIME_MINUTES = 10;
 
     /**
      * Return the model class.
@@ -29,7 +29,7 @@ class PhoneVerificationRepository extends Repository
      *
      * @return array{0: PhoneVerification, 1: string}
      */
-    public function start(string $purpose, string $phone, ?array $payload = null): array
+    public function start(string $purpose, string $phone, ?int $customerId = null): array
     {
         $this->prune();
 
@@ -40,8 +40,9 @@ class PhoneVerificationRepository extends Repository
             'phone' => $phone,
             'code' => $this->freshCode(),
             'session_hash' => hash('sha256', $token),
-            'payload' => $payload,
+            'customer_id' => $customerId,
             'status' => PhoneVerification::STATUS_PENDING,
+            'attempts' => 0,
             'expires_at' => Carbon::now()->addMinutes(self::LIFETIME_MINUTES),
         ]);
 
@@ -61,17 +62,34 @@ class PhoneVerificationRepository extends Repository
     }
 
     /**
-     * Find the live, unverified attempt matching a code sent from the given phone.
+     * Count the codes sent to a phone within the last given minutes.
      */
-    public function findPendingMatch(string $code, string $phone): ?PhoneVerification
+    public function sentRecently(string $phone, int $minutes): int
     {
         return $this->model->newQuery()
-            ->where('code', $code)
             ->where('phone', $phone)
-            ->where('status', PhoneVerification::STATUS_PENDING)
-            ->where('expires_at', '>', Carbon::now())
-            ->latest('id')
-            ->first();
+            ->where('sent_at', '>', Carbon::now()->subMinutes($minutes))
+            ->count();
+    }
+
+    /**
+     * Record that the current code was sent.
+     */
+    public function markSent(PhoneVerification $verification): PhoneVerification
+    {
+        $verification->update(['sent_at' => Carbon::now()]);
+
+        return $verification;
+    }
+
+    /**
+     * Count one wrong code.
+     */
+    public function addAttempt(PhoneVerification $verification): PhoneVerification
+    {
+        $verification->increment('attempts');
+
+        return $verification;
     }
 
     /**
@@ -91,20 +109,10 @@ class PhoneVerificationRepository extends Repository
     }
 
     /**
-     * Pick a six-digit code not used by another live attempt.
+     * Pick a random six-digit code.
      */
     private function freshCode(): string
     {
-        do {
-            $code = (string) random_int(100000, 999999);
-        } while (
-            $this->model->newQuery()
-                ->where('code', $code)
-                ->where('status', PhoneVerification::STATUS_PENDING)
-                ->where('expires_at', '>', Carbon::now())
-                ->exists()
-        );
-
-        return $code;
+        return (string) random_int(100000, 999999);
     }
 }

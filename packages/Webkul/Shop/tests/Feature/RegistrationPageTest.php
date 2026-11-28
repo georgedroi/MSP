@@ -11,6 +11,27 @@ use function Pest\Laravel\get;
 use function Pest\Laravel\post;
 use function Pest\Laravel\postJson;
 
+function registerDetails(array $overrides = []): array
+{
+    return array_merge([
+        'first_name' => 'Night',
+        'last_name' => 'Owl',
+        'address' => ['8 Jalan Ampang', ''],
+        'postcode' => '50450',
+        'city' => 'Kuala Lumpur',
+        'state' => 'KUL',
+        'country' => 'MY',
+        'email' => 'night.owl@example.test',
+        'password' => 'admin123',
+    ], $overrides);
+}
+
+function registerPhone(string $phone): void
+{
+    post(route('shop.customers.register.phone'), ['country_code' => '60', 'phone' => $phone])
+        ->assertRedirectToRoute('shop.customers.register.details');
+}
+
 it('returns a successful response', function () {
     // Act and Assert.
     get(route('shop.customers.register.index'))
@@ -18,55 +39,70 @@ it('returns a successful response', function () {
         ->assertSeeText(trans('shop::app.customers.signup-form.page-title'));
 });
 
-it('should fails validation error when certain inputs are invalid when register', function () {
+it('should fails validation error when the mobile number is missing on the first step', function () {
+    // Act and Assert.
+    postJson(route('shop.customers.register.phone'))
+        ->assertJsonValidationErrorFor('phone')
+        ->assertJsonMissingValidationErrors(['email', 'first_name', 'password'])
+        ->assertUnprocessable();
+});
+
+it('keeps the first register step open after the code check has used up its own limit', function () {
+    // Arrange.
+    foreach (range(1, 10) as $try) {
+        post(route('manpleasure.phone-verification.check'), ['code' => '123456']);
+    }
+
+    // Act and Assert.
+    registerPhone('0123456704');
+});
+
+it('should fails validation error when certain details are missing on the last step', function () {
     // Act and Assert.
     postJson(route('shop.customers.register.store'))
-        ->assertJsonValidationErrorFor('username')
-        ->assertJsonValidationErrorFor('phone')
+        ->assertJsonValidationErrorFor('first_name')
+        ->assertJsonValidationErrorFor('last_name')
+        ->assertJsonValidationErrorFor('address')
+        ->assertJsonValidationErrorFor('postcode')
+        ->assertJsonValidationErrorFor('city')
+        ->assertJsonValidationErrorFor('state')
+        ->assertJsonValidationErrorFor('country')
+        ->assertJsonValidationErrorFor('email')
         ->assertJsonValidationErrorFor('password')
-        ->assertJsonValidationErrorFor('agreement')
-        ->assertJsonMissingValidationErrors(['email', 'first_name', 'last_name'])
+        ->assertJsonMissingValidationErrors(['agreement'])
         ->assertUnprocessable();
 });
 
-it('should fails validation error when password length is not valid when register', function () {
+it('should fails validation error when password length or country is not valid when register', function () {
     // Act and Assert.
-    postJson(route('shop.customers.register.store'), [
-        'username' => 'Shopper',
-        'country_code' => '60',
-        'phone' => '0123456700',
-        'password' => 'shop',
-        'agreement' => '1',
-    ])
+    postJson(route('shop.customers.register.store'), registerDetails(['password' => 'shop', 'country' => 'US']))
         ->assertJsonValidationErrorFor('password')
-        ->assertJsonMissingValidationErrors(['username', 'phone', 'agreement'])
+        ->assertJsonValidationErrorFor('country')
+        ->assertJsonMissingValidationErrors(['first_name', 'email'])
         ->assertUnprocessable();
 });
 
-it('successfully registers a customer', function () {
+it('successfully registers a customer with a default address', function () {
     CoreConfig::where('code', 'customer.settings.email.verification')->update([
         'value' => 0,
     ]);
 
+    registerPhone('12-345 6701');
+
     // Act and Assert.
-    post(route('shop.customers.register.store'), [
-        'username' => 'Night Owl',
-        'country_code' => '60',
-        'phone' => '12-345 6701',
-        'password' => 'admin123',
-        'agreement' => '1',
-    ])
-        ->assertRedirectToRoute('shop.customer.session.index')
-        ->assertSessionHas('success', trans('shop::app.customers.signup-form.success'));
+    post(route('shop.customers.register.store'), registerDetails())
+        ->assertRedirect()
+        ->assertSessionHas('success', trans('manpleasure.register.welcome'));
 
     $customer = Customer::query()->where('phone', '+60123456701')->firstOrFail();
 
-    expect($customer->first_name)->toBe('Night Owl')
-        ->and($customer->last_name)->toBe('')
-        ->and($customer->email)->toBeNull();
+    expect($customer->first_name)->toBe('Night')
+        ->and($customer->last_name)->toBe('Owl')
+        ->and($customer->email)->toBe('night.owl@example.test')
+        ->and($customer->addresses()->where('default_address', 1)->value('address'))->toBe('8 Jalan Ampang');
 });
 
-it('does not ask a phone-only customer to verify an email address', function () {
+it('asks a customer whose number was not verified to verify the email address', function () {
     // Arrange.
     Mail::fake();
 
@@ -75,21 +111,19 @@ it('does not ask a phone-only customer to verify an email address', function () 
         'value' => 1,
     ]);
 
-    // Act and Assert.
-    post(route('shop.customers.register.store'), [
-        'username' => 'Shopper',
-        'country_code' => '60',
-        'phone' => '0123456702',
-        'password' => 'admin123',
-        'agreement' => '1',
-    ])
-        ->assertRedirectToRoute('shop.customer.session.index')
-        ->assertSessionHas('success', trans('shop::app.customers.signup-form.success'));
+    registerPhone('0123456702');
 
-    Mail::assertNotQueued(EmailVerificationNotification::class);
+    // Act and Assert.
+    post(route('shop.customers.register.store'), registerDetails())
+        ->assertRedirectToRoute('shop.customer.session.index')
+        ->assertSessionHas('success', trans('shop::app.customers.signup-form.success-verify'));
+
+    Mail::assertQueued(EmailVerificationNotification::class);
+
+    expect(auth()->guard('customer')->check())->toBeFalse();
 });
 
-it('registers a customer and tells only the admin, as the customer has no email yet', function () {
+it('registers a customer and tells both the customer and the admin', function () {
     // Arrange.
     Mail::fake();
 
@@ -105,18 +139,14 @@ it('registers a customer and tells only the admin, as the customer has no email 
         'value' => 0,
     ]);
 
+    registerPhone('0123456703');
+
     // Act and Assert.
-    post(route('shop.customers.register.store'), [
-        'username' => 'Shopper',
-        'country_code' => '60',
-        'phone' => '0123456703',
-        'password' => 'admin123',
-        'agreement' => '1',
-    ])
-        ->assertRedirectToRoute('shop.customer.session.index')
-        ->assertSessionHas('success', trans('shop::app.customers.signup-form.success'));
+    post(route('shop.customers.register.store'), registerDetails())
+        ->assertRedirect()
+        ->assertSessionHas('success', trans('manpleasure.register.welcome'));
 
     Mail::assertQueued(AdminRegistrationNotification::class);
 
-    Mail::assertNotQueued(ShopRegistrationNotification::class);
+    Mail::assertQueued(ShopRegistrationNotification::class);
 });

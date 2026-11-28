@@ -2,23 +2,24 @@
 
 return [
     /*
-     * The store number customers send their verification code to, digits with country code (60123456789).
-     * When empty, the public contact number in config/manpleasure-contact.php is used.
-     */
-    'verification_number' => env('WHATSAPP_VERIFICATION_NUMBER'),
-
-    /*
-     * Meta app secret, used to check the X-Hub-Signature-256 header on every webhook delivery.
-     */
-    'app_secret' => env('WHATSAPP_APP_SECRET'),
-
-    /*
-     * The token typed into Meta's webhook settings, echoed back during Meta's subscription check.
-     */
-    'verify_token' => env('WHATSAPP_VERIFY_TOKEN'),
-
-    /*
-     * Optional Cloud API phone number ID; when set, messages addressed to other numbers are ignored.
+     * Cloud API phone number ID of the store number that sends the verification codes.
      */
     'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+
+    /*
+     * Access token of a Meta system user (or a temporary token while testing) allowed to send from that number.
+     */
+    'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
+
+    /*
+     * Approved WhatsApp "Authentication" template with a copy-code button, and its language code.
+     */
+    'template' => env('WHATSAPP_AUTH_TEMPLATE', 'verification_code'),
+
+    'template_language' => env('WHATSAPP_AUTH_TEMPLATE_LANGUAGE', 'en'),
+
+    /*
+     * Graph API version used for sending.
+     */
+    'graph_version' => env('WHATSAPP_GRAPH_VERSION', 'v25.0'),
 ];
