@@ -62,7 +62,7 @@
 
     .msw-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 64px; }
     .msw-toolbar { display: flex; align-items: center; min-height: 52px; padding: 0 0 16px 20px; }
-    .msw-tasks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+    .msw-tasks { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
     .msw-task { position: relative; display: block; height: 60px; padding: 8px; border: 1px solid #eee; border-radius: 8px; }
     .msw-task b { display: flex; align-items: center; gap: 4px; height: 30px; font-size: 24px; font-weight: 500; color: #1a71ff; }
     .msw-task b .msw-icon { width: 24px; height: 24px; color: #2e3346; }

@@ -195,17 +195,22 @@
                         </label>
 
                         <div class="mp-register-field">
-                            <x-shop::form.control-group.control
-                                type="email"
-                                id="email"
-                                name="email"
-                                rules="required|email"
-                                autocomplete="email"
-                                :value="old('email')"
-                                :label="trans('manpleasure.register.email')"
-                                placeholder="email@example.com"
-                                aria-required="true"
-                            />
+                            <div class="mp-email-check">
+                                <x-shop::form.control-group.control
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    rules="required|email"
+                                    autocomplete="email"
+                                    :value="old('email')"
+                                    :label="trans('manpleasure.register.email')"
+                                    placeholder="email@example.com"
+                                    aria-required="true"
+                                    aria-describedby="email-check-status"
+                                />
+
+                                <v-register-email-check url="{{ route('shop.customers.register.email_check') }}"></v-register-email-check>
+                            </div>
 
                             <x-shop::form.control-group.error control-name="email" />
                         </div>
@@ -263,4 +268,127 @@
             @include('manpleasure-storefront::store-copyright')
         </div>
     </div>
+
+    @pushOnce('scripts')
+        <script
+            type="text/x-template"
+            id="v-register-email-check-template"
+        >
+            <div class="mp-email-check__status">
+                <span
+                    v-if="state === 'available'"
+                    class="mp-email-check__tick"
+                    :style="tickStyle"
+                    aria-hidden="true"
+                >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>
+                </span>
+
+                <p
+                    id="email-check-status"
+                    role="status"
+                    aria-live="polite"
+                    :class="state === 'taken' ? 'mp-email-check__message' : 'mp-email-check__hidden'"
+                    v-text="message"
+                ></p>
+            </div>
+        </script>
+
+        <script type="module">
+            app.component('v-register-email-check', {
+                template: '#v-register-email-check-template',
+
+                props: ['url'],
+
+                data() {
+                    return {
+                        state: null,
+
+                        message: '',
+
+                        tickStyle: {},
+
+                        timer: null,
+
+                        checked: '',
+                    };
+                },
+
+                mounted() {
+                    this.onInput = (event) => event.target.id === 'email' && this.schedule(600);
+
+                    this.onLeave = (event) => event.target.id === 'email' && this.schedule(0);
+
+                    document.addEventListener('input', this.onInput);
+
+                    document.addEventListener('focusout', this.onLeave);
+
+                    if (this.value()) {
+                        this.schedule(0);
+                    }
+                },
+
+                beforeUnmount() {
+                    document.removeEventListener('input', this.onInput);
+
+                    document.removeEventListener('focusout', this.onLeave);
+                },
+
+                methods: {
+                    value() {
+                        return (document.getElementById('email')?.value ?? '').trim().toLowerCase();
+                    },
+
+                    schedule(delay) {
+                        clearTimeout(this.timer);
+
+                        const email = this.value();
+
+                        if (email === this.checked && this.state) {
+                            return;
+                        }
+
+                        this.reset();
+
+                        if (! /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                            return;
+                        }
+
+                        this.timer = setTimeout(() => this.check(email), delay);
+                    },
+
+                    check(email) {
+                        this.$axios.post(this.url, { email })
+                            .then((response) => {
+                                const input = document.getElementById('email');
+
+                                if (! input || this.value() !== email) {
+                                    return;
+                                }
+
+                                this.checked = email;
+
+                                this.state = response.data.available ? 'available' : 'taken';
+
+                                this.message = response.data.message;
+
+                                this.tickStyle = {
+                                    top: input.offsetTop + 'px',
+                                    height: input.offsetHeight + 'px',
+                                };
+                            })
+                            .catch(() => this.reset());
+                    },
+
+                    reset() {
+                        this.state = null;
+
+                        this.message = '';
+
+                        this.checked = '';
+                    },
+                },
+            });
+        </script>
+    @endPushOnce
 </x-shop::layouts>

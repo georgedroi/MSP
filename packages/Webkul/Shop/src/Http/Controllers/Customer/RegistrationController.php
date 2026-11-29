@@ -7,7 +7,9 @@ use App\Models\PhoneVerification;
 use App\Repositories\PhoneVerificationRepository;
 use App\Services\PhoneVerificationService;
 use Cookie;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
@@ -97,6 +99,25 @@ class RegistrationController extends Controller
             'verified' => $pending['verified_at'] !== null,
             'country' => str_starts_with($pending['phone'], '+65') ? 'SG' : 'MY',
             'states' => collect(RegistrationRequest::COUNTRIES)->mapWithKeys(fn (string $code) => [$code => core()->states($code)])->all(),
+        ]);
+    }
+
+    /**
+     * Tell the last register step at once whether an email is free, only to a visitor who has reached that step.
+     */
+    public function checkEmail(Request $request): JsonResponse
+    {
+        abort_unless($this->pendingPhone(), 403);
+
+        $email = mb_strtolower(trim((string) $request->input('email')));
+
+        validator(['email' => $email], ['email' => ['required', 'email', 'max:191']])->validate();
+
+        $available = ! $this->customerRepository->findOneByField('email', $email);
+
+        return new JsonResponse([
+            'available' => $available,
+            'message' => trans($available ? 'manpleasure.register.email-available' : 'manpleasure.register.email-taken'),
         ]);
     }
 

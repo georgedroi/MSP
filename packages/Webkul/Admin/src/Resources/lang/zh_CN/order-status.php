@@ -59,5 +59,12 @@ return [
     'shipment-help' => 'Use Create Shipment above to record all shipped items, the carrier and tracking number before courier handover.',
     'payment-required' => '创建发货单前，请先审核付款凭证。',
     'receipt-upload-unavailable' => 'A receipt cannot be uploaded at this order stage.',
+    'to-verify' => '待核实付款',
+    'receipt-email' => [
+        'subject' => 'Payment receipt to verify for order #:order',
+        'title' => 'A customer sent a payment receipt',
+        'body' => 'Order #:order has a new payment receipt. Check that :amount has arrived in your account, then approve or reject the receipt on the order.',
+        'action' => 'Open the order',
+    ],
     'filter' => 'Filter',
 ];

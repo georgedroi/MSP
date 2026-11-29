@@ -54,7 +54,7 @@
     .msp-section-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block-end: 16px; }
     .msp-section-title h2 { font-size: 17px; font-weight: 600; letter-spacing: -.025em; }
     .msp-section-title > span, .msp-section-title > a { font-size: 11px; color: #64748b; }
-    .msp-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+    .msp-kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
     .msp-kpi-grid--four { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: 18px; }
     .msp-kpi { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; color: #0f172a; transition: border-color 150ms; }
     a.msp-kpi:hover { border-color: #3b5bf5; }

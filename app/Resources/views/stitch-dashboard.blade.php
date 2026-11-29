@@ -2,6 +2,7 @@
     @php
         $orderQueues = [
             'awaiting_payment',
+            'to_verify',
             'to_ship',
             'shipping',
             'failed_delivery',
@@ -18,7 +19,7 @@
         <div class="msp-section-title"><h2>{{ trans('admin::executive-layout.todo') }}</h2><span>{{ trans('admin::executive-layout.all-time') }}</span></div>
         <div class="msp-kpi-grid">
             @foreach ($orderQueues as $queue)
-                <a class="msp-kpi {{ in_array($queue, ['failed_delivery', 'returns'], true) ? 'msp-kpi--urgent' : '' }}" href="{{ route('admin.sales.orders.index', ['queue' => $queue]) }}" data-entity="order" data-action="filter-order-status">
+                <a class="msp-kpi {{ in_array($queue, ['failed_delivery', 'returns'], true) || ($queue === 'to_verify' && $queueCounts[$queue]) ? 'msp-kpi--urgent' : '' }}" href="{{ route('admin.sales.orders.index', ['queue' => $queue]) }}" data-entity="order" data-action="filter-order-status">
                     <span class="msp-kpi-icon" aria-hidden="true">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                     <strong data-field="order.count.{{ $queue }}">{{ number_format($queueCounts[$queue]) }}</strong>
                     <h3>{{ trans(\App\Repositories\OrderQueueRepository::QUEUES[$queue]) }}</h3>

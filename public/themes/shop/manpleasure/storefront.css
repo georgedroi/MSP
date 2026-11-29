@@ -349,3 +349,9 @@
 .mp-auth-notice{margin:24px 0 0;padding:14px 16px;border-radius:10px;border:1px solid;font-size:15px;line-height:1.5;overflow-wrap:anywhere}
 .mp-auth-notice--success{border-color:#2f855a;background:rgba(47,133,90,.14);color:#c6f6d5}
 .mp-auth-notice--warning{border-color:#b7791f;background:rgba(183,121,31,.14);color:#fefcbf}
+.mp-email-check{position:relative}
+.mp-email-check input[type=email]{padding-right:48px}
+.mp-email-check__tick{position:absolute;right:14px;display:flex;align-items:center;width:22px;color:#38c172;pointer-events:none}
+.mp-email-check__tick svg{width:22px;height:22px}
+.mp-email-check__message{margin:2px 0 6px;font-size:13px;line-height:1.4;color:#f87171}
+.mp-email-check__hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

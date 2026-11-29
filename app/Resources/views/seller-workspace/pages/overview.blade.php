@@ -5,7 +5,7 @@
         @if ($orderRoute)
         <h2 class="msw-title">{{ trans('admin::seller-workspace.overview.tasks') }}</h2>
         <div class="msw-tasks">
-            @foreach ([['awaiting_payment', 'finance'], ['to_ship', 'box'], ['shipping', 'check'], ['failed_delivery', 'alert'], ['returns', 'return']] as [$queue, $icon])
+            @foreach ([['awaiting_payment', 'finance'], ['to_verify', 'search'], ['to_ship', 'box'], ['shipping', 'check'], ['failed_delivery', 'alert'], ['returns', 'return']] as [$queue, $icon])
                 <a class="msw-task" href="{{ route($orderRoute, ['queue' => $queue]) }}">
                     <b data-field="order.count.{{ $queue }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => $icon]){{ number_format($queues[$queue]) }}</b>
                     <small>{{ trans(\App\Repositories\OrderQueueRepository::QUEUES[$queue]) }}</small>
@@ -64,7 +64,7 @@
         @if ($orderRoute)
         <section class="msw-card">
             <h2 class="msw-title">{{ trans('admin::seller-workspace.side.attention') }}</h2>
-            @foreach (['awaiting_payment', 'to_ship', 'failed_delivery', 'returns'] as $queue)
+            @foreach (['awaiting_payment', 'to_verify', 'to_ship', 'failed_delivery', 'returns'] as $queue)
                 <a class="msw-task-line" href="{{ route($orderRoute, ['queue' => $queue]) }}">
                     <span>{{ trans(\App\Repositories\OrderQueueRepository::QUEUES[$queue]) }}</span>
                     <b>{{ number_format($queues[$queue]) }}</b>

@@ -41,6 +41,7 @@ it('filters operational queues without treating a completed Bagisto order as del
 
     expect(app(OrderQueueRepository::class)->queueCounts())->toBe([
         'awaiting_payment' => 0,
+        'to_verify' => 0,
         'to_ship' => 1,
         'shipping' => 1,
         'failed_delivery' => 1,

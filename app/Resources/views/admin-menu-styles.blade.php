@@ -50,6 +50,7 @@
     .msw-rail { position: fixed; inset: 0 0 0 auto; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 65px; padding: 40px 0 16px; background: #fff; box-shadow: rgba(0, 0, 0, .1) 1px 1px 18px; }
     .msw-rail a, .msw-rail button { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #f5f8fd; color: #1a71ff; cursor: pointer; }
     .msw-rail .msw-icon { width: 24px; height: 24px; }
+    .msw-rail a.msw-rail-whatsapp { background: #e7f8ee; color: #128c7e; }
     .msw-rail form { margin-top: auto; }
     .msw-rail button { background: transparent; color: #4f5669; }
     .msw-rail a, .msw-rail button { transition: transform .18s ease, box-shadow .18s ease; }

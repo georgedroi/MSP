@@ -6,6 +6,8 @@ use App\Support\OrderWorkflow;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Mail;
+use Webkul\Admin\Mail\Order\ReceiptUploadedNotification;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 
@@ -50,6 +52,8 @@ class ReceiptController extends Controller
 
         $this->paymentReceiptRepository->uploadReceipt($order->id, $request->file('receipt'));
 
+        $this->notifyAdmin($order->id);
+
         session()->flash('success', trans('payment::app.receipt-uploaded-success'));
 
         return redirect()->back();
@@ -81,8 +85,22 @@ class ReceiptController extends Controller
 
         $this->paymentReceiptRepository->uploadReceipt($orderId, $request->file('receipt'));
 
+        $this->notifyAdmin($orderId);
+
         session()->flash('success', trans('payment::app.receipt-uploaded-success'));
 
         return redirect()->to($request->fullUrl());
+    }
+
+    /**
+     * Email the store owner that a receipt waits for verification, without failing the customer's upload.
+     */
+    protected function notifyAdmin(int $orderId): void
+    {
+        try {
+            Mail::queue(new ReceiptUploadedNotification($this->orderRepository->findOrFail($orderId)));
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
     }
 }

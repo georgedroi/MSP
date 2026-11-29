@@ -64,6 +64,7 @@ it('shows the same right tool rail on workspace and native admin pages instead o
         ->and($xpath->query($rail.'//a[@href="'.route('admin.notification.index').'"]')->length)->toBe(1)
         ->and($xpath->query($rail.'//a[@href="'.route('admin.account.edit').'"]')->length)->toBe(1)
         ->and($xpath->query($rail.'//form[@action="'.route('admin.session.destroy').'"]')->length)->toBe(1)
+        ->and($xpath->query($rail.'//a[@href="https://web.whatsapp.com/"][@target="_blank"][contains(@rel, "noopener")][@aria-label="'.trans('admin::seller-workspace.menu.whatsapp').'"]')->length)->toBe(1)
         ->and($html)->not->toContain('mp-utility-dock')
         ->and($html)->not->toContain('mp-applications-panel');
 })->with([

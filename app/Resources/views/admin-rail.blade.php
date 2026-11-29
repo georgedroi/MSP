@@ -5,6 +5,9 @@
     <a href="{{ route('shop.home.index') }}" title="{{ trans('admin::seller-workspace.menu.storefront') }}" aria-label="{{ trans('admin::seller-workspace.menu.storefront') }}">
         @include('manpleasure-admin::seller-workspace.icon', ['name' => 'store'])
     </a>
+    <a class="msw-rail-whatsapp" href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" title="{{ trans('admin::seller-workspace.menu.whatsapp') }}" aria-label="{{ trans('admin::seller-workspace.menu.whatsapp') }}">
+        @include('manpleasure-admin::seller-workspace.icon', ['name' => 'whatsapp'])
+    </a>
     <a href="{{ route('admin.account.edit') }}" title="{{ trans('admin::seller-workspace.side.account') }}" aria-label="{{ trans('admin::seller-workspace.side.account') }}">
         @include('manpleasure-admin::seller-workspace.icon', ['name' => 'user'])
     </a>

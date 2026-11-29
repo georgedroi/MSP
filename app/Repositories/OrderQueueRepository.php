@@ -20,6 +20,7 @@ class OrderQueueRepository extends OrderRepository
      */
     public const QUEUES = [
         'awaiting_payment' => 'admin::executive-layout.unpaid',
+        'to_verify' => 'admin::order-status.to-verify',
         'to_ship' => 'admin::order-status.to-ship',
         'shipping' => 'admin::order-status.shipping',
         'failed_delivery' => 'admin::order-status.failed-to-deliver',
@@ -118,6 +119,7 @@ class OrderQueueRepository extends OrderRepository
                 ->orWhere(fn ($query) => $query->whereNull($workflow)
                     ->whereIn('orders.status', [Order::STATUS_PROCESSING, Order::STATUS_COMPLETED])
                     ->whereExists(fn ($query) => $query->selectRaw('1')->from('shipments')->whereColumn('shipments.order_id', 'orders.id')))),
+            'to_verify' => $query->where($workflow, 'awaiting_verification'),
             'failed_delivery' => $query->where($workflow, 'failed_to_deliver'),
             'delivered' => $query->where($workflow, 'delivered'),
         };

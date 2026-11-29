@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
+use Webkul\Admin\Mail\Order\ReceiptUploadedNotification;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Customer\Models\Customer;
 use Webkul\Faker\Helpers\Product as ProductFaker;
@@ -411,3 +412,46 @@ it('refuses payment confirmation links for partial or terminal manual orders', f
     $order->update(['status' => Order::STATUS_CANCELED]);
     expect(WhatsAppMessage::linkFor($order->fresh(), WhatsAppMessage::PAID))->toBeNull();
 })->with(['duitnowqr_manual', 'banktransfer', 'cryptotransfer']);
+
+it('counts an order whose receipt waits for the owner under To verify and emails the admin when a customer sends it', function (string $method) {
+    $order = createDuitNowWorkflowOrder();
+    $order->payment->update(['method' => $method]);
+    $this->actingAs($order->customer, 'customer');
+
+    post(route('customer.orders.receipt.upload', $order->id), ['receipt' => UploadedFile::fake()->image('proof.png')])->assertRedirect();
+
+    Mail::assertQueued(ReceiptUploadedNotification::class, fn (ReceiptUploadedNotification $mail) => $mail->order->id === $order->id
+        && $mail->hasTo(core()->getAdminEmailDetails()['email']));
+    expect(app(OrderQueueRepository::class)->queueCounts())->toMatchArray(['awaiting_payment' => 0, 'to_verify' => 1]);
+
+    $this->loginAsAdmin();
+    get(route('admin.dashboard.index'))->assertOk()->assertSee('data-field="order.count.to_verify"', false)->assertSeeText(trans('admin::order-status.to-verify'));
+    get(route('admin.seller_workspace.overview'))->assertOk()->assertSee(route('admin.seller_workspace.orders', ['queue' => 'to_verify']), false);
+    getJson(route('admin.sales.orders.index', ['queue' => 'to_verify']), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertJsonCount(1, 'records');
+})->with(['duitnowqr_manual', 'banktransfer']);
+
+it('emails the admin when a guest sends a receipt through the signed link', function () {
+    $order = createDuitNowWorkflowOrder();
+    $order->update(['is_guest' => 1, 'customer_id' => null]);
+
+    post(URL::temporarySignedRoute('payment.orders.receipt.upload', now()->addDay(), ['id' => $order->id]), ['receipt' => UploadedFile::fake()->image('guest.png')])->assertRedirect();
+
+    Mail::assertQueued(ReceiptUploadedNotification::class, fn (ReceiptUploadedNotification $mail) => $mail->order->id === $order->id);
+});
+
+it('counts a receipt recorded from WhatsApp under To verify without emailing the admin who recorded it', function () {
+    $order = createDuitNowWorkflowOrder();
+    $this->loginAsAdmin();
+
+    post(route('admin.sales.orders.receipt.whatsapp', $order->id), [
+        'expected_status' => 'awaiting_payment',
+        'receipt' => UploadedFile::fake()->image('whatsapp-proof.png'),
+    ])->assertRedirect();
+
+    Mail::assertNotQueued(ReceiptUploadedNotification::class);
+    expect(app(OrderQueueRepository::class)->queueCounts())->toMatchArray(['awaiting_payment' => 0, 'to_verify' => 1]);
+
+    post(route('admin.sales.receipts.approve', app(PaymentReceiptRepository::class)->findOneWhere(['order_id' => $order->id])->id))->assertRedirect();
+
+    expect(app(OrderQueueRepository::class)->queueCounts())->toMatchArray(['to_verify' => 0, 'to_ship' => 1]);
+});

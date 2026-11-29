@@ -55,6 +55,8 @@ Route::prefix('customer')->group(function () {
 
             Route::get('details', 'details')->name('shop.customers.register.details');
 
+            Route::post('email-check', 'checkEmail')->middleware('throttle:30,1,register-email-check')->name('shop.customers.register.email_check');
+
             Route::post('', 'store')->middleware('throttle:10,1,register-store')->name('shop.customers.register.store');
         });
 
