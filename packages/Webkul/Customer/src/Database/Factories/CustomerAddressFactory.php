@@ -24,7 +24,7 @@ class CustomerAddressFactory extends Factory
     {
         $fakerIt = \Faker\Factory::create('it_IT');
 
-        $country = $this->faker->countryCode;
+        $country = 'MY';
 
         return [
             'company_name' => $this->faker->company,

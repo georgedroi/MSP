@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Підсумок кошика',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Вартість доставки',
                 'delivery-charges-excl-tax' => 'Вартість доставки (без ПДВ)',
                 'delivery-charges-incl-tax' => 'Вартість доставки (з ПДВ)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Підсумок кошика',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Вартість доставки',
                 'delivery-charges-excl-tax' => 'Вартість доставки (без ПДВ)',
                 'delivery-charges-incl-tax' => 'Вартість доставки (з ПДВ)',

@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'কার্ট সংক্ষেপ',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'ডেলিভারি চার্জ',
                 'delivery-charges-excl-tax' => 'ডেলিভারি চার্জ (কর বাদে)',
                 'delivery-charges-incl-tax' => 'ডেলিভারি চার্জ (কর সহ)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'কার্ট সংক্ষেপ',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'ডেলিভারি চার্জ',
                 'delivery-charges-excl-tax' => 'ডেলিভারি চার্জ (কর বাদে)',
                 'delivery-charges-incl-tax' => 'ডেলিভারি চার্জ (কর সহ)',

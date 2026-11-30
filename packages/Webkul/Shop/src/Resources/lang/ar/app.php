@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'ملخص السلة',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'رسوم التوصيل',
                 'delivery-charges-excl-tax' => 'رسوم التوصيل (بدون ضريبة)',
                 'delivery-charges-incl-tax' => 'رسوم التوصيل (شاملة الضريبة)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'ملخص السلة',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'رسوم التوصيل',
                 'delivery-charges-excl-tax' => 'رسوم التوصيل (بدون ضريبة)',
                 'delivery-charges-incl-tax' => 'رسوم التوصيل (شاملة الضريبة)',

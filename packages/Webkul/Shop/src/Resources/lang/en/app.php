@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Cart Summary',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Delivery Charges',
                 'delivery-charges-excl-tax' => 'Delivery Charges (Excl. Tax)',
                 'delivery-charges-incl-tax' => 'Delivery Charges (Incl. Tax)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Cart Summary',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Delivery Charges',
                 'delivery-charges-excl-tax' => 'Delivery Charges (Excl. Tax)',
                 'delivery-charges-incl-tax' => 'Delivery Charges (Incl. Tax)',

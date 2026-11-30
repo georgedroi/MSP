@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Rezumat coș',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Taxe de livrare',
                 'delivery-charges-excl-tax' => 'Taxe de livrare (fără taxe)',
                 'delivery-charges-incl-tax' => 'Taxe de livrare (cu taxe)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Rezumat coș',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Taxe de livrare',
                 'delivery-charges-excl-tax' => 'Taxe de livrare (fără taxe)',
                 'delivery-charges-incl-tax' => 'Taxe de livrare (cu taxe)',

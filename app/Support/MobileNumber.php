@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Normalize Malaysian and Singaporean mobile numbers to E.164 so one phone maps to one account.
+ * Normalize Malaysian mobile numbers to E.164 so one phone maps to one account.
  */
 class MobileNumber
 {
@@ -12,7 +12,6 @@ class MobileNumber
      */
     private const PATTERNS = [
         '60' => '/^601\d{8,9}$/',
-        '65' => '/^65[89]\d{7}$/',
     ];
 
     /**

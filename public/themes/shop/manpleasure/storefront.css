@@ -355,3 +355,8 @@
 .mp-email-check__tick svg{width:22px;height:22px}
 .mp-email-check__message{margin:2px 0 6px;font-size:13px;line-height:1.4;color:#f87171}
 .mp-email-check__hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mp-commerce-page .text-navyBlue{color:var(--text)}
+@media(max-width:767px){.mp-commerce-page .max-md\:\!bg-gray-100{background-color:var(--panel)!important;border:1px solid var(--line)!important}.mp-commerce-page .max-md\:border{border-color:var(--line)}}
+.mp-register-prefix{display:flex;align-items:center;flex:0 0 auto;padding:0 14px;border-right:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px}
+.mp-register-input[readonly]{color:var(--muted);cursor:default}
+.mp-commerce-page .peer:checked~.peer-checked\:text-navyBlue{color:var(--pink)}

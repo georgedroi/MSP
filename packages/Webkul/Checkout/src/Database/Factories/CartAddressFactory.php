@@ -20,7 +20,7 @@ class CartAddressFactory extends Factory
      */
     public function definition(): array
     {
-        $country = $this->faker->countryCode();
+        $country = 'MY';
 
         return [
             'address' => implode(PHP_EOL, [$this->faker->address()]),

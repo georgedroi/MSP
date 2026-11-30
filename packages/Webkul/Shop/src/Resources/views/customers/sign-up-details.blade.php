@@ -146,12 +146,10 @@
                             >
                                 <option value="">@lang('manpleasure.register.state-choose')</option>
 
-                                @foreach ($states as $countryCode => $countryStates)
-                                    <optgroup label="@lang('manpleasure.phone.country-'.strtolower($countryCode))">
-                                        @foreach ($countryStates as $state)
-                                            <option value="{{ $state->code }}">{{ $state->default_name }}</option>
-                                        @endforeach
-                                    </optgroup>
+                                @foreach ($states as $countryStates)
+                                    @foreach ($countryStates as $state)
+                                        <option value="{{ $state->code }}">{{ $state->default_name }}</option>
+                                    @endforeach
                                 @endforeach
                             </x-shop::form.control-group.control>
 
@@ -168,19 +166,15 @@
                         </label>
 
                         <div class="mp-register-field">
-                            <x-shop::form.control-group.control
-                                type="select"
+                            <input
+                                type="text"
                                 id="country"
-                                name="country"
-                                rules="required"
-                                autocomplete="country"
-                                :value="old('country', $country)"
-                                :label="trans('manpleasure.register.country')"
-                                aria-required="true"
+                                class="mp-register-input"
+                                value="@lang('manpleasure.phone.country-my')"
+                                readonly
                             >
-                                <option value="MY">@lang('manpleasure.phone.country-my')</option>
-                                <option value="SG">@lang('manpleasure.phone.country-sg')</option>
-                            </x-shop::form.control-group.control>
+
+                            <input type="hidden" name="country" value="{{ $country }}">
 
                             <x-shop::form.control-group.error control-name="country" />
                         </div>

@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'סיכום העגלה',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'דמי משלוח',
                 'delivery-charges-excl-tax' => 'דמי משלוח (לא כולל מס)',
                 'delivery-charges-incl-tax' => 'דמי משלוח (כולל מס)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'סיכום עגלת הקניות',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'דמי משלוח',
                 'delivery-charges-excl-tax' => 'דמי משלוח (לא כולל מס)',
                 'delivery-charges-incl-tax' => 'דמי משלוח (כולל מס)',

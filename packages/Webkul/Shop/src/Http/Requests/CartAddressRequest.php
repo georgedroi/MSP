@@ -2,7 +2,9 @@
 
 namespace Webkul\Shop\Http\Requests;
 
+use App\Support\DeliveryCountries;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Webkul\Checkout\Facades\Cart;
 use Webkul\Core\Rules\PhoneNumber;
 use Webkul\Core\Rules\PostCode;
@@ -57,7 +59,7 @@ class CartAddressRequest extends FormRequest
             "{$addressType}.email" => ['required'],
             "{$addressType}.address" => ['required', 'array', 'min:1'],
             "{$addressType}.city" => ['required'],
-            "{$addressType}.country" => core()->isCountryRequired() ? ['required'] : ['nullable'],
+            "{$addressType}.country" => [core()->isCountryRequired() ? 'required' : 'nullable', Rule::in(DeliveryCountries::CODES)],
             "{$addressType}.state" => [
                 core()->isStateRequired() ? 'required' : 'nullable',
                 new StateBelongsToCountry($this->input("{$addressType}.country")),

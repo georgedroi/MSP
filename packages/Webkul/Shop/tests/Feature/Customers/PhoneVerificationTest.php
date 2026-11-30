@@ -89,7 +89,7 @@ function latestVerification(): PhoneVerification
     return PhoneVerification::query()->latest('id')->firstOrFail();
 }
 
-it('normalizes Malaysian and Singaporean mobile numbers', function (?string $input, ?string $expected) {
+it('normalizes Malaysian mobile numbers and refuses other countries', function (?string $input, ?string $expected) {
     expect(MobileNumber::normalize($input))->toBe($expected);
 })->with([
     'local 10 digit' => ['012-345 6789', '+60123456789'],
@@ -97,7 +97,7 @@ it('normalizes Malaysian and Singaporean mobile numbers', function (?string $inp
     'with plus' => ['+60 12-345 6789', '+60123456789'],
     'without plus' => ['60123456789', '+60123456789'],
     'international prefix' => ['0060123456789', '+60123456789'],
-    'singapore' => ['+65 9123 4567', '+6591234567'],
+    'singapore refused' => ['+65 9123 4567', null],
     'landline refused' => ['03-2345 6789', null],
     'letters refused' => ['01234abc89', null],
     'too short' => ['0123', null],
@@ -111,9 +111,8 @@ it('joins the picked country code to the number as typed', function (?string $co
     'malaysia local with zero' => ['60', '012-345 6789', '+60123456789'],
     'malaysia without zero' => ['60', '12 345 6789', '+60123456789'],
     'malaysia country code typed again' => ['60', '60123456789', '+60123456789'],
-    'singapore' => ['65', '9123 4567', '+6591234567'],
+    'singapore refused' => ['65', '9123 4567', null],
     'full number wins over picked country' => ['65', '+60 12-345 6789', '+60123456789'],
-    'malaysian number under singapore' => ['65', '012-345 6789', null],
     'unknown country falls back' => ['44', '012-345 6789', '+60123456789'],
     'letters refused' => ['60', '12abc6789', null],
 ]);
@@ -270,7 +269,7 @@ it('refuses a wrong password and an unrecognised sign-in identifier', function (
     expect(auth()->guard('customer')->check())->toBeFalse();
 });
 
-it('offers the Malaysian states and Singapore on the details step and refuses a state from another country', function () {
+it('offers only Malaysia and its states on the details step and refuses another country or state', function () {
     phoneVerificationEnabled(false);
 
     post(route('shop.customers.register.phone'), phoneInput());
@@ -278,10 +277,14 @@ it('offers the Malaysian states and Singapore on the details step and refuses a 
     get(route('shop.customers.register.details'))->assertOk()
         ->assertSee('<option value="SGR">Selangor</option>', false)
         ->assertSee('<option value="SBH">Sabah</option>', false)
-        ->assertSee('<option value="SG">Singapore</option>', false)
+        ->assertDontSee('<option value="SG">Singapore</option>', false)
+        ->assertSee('<input type="hidden" name="country" value="MY">', false)
         ->assertSee(trans('manpleasure.register.state-choose'));
 
-    post(route('shop.customers.register.store'), detailsInput(['country' => 'SG', 'state' => 'SGR']))
+    post(route('shop.customers.register.store'), detailsInput(['country' => 'SG', 'state' => 'SG']))
+        ->assertSessionHasErrors('country');
+
+    post(route('shop.customers.register.store'), detailsInput(['state' => 'SG']))
         ->assertSessionHasErrors(['state' => trans('manpleasure.register.state-invalid')]);
 
     post(route('shop.customers.register.store'), detailsInput(['state' => 'Wilayah Persekutuan']))

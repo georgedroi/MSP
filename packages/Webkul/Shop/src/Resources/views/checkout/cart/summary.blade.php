@@ -147,7 +147,19 @@
         <!-- Shipping Rates -->
         {!! view_render_event('bagisto.shop.checkout.onepage.summary.delivery_charges.before') !!}
         
-        <template v-if="displayTax.shipping == 'including_tax'">
+        <template v-if="cart.have_stockable_items && ! cart.shipping_method">
+            <div class="flex justify-between text-right">
+                <p class="text-base max-sm:text-sm">
+                    @lang('shop::app.checkout.cart.summary.delivery-charges')
+                </p>
+
+                <p class="text-sm text-zinc-500 max-sm:text-xs">
+                    @lang('shop::app.checkout.cart.summary.delivery-pending')
+                </p>
+            </div>
+        </template>
+
+        <template v-else-if="displayTax.shipping == 'including_tax'">
             <div class="flex justify-between text-right">
                 <p class="text-base max-sm:text-sm">
                     @lang('shop::app.checkout.cart.summary.delivery-charges')
@@ -198,23 +210,10 @@
             $showTaxBreakdown = (bool) core()->getConfigData('sales.taxes.shopping_cart.show_tax_breakdown');
         @endphp
 
-        <div
-            class="flex justify-between text-right"
-            v-if="! cart.tax_total"
-        >
-            <p class="text-base max-md:font-normal max-sm:text-sm">
-                @lang('shop::app.checkout.cart.summary.tax')
-            </p>
-
-            <p class="text-lg font-semibold max-md:text-sm">
-                + @{{ cart.formatted_tax_total }}
-            </p>
-        </div>
-
         @if ($showTaxBreakdown)
             <div
                 class="flex flex-col gap-2 border-y py-2"
-                v-else
+                v-if="parseFloat(cart.tax_total) > 0"
             >
                 <div
                     class="flex cursor-pointer items-center justify-between gap-2 text-right"
@@ -276,7 +275,7 @@
         @else
             <div
                 class="flex justify-between text-right"
-                v-else
+                v-if="parseFloat(cart.tax_total) > 0"
             >
                 <p class="text-base max-md:font-normal max-sm:text-sm">
                     @lang('shop::app.checkout.cart.summary.tax')

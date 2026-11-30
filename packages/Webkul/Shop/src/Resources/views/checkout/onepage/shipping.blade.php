@@ -16,7 +16,10 @@
         type="text/x-template"
         id="v-shipping-methods-template"
     >
-        <div class="mb-7 max-md:mb-0">
+        <div
+            class="mb-7 max-md:mb-0"
+            v-if="! autoSelected"
+        >
             <template v-if="! methods">
                 <!-- Shipping Method Shimmer Effect -->
                 <x-shop::shimmer.checkout.onepage.shipping-method />
@@ -100,6 +103,28 @@
 
             emits: ['processing', 'processed'],
 
+            data() {
+                return {
+                    autoSelected: false,
+                };
+            },
+
+            watch: {
+                methods: {
+                    immediate: true,
+
+                    handler(methods) {
+                        const rates = Object.values(methods || {}).flatMap((method) => method.rates || []);
+
+                        this.autoSelected = rates.length === 1;
+
+                        if (this.autoSelected) {
+                            this.store(rates[0].method);
+                        }
+                    },
+                },
+            },
+
             methods: {
                 store(selectedMethod) {
                     this.$emit('processing', 'payment');
@@ -115,6 +140,8 @@
                             }
                         })
                         .catch(error => {
+                            this.autoSelected = false;
+
                             this.$emit('processing', 'shipping');
 
                             if (error.response.data.redirect_url) {

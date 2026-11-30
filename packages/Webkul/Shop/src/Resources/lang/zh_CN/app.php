@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => '购物车摘要',
+                'delivery-pending' => '结账时计算',
                 'delivery-charges' => '运费',
                 'delivery-charges-excl-tax' => '运费（不含税）',
                 'delivery-charges-incl-tax' => '运费（含税）',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => '购物车摘要',
+                'delivery-pending' => '填写地址后计算',
                 'delivery-charges' => '运费',
                 'delivery-charges-excl-tax' => '运费（不含税）',
                 'delivery-charges-incl-tax' => '运费（含税）',

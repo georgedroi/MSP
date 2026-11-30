@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Resumen del Carrito',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Gastos de Envío',
                 'delivery-charges-excl-tax' => 'Gastos de Envío (Excl. Impuestos)',
                 'delivery-charges-incl-tax' => 'Gastos de Envío (Incl. Impuestos)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Resumen del Carrito',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Gastos de Envío',
                 'delivery-charges-excl-tax' => 'Gastos de Envío (Excl. Impuestos)',
                 'delivery-charges-incl-tax' => 'Gastos de Envío (Incl. Impuestos)',

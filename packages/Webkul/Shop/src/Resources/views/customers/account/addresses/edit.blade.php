@@ -216,7 +216,7 @@
                         :label="trans('shop::app.customers.account.addresses.edit.country')"
                         @change="addressData.state = ''"
                     >
-                        @foreach (core()->countries() as $country)
+                        @foreach (\App\Support\DeliveryCountries::all() as $country)
                             <option 
                                 {{ $country->code === config('app.default_country') ? 'selected' : '' }}  
                                 value="{{ $country->code }}"

@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Ringkasan Keranjang',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Biaya Pengiriman',
                 'delivery-charges-excl-tax' => 'Biaya Pengiriman (Tidak Termasuk Pajak)',
                 'delivery-charges-incl-tax' => 'Biaya Pengiriman (Termasuk Pajak)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Ringkasan Keranjang',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Biaya Pengiriman',
                 'delivery-charges-excl-tax' => 'Biaya Pengiriman (Tidak Termasuk Pajak)',
                 'delivery-charges-incl-tax' => 'Biaya Pengiriman (Termasuk Pajak)',

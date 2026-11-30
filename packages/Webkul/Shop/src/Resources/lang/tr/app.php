@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Sepet Özeti',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Kargo Ücreti',
                 'delivery-charges-excl-tax' => 'Kargo Ücreti (KDV Hariç)',
                 'delivery-charges-incl-tax' => 'Kargo Ücreti (KDV Dahil)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Sipariş Özeti',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Kargo Ücreti',
                 'delivery-charges-excl-tax' => 'Kargo (KDV Hariç)',
                 'delivery-charges-incl-tax' => 'Kargo (KDV Dahil)',

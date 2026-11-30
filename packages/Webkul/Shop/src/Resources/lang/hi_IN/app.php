@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'कार्ट सारांश',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'वितरण शुल्क',
                 'delivery-charges-excl-tax' => 'वितरण शुल्क (कर से छूट)',
                 'delivery-charges-incl-tax' => 'वितरण शुल्क (कर सहित)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'कार्ट सारांश',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'वितरण शुल्क',
                 'delivery-charges-excl-tax' => 'वितरण शुल्क (कर से छूट)',
                 'delivery-charges-incl-tax' => 'वितरण शुल्क (कर सहित)',

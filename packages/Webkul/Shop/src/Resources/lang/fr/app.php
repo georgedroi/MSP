@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Résumé du panier',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Frais de livraison',
                 'delivery-charges-excl-tax' => 'Frais de livraison (Hors taxes)',
                 'delivery-charges-incl-tax' => 'Frais de livraison (TTC)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Résumé du panier',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Frais de livraison',
                 'delivery-charges-excl-tax' => 'Frais de livraison (Hors taxes)',
                 'delivery-charges-incl-tax' => 'Frais de livraison (TTC)',

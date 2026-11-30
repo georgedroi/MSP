@@ -2,19 +2,20 @@
 
 namespace Webkul\Shop\Http\Controllers\API;
 
+use App\Support\DeliveryCountries;
 use Illuminate\Http\JsonResponse;
 
 class CoreController extends APIController
 {
     /**
-     * Get countries.
+     * Get the countries the store delivers to.
      *
      * @return JsonResponse
      */
     public function getCountries()
     {
         return response()->json([
-            'data' => core()->countries()->map(fn ($country) => [
+            'data' => DeliveryCountries::all()->map(fn ($country) => [
                 'id' => $country->id,
                 'code' => $country->code,
                 'name' => $country->name,

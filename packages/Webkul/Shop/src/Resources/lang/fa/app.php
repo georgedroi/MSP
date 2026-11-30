@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'خلاصه سبد خرید',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'هزینه ارسال',
                 'delivery-charges-excl-tax' => 'هزینه ارسال (بدون مالیات)',
                 'delivery-charges-incl-tax' => 'هزینه ارسال (شامل مالیات)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'خلاصه سبد خرید',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'هزینه ارسال',
                 'delivery-charges-excl-tax' => 'هزینه ارسال (بدون مالیات)',
                 'delivery-charges-incl-tax' => 'هزینه ارسال (شامل مالیات)',

@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'කාටු සාර්ථකයි',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'භාණ්ඩ ගෙවීම්',
                 'delivery-charges-excl-tax' => 'භාණ්ඩ ගෙවීම් (බදා නොමැතියි)',
                 'delivery-charges-incl-tax' => 'භාණ්ඩ ගෙවීම් (බදා සමග)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'කර්තෘ සාර්ථකයි',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'භාණ්ඩ ගෙවීම්',
                 'delivery-charges-excl-tax' => 'භාණ්ඩ ගෙවීම් (බදා නොමැතියි)',
                 'delivery-charges-incl-tax' => 'භාණ්ඩ ගෙවීම් (බදා සමග)',

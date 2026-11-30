@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Warenkorb-Zusammenfassung',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Liefergebühren',
                 'delivery-charges-excl-tax' => 'Liefergebühren (exkl. Steuern)',
                 'delivery-charges-incl-tax' => 'Liefergebühren (inkl. Steuern)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Warenkorb-Zusammenfassung',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Liefergebühren',
                 'delivery-charges-excl-tax' => 'Liefergebühren (exkl. Steuern)',
                 'delivery-charges-incl-tax' => 'Liefergebühren (inkl. Steuern)',

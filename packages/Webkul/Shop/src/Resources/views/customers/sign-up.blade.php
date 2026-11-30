@@ -58,19 +58,9 @@
 
                         <div class="mp-register-field">
                             <div class="mp-register-phone">
-                                <select
-                                    name="country_code"
-                                    aria-label="@lang('manpleasure.phone.country')"
-                                >
-                                    @foreach (['60' => 'manpleasure.phone.country-my', '65' => 'manpleasure.phone.country-sg'] as $code => $country)
-                                        <option
-                                            value="{{ $code }}"
-                                            @selected((string) old('country_code', '60') === (string) $code)
-                                        >
-                                            @lang($country) +{{ $code }}
-                                        </option>
-                                    @endforeach
-                                </select>
+                                <span class="mp-register-prefix">+60</span>
+
+                                <input type="hidden" name="country_code" value="60">
 
                                 <x-shop::form.control-group.control
                                     type="text"

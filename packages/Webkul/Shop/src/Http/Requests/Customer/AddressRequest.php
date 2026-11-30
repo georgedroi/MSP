@@ -2,7 +2,9 @@
 
 namespace Webkul\Shop\Http\Requests\Customer;
 
+use App\Support\DeliveryCountries;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Webkul\Core\Rules\PhoneNumber;
 use Webkul\Core\Rules\PostCode;
 use Webkul\Core\Rules\StateBelongsToCountry;
@@ -32,7 +34,7 @@ class AddressRequest extends FormRequest
             'first_name' => ['required'],
             'last_name' => ['required'],
             'address' => ['required', 'array', 'min:1'],
-            'country' => core()->isCountryRequired() ? ['required'] : ['nullable'],
+            'country' => [core()->isCountryRequired() ? 'required' : 'nullable', Rule::in(DeliveryCountries::CODES)],
             'state' => [
                 core()->isStateRequired() ? 'required' : 'nullable',
                 new StateBelongsToCountry($this->input('country')),

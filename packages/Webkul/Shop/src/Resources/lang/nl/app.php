@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Winkelwagenoverzicht',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Verzendkosten',
                 'delivery-charges-excl-tax' => 'Verzendkosten (Excl. BTW)',
                 'delivery-charges-incl-tax' => 'Verzendkosten (Incl. BTW)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Winkelwagenoverzicht',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Verzendkosten',
                 'delivery-charges-excl-tax' => 'Verzendkosten (Excl. BTW)',
                 'delivery-charges-incl-tax' => 'Verzendkosten (Incl. BTW)',

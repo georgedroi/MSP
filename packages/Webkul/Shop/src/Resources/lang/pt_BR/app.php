@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Resumo do Carrinho',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Taxas de Entrega',
                 'delivery-charges-excl-tax' => 'Taxas de Entrega (Excl. Imposto)',
                 'delivery-charges-incl-tax' => 'Taxas de Entrega (Incl. Imposto)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Resumo do Carrinho',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Taxas de Entrega',
                 'delivery-charges-excl-tax' => 'Taxas de Entrega (Excl. Imposto)',
                 'delivery-charges-incl-tax' => 'Taxas de Entrega (Incl. Imposto)',

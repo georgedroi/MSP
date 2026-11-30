@@ -6,6 +6,7 @@ use App\Http\Controllers\Shop\PhoneVerificationController;
 use App\Models\PhoneVerification;
 use App\Repositories\PhoneVerificationRepository;
 use App\Services\PhoneVerificationService;
+use App\Support\DeliveryCountries;
 use Cookie;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -97,8 +98,8 @@ class RegistrationController extends Controller
         return view('shop::customers.sign-up-details', [
             'phone' => $pending['phone'],
             'verified' => $pending['verified_at'] !== null,
-            'country' => str_starts_with($pending['phone'], '+65') ? 'SG' : 'MY',
-            'states' => collect(RegistrationRequest::COUNTRIES)->mapWithKeys(fn (string $code) => [$code => core()->states($code)])->all(),
+            'country' => DeliveryCountries::default(),
+            'states' => collect(DeliveryCountries::CODES)->mapWithKeys(fn (string $code) => [$code => core()->states($code)])->all(),
         ]);
     }
 

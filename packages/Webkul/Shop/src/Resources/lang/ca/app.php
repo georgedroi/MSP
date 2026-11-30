@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Resum de la Cistella',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Despeses d\'enviament',
                 'delivery-charges-excl-tax' => 'Despeses d\'enviament (Excl. Impostos)',
                 'delivery-charges-incl-tax' => 'Despeses d\'enviament (Incl. Impostos)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Resum de la Cistella',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Despeses d\'enviament',
                 'delivery-charges-excl-tax' => 'Despeses d\'enviament (Excl. Impostos)',
                 'delivery-charges-incl-tax' => 'Despeses d\'enviament (Incl. Impostos)',

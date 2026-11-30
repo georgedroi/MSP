@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Podsumowanie koszyka',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Koszt dostawy',
                 'delivery-charges-excl-tax' => 'Koszt dostawy (bez podatku)',
                 'delivery-charges-incl-tax' => 'Koszt dostawy (z podatkiem)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Podsumowanie koszyka',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Opłaty za dostawę',
                 'delivery-charges-excl-tax' => 'Opłaty za dostawę (bez podatku)',
                 'delivery-charges-incl-tax' => 'Opłaty za dostawę (z podatkiem)',

@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'カートの概要',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => '配送料',
                 'delivery-charges-excl-tax' => '配送料（税抜き）',
                 'delivery-charges-incl-tax' => '配送料（税込み）',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'カートの概要',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => '配送料',
                 'delivery-charges-excl-tax' => '配送料（税抜き）',
                 'delivery-charges-incl-tax' => '配送料（税込み）',

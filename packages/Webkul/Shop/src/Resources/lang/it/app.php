@@ -1141,6 +1141,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Riepilogo Carrello',
+                'delivery-pending' => 'Calculated at checkout',
                 'delivery-charges' => 'Spese di consegna',
                 'delivery-charges-excl-tax' => 'Spese di consegna (escl. IVA)',
                 'delivery-charges-incl-tax' => 'Spese di consegna (incl. IVA)',
@@ -1218,6 +1219,7 @@ return [
 
             'summary' => [
                 'cart-summary' => 'Riepilogo Carrello',
+                'delivery-pending' => 'Calculated after your address',
                 'delivery-charges' => 'Spese di consegna',
                 'delivery-charges-excl-tax' => 'Spese di consegna (Escl. IVA)',
                 'delivery-charges-incl-tax' => 'Spese di consegna (Incl. IVA)',

@@ -356,6 +356,10 @@
                     this.$axios.get("{{ route('shop.api.core.countries') }}")
                         .then(response => {
                             this.countries = response.data.data;
+
+                            if (! this.selectedCountry && this.countries.length === 1) {
+                                this.selectedCountry = this.countries[0].code;
+                            }
                         })
                         .catch(() => {});
                 },
