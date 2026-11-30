@@ -60,12 +60,7 @@ it('keeps the first register step open after the code check has used up its own 
 it('should fails validation error when certain details are missing on the last step', function () {
     // Act and Assert.
     postJson(route('shop.customers.register.store'))
-        ->assertJsonValidationErrorFor('first_name')
-        ->assertJsonValidationErrorFor('last_name')
-        ->assertJsonValidationErrorFor('address')
-        ->assertJsonValidationErrorFor('postcode')
-        ->assertJsonValidationErrorFor('city')
-        ->assertJsonValidationErrorFor('state')
+        ->assertJsonMissingValidationErrors(['first_name', 'last_name', 'address', 'address.0', 'postcode', 'city', 'state'])
         ->assertJsonValidationErrorFor('country')
         ->assertJsonValidationErrorFor('email')
         ->assertJsonValidationErrorFor('password')

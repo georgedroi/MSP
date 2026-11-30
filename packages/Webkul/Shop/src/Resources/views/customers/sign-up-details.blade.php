@@ -38,7 +38,7 @@
                     @foreach (['first_name' => ['first-name', 'given-name'], 'last_name' => ['last-name', 'family-name']] as $field => [$label, $autocomplete])
                         <div class="mp-register-row">
                             <label
-                                class="mp-register-label required"
+                                class="mp-register-label"
                                 for="{{ $field }}"
                             >
                                 @lang('manpleasure.register.'.$label)
@@ -49,11 +49,10 @@
                                     type="text"
                                     :id="$field"
                                     :name="$field"
-                                    rules="required|max:100"
+                                    rules="max:100"
                                     :autocomplete="$autocomplete"
                                     :value="old($field)"
                                     :label="trans('manpleasure.register.'.$label)"
-                                    aria-required="true"
                                 />
 
                                 <x-shop::form.control-group.error :control-name="$field" />
@@ -61,9 +60,11 @@
                         </div>
                     @endforeach
 
+                    <p class="mp-register-note">@lang('manpleasure.register.address-optional')</p>
+
                     <div class="mp-register-row">
                         <label
-                            class="mp-register-label required"
+                            class="mp-register-label"
                             for="address_0"
                         >
                             @lang('manpleasure.register.address')
@@ -79,7 +80,6 @@
                                 autocomplete="address-line1"
                                 placeholder="@lang('manpleasure.register.address-1')"
                                 maxlength="160"
-                                required
                             >
 
                             <input
@@ -99,10 +99,10 @@
                         </div>
                     </div>
 
-                    @foreach (['postcode' => ['postcode', 'postal-code', 'required|max:10'], 'city' => ['city', 'address-level2', 'required|max:100']] as $field => [$label, $autocomplete, $rules])
+                    @foreach (['postcode' => ['postcode', 'postal-code', 'max:10'], 'city' => ['city', 'address-level2', 'max:100']] as $field => [$label, $autocomplete, $rules])
                         <div class="mp-register-row">
                             <label
-                                class="mp-register-label required"
+                                class="mp-register-label"
                                 for="{{ $field }}"
                             >
                                 @lang('manpleasure.register.'.$label)
@@ -117,7 +117,6 @@
                                     :autocomplete="$autocomplete"
                                     :value="old($field)"
                                     :label="trans('manpleasure.register.'.$label)"
-                                    aria-required="true"
                                 />
 
                                 <x-shop::form.control-group.error :control-name="$field" />
@@ -127,7 +126,7 @@
 
                     <div class="mp-register-row">
                         <label
-                            class="mp-register-label required"
+                            class="mp-register-label"
                             for="state"
                         >
                             @lang('manpleasure.register.state')
@@ -138,11 +137,9 @@
                                 type="select"
                                 id="state"
                                 name="state"
-                                rules="required"
                                 autocomplete="address-level1"
                                 :value="old('state')"
                                 :label="trans('manpleasure.register.state')"
-                                aria-required="true"
                             >
                                 <option value="">@lang('manpleasure.register.state-choose')</option>
 
@@ -159,7 +156,7 @@
 
                     <div class="mp-register-row">
                         <label
-                            class="mp-register-label required"
+                            class="mp-register-label"
                             for="country"
                         >
                             @lang('manpleasure.register.country')

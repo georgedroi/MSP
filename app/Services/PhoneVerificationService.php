@@ -59,8 +59,8 @@ class PhoneVerificationService
         $email = $input['email'] ?? null;
 
         return [
-            'first_name' => $input['first_name'],
-            'last_name' => $input['last_name'],
+            'first_name' => (string) ($input['first_name'] ?? ''),
+            'last_name' => (string) ($input['last_name'] ?? ''),
             'email' => $email ?: null,
             'phone' => $phone,
             'phone_verified_at' => $phoneVerifiedAt,
@@ -75,7 +75,7 @@ class PhoneVerificationService
     }
 
     /**
-     * Create the customer and their default address together, then fire the standard registration events.
+     * Create the customer and, when one was given, their default address in one transaction, then fire the standard registration events.
      */
     public function register(array $input, string $phone, ?Carbon $phoneVerifiedAt): Customer
     {
@@ -84,19 +84,23 @@ class PhoneVerificationService
         $customer = DB::transaction(function () use ($input, $phone, $phoneVerifiedAt) {
             $customer = $this->customerRepository->create($this->customerData($input, $phone, $phoneVerifiedAt));
 
-            $this->customerAddressRepository->create([
-                'customer_id' => $customer->id,
-                'first_name' => $input['first_name'],
-                'last_name' => $input['last_name'],
-                'email' => $input['email'],
-                'phone' => $phone,
-                'address' => implode(PHP_EOL, array_filter(array_map('trim', $input['address']))),
-                'postcode' => $input['postcode'],
-                'city' => $input['city'],
-                'state' => $input['state'],
-                'country' => $input['country'],
-                'default_address' => 1,
-            ]);
+            $lines = array_filter(array_map('trim', array_map('strval', (array) ($input['address'] ?? []))));
+
+            if ($lines) {
+                $this->customerAddressRepository->create([
+                    'customer_id' => $customer->id,
+                    'first_name' => $customer->first_name,
+                    'last_name' => $customer->last_name,
+                    'email' => $input['email'],
+                    'phone' => $phone,
+                    'address' => implode(PHP_EOL, $lines),
+                    'postcode' => $input['postcode'],
+                    'city' => $input['city'],
+                    'state' => $input['state'],
+                    'country' => $input['country'],
+                    'default_address' => 1,
+                ]);
+            }
 
             return $customer;
         });

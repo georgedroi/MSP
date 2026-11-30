@@ -238,6 +238,96 @@ it('registers in two steps when verification is off, saves the default address a
     expect(auth()->guard('customer')->id())->toBe($customer->id);
 });
 
+it('registers with only an email and a password, leaving the name and the address empty', function () {
+    phoneVerificationEnabled(false);
+
+    post(route('shop.customers.register.phone'), phoneInput());
+
+    post(route('shop.customers.register.store'), [
+        'first_name' => '',
+        'last_name' => '',
+        'address' => ['', ''],
+        'postcode' => '',
+        'city' => '',
+        'state' => '',
+        'country' => 'MY',
+        'email' => 'only.email@example.test',
+        'password' => 'secret123',
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    $customer = Customer::query()->where('email', 'only.email@example.test')->firstOrFail();
+
+    expect($customer->first_name)->toBe('')
+        ->and($customer->last_name)->toBe('')
+        ->and($customer->phone)->toBe('+60123456789')
+        ->and($customer->addresses()->count())->toBe(0)
+        ->and(auth()->guard('customer')->id())->toBe($customer->id);
+
+    get(route('shop.customers.account.profile.index'))->assertOk();
+});
+
+it('still requires the email and the password, and a started address to be complete', function () {
+    phoneVerificationEnabled(false);
+
+    post(route('shop.customers.register.phone'), phoneInput());
+
+    post(route('shop.customers.register.store'), detailsInput(['email' => '', 'password' => '']))
+        ->assertSessionHasErrors(['email', 'password']);
+
+    post(route('shop.customers.register.store'), detailsInput(['address' => ['', ''], 'postcode' => '', 'state' => '']))
+        ->assertSessionHasErrors([
+            'address.0' => trans('manpleasure.register.address-incomplete'),
+            'postcode' => trans('manpleasure.register.address-incomplete'),
+            'state' => trans('manpleasure.register.address-incomplete'),
+        ]);
+
+    expect(Customer::query()->where('phone', '+60123456789')->exists())->toBeFalse();
+});
+
+it('marks only the email and the password as required on the details step', function () {
+    phoneVerificationEnabled(false);
+
+    post(route('shop.customers.register.phone'), phoneInput());
+
+    $response = get(route('shop.customers.register.details'))->assertOk()->assertSee(trans('manpleasure.register.address-optional'));
+
+    $document = new DOMDocument;
+    @$document->loadHTML($response->getContent());
+    $xpath = new DOMXPath($document);
+
+    $required = collect(iterator_to_array($xpath->query('//label[contains(concat(" ", @class, " "), " required ")]')))
+        ->map(fn ($node) => $node->getAttribute('for'))
+        ->all();
+
+    $rules = collect(iterator_to_array($xpath->query('//*[@class="mp-register"]//*[@name][@rules]')))
+        ->mapWithKeys(fn ($node) => [$node->getAttribute('name') => $node->getAttribute('rules')])
+        ->filter(fn ($rule) => str_contains($rule, 'required'))
+        ->keys()
+        ->all();
+
+    expect($required)->toBe(['email', 'password'])
+        ->and($rules)->toBe(['email', 'password'])
+        ->and($xpath->query('//*[@required]')->length)->toBe(0);
+});
+
+it('lets a customer without a first name save the profile', function () {
+    phoneVerificationEnabled(false);
+
+    $customer = Customer::factory()->create(['first_name' => '', 'last_name' => '', 'phone' => '+60123456780']);
+
+    test()->actingAs($customer, 'customer');
+
+    post(route('shop.customers.account.profile.update'), [
+        'first_name' => '',
+        'last_name' => '',
+        'gender' => 'Male',
+        'email' => $customer->email,
+        'phone' => '+60123456780',
+    ])->assertSessionHasNoErrors()->assertRedirect();
+
+    expect($customer->fresh()->first_name)->toBe('');
+});
+
 it('refuses invalid and already registered phone numbers, and an email already in use', function () {
     phoneVerificationEnabled(false);
 

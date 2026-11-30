@@ -360,3 +360,4 @@
 .mp-register-prefix{display:flex;align-items:center;flex:0 0 auto;padding:0 14px;border-right:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px}
 .mp-register-input[readonly]{color:var(--muted);cursor:default}
 .mp-commerce-page .peer:checked~.peer-checked\:text-navyBlue{color:var(--pink)}
+.mp-register-note{margin:8px 0 4px;font-size:14px;line-height:1.5;color:var(--muted)}

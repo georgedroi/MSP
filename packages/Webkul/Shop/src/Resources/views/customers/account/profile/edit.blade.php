@@ -58,14 +58,14 @@
 
             <!-- First Name -->
             <x-shop::form.control-group>
-                <x-shop::form.control-group.label class="required">
+                <x-shop::form.control-group.label>
                     @lang('shop::app.customers.account.profile.edit.first-name')
                 </x-shop::form.control-group.label>
 
                 <x-shop::form.control-group.control
                     type="text"
                     name="first_name"
-                    rules="required"
+                    rules="max:100"
                     :value="old('first_name') ?? $customer->first_name"
                     :label="trans('shop::app.customers.account.profile.edit.first-name')"
                     :placeholder="trans('shop::app.customers.account.profile.edit.first-name')"

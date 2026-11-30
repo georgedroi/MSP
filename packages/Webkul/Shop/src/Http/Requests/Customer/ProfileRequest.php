@@ -6,6 +6,9 @@ use App\Support\MobileNumber;
 use Illuminate\Foundation\Http\FormRequest;
 use Webkul\Core\Rules\PhoneNumber;
 
+/**
+ * The customer's own profile update: optional names, required mobile number, optional email and password change.
+ */
 class ProfileRequest extends FormRequest
 {
     /**
@@ -19,11 +22,12 @@ class ProfileRequest extends FormRequest
     }
 
     /**
-     * Store a supported mobile number in the same form registration uses, so uniqueness checks compare like with like.
+     * Keep blank names as empty text, and store a supported mobile number in the same form registration uses, so uniqueness
+     * checks compare like with like.
      */
     protected function prepareForValidation(): void
     {
-        $this->merge(['last_name' => (string) $this->input('last_name')]);
+        $this->merge(['first_name' => (string) $this->input('first_name'), 'last_name' => (string) $this->input('last_name')]);
 
         if ($phone = MobileNumber::normalize($this->input('phone'))) {
             $this->merge(['phone' => $phone]);
@@ -42,7 +46,7 @@ class ProfileRequest extends FormRequest
         $id = $customer->id;
 
         return [
-            'first_name' => ['required'],
+            'first_name' => ['nullable', 'string', 'max:100'],
             'last_name' => ['nullable', 'string', 'max:100'],
             'gender' => 'required|in:Other,Male,Female',
             'date_of_birth' => 'date|before:today',
