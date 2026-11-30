@@ -43,6 +43,10 @@ class CoreConfigRepository extends Repository
             foreach ($recursiveData as $fieldName => $value) {
                 $field = core()->getConfigField($fieldName);
 
+                if ($this->keepsSavedUpload($field, $fieldName, $value)) {
+                    continue;
+                }
+
                 $channelBased = ! empty($field['channel_based']);
 
                 $localeBased = ! empty($field['locale_based']);
@@ -113,6 +117,19 @@ class CoreConfigRepository extends Repository
         }
 
         Event::dispatch('core.configuration.save.after');
+    }
+
+    /**
+     * Whether an image or file field must keep its saved value because the request neither uploads a new file
+     * nor asks to delete it, so an empty or stray value never replaces a stored logo or QR code.
+     */
+    protected function keepsSavedUpload(?array $field, string $fieldName, mixed $value): bool
+    {
+        if (! in_array($field['type'] ?? null, ['image', 'file'], true)) {
+            return false;
+        }
+
+        return ! request()->hasFile($fieldName) && ! (is_array($value) && isset($value['delete']));
     }
 
     /**

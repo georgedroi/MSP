@@ -20,6 +20,7 @@
         label="{{ $fieldLabel ?? trans($field->getTitle()) }}"
         info="{{ $fieldInfo ?? trans($field->getInfo()) }}"
         file-accept="{{ $fieldAccept ?? '' }}"
+        crop="{{ isset($fieldCrop) ? json_encode($fieldCrop) : '' }}"
         validations="{{ $field->getValidations() }}"
         is-require="{{ $field->isRequired() }}"
         depend-name="{{ $field->getDependFieldName() }}"
@@ -239,7 +240,35 @@
                 </label>
             </template>
         
-            <template v-if="field.type == 'image' && field.is_visible">
+            <template v-if="field.type == 'image' && field.is_visible && crop">
+                <v-image-crop
+                    :name="name"
+                    :label="label"
+                    :current-src="value && value !== '0' ? src : ''"
+                    :size="JSON.parse(crop)"
+                ></v-image-crop>
+
+                <template v-if="value && value !== '0'">
+                    <x-admin::form.control-group class="mt-1.5 flex w-max cursor-pointer select-none items-center gap-1.5">
+                        <x-admin::form.control-group.control
+                            type="checkbox"
+                            ::id="`${name}[delete]`"
+                            ::name="`${name}[delete]`"
+                            value="1"
+                            ::for="`${name}[delete]`"
+                        />
+
+                        <label
+                            :for="`${name}[delete]`"
+                            class="cursor-pointer !text-sm !font-semibold !text-gray-600 dark:!text-gray-300"
+                        >
+                            @lang('admin::app.configuration.index.delete')
+                        </label>
+                    </x-admin::form.control-group>
+                </template>
+            </template>
+
+            <template v-if="field.type == 'image' && field.is_visible && ! crop">
                 <div class="mp-config-image flex items-center justify-center">
                     <a
                         :href="src"
@@ -450,6 +479,7 @@
 
             props: [
                 'channelCount',
+                'crop',
                 'currentChannel',
                 'currentLocale',
                 'dependName',

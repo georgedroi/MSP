@@ -11,9 +11,14 @@
         default => trans($field->getInfo()),
     };
     $fieldAccept = in_array($fieldName, ['image', 'qr_image'], true) ? '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp' : '';
+    $fieldCrop = $fieldName === 'image' ? ['width' => 224, 'height' => 176] : null;
     $isWide = ! in_array($fieldName, ['active', 'sort', 'bank_name', 'account_name'], true);
 @endphp
 
 <div class="mp-payment-field {{ $isWide ? 'mp-payment-field-wide' : '' }}" data-payment-field="{{ $fieldName }}">
     @include('admin::configuration.field-type')
 </div>
+
+@if ($fieldCrop)
+    @include('manpleasure-admin::image-crop-field')
+@endif
