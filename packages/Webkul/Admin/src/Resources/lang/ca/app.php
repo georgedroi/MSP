@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'Enrere',
             'delete' => 'Esborrar',
             'enable-at-least-one-payment' => 'Habilita almenys un mètode de pagament.',
+            'file-not-saved' => 'No s’ha pogut desar el fitxer al servidor. No s’ha canviat res. Torna-ho a provar o contacta amb l’administrador del servidor.',
             'enable-at-least-one-shipping' => 'Habilita almenys un mètode d\'enviament.',
             'no-result-found' => 'No s\'han trobat resultats',
             'save-btn' => 'Desa la configuració',

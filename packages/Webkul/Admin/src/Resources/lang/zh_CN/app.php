@@ -4347,6 +4347,7 @@ return [
             'back-btn' => '返回',
             'delete' => '删除',
             'enable-at-least-one-payment' => '至少启用一种支付方式。',
+            'file-not-saved' => '文件无法保存到服务器，未作任何更改。请重试或联系服务器管理员。',
             'enable-at-least-one-shipping' => '至少启用一种配送方式。',
             'no-result-found' => '未找到结果',
             'save-btn' => '保存配置',

@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'Retour',
             'delete' => 'Supprimer',
             'enable-at-least-one-payment' => 'Activer au moins une méthode de paiement.',
+            'file-not-saved' => 'Le fichier n’a pas pu être enregistré sur le serveur. Rien n’a été modifié. Réessayez ou contactez l’administrateur du serveur.',
             'enable-at-least-one-shipping' => 'Activer au moins une méthode d\'expédition.',
             'no-result-found' => 'Aucun résultat trouvé',
             'save-btn' => 'Enregistrer la configuration',

@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'Indietro',
             'delete' => 'Elimina',
             'enable-at-least-one-payment' => 'Abilita almeno un metodo di pagamento.',
+            'file-not-saved' => 'Impossibile salvare il file sul server. Non è stato modificato nulla. Riprova o contatta l’amministratore del server.',
             'enable-at-least-one-shipping' => 'Abilita almeno un metodo di spedizione.',
             'no-result-found' => 'Nessun risultato trovato',
             'save-btn' => 'Salva Configurazione',

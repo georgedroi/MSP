@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'Geri',
             'delete' => 'Sil',
             'enable-at-least-one-payment' => 'En az bir ödeme yöntemi etkinleştirin.',
+            'file-not-saved' => 'Dosya sunucuya kaydedilemedi. Hiçbir şey değiştirilmedi. Tekrar deneyin veya sunucu yöneticisine başvurun.',
             'enable-at-least-one-shipping' => 'En az bir kargo yöntemi etkinleştirin.',
             'no-result-found' => 'Sonuç bulunamadı',
             'save-btn' => 'Ayarları Kaydet',

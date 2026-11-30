@@ -77,6 +77,21 @@ it('replaces the payment logo with a new upload and removes it when asked', func
     expect(savedDuitNowLogo())->toBeNull();
 });
 
+it('refuses the save and keeps the saved logo when the disk will not write the new file', function () {
+    submitDuitNowLogo(UploadedFile::fake()->image('first.png', 224, 176));
+
+    $saved = savedDuitNowLogo();
+
+    $disk = Mockery::mock(Storage::disk());
+    $disk->shouldReceive('putFileAs')->andReturn(false);
+    Storage::set(config('filesystems.default'), $disk);
+
+    submitDuitNowLogo(UploadedFile::fake()->image('second.png', 224, 176))
+        ->assertSessionHasErrors(['sales.payment_methods.duitnowqr_manual.image' => trans('admin::app.configuration.index.file-not-saved')]);
+
+    expect(savedDuitNowLogo())->toBe($saved)->not->toBe('0');
+});
+
 it('still reports a logo upload the server could not receive', function () {
     $path = tempnam(sys_get_temp_dir(), 'logo');
 

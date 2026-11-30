@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'Terug',
             'delete' => 'Verwijderen',
             'enable-at-least-one-payment' => 'Schakel ten minste één betaalmethode in.',
+            'file-not-saved' => 'Het bestand kon niet op de server worden opgeslagen. Er is niets gewijzigd. Probeer het opnieuw of neem contact op met de serverbeheerder.',
             'enable-at-least-one-shipping' => 'Schakel ten minste één verzendmethode in.',
             'no-result-found' => 'Geen resultaat gevonden',
             'save-btn' => 'Configuratie opslaan',

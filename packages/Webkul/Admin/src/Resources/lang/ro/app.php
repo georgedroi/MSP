@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'Back',
             'delete' => 'Delete',
             'enable-at-least-one-payment' => 'Enable at least one payment method.',
+            'file-not-saved' => 'Fișierul nu a putut fi salvat pe server. Nu s-a modificat nimic. Încearcă din nou sau contactează administratorul serverului.',
             'enable-at-least-one-shipping' => 'Enable at least one shipping method.',
             'no-result-found' => 'No result found',
             'save-btn' => 'Save Configuration',

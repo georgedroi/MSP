@@ -4347,6 +4347,7 @@ return [
             'back-btn' => '戻る',
             'delete' => '削除',
             'enable-at-least-one-payment' => '少なくとも1つの支払い方法を有効にしてください。',
+            'file-not-saved' => 'ファイルをサーバーに保存できませんでした。何も変更されていません。もう一度試すか、サーバー管理者に連絡してください。',
             'enable-at-least-one-shipping' => '少なくとも1つの配送方法を有効にしてください。',
             'no-result-found' => '結果が見つかりませんでした',
             'save-btn' => '設定を保存',

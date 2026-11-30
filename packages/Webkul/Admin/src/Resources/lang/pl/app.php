@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'Powrót',
             'delete' => 'Usuń',
             'enable-at-least-one-payment' => 'Włącz co najmniej jedną metodę płatności.',
+            'file-not-saved' => 'Nie udało się zapisać pliku na serwerze. Nic nie zostało zmienione. Spróbuj ponownie lub skontaktuj się z administratorem serwera.',
             'enable-at-least-one-shipping' => 'Włącz co najmniej jedną metodę wysyłki.',
             'no-result-found' => 'Nie znaleziono wyników',
             'save-btn' => 'Zapisz konfigurację',

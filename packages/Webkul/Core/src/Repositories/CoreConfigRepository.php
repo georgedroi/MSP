@@ -7,6 +7,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Webkul\Core\Eloquent\Repository;
 
 class CoreConfigRepository extends Repository
@@ -85,7 +86,7 @@ class CoreConfigRepository extends Repository
                 }
 
                 if (request()->hasFile($fieldName)) {
-                    $value = request()->file($fieldName)->store('configuration');
+                    $value = $this->storeUpload($fieldName);
                 }
 
                 if (! count($coreConfigValue)) {
@@ -120,12 +121,30 @@ class CoreConfigRepository extends Repository
     }
 
     /**
-     * Whether an image or file field must keep its saved value because the request neither uploads a new file
-     * nor asks to delete it, so an empty or stray value never replaces a stored logo or QR code.
+     * Store an uploaded configuration file and return its path. A file the disk refuses to write stops the save
+     * with a message instead of saving the failed result as the field value.
+     *
+     * @throws ValidationException
+     */
+    protected function storeUpload(string $fieldName): string
+    {
+        $path = request()->file($fieldName)->store('configuration');
+
+        if (! is_string($path) || $path === '') {
+            throw ValidationException::withMessages([$fieldName => trans('admin::app.configuration.index.file-not-saved')]);
+        }
+
+        return $path;
+    }
+
+    /**
+     * Whether an image or file field must keep its saved value because the submitted form neither uploads a new
+     * file nor asks to delete it, so an empty or stray form value never replaces a stored logo or QR code. A path
+     * saved by code, which the request does not carry, is still stored.
      */
     protected function keepsSavedUpload(?array $field, string $fieldName, mixed $value): bool
     {
-        if (! in_array($field['type'] ?? null, ['image', 'file'], true)) {
+        if (! in_array($field['type'] ?? null, ['image', 'file'], true) || ! request()->has($fieldName)) {
             return false;
         }
 

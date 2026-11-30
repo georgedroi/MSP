@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'חזור',
             'delete' => 'מחק',
             'enable-at-least-one-payment' => 'אפשר לפחות אמצעי תשלום אחד.',
+            'file-not-saved' => 'לא ניתן היה לשמור את הקובץ בשרת. דבר לא שונה. נסו שוב או פנו למנהל השרת.',
             'enable-at-least-one-shipping' => 'אפשר לפחות אמצעי משלוח אחד.',
             'no-result-found' => 'לא נמצאו תוצאות',
             'save-btn' => 'שמור הגדרות',

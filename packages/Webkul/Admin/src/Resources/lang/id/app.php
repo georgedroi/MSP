@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'Kembali',
             'delete' => 'Hapus',
             'enable-at-least-one-payment' => 'Aktifkan setidaknya satu metode pembayaran.',
+            'file-not-saved' => 'File tidak dapat disimpan di server. Tidak ada yang diubah. Coba lagi atau hubungi administrator server.',
             'enable-at-least-one-shipping' => 'Aktifkan setidaknya satu metode pengiriman.',
             'no-result-found' => 'Tidak ada hasil yang ditemukan',
             'save-btn' => 'Simpan Konfigurasi',

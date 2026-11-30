@@ -4347,6 +4347,7 @@ return [
             'back-btn' => 'Zurück',
             'delete' => 'Löschen',
             'enable-at-least-one-payment' => 'Aktivieren Sie mindestens eine Zahlungsmethode.',
+            'file-not-saved' => 'Die Datei konnte auf dem Server nicht gespeichert werden. Es wurde nichts geändert. Bitte erneut versuchen oder den Serveradministrator kontaktieren.',
             'enable-at-least-one-shipping' => 'Aktivieren Sie mindestens eine Versandmethode.',
             'no-result-found' => 'Kein Ergebnis gefunden',
             'save-btn' => 'Konfiguration speichern',
