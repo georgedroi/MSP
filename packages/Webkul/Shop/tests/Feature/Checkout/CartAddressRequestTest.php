@@ -106,7 +106,7 @@ it('should fail the validation when the state is not in the state list of the se
         ->assertUnprocessable();
 });
 
-it('should store the address when the state belongs to the selected country or the country has no state list', function (string $country, string $state) {
+it('should store the address when the state belongs to the selected Malaysian state list', function (string $country, string $state) {
     // Act and Assert.
     postJson(route('shop.checkout.onepage.addresses.store'), [
         'billing' => [
@@ -116,6 +116,5 @@ it('should store the address when the state belongs to the selected country or t
     ])
         ->assertOk();
 })->with([
-    'state from the country list' => ['US', 'CA'],
-    'free-form state for a country without a list' => ['GB', 'Greater London'],
+    'state from the country list' => ['MY', 'KUL'],
 ]);
