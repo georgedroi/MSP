@@ -292,7 +292,7 @@
     @pushOnce('scripts')
         <script>
             /**
-             * Open one main item's sub-menu in the homepage side menu and close the others.
+             * Open or close one main item's sub-menu in the homepage side menu, leaving the other sub-menus as they are.
              */
             document.addEventListener('click', function (event) {
                 const toggle = event.target.closest('.mp-side-menu-toggle');
@@ -303,16 +303,14 @@
 
                 const open = toggle.getAttribute('aria-expanded') !== 'true';
 
-                toggle.closest('.mp-side-menu').querySelectorAll('.mp-side-menu-toggle').forEach(function (other) {
-                    other.setAttribute('aria-expanded', String(open && other === toggle));
-                    document.getElementById(other.getAttribute('aria-controls')).hidden = ! (open && other === toggle);
-                });
+                toggle.setAttribute('aria-expanded', String(open));
+                document.getElementById(toggle.getAttribute('aria-controls')).hidden = ! open;
             });
         </script>
 
         <script
             type="text/x-template"
-            id="v-home-channels-template\"
+            id="v-home-channels-template"
         >
             <section class="mp-channels" aria-labelledby="mp-channels-title">
                 <h2 class="mp-channels-title" id="mp-channels-title">{{ trans('manpleasure.market.channels-title') }}</h2>

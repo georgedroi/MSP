@@ -150,6 +150,24 @@ it('shows the main menu down the side with each category sub-menu folded', funct
         ->not->toContain('mp-market-flyout');
 });
 
+it('opens and closes each side menu sub-menu on its own, leaving the others open', function () {
+    homepageCategory();
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toContain("toggle.setAttribute('aria-expanded', String(open));")
+        ->toContain("document.getElementById(toggle.getAttribute('aria-controls')).hidden = ! open;")
+        ->not->toContain("querySelectorAll('.mp-side-menu-toggle')");
+});
+
+it('gives the shop-by-channel section a template id that its component can find', function () {
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toContain('id="v-home-channels-template"')
+        ->toContain("template: '#v-home-channels-template'")
+        ->not->toContain('v-home-channels-template\\"');
+});
+
 it('uses the saved main menu in the side menu, renamed, in order and without hidden items', function () {
     $category = homepageCategory();
 
