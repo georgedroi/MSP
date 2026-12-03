@@ -77,6 +77,74 @@ class ProductEntryCatalog
     }
 
     /**
+     * The categories the Add Product page can place a product in: each main category mapped to null and each
+     * sub-category mapped to its main category.
+     *
+     * @return array<int, int|null>
+     */
+    public function placeableCategories(): array
+    {
+        $placeable = [];
+
+        foreach ($this->categories() as $main) {
+            $placeable[$main['id']] = null;
+
+            foreach ($main['children'] as $sub) {
+                $placeable[$sub['id']] = $main['id'];
+            }
+        }
+
+        return $placeable;
+    }
+
+    /**
+     * The categories a product belongs to: its main category and sub-category, each extra category with the main
+     * category above it, and every category it already had that the Add Product page cannot show.
+     *
+     * @param  array{sub: Category, main: Category, family: string, prefix: string}  $resolved
+     * @param  array<int, int>  $extraIds
+     * @param  array<int, int>  $currentIds
+     * @return array<int, int>
+     */
+    public function productCategoryIds(array $resolved, array $extraIds, array $currentIds = []): array
+    {
+        $placeable = $this->placeableCategories();
+
+        $ids = [$resolved['main']->id, $resolved['sub']->id];
+
+        foreach ($extraIds as $id) {
+            if (array_key_exists($id, $placeable)) {
+                array_push($ids, $id, ...array_filter([$placeable[$id]]));
+            }
+        }
+
+        foreach ($currentIds as $id) {
+            if (! array_key_exists($id, $placeable)) {
+                $ids[] = $id;
+            }
+        }
+
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
+    /**
+     * A product's extra categories as the Add Product page lists them: every category it is in apart from its own
+     * sub-category, leaving out main categories that one of its sub-categories already brings.
+     *
+     * @return array<int, int>
+     */
+    public function extraCategoryIds(iterable $categoryIds, int $primaryId): array
+    {
+        $placeable = $this->placeableCategories();
+
+        $owned = collect($categoryIds)->map(fn ($id) => (int) $id)->filter(fn (int $id) => array_key_exists($id, $placeable));
+
+        $brought = $owned->map(fn (int $id) => $placeable[$id])->filter();
+
+        return $owned->reject(fn (int $id) => $id === $primaryId || $brought->contains($id))->values()->all();
+    }
+
+    /**
      * Each family's detail fields in the order the family lists them.
      */
     public function families(): array
@@ -240,6 +308,7 @@ class ProductEntryCatalog
         return [
             'id' => $product->id,
             'category_id' => $category->id,
+            'extra_category_ids' => $this->extraCategoryIds($product->categories->pluck('id'), $category->id),
             'family' => $product->attribute_family->code,
             'name' => (string) $product->name,
             'sku' => $product->sku,

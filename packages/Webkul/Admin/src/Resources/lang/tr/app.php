@@ -1238,7 +1238,7 @@ return [
                 ],
 
                 'images' => [
-                    'info' => 'Resim çözünürlüğü 560px X 609px gibi olmalıdır',
+                    'info' => 'Resim çözünürlüğü 1200px X 1200px gibi olmalıdır',
                     'title' => 'Resimler',
                 ],
 

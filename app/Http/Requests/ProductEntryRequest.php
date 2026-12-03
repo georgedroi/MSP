@@ -56,6 +56,8 @@ class ProductEntryRequest extends FormRequest
 
         $rules = [
             'category_id' => ['required', 'integer', 'exists:categories,id'],
+            'extra_category_ids' => ['sometimes', 'nullable', 'array', 'max:20'],
+            'extra_category_ids.*' => ['integer', 'distinct', Rule::in(array_keys($catalog->placeableCategories()))],
             'name' => ['required', 'string', 'max:255'],
             'sku' => ['required', Rule::unique('products', 'sku')->ignore($productId), new Slug],
             'url_key' => ['required', new ProductCategoryUniqueSlug('products', $productId)],

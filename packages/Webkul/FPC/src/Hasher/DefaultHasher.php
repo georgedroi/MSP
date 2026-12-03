@@ -8,6 +8,12 @@ use Spatie\ResponseCache\Hasher\DefaultHasher as BaseDefaultHasher;
 class DefaultHasher extends BaseDefaultHasher
 {
     /**
+     * The search page parameters that change the page itself (its title, heading and suggestion), so each
+     * combination is cached on its own; other parameters only change the product list, which loads separately.
+     */
+    public const SEARCH_PAGE_PARAMS = ['query', 'suggest', 'new', 'featured', 'on_sale', 'best_sellers', 'category_id', 'image-search'];
+
+    /**
      * Keep cached HTML within its code release so updated inline menus reach visitors.
      */
     public function getHashFor(Request $request): string
@@ -18,20 +24,23 @@ class DefaultHasher extends BaseDefaultHasher
     }
 
     /**
-     * Get the hash for the given request.
+     * The request address the cache key is built from: the path alone, plus the page-changing parameters on the
+     * search page.
      */
     protected function getNormalizedRequestUri(Request $request): string
     {
-        if (
-            $request->routeIs('shop.search.index')
-            && is_string($request->query('query'))
-        ) {
-            $queryString = '?query='.$request->query('query');
+        $uri = $request->getBaseUrl().$request->getPathInfo();
 
-            return $request->getBaseUrl().$request->getPathInfo().$queryString;
+        if (! $request->routeIs('shop.search.index')) {
+            return $uri;
         }
 
-        return $request->getBaseUrl().$request->getPathInfo();
+        $params = collect(self::SEARCH_PAGE_PARAMS)
+            ->filter(fn (string $key) => is_string($request->query($key)))
+            ->mapWithKeys(fn (string $key) => [$key => $request->query($key)])
+            ->all();
+
+        return $params ? $uri.'?'.http_build_query($params) : $uri;
     }
 
     /**

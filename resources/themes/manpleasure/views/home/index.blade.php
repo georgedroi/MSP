@@ -21,31 +21,7 @@
         'name' => $category['name'],
         'ids' => $branchIds($category)->implode(','),
     ])->values();
-    $channelCards = collect([
-        [
-            'key' => 'new',
-            'tall' => true,
-            'title' => trans('manpleasure.market.new-title'),
-            'subtitle' => trans('manpleasure.market.new-subtitle'),
-            'url' => route('shop.search.index', ['new' => 1]),
-            'params' => ['new' => 1],
-        ],
-        [
-            'key' => 'featured',
-            'tall' => true,
-            'title' => trans('manpleasure.market.featured-title'),
-            'subtitle' => trans('manpleasure.market.featured-subtitle'),
-            'url' => route('shop.search.index', ['featured' => 1]),
-            'params' => ['featured' => 1],
-        ],
-    ])->merge($categoryTree->take(4)->map(fn ($category) => [
-        'key' => 'category-'.$category['id'],
-        'tall' => false,
-        'title' => $category['name'],
-        'subtitle' => collect($category['children'] ?? [])->take(2)->pluck('name')->implode(' · '),
-        'url' => $category['url'],
-        'params' => ['category_id' => $branchIds($category)->implode(',')],
-    ]))->values();
+    $channelCards = app(\App\Support\HomepageChannels::class)->cards();
 @endphp
 
 @push('meta')
@@ -59,54 +35,6 @@
 
     <div class="mp-market">
         <div class="mp-market-top">
-            @php
-                $sideMenu = app(\App\Support\NavigationMenu::class)->nestedItems($categoryTree->all());
-            @endphp
-
-            @if ($sideMenu)
-                <nav class="mp-market-categories" aria-label="{{ trans('manpleasure.market.categories') }}" v-pre>
-                    <ul class="mp-side-menu">
-                        @foreach ($sideMenu as $index => $item)
-                            <li>
-                                <div class="mp-side-menu-row">
-                                    <a href="{{ $item['url'] }}">{{ $item['name'] }}</a>
-
-                                    @if ($item['children'])
-                                        <button
-                                            type="button"
-                                            class="mp-side-menu-toggle"
-                                            aria-expanded="false"
-                                            aria-controls="mp-side-menu-{{ $index }}"
-                                            aria-label="{{ trans('manpleasure.market.toggle-menu', ['name' => $item['name']]) }}"
-                                        >
-                                            <span class="icon-arrow-down" aria-hidden="true"></span>
-                                        </button>
-                                    @endif
-                                </div>
-
-                                @if ($item['children'])
-                                    <ul class="mp-side-submenu" id="mp-side-menu-{{ $index }}" hidden>
-                                        @foreach ($item['children'] as $child)
-                                            <li>
-                                                <a href="{{ $child['url'] }}">{{ $child['name'] }}</a>
-
-                                                @if ($child['children'])
-                                                    <ul class="mp-side-submenu-deep">
-                                                        @foreach ($child['children'] as $grandchild)
-                                                            <li><a href="{{ $grandchild['url'] }}">{{ $grandchild['name'] }}</a></li>
-                                                        @endforeach
-                                                    </ul>
-                                                @endif
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-                            </li>
-                        @endforeach
-                    </ul>
-                </nav>
-            @endif
-
             <div class="mp-market-center">
                 @if ($heroSection)
                     @include('shop::home.section', ['section' => $heroSection])
@@ -290,24 +218,6 @@
     </div>
 
     @pushOnce('scripts')
-        <script>
-            /**
-             * Open or close one main item's sub-menu in the homepage side menu, leaving the other sub-menus as they are.
-             */
-            document.addEventListener('click', function (event) {
-                const toggle = event.target.closest('.mp-side-menu-toggle');
-
-                if (! toggle) {
-                    return;
-                }
-
-                const open = toggle.getAttribute('aria-expanded') !== 'true';
-
-                toggle.setAttribute('aria-expanded', String(open));
-                document.getElementById(toggle.getAttribute('aria-controls')).hidden = ! open;
-            });
-        </script>
-
         <script
             type="text/x-template"
             id="v-home-channels-template"
@@ -369,10 +279,15 @@
                 },
 
                 mounted() {
-                    this.cards.forEach((card) => this.load(card));
+                    this.cards.forEach((card) => card.product ? this.show(card) : this.load(card));
                 },
 
                 methods: {
+                    show(card) {
+                        this.products[card.key] = card.product.base_image ? [card.product] : [];
+                        this.loading[card.key] = false;
+                    },
+
                     load(card) {
                         this.$axios.get(this.src, { params: { ...card.params, limit: 12 } })
                             .then(({ data }) => {

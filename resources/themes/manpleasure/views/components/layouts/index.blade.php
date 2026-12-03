@@ -2,6 +2,7 @@
     'hasHeader'  => true,
     'hasFeature' => true,
     'hasFooter'  => true,
+    'bare'       => false,
 ])
 
 <!DOCTYPE html>
@@ -84,9 +85,11 @@
         <div id="app">
             <x-shop::flash-group />
             <x-shop::modal.confirm />
-            @if ($hasHeader)
+            @unless ($bare)
                 <x-shop::layouts.header />
-            @endif
+
+                <x-shop::layouts.side-menu />
+            @endunless
 
             @if(
                 core()->getConfigData('general.gdpr.settings.enabled')

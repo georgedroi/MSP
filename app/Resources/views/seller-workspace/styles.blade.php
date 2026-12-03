@@ -336,6 +336,11 @@
     .msw-add-recent { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 12px; color: #4f5669; }
     .msw-add-recent[hidden] { display: none; }
     .msw-add-recent button { padding: 2px 9px; border: 0; border-radius: 10px; background: #f5f8fd; font-size: 12px; color: #2e3346; cursor: pointer; }
+    .msw-add-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .msw-add-chips[hidden] { display: none; }
+    .msw-add-chips button { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 6px 3px 10px; border: 1px solid #c4c6cf; border-radius: 12px; background: #f5f8fd; font-size: 12px; color: #2e3346; text-align: start; cursor: pointer; }
+    .msw-add-chips button:hover { border-color: #e5484d; }
+    .msw-add-chips span { font-size: 14px; line-height: 1; color: #858b9c; }
     .msw-add-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
     .msw-add-title > b { padding: 0 6px; border-radius: 8px; background: #e72b00; font-weight: 500; line-height: 16px; color: #fff; }
     .msw-add-title > b.is-done { background: #1baf9d; }
@@ -473,6 +478,7 @@
         .msw-add-tile, .msw-add-thumb { width: 72px; height: 72px; }
         .msw-add-list button { min-height: 44px; }
         .msw-add-recent button { min-height: 32px; }
+        .msw-add-chips button { min-height: 36px; }
         .msw-add-table, .msw-add-table tbody, .msw-add-table tr, .msw-add-table td { display: block; width: 100%; }
         .msw-add-table thead { display: none; }
         .msw-add-table td { padding: 8px 12px; text-align: start; }

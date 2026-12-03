@@ -42,7 +42,7 @@ function homepagePaymentMethod(string $code, bool $active): void
     ]);
 }
 
-it('lays out the channel square with new arrivals, featured picks and the first four categories', function () {
+it('lays out the channel square with new arrivals, featured picks, on sale and hot products, and no category cards', function () {
     $category = Category::factory()->create([
         'parent_id' => core()->getCurrentChannel()->root_category_id,
         'en' => ['name' => 'Night Kit', 'slug' => 'night-kit', 'description' => 'Night Kit'],
@@ -53,10 +53,12 @@ it('lays out the channel square with new arrivals, featured picks and the first 
     expect($html)->toContain('<v-home-channels')
         ->toContain(e(json_encode(route('shop.search.index', ['new' => 1]))))
         ->toContain(e(json_encode(route('shop.search.index', ['featured' => 1]))))
+        ->toContain(e(json_encode(route('shop.search.index', ['on_sale' => 1]))))
+        ->toContain(e(json_encode(route('shop.search.index', ['best_sellers' => 1]))))
         ->toContain(e(json_encode(['new' => 1])))
         ->toContain(e(json_encode(['featured' => 1])))
-        ->toContain('&quot;title&quot;:&quot;Night Kit&quot;')
-        ->toContain(e(json_encode(['category_id' => (string) $category->id])));
+        ->not->toContain('&quot;title&quot;:&quot;Night Kit&quot;')
+        ->not->toContain(e(json_encode(['category_id' => (string) $category->id])));
 });
 
 it('lists the newest journal pages as store news, and says so when there are none', function () {

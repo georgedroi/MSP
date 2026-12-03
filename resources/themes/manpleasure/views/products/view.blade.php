@@ -1,5 +1,6 @@
 @inject ('reviewHelper', 'Webkul\Product\Helpers\Review')
 @inject ('productViewHelper', 'Webkul\Product\Helpers\View')
+@inject ('productPage', 'App\Support\ProductPage')
 
 @php
     $avgRatings = $reviewHelper->getAverageRating($product);
@@ -9,6 +10,20 @@
     $customAttributeValues = $productViewHelper->getAdditionalData($product);
 
     $attributeData = collect($customAttributeValues)->filter(fn ($item) => ! empty($item['value']));
+
+    $totalReviews = $reviewHelper->getTotalReviews($product);
+
+    $productBadges = $productPage->badges($product);
+
+    $hasRecommendations = $productPage->hasRecommendations($product);
+
+    $sectionTabs = array_filter([
+        'mp-pdp-reviews' => trans('manpleasure.product-page.tab-reviews'),
+        'mp-pdp-details' => trans('manpleasure.product-page.tab-details'),
+        'mp-pdp-specs' => trans('manpleasure.product-page.tab-specs'),
+        'mp-pdp-service' => trans('manpleasure.product-page.tab-service'),
+        'mp-pdp-recommended' => $hasRecommendations ? trans('manpleasure.product-page.tab-recommended') : null,
+    ]);
 @endphp
 
 @push('meta')
@@ -53,203 +68,20 @@
 
     {!! view_render_event('bagisto.shop.products.view.before', ['product' => $product]) !!}
 
-    @if ((core()->getConfigData('general.general.breadcrumbs.shop')))
-        <div class="flex justify-center px-7 max-lg:hidden">
-            <x-shop::breadcrumbs
-                name="product"
-                :entity="$product"
-            />
-        </div>
-    @endif
-
-    <v-product>
-        <x-shop::shimmer.products.view />
-    </v-product>
-
-    <div class="1180:mt-20">
-        <div class="max-1180:hidden">
-            <x-shop::tabs
-                position="center"
-                ref="productTabs"
-            >
-                
-                {!! view_render_event('bagisto.shop.products.view.description.before', ['product' => $product]) !!}
-
-                <x-shop::tabs.item
-                    id="descritpion-tab"
-                    class="container mt-[60px] !p-0"
-                    :title="trans('shop::app.products.view.description')"
-                    :is-selected="true"
-                >
-                    <div class="container mt-[60px] max-1180:px-5">
-                        <div class="text-lg text-zinc-500 max-1180:text-sm" v-pre>
-                            {!! clean_content((string) $product->description) !!}
-                        </div>
-                    </div>
-                </x-shop::tabs.item>
-
-                {!! view_render_event('bagisto.shop.products.view.description.after', ['product' => $product]) !!}
-
-                @if(count($attributeData))
-                    <x-shop::tabs.item
-                        id="information-tab"
-                        class="container mt-[60px] !p-0"
-                        :title="trans('shop::app.products.view.additional-information')"
-                        :is-selected="false"
-                    >
-                        <div class="container mt-[60px] max-1180:px-5">
-                            <div class="mt-8 grid max-w-max grid-cols-[auto_1fr] gap-4">
-                                @foreach ($customAttributeValues as $customAttributeValue)
-                                    @if (! empty($customAttributeValue['value']))
-                                        <div class="grid">
-                                            <p class="text-base text-black" v-pre>
-                                                {{ $customAttributeValue['label'] }}
-                                            </p>
-                                        </div>
-
-                                        @if ($customAttributeValue['type'] == 'file')
-                                            <a
-                                                href="{{ Storage::url($product[$customAttributeValue['code']]) }}"
-                                                download="{{ $customAttributeValue['label'] }}"
-                                            >
-                                                <span class="icon-download text-2xl"></span>
-                                            </a>
-                                        @elseif ($customAttributeValue['type'] == 'image')
-                                            <a
-                                                href="{{ Storage::url($product[$customAttributeValue['code']]) }}"
-                                                download="{{ $customAttributeValue['label'] }}"
-                                            >
-                                                <img
-                                                    class="min-h-5 min-w-5 h-5 w-5"
-                                                    src="{{ Storage::url($customAttributeValue['value']) }}"
-                                                />
-                                            </a>
-                                        @else
-                                            <div class="grid">
-                                                <p class="text-base text-zinc-500" v-pre>
-                                                    {{ $customAttributeValue['value'] }}
-                                                </p>
-                                            </div>
-                                        @endif
-                                    @endif
-                                @endforeach
-                            </div>
-                        </div>
-                    </x-shop::tabs.item>
-                @endif
-
-                <x-shop::tabs.item
-                    id="review-tab"
-                    class="container mt-[60px] !p-0"
-                    :title="trans('shop::app.products.view.review')"
-                    :is-selected="false"
-                >
-                    @include('shop::products.view.reviews')
-                </x-shop::tabs.item>
-            </x-shop::tabs>
-        </div>
-    </div>
-
-    <div class="container mt-6 grid gap-3 !p-0 max-1180:px-5 1180:hidden">
-        
-        <x-shop::accordion
-            class="max-md:border-none"
-            :is-active="true"
-        >
-            <x-slot:header class="bg-gray-100 max-md:!py-3 max-sm:!py-2">
-                <p class="text-base font-medium 1180:hidden">
-                    @lang('shop::app.products.view.description')
-                </p>
-            </x-slot>
-
-            <x-slot:content class="max-sm:px-0">
-                <div class="mb-5 text-lg text-zinc-500 max-1180:text-sm max-md:mb-1 max-md:px-4" v-pre>
-                    {!! clean_content((string) $product->description) !!}
-                </div>
-            </x-slot>
-        </x-shop::accordion>
-
-        @if (count($attributeData))
-            <x-shop::accordion
-                class="max-md:border-none"
-                :is-active="false"
-            >
-                <x-slot:header class="bg-gray-100 max-md:!py-3 max-sm:!py-2">
-                    <p class="text-base font-medium 1180:hidden">
-                        @lang('shop::app.products.view.additional-information')
-                    </p>
-                </x-slot>
-
-                <x-slot:content class="max-sm:px-0">
-                    <div class="container max-1180:px-5">
-                        <div class="grid max-w-max grid-cols-[auto_1fr] gap-4 text-lg text-zinc-500 max-1180:text-sm">
-                            @foreach ($customAttributeValues as $customAttributeValue)
-                                @if (! empty($customAttributeValue['value']))
-                                    <div class="grid">
-                                        <p
-                                            class="text-base text-black"
-                                            v-pre
-                                        >
-                                            {{ $customAttributeValue['label'] }}
-                                        </p>
-                                    </div>
-
-                                    @if ($customAttributeValue['type'] == 'file')
-                                        <a
-                                            href="{{ Storage::url($product[$customAttributeValue['code']]) }}"
-                                            download="{{ $customAttributeValue['label'] }}"
-                                        >
-                                            <span class="icon-download text-2xl"></span>
-                                        </a>
-                                    @elseif ($customAttributeValue['type'] == 'image')
-                                        <a
-                                            href="{{ Storage::url($product[$customAttributeValue['code']]) }}"
-                                            download="{{ $customAttributeValue['label'] }}"
-                                        >
-                                            <img
-                                                class="min-h-5 min-w-5 h-5 w-5"
-                                                src="{{ Storage::url($customAttributeValue['value']) }}"
-                                                alt="Product Image"
-                                            />
-                                        </a>
-                                    @else
-                                        <div class="grid">
-                                            <p
-                                                class="text-base text-zinc-500"
-                                                v-pre
-                                            >
-                                                {{ $customAttributeValue['value'] ?? '-' }}
-                                            </p>
-                                        </div>
-                                    @endif
-                                @endif
-                            @endforeach
-                        </div>
-                    </div>
-                </x-slot>
-            </x-shop::accordion>
+    <div class="mp-pdp">
+        @if ((core()->getConfigData('general.general.breadcrumbs.shop')))
+            <div class="mp-pdp-breadcrumbs max-lg:hidden">
+                <x-shop::breadcrumbs
+                    name="product"
+                    :entity="$product"
+                />
+            </div>
         @endif
 
-        <x-shop::accordion
-            class="max-md:border-none"
-            :is-active="false"
-        >
-            <x-slot:header
-                class="bg-gray-100 max-md:!py-3 max-sm:!py-2"
-                id="review-accordian-button"
-            >
-                <p class="text-base font-medium">
-                    @lang('shop::app.products.view.review')
-                </p>
-            </x-slot>
-
-            <x-slot:content>
-                @include('shop::products.view.reviews')
-            </x-slot>
-        </x-shop::accordion>
+        <v-product>
+            <x-shop::shimmer.products.view />
+        </v-product>
     </div>
-
-    <v-product-associations></v-product-associations>
 
     {!! view_render_event('bagisto.shop.products.view.after', ['product' => $product]) !!}
 
@@ -262,90 +94,129 @@
                 v-slot="{ meta, errors, handleSubmit }"
                 as="div"
             >
-                <form
-                    ref="formData"
-                    @submit="handleSubmit($event, addToCart)"
-                >
-                    <input
-                        type="hidden"
-                        name="product_id"
-                        value="{{ $product->id }}"
-                    >
+                <div class="mp-pdp-layout">
+                    <div class="mp-pdp-card mp-pdp-media">
+                        @include('shop::products.view.gallery')
+                    </div>
 
-                    <input
-                        type="hidden"
-                        name="is_buy_now"
-                        v-model="is_buy_now"
-                    >
+                    <aside class="mp-pdp-aside">
+                        <form
+                            ref="formData"
+                            class="mp-pdp-card mp-pdp-panel"
+                            @submit="handleSubmit($event, addToCart)"
+                        >
+                            <input
+                                type="hidden"
+                                name="product_id"
+                                value="{{ $product->id }}"
+                            >
 
-                    <div class="mp-product-detail container px-[60px] max-1180:px-0">
-                        <div class="mp-detail-grid mt-12 flex gap-9 max-1180:flex-wrap max-lg:mt-0 max-sm:gap-y-4">
-                            
-                            @include('shop::products.view.gallery')
+                            <input
+                                type="hidden"
+                                name="is_buy_now"
+                                v-model="is_buy_now"
+                            >
 
-                            <div class="mp-detail-info relative max-w-[590px] max-1180:w-full max-1180:max-w-full max-1180:px-5 max-sm:px-4">
+                            <div class="mp-pdp-panel-body">
                                 {!! view_render_event('bagisto.shop.products.name.before', ['product' => $product]) !!}
 
-                                <div class="flex justify-between gap-4">
-                                    <h1 class="break-words text-3xl font-medium max-sm:text-xl" v-pre>
-                                        {{ $product->name }}
+                                <div class="mp-pdp-title-row">
+                                    <h1 class="mp-pdp-title">
+                                        @foreach ($productBadges as $badge)
+                                            <span class="mp-pdp-badge mp-pdp-badge-{{ $badge['key'] }}">{{ $badge['label'] }}</span>
+                                        @endforeach
+
+                                        <span v-pre>{{ $product->name }}</span>
                                     </h1>
 
                                     @if (core()->getConfigData('customer.settings.wishlist.wishlist_option'))
-                                        <div
-                                            class="max-sm:min-h-7 max-sm:min-w-7 flex max-h-[46px] min-h-[46px] min-w-[46px] cursor-pointer items-center justify-center rounded-full border bg-white text-2xl transition-all hover:opacity-[0.8] max-sm:max-h-7 max-sm:text-base"
-                                            role="button"
-                                            aria-label="@lang('shop::app.products.view.add-to-wishlist')"
-                                            tabindex="0"
-                                            :class="isWishlist ? 'icon-heart-fill text-red-600' : 'icon-heart'"
+                                        <button
+                                            type="button"
+                                            class="mp-pdp-save"
+                                            :aria-pressed="isWishlist ? 'true' : 'false'"
                                             @click="addToWishlist"
                                         >
-                                        </div>
+                                            <span
+                                                class="text-xl"
+                                                :class="isWishlist ? 'icon-heart-fill' : 'icon-heart'"
+                                                aria-hidden="true"
+                                            ></span>
+
+                                            <span v-if="isWishlist">@lang('manpleasure.product-page.saved')</span>
+
+                                            <span v-else>@lang('manpleasure.product-page.save')</span>
+                                        </button>
                                     @endif
                                 </div>
 
                                 {!! view_render_event('bagisto.shop.products.name.after', ['product' => $product]) !!}
 
-                                {!! view_render_event('bagisto.shop.products.rating.before', ['product' => $product]) !!}
-
-                                @if ($totalRatings = $reviewHelper->getTotalFeedback($product))
-                                    
-                                    <div
-                                        class="mt-1 w-max cursor-pointer max-sm:mt-1.5"
-                                        role="button"
-                                        tabindex="0"
-                                        @click="scrollToReview"
-                                    >
-                                        <x-shop::products.ratings
-                                            class="transition-all hover:border-gray-400 max-sm:px-3 max-sm:py-1"
-                                            :average="$avgRatings"
-                                            :total="$totalRatings"
-                                            ::rating="true"
-                                        />
-                                    </div>
-                                @endif
-
-                                {!! view_render_event('bagisto.shop.products.rating.after', ['product' => $product]) !!}
-
                                 {!! view_render_event('bagisto.shop.products.price.before', ['product' => $product]) !!}
 
-                                <p class="mp-detail-price mt-[22px] flex items-center gap-2.5 text-2xl !font-medium max-sm:mt-2 max-sm:gap-x-2.5 max-sm:gap-y-0 max-sm:text-lg">
-                                    {!! $product->getTypeInstance()->getPriceHtml() !!}
-                                </p>
+                                <div class="mp-pdp-price-row">
+                                    <div class="mp-pdp-price mp-detail-price">
+                                        {!! $product->getTypeInstance()->getPriceHtml() !!}
+                                    </div>
+
+                                    <div class="mp-pdp-price-meta">
+                                        {!! view_render_event('bagisto.shop.products.rating.before', ['product' => $product]) !!}
+
+                                        <button
+                                            type="button"
+                                            class="mp-pdp-link"
+                                            @click="scrollToSection('mp-pdp-reviews')"
+                                        >
+                                            @if ($totalReviews)
+                                                <span class="icon-star-fill text-base text-amber-400" aria-hidden="true"></span>
+                                                {{ number_format($avgRatings, 1) }} ·
+                                                @lang('manpleasure.product-page.reviews-count', ['count' => $totalReviews])
+                                            @else
+                                                @lang('manpleasure.product-page.no-reviews')
+                                            @endif
+                                        </button>
+
+                                        {!! view_render_event('bagisto.shop.products.rating.after', ['product' => $product]) !!}
+
+                                        {!! view_render_event('bagisto.shop.products.view.compare.before', ['product' => $product]) !!}
+
+                                        @if (core()->getConfigData('catalog.products.settings.compare_option'))
+                                            <button
+                                                type="button"
+                                                class="mp-pdp-link"
+                                                @click="is_buy_now=0; addToCompare({{ $product->id }})"
+                                            >
+                                                <span class="icon-compare text-base" aria-hidden="true"></span>
+                                                @lang('manpleasure.product-page.compare')
+                                            </button>
+                                        @endif
+
+                                        {!! view_render_event('bagisto.shop.products.view.compare.after', ['product' => $product]) !!}
+                                    </div>
+                                </div>
 
                                 @if (\Webkul\Tax\Facades\Tax::isInclusiveTaxProductPrices())
-                                    <span class="text-sm font-normal text-zinc-500 max-sm:text-xs">
+                                    <p class="mp-pdp-muted">
                                         (@lang('shop::app.products.view.tax-inclusive'))
-                                    </span>
+                                    </p>
                                 @endif
 
-                                @if (count($product->getTypeInstance()->getCustomerGroupPricingOffers()))
-                                    <div class="mt-2.5 grid gap-1.5">
-                                        @foreach ($product->getTypeInstance()->getCustomerGroupPricingOffers() as $offer)
-                                            <p class="text-zinc-500 [&>*]:text-black">
-                                                {!! $offer !!}
-                                            </p>
-                                        @endforeach
+                                @php
+                                    $groupOffers = $product->getTypeInstance()->getCustomerGroupPricingOffers();
+                                @endphp
+
+                                @if (count($groupOffers) || $product->getTypeInstance()->haveDiscount())
+                                    <div class="mp-pdp-row">
+                                        <span class="mp-pdp-row-label">@lang('manpleasure.product-page.offers')</span>
+
+                                        <div class="mp-pdp-row-value mp-pdp-offers">
+                                            @if ($product->getTypeInstance()->haveDiscount())
+                                                <span class="mp-pdp-offer">@lang('manpleasure.product-page.badge-sale')</span>
+                                            @endif
+
+                                            @foreach ($groupOffers as $offer)
+                                                <span class="mp-pdp-offer">{!! $offer !!}</span>
+                                            @endforeach
+                                        </div>
                                     </div>
                                 @endif
 
@@ -353,11 +224,23 @@
 
                                 {!! view_render_event('bagisto.shop.products.short_description.before', ['product' => $product]) !!}
 
-                                <div class="mt-6 text-lg text-zinc-500 max-sm:mt-1.5 max-sm:text-sm" v-pre>
-                                    {!! clean_content((string) $product->short_description) !!}
-                                </div>
+                                @if (trim(strip_tags((string) $product->short_description)) !== '')
+                                    <div class="mp-pdp-short" v-pre>
+                                        {!! clean_content((string) $product->short_description) !!}
+                                    </div>
+                                @endif
 
                                 {!! view_render_event('bagisto.shop.products.short_description.after', ['product' => $product]) !!}
+
+                                <div class="mp-pdp-row">
+                                    <span class="mp-pdp-row-label">@lang('manpleasure.product-page.deliver')</span>
+
+                                    <div class="mp-pdp-row-value">
+                                        <p v-pre>{{ $productPage->deliveryNote() }}</p>
+
+                                        <p class="mp-pdp-accent" v-pre>{{ $productPage->dispatchNote() }}</p>
+                                    </div>
+                                </div>
 
                                 @include('shop::products.view.types.simple')
 
@@ -371,96 +254,249 @@
 
                                 @include('shop::products.view.types.booking')
 
-                                <div class="mp-detail-purchase mt-8 flex max-w-[470px] gap-4 max-sm:mt-4 max-sm:flex-wrap">
-
-                                    {!! view_render_event('bagisto.shop.products.view.quantity.before', ['product' => $product]) !!}
-
-                                    @if ($product->getTypeInstance()->showQuantityBox())
-                                        <x-shop::quantity-changer
-                                            name="quantity"
-                                            value="1"
-                                            class="gap-x-4 rounded-xl px-7 py-4 max-md:py-3 max-sm:gap-x-5 max-sm:rounded-lg max-sm:px-4 max-sm:py-1.5"
-                                        />
-                                    @endif
-
-                                    {!! view_render_event('bagisto.shop.products.view.quantity.after', ['product' => $product]) !!}
-
-                                    @if (core()->getConfigData('sales.checkout.shopping_cart.cart_page'))
-                                        
-                                        {!! view_render_event('bagisto.shop.products.view.add_to_cart.before', ['product' => $product]) !!}
-
-                                        <x-shop::button
-                                            type="submit"
-                                            class="secondary-button w-full max-w-full max-sm:!max-w-none max-sm:!w-auto max-md:py-3 max-sm:rounded-lg max-sm:py-1.5"
-                                            button-type="secondary-button"
-                                            :loading="false"
-                                            :title="trans('shop::app.products.view.add-to-cart')"
-                                            :disabled="! $product->isSaleable(1)"
-                                            ::loading="isStoring.addToCart"
-                                            ::disabled="isStoring.addToCart"
-                                            @click="is_buy_now=0;"
-                                        />
-
-                                        {!! view_render_event('bagisto.shop.products.view.add_to_cart.after', ['product' => $product]) !!}
-                                    @else
-                                        <button
-                                            type="button"
-                                            class="secondary-button w-full max-w-full max-sm:!max-w-none max-sm:!w-auto max-md:py-3 max-sm:rounded-lg max-sm:py-1.5"
-                                            @click="$refs.contactUsModal.open()"
-                                        >
-                                            @lang('shop::app.components.layouts.footer.contact-us')
-                                        </button>
-                                    @endif
-                                </div>
-
-                                @if (core()->getConfigData('sales.checkout.shopping_cart.cart_page'))
-                                    {!! view_render_event('bagisto.shop.products.view.buy_now.before', ['product' => $product]) !!}
-
-                                    @if (core()->getConfigData('catalog.products.storefront.buy_now_button_display'))
-                                        <x-shop::button
-                                            type="submit"
-                                            class="primary-button mt-5 w-full max-w-[470px] max-md:py-3 max-sm:mt-3 max-sm:rounded-lg max-sm:py-1.5"
-                                            button-type="primary-button"
-                                            :title="trans('shop::app.products.view.buy-now')"
-                                            :disabled="! $product->isSaleable(1)"
-                                            ::loading="isStoring.buyNow"
-                                            @click="is_buy_now=1;"
-                                            ::disabled="isStoring.buyNow"
-                                        />
-                                    @endif
-
-                                    {!! view_render_event('bagisto.shop.products.view.buy_now.after', ['product' => $product]) !!}
-                                @endif
-
                                 {!! view_render_event('bagisto.shop.products.view.additional_actions.before', ['product' => $product]) !!}
-
-                                <div class="mt-10 flex gap-9 max-md:mt-4 max-md:flex-wrap max-sm:justify-center max-sm:gap-3">
-                                    {!! view_render_event('bagisto.shop.products.view.compare.before', ['product' => $product]) !!}
-
-                                    <div
-                                        class="flex cursor-pointer items-center justify-center gap-2.5 max-sm:gap-1.5 max-sm:text-base"
-                                        role="button"
-                                        tabindex="0"
-                                        @click="is_buy_now=0; addToCompare({{ $product->id }})"
-                                    >
-                                        @if (core()->getConfigData('catalog.products.settings.compare_option'))
-                                            <span
-                                                class="icon-compare text-2xl"
-                                                role="presentation"
-                                            ></span>
-
-                                            @lang('shop::app.products.view.compare')
-                                        @endif
-                                    </div>
-
-                                    {!! view_render_event('bagisto.shop.products.view.compare.after', ['product' => $product]) !!}
-                                </div>
 
                                 {!! view_render_event('bagisto.shop.products.view.additional_actions.after', ['product' => $product]) !!}
                             </div>
-                        </div>
+
+                            <div class="mp-pdp-buybar mp-detail-purchase">
+                                {!! view_render_event('bagisto.shop.products.view.quantity.before', ['product' => $product]) !!}
+
+                                @if ($product->getTypeInstance()->showQuantityBox())
+                                    <x-shop::quantity-changer
+                                        name="quantity"
+                                        value="1"
+                                        class="mp-pdp-qty"
+                                        :aria-label="trans('manpleasure.product-page.quantity')"
+                                    />
+                                @endif
+
+                                {!! view_render_event('bagisto.shop.products.view.quantity.after', ['product' => $product]) !!}
+
+                                @if (core()->getConfigData('sales.checkout.shopping_cart.cart_page'))
+                                    @php
+                                        $showBuyNow = (bool) core()->getConfigData('catalog.products.storefront.buy_now_button_display');
+                                    @endphp
+
+                                    {!! view_render_event('bagisto.shop.products.view.add_to_cart.before', ['product' => $product]) !!}
+
+                                    <button
+                                        type="submit"
+                                        class="{{ $showBuyNow ? 'mp-pdp-cart-icon' : 'mp-pdp-buy' }}"
+                                        aria-label="@lang('manpleasure.product-page.add-to-cart')"
+                                        title="@lang('manpleasure.product-page.add-to-cart')"
+                                        :disabled="{{ $product->isSaleable(1) ? 'false' : 'true' }} || isStoring.addToCart"
+                                        @click="is_buy_now=0;"
+                                    >
+                                        <span class="icon-cart text-2xl" aria-hidden="true"></span>
+
+                                        @unless ($showBuyNow)
+                                            @lang('manpleasure.product-page.add-to-cart')
+                                        @endunless
+                                    </button>
+
+                                    {!! view_render_event('bagisto.shop.products.view.add_to_cart.after', ['product' => $product]) !!}
+
+                                    {!! view_render_event('bagisto.shop.products.view.buy_now.before', ['product' => $product]) !!}
+
+                                    @if ($showBuyNow)
+                                        <button
+                                            type="submit"
+                                            class="mp-pdp-buy"
+                                            :disabled="{{ $product->isSaleable(1) ? 'false' : 'true' }} || isStoring.buyNow"
+                                            @click="is_buy_now=1;"
+                                        >
+                                            @lang('manpleasure.product-page.buy-now')
+                                        </button>
+                                    @endif
+
+                                    {!! view_render_event('bagisto.shop.products.view.buy_now.after', ['product' => $product]) !!}
+                                @else
+                                    <button
+                                        type="button"
+                                        class="mp-pdp-buy"
+                                        @click="$refs.contactUsModal.open()"
+                                    >
+                                        @lang('shop::app.components.layouts.footer.contact-us')
+                                    </button>
+                                @endif
+                            </div>
+                        </form>
+                    </aside>
+
+                    <div class="mp-pdp-content">
+                        <nav
+                            class="mp-pdp-tabs"
+                            aria-label="@lang('manpleasure.product-page.section-navigation')"
+                        >
+                            @foreach ($sectionTabs as $sectionId => $sectionLabel)
+                                <a
+                                    href="#{{ $sectionId }}"
+                                    :class="{ 'is-active': activeSection == '{{ $sectionId }}' }"
+                                    @click.prevent="scrollToSection('{{ $sectionId }}')"
+                                >{{ $sectionLabel }}</a>
+                            @endforeach
+                        </nav>
+
+                        <section
+                            id="mp-pdp-reviews"
+                            class="mp-pdp-card mp-pdp-section"
+                        >
+                            <div class="mp-pdp-section-head">
+                                <h2>@lang('manpleasure.product-page.reviews-title', ['count' => $totalReviews])</h2>
+
+                                @if ($totalReviews)
+                                    <span class="mp-pdp-accent">
+                                        @lang('manpleasure.product-page.recommend', ['percent' => $productPage->recommendPercent($percentageRatings)])
+                                    </span>
+                                @endif
+                            </div>
+
+                            @if ($totalReviews)
+                                <div class="mp-pdp-tags">
+                                    @foreach ($percentageRatings as $stars => $percent)
+                                        @if ($percent > 0)
+                                            <span class="mp-pdp-tag">
+                                                @lang('manpleasure.product-page.stars', ['stars' => $stars]) {{ $percent }}%
+                                            </span>
+                                        @endif
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            <div class="mp-pdp-reviews">
+                                @include('shop::products.view.reviews')
+                            </div>
+                        </section>
+
+                        {!! view_render_event('bagisto.shop.products.view.description.before', ['product' => $product]) !!}
+
+                        <section
+                            id="mp-pdp-details"
+                            class="mp-pdp-card mp-pdp-section"
+                        >
+                            <div class="mp-pdp-section-head">
+                                <h2>@lang('manpleasure.product-page.details-title')</h2>
+                            </div>
+
+                            @if (trim(strip_tags((string) $product->description, '<img>')) !== '')
+                                <div class="mp-pdp-description" v-pre>
+                                    {!! clean_content((string) $product->description) !!}
+                                </div>
+                            @else
+                                <p class="mp-pdp-muted">@lang('manpleasure.product-page.no-details')</p>
+                            @endif
+                        </section>
+
+                        {!! view_render_event('bagisto.shop.products.view.description.after', ['product' => $product]) !!}
+
+                        <section
+                            id="mp-pdp-specs"
+                            class="mp-pdp-card mp-pdp-section"
+                        >
+                            <div class="mp-pdp-section-head">
+                                <h2>@lang('manpleasure.product-page.specifications')</h2>
+                            </div>
+
+                            @if (count($attributeData))
+                                <dl class="mp-specs-grid mp-specs-grid-full">
+                                    @foreach ($customAttributeValues as $customAttributeValue)
+                                        @if (! empty($customAttributeValue['value']))
+                                            <div>
+                                                <dt v-pre>{{ $customAttributeValue['label'] }}</dt>
+
+                                                <dd>
+                                                    @if ($customAttributeValue['type'] == 'file')
+                                                        <a
+                                                            href="{{ Storage::url($product[$customAttributeValue['code']]) }}"
+                                                            download="{{ $customAttributeValue['label'] }}"
+                                                        >
+                                                            <span class="icon-download text-2xl"></span>
+                                                        </a>
+                                                    @elseif ($customAttributeValue['type'] == 'image')
+                                                        <a
+                                                            href="{{ Storage::url($product[$customAttributeValue['code']]) }}"
+                                                            download="{{ $customAttributeValue['label'] }}"
+                                                        >
+                                                            <img
+                                                                class="h-5 w-5"
+                                                                src="{{ Storage::url($customAttributeValue['value']) }}"
+                                                                alt=""
+                                                            />
+                                                        </a>
+                                                    @else
+                                                        <span v-pre>{{ $customAttributeValue['value'] }}</span>
+                                                    @endif
+                                                </dd>
+                                            </div>
+                                        @endif
+                                    @endforeach
+                                </dl>
+                            @else
+                                <p class="mp-pdp-muted">@lang('manpleasure.product-page.no-specs')</p>
+                            @endif
+                        </section>
+
+                        <section
+                            id="mp-pdp-service"
+                            class="mp-pdp-card mp-pdp-section"
+                        >
+                            <div class="mp-pdp-section-head">
+                                <h2>@lang('manpleasure.product-page.service-title')</h2>
+                            </div>
+
+                            <div class="mp-pdp-service">
+                                @foreach ($productPage->afterSales() as $paragraph)
+                                    <p v-pre>{{ $paragraph }}</p>
+                                @endforeach
+                            </div>
+                        </section>
+
+                        <section class="mp-pdp-card mp-pdp-section mp-pdp-store">
+                            <div class="mp-pdp-section-head">
+                                <h2>@lang('manpleasure.product-page.store-title')</h2>
+                            </div>
+
+                            <div class="mp-pdp-store-row">
+                                <div>
+                                    <strong v-pre>{{ core()->getCurrentChannel()->name }}</strong>
+
+                                    <p class="mp-pdp-muted">@lang('manpleasure.product-page.store-tagline')</p>
+                                </div>
+
+                                <div class="mp-pdp-store-actions">
+                                    <button
+                                        type="button"
+                                        class="mp-pdp-outline"
+                                        @click="$refs.contactUsModal.open()"
+                                    >
+                                        @lang('manpleasure.product-page.contact-us')
+                                    </button>
+
+                                    <a
+                                        class="mp-pdp-outline"
+                                        href="{{ route('shop.home.index') }}"
+                                    >
+                                        @lang('manpleasure.product-page.visit-store')
+                                    </a>
+                                </div>
+                            </div>
+                        </section>
+
+                        @if ($hasRecommendations)
+                            <section
+                                id="mp-pdp-recommended"
+                                class="mp-pdp-card mp-pdp-section"
+                            >
+                                <div class="mp-pdp-section-head">
+                                    <h2>@lang('manpleasure.product-page.recommended-title')</h2>
+                                </div>
+
+                                <v-product-associations></v-product-associations>
+                            </section>
+                        @endif
                     </div>
-                </form>
+                </div>
             </x-shop::form>
 
             <x-shop::modal ref="contactUsModal">
@@ -585,11 +621,33 @@
 
                             buyNow: false,
                         },
+
+                        activeSection: 'mp-pdp-reviews',
+
+                        sectionLockedUntil: 0,
                     }
                 },
 
                 mounted() {
                     this.checkWishlistStatus();
+
+                    window.addEventListener('scroll', this.trackSection, { passive: true });
+
+                    window.addEventListener('resize', this.fitPanel, { passive: true });
+
+                    window.addEventListener('load', this.fitPanel);
+
+                    this.$nextTick(this.fitPanel);
+
+                    setTimeout(this.fitPanel, 400);
+                },
+
+                beforeUnmount() {
+                    window.removeEventListener('scroll', this.trackSection);
+
+                    window.removeEventListener('resize', this.fitPanel);
+
+                    window.removeEventListener('load', this.fitPanel);
                 },
 
                 methods: {
@@ -736,26 +794,67 @@
                         return value;
                     },
 
-                    scrollToReview() {
-                        let accordianElement = document.querySelector('#review-accordian-button');
+                    sectionOffset() {
+                        const header = document.querySelector('header');
 
-                        if (accordianElement) {
-                            accordianElement.click();
+                        const tabs = document.querySelector('.mp-pdp-tabs');
 
-                            accordianElement.scrollIntoView({
-                                behavior: 'smooth'
-                            });
+                        return Math.max(0, header?.getBoundingClientRect().bottom ?? 0) + (tabs?.offsetHeight ?? 0) + 12;
+                    },
+
+                    scrollToSection(id) {
+                        const section = document.getElementById(id);
+
+                        if (! section) {
+                            return;
                         }
 
-                        let tabElement = document.querySelector('#review-tab-button');
+                        this.activeSection = id;
 
-                        if (tabElement) {
-                            tabElement.click();
+                        this.sectionLockedUntil = Date.now() + 1000;
 
-                            tabElement.scrollIntoView({
-                                behavior: 'smooth'
-                            });
+                        window.scrollTo({
+                            top: section.getBoundingClientRect().top + window.scrollY - this.sectionOffset(),
+                            behavior: 'smooth',
+                        });
+                    },
+
+                    fitPanel() {
+                        const panel = document.querySelector('.mp-pdp-panel');
+
+                        if (! panel) {
+                            return;
                         }
+
+                        const top = Math.max(0, panel.getBoundingClientRect().top);
+
+                        document.documentElement.style.setProperty('--mp-pdp-panel-height', Math.max(360, window.innerHeight - top - 16) + 'px');
+                    },
+
+                    trackSection() {
+                        this.fitPanel();
+
+                        if (Date.now() < this.sectionLockedUntil) {
+                            return;
+                        }
+
+                        const offset = this.sectionOffset() + 4;
+
+                        let current = 'mp-pdp-reviews';
+
+                        document.querySelectorAll('.mp-pdp-content > section[id]').forEach((section) => {
+                            if (section.getBoundingClientRect().top <= offset) {
+                                current = section.id;
+                            }
+                        });
+
+                        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+                            const sections = document.querySelectorAll('.mp-pdp-content > section[id]');
+
+                            current = sections[sections.length - 1]?.id ?? current;
+                        }
+
+                        this.activeSection = current;
                     },
 
                     ensureQuantity(formData) {
@@ -803,7 +902,7 @@
                             entries.forEach((entry) => {
                                 if (entry.isIntersecting) {
                                     this.isVisible = true;
-                                    observer.unobserve(entry.target); // Stop observing
+                                    observer.unobserve(entry.target);
                                 }
                             });
                         },

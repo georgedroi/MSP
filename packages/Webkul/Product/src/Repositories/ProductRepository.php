@@ -291,6 +291,21 @@ class ProductRepository extends Repository
                 }
             }
 
+            if (! empty($params['on_sale'])) {
+                $qb->whereColumn('product_price_indices.min_price', '<', 'product_price_indices.regular_min_price');
+            }
+
+            if (array_key_exists('best_seller_ids', $params)) {
+                $bestSellerIds = array_values(array_filter(array_map('intval', (array) $params['best_seller_ids'])));
+
+                if ($bestSellerIds) {
+                    $qb->whereIn('products.id', $bestSellerIds)
+                        ->orderByRaw('FIELD('.$prefix.'products.id, '.implode(',', $bestSellerIds).')');
+                } else {
+                    $qb->whereRaw('1 = 0');
+                }
+            }
+
             if (! empty($params['price'])) {
                 $priceRange = explode(',', $params['price']);
 

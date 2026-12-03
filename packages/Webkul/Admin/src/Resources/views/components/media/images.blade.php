@@ -17,6 +17,7 @@
     'width'            => '120px',
     'height'           => '120px',
     'enableSeo'        => false,
+    'enableEditor'     => false,
     'metaName'         => '',
 ])
 
@@ -36,11 +37,16 @@
     })->values()->all();
 @endphp
 
+@if ($enableEditor)
+    @include('manpleasure-admin::image-editor')
+@endif
+
 <v-media-images
     name="{{ $name }}"
     v-bind:allow-multiple="{{ $allowMultiple ? 'true' : 'false' }}"
     v-bind:show-placeholders="{{ $showPlaceholders ? 'true' : 'false' }}"
     v-bind:enable-seo="{{ $enableSeo ? 'true' : 'false' }}"
+    v-bind:enable-editor="{{ $enableEditor ? 'true' : 'false' }}"
     meta-name="{{ $metaName }}"
     :uploaded-images="@js($uploadedImages)"
     width="{{ $width }}"
@@ -127,6 +133,7 @@
                             :width="width"
                             :height="height"
                             :enable-seo="enableSeo"
+                            :enable-editor="enableEditor"
                             :meta-name="metaName"
                             @onRemove="remove($event)"
                         >
@@ -400,6 +407,17 @@
                         @click="remove"
                     ></span>
 
+                    <button
+                        type="button"
+                        class="mp-image-edit-button cursor-pointer rounded-md p-1.5 hover:bg-gray-200 dark:hover:bg-gray-800"
+                        v-if="enableEditor && image.url"
+                        :title="@js(trans('manpleasure.image-editor.edit'))"
+                        :aria-label="@js(trans('manpleasure.image-editor.edit'))"
+                        @click="$refs.imageEditor.open()"
+                    >
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2v16h16M2 6h16v16"/></svg>
+                    </button>
+
                     <!-- Opens the seo drawer, where replacing the file is one of the options -->
                     <span
                         class="icon-edit cursor-pointer rounded-md p-1.5 text-2xl hover:bg-gray-200 dark:hover:bg-gray-800"
@@ -448,6 +466,14 @@
                     :value="image.file_name ?? ''"
                 />
             </template>
+
+            <v-image-editor
+                v-if="enableEditor"
+                ref="imageEditor"
+                :src="image.url"
+                :file-name="image.file_name"
+                @apply="applyEdit"
+            ></v-image-editor>
 
             <!-- Image SEO Drawer -->
             <x-admin::drawer
@@ -579,6 +605,11 @@
                 },
 
                 enableSeo: {
+                    type: Boolean,
+                    default: false,
+                },
+
+                enableEditor: {
                     type: Boolean,
                     default: false,
                 },
@@ -763,7 +794,7 @@
         app.component('v-media-image-item', {
             template: '#v-media-image-item-template',
 
-            props: ['index', 'image', 'name', 'width', 'height', 'enableSeo', 'metaName'],
+            props: ['index', 'image', 'name', 'width', 'height', 'enableSeo', 'enableEditor', 'metaName'],
 
             mounted() {
                 if (this.image.file instanceof File) {
@@ -807,6 +838,12 @@
 
                 remove() {
                     this.$emit('onRemove', this.image)
+                },
+
+                applyEdit(file) {
+                    this.setFile(file);
+
+                    this.readFile(file);
                 },
 
                 setFile(file) {

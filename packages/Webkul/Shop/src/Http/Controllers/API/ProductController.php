@@ -4,9 +4,11 @@ namespace Webkul\Shop\Http\Controllers\API;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Marketing\Jobs\UpdateCreateSearchTerm as UpdateCreateSearchTermJob;
 use Webkul\Product\Repositories\ProductRepository;
+use Webkul\Sales\Repositories\OrderItemRepository;
 use Webkul\Shop\Helpers\CatalogApiCache;
 use Webkul\Shop\Http\Resources\ProductCardResource;
 
@@ -20,7 +22,8 @@ class ProductController extends APIController
     public function __construct(
         protected CategoryRepository $categoryRepository,
         protected ProductRepository $productRepository,
-        protected CatalogApiCache $catalogApiCache
+        protected CatalogApiCache $catalogApiCache,
+        protected OrderItemRepository $orderItemRepository
     ) {}
 
     /**
@@ -75,18 +78,29 @@ class ProductController extends APIController
     }
 
     /**
-     * Fetch the storefront product listing for the given search engine and query.
+     * Fetch the storefront product listing for the given search engine and query. "on_sale" keeps discounted
+     * products and "best_sellers" the channel's top 10 sellers, most sold first; both always use the database.
      */
     protected function getProducts(string $searchEngine, string $query)
     {
+        $params = array_merge(Arr::except(request()->query(), 'best_seller_ids'), [
+            'query' => $query,
+            'channel_id' => core()->getCurrentChannel()->id,
+            'status' => 1,
+            'visible_individually' => 1,
+        ]);
+
+        if (! empty($params['best_sellers'])) {
+            $params['best_seller_ids'] = $this->orderItemRepository->bestSellingProductIds(core()->getCurrentChannel()->id, 10);
+        }
+
+        if (! empty($params['on_sale']) || ! empty($params['best_sellers'])) {
+            $searchEngine = 'database';
+        }
+
         return $this->productRepository
             ->setSearchEngine($searchEngine)
-            ->getAll(array_merge(request()->query(), [
-                'query' => $query,
-                'channel_id' => core()->getCurrentChannel()->id,
-                'status' => 1,
-                'visible_individually' => 1,
-            ]));
+            ->getAll($params);
     }
 
     /**

@@ -53,6 +53,49 @@ class NavigationMenu
     }
 
     /**
+     * The storefront side panel: the menu as nested links for the current channel's visible categories, each top
+     * item with its category picture, the item of the current page marked active and its parent marked open.
+     *
+     * @return array<int, array{name: string, url: string, image: ?string, active: bool, open: bool, children: array}>
+     */
+    public function sidePanelItems(string $currentUrl): array
+    {
+        $toArray = function ($category) use (&$toArray): array {
+            return [
+                'id' => $category->id,
+                'name' => $category->name,
+                'url' => $category->url,
+                'logo_url' => $category->logo_url,
+                'children' => collect($category->children)->map($toArray)->values()->all(),
+            ];
+        };
+
+        $tree = $this->categoryRepository
+            ->getVisibleCategoryTree(core()->getCurrentChannel()->root_category_id)
+            ->map($toArray)
+            ->values()
+            ->all();
+
+        $host = parse_url($currentUrl, PHP_URL_HOST);
+
+        $path = fn (string $url) => rtrim((string) parse_url($url, PHP_URL_PATH), '/');
+
+        $current = $path($currentUrl);
+
+        $mark = function (array $item) use (&$mark, $current, $host, $path): array {
+            $itemHost = parse_url((string) $item['url'], PHP_URL_HOST);
+
+            $item['children'] = array_map($mark, $item['children']);
+            $item['active'] = ($itemHost === null || $itemHost === $host) && $path((string) $item['url']) === $current;
+            $item['open'] = collect($item['children'])->contains(fn (array $child) => $child['active'] || $child['open']);
+
+            return $item;
+        };
+
+        return array_map($mark, $this->nestedItems($tree));
+    }
+
+    /**
      * The menu as nested links for a vertical list, with categories matched against the given visible tree.
      * Categories missing from the tree are left out; the automatic menu is Home, the top categories, then Blog.
      *
@@ -65,6 +108,7 @@ class NavigationMenu
         $node = fn (array $category, ?string $name = null) => [
             'name' => $name !== null && $name !== '' ? $name : $category['name'],
             'url' => $category['url'],
+            'image' => $category['logo_url'] ?? null,
             'children' => collect($category['children'] ?? [])
                 ->map(fn (array $child) => [
                     'name' => $child['name'],
@@ -81,9 +125,9 @@ class NavigationMenu
         $items = $this->storefrontItems();
 
         if ($items === null) {
-            return collect([['name' => trans('manpleasure.home'), 'url' => route('shop.home.index'), 'children' => []]])
+            return collect([['name' => trans('manpleasure.home'), 'url' => route('shop.home.index'), 'image' => null, 'children' => []]])
                 ->merge(collect($tree)->map(fn (array $category) => $node($category)))
-                ->push(['name' => trans('manpleasure.blog'), 'url' => route('manpleasure.blog.index'), 'children' => []])
+                ->push(['name' => trans('manpleasure.blog'), 'url' => route('manpleasure.blog.index'), 'image' => null, 'children' => []])
                 ->values()
                 ->all();
         }
@@ -105,7 +149,7 @@ class NavigationMenu
         return collect($items)
             ->map(function (array $item) use ($tree, $find, $node) {
                 if ($item['type'] === 'link') {
-                    return ['name' => $item['name'], 'url' => $item['url'], 'children' => []];
+                    return ['name' => $item['name'], 'url' => $item['url'], 'image' => null, 'children' => []];
                 }
 
                 $category = $find($tree, $item['id']);

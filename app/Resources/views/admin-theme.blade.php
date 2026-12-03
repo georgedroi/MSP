@@ -219,6 +219,9 @@
     .msw-add-drop, .msw-var-box { background: rgba(0, 0, 0, .25); }
     .msw-add-tile, .msw-var-add, .msw-var-image { border-color: var(--lux-gold-line); background-color: transparent; color: var(--lux-gold-light); }
     .msw-add-recent button { background: var(--lux-gold-wash); color: var(--lux-cream); }
+    .msw-add-chips button { border-color: var(--lux-gold-line); background: var(--lux-gold-wash); color: var(--lux-cream); }
+    .msw-add-chips button:hover { border-color: var(--lux-gold-light); }
+    .msw-add-chips span { color: var(--lux-gold-light); }
     .msw-add-bar { background: rgba(255, 255, 255, .1); }
     .msw-add-bar i { background: var(--lux-gold-fill); }
     .msw-add-tools button { color: var(--lux-cream-soft); }

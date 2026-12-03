@@ -40,6 +40,16 @@
                 <div class="msw-add-list" id="msw-category-list" role="listbox" hidden></div>
             </div>
             <div class="msw-add-recent" id="msw-recent" hidden><span>{{ trans('admin::seller-workspace.add.recent') }}</span></div>
+
+            <label class="msw-add-label" for="msw-extra-category">{{ trans('admin::seller-workspace.add.also-in') }} <span class="msw-help" title="{{ trans('admin::seller-workspace.add.also-in-help') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'info'])</span></label>
+            <div class="msw-add-combo" id="msw-extra-combo">
+                <div class="msw-add-input">
+                    <input type="text" id="msw-extra-category" role="combobox" aria-expanded="false" aria-controls="msw-extra-list" autocomplete="off" placeholder="{{ trans('admin::seller-workspace.add.also-in-placeholder') }}">
+                    @include('manpleasure-admin::seller-workspace.icon', ['name' => 'down'])
+                </div>
+                <div class="msw-add-list" id="msw-extra-list" role="listbox" hidden></div>
+            </div>
+            <div class="msw-add-chips" id="msw-extra-chips" hidden></div>
         </section>
 
         <div data-msw-step2 hidden>
@@ -250,6 +260,7 @@
         'select' => trans('admin::seller-workspace.add.select'),
         'specialAdd' => trans('admin::seller-workspace.add.special-add'),
         'noMatch' => trans('admin::seller-workspace.add.no-match'),
+        'removeCategory' => trans('admin::seller-workspace.add.remove-category', ['name' => ':name']),
         'showMore' => trans('admin::seller-workspace.add.show-more'),
         'showLess' => trans('admin::seller-workspace.add.show-less'),
         'variation' => [
@@ -284,8 +295,9 @@
         const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
         const MAX_OPTIONS = 20;
         const RECENT_KEY = 'msw-recent-categories';
-        const state = { images: [], promotion: null, category: null, fields: [], values: {}, skuTouched: false, busy: false, step: 1, variations: [], rows: {}, uid: 0, dragging: null, imageTarget: null, descriptionRange: null };
+        const state = { images: [], promotion: null, category: null, extraCategories: [], fields: [], values: {}, skuTouched: false, busy: false, step: 1, variations: [], rows: {}, uid: 0, dragging: null, imageTarget: null, descriptionRange: null };
         const subcategories = entry.categories.flatMap((main) => main.children.map((sub) => ({ ...sub, family: main.family, path: main.name + ' > ' + sub.name })));
+        const placeable = entry.categories.flatMap((main) => [{ id: main.id, path: main.name }, ...main.children.map((sub) => ({ id: sub.id, path: main.name + ' > ' + sub.name }))]);
         const message = byId('msw-add-message');
 
         const slugify = (text) => text.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100);
@@ -440,6 +452,74 @@
             byId('msw-category').setAttribute('aria-expanded', String(open));
         }
 
+        function setExtraList(open) {
+            byId('msw-extra-list').hidden = ! open;
+            byId('msw-extra-category').setAttribute('aria-expanded', String(open));
+        }
+
+        function renderExtraList(term) {
+            const list = byId('msw-extra-list');
+            const needle = term.trim().toLowerCase();
+            const matches = placeable.filter((item) => item.id !== state.category?.id
+                && ! state.extraCategories.includes(item.id)
+                && item.path.toLowerCase().includes(needle));
+
+            list.textContent = '';
+
+            matches.forEach((item) => {
+                const option = document.createElement('button');
+
+                option.type = 'button';
+                option.role = 'option';
+                option.textContent = item.path;
+                option.addEventListener('click', () => addExtraCategory(item.id));
+                list.appendChild(option);
+            });
+
+            if (! matches.length) {
+                const none = document.createElement('p');
+
+                none.textContent = entry.text.noMatch;
+                list.appendChild(none);
+            }
+        }
+
+        function renderExtraChips() {
+            const holder = byId('msw-extra-chips');
+
+            holder.textContent = '';
+            holder.hidden = state.extraCategories.length === 0;
+
+            state.extraCategories.forEach((id) => {
+                const item = placeable.find((category) => category.id === id);
+                const chip = document.createElement('button');
+                const cross = document.createElement('span');
+
+                chip.type = 'button';
+                chip.setAttribute('aria-label', entry.text.removeCategory.replace(':name', item.path));
+                cross.setAttribute('aria-hidden', 'true');
+                cross.textContent = '×';
+                chip.append(item.path, cross);
+                chip.addEventListener('click', () => {
+                    state.extraCategories = state.extraCategories.filter((other) => other !== id);
+                    renderExtraChips();
+                    refresh();
+                });
+                holder.appendChild(chip);
+            });
+        }
+
+        function addExtraCategory(id) {
+            if (! state.extraCategories.includes(id) && state.extraCategories.length < 20) {
+                state.extraCategories.push(id);
+            }
+
+            byId('msw-extra-category').value = '';
+            setExtraList(false);
+            renderExtraChips();
+            refresh();
+        }
+
         function visibleFields() {
             const names = state.variations.map((variation) => variation.name.trim().toLowerCase());
 
@@ -527,6 +607,7 @@
             const family = entry.families[item.family];
 
             state.category = item;
+            state.extraCategories = state.extraCategories.filter((id) => id !== item.id);
             state.fields = family?.fields ?? [];
             byId('msw-category').value = item.path;
             byId('msw-cost-head').hidden = ! family?.has_cost;
@@ -535,6 +616,7 @@
             setCategoryList(false);
             rememberCategory(item.id);
             renderRecent();
+            renderExtraChips();
             renderFields();
             suggestSku();
             refresh();
@@ -1200,6 +1282,13 @@
             const type = unchanged ? { value: entry.product.mp_product_type } : (entry.productTypes.find((item) => item.label === state.category?.type) ?? entry.productTypes[0]);
 
             add('category_id', state.category?.id);
+
+            if (state.extraCategories.length) {
+                state.extraCategories.forEach((id) => data.append('extra_category_ids[]', id));
+            } else {
+                data.append('extra_category_ids', '');
+            }
+
             add('mp_product_type', type?.value);
             add('name', byId('msw-name').value.trim());
             add('sku', byId('msw-sku').value.trim());
@@ -1274,7 +1363,7 @@
         }
 
         function markErrors(errors) {
-            const targets = { name: 'msw-name', sku: 'msw-sku', price: 'msw-price', cost: 'msw-cost', stock: 'msw-stock', weight: 'msw-weight', description: 'msw-description', short_description: 'msw-short', category_id: 'msw-category' };
+            const targets = { name: 'msw-name', sku: 'msw-sku', price: 'msw-price', cost: 'msw-cost', stock: 'msw-stock', weight: 'msw-weight', description: 'msw-description', short_description: 'msw-short', category_id: 'msw-category', extra_category_ids: 'msw-extra-category' };
             let first = null;
 
             if (errors.short_description && byId('msw-short-row').hidden) {
@@ -1282,7 +1371,8 @@
             }
 
             Object.keys(errors).forEach((key) => {
-                const target = targets[key] ? byId(targets[key]) : document.querySelector('[data-field="' + key + '"], [data-msw-key="' + variationTarget(key) + '"]');
+                const field = key.replace(/\.\d+$/, '');
+                const target = targets[field] ? byId(targets[field]) : document.querySelector('[data-field="' + key + '"], [data-msw-key="' + variationTarget(key) + '"]');
 
                 if (target) {
                     (target.closest('.msw-add-input, .msw-var-fields') ?? target).classList.add('msw-add-invalid');
@@ -1382,8 +1472,26 @@
             renderCategoryList(event.target.value);
             setCategoryList(true);
         });
+        byId('msw-extra-category').closest('.msw-add-input').addEventListener('click', () => {
+            byId('msw-extra-category').focus();
+            renderExtraList(byId('msw-extra-category').value);
+            setExtraList(true);
+        });
+        byId('msw-extra-category').addEventListener('input', (event) => {
+            renderExtraList(event.target.value);
+            setExtraList(true);
+        });
+        byId('msw-extra-category').addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                setExtraList(false);
+            }
+        });
         document.addEventListener('click', (event) => {
-            if (! event.target.closest('.msw-add-combo')) {
+            if (! event.target.closest('#msw-extra-combo')) {
+                setExtraList(false);
+            }
+
+            if (event.target.closest('.msw-add-combo') !== byId('msw-category').closest('.msw-add-combo')) {
                 setCategoryList(false);
 
                 if (state.category) {
@@ -1425,6 +1533,7 @@
             state.skuTouched = true;
             state.values = { ...product.values };
             state.images = product.images.map((image) => ({ ...image }));
+            state.extraCategories = (product.extra_category_ids ?? []).filter((id) => placeable.some((item) => item.id === id));
 
             ['name', 'sku'].forEach((name) => {
                 byId('msw-' + name).value = product[name];

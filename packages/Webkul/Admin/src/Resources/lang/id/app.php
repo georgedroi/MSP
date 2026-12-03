@@ -1238,7 +1238,7 @@ return [
                 ],
 
                 'images' => [
-                    'info' => 'Resolusi gambar sebaiknya 560px X 609px',
+                    'info' => 'Resolusi gambar sebaiknya 1200px X 1200px',
                     'title' => 'Gambar',
                 ],
 

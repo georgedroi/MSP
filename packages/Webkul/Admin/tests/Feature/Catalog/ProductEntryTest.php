@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
+use Webkul\Category\Models\Category;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Product\Models\Product as ProductModel;
@@ -454,4 +455,85 @@ it('saves a description made only of pictures', function () {
     submitEntry(entryPayload(['description' => '<img src="/storage/media-library/2026/11/9b2f0d8e-detail-one.jpg" alt="" style="max-width: 100%; height: auto;">']))->assertOk();
 
     expect(ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail()->description)->toContain('9b2f0d8e-detail-one.jpg');
+});
+
+it('puts a new product in its extra categories too, each sub-category with its main category', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload(['extra_category_ids' => [entryCategoryId('cleaners-care'), entryCategoryId('accessories-storage')]]))->assertOk();
+
+    $product = ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail();
+
+    expect($product->categories()->pluck('categories.id')->sort()->values()->all())->toBe(collect([
+        entryCategoryId('lubricants-care'),
+        entryCategoryId('water-based-lubricants'),
+        entryCategoryId('cleaners-care'),
+        entryCategoryId('accessories-storage'),
+    ])->sort()->values()->all())
+        ->and($product->attribute_family->code)->toBe('manpleasure_lubricants')
+        ->and(app(ProductEntryCatalog::class)->productData($product->id)['extra_category_ids'])->toEqualCanonicalizing([entryCategoryId('cleaners-care'), entryCategoryId('accessories-storage')]);
+});
+
+it('replaces the extra categories on save and keeps a category the page cannot show', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload(['extra_category_ids' => [entryCategoryId('thin-condoms')]]))->assertOk();
+
+    $product = ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail();
+
+    $deep = Category::factory()->create(['parent_id' => entryCategoryId('cleaners-care')]);
+
+    $product->categories()->attach($deep->id);
+
+    $update = fn (array $overrides) => $this->put(route('admin.catalog.product_entry.update', $product->id), entryPayload($overrides), ['Accept' => 'application/json'])->assertOk();
+
+    $ids = fn () => ProductModel::query()->findOrFail($product->id)->categories()->pluck('categories.id')->sort()->values()->all();
+
+    $update(['extra_category_ids' => [entryCategoryId('storage-travel')]]);
+
+    expect($ids())->toBe(collect([
+        entryCategoryId('lubricants-care'),
+        entryCategoryId('water-based-lubricants'),
+        entryCategoryId('accessories-storage'),
+        entryCategoryId('storage-travel'),
+        $deep->id,
+    ])->sort()->values()->all());
+
+    $update(['extra_category_ids' => '']);
+
+    expect($ids())->toBe(collect([entryCategoryId('lubricants-care'), entryCategoryId('water-based-lubricants'), $deep->id])->sort()->values()->all());
+});
+
+it('refuses an extra category the page does not offer', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    $thirdLevel = Category::factory()->create(['parent_id' => entryCategoryId('cleaners-care')]);
+
+    submitEntry(entryPayload(['extra_category_ids' => [core()->getCurrentChannel()->root_category_id]]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('extra_category_ids.0');
+
+    submitEntry(entryPayload(['extra_category_ids' => [$thirdLevel->id]]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('extra_category_ids.0');
+
+    expect(ProductModel::query()->where('sku', 'MP-LUB-901')->exists())->toBeFalse();
+});
+
+it('shows the extra categories field on the Add Product page', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    get(route('admin.seller_workspace.add_product'))
+        ->assertOk()
+        ->assertSeeText(trans('admin::seller-workspace.add.also-in'))
+        ->assertSee('id="msw-extra-category"', false)
+        ->assertSee("data.append('extra_category_ids[]', id)", false);
 });

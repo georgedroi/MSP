@@ -42,6 +42,17 @@
                     @click="change(media, index)"
                 />
             </template>
+
+            <button
+                type="button"
+                class="mp-gallery-specs-tile"
+                :class="{ 'is-active': showSpecs }"
+                @click="openSpecs"
+            >
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+
+                @lang('manpleasure.product-page.specifications')
+            </button>
         </div>
 
         <span
@@ -57,14 +68,14 @@
 
     <div
         class="mp-gallery-main max-h-[610px] max-w-[560px]"
-        v-show="isMediaLoading"
+        v-show="isMediaLoading && ! showSpecs"
     >
         <div class="shimmer min-h-[607px] min-w-[560px] rounded-xl bg-zinc-200"></div>
     </div>
 
     <div
         class="mp-gallery-main max-h-[610px] max-w-[560px]"
-        v-show="! isMediaLoading"
+        v-show="! isMediaLoading && ! showSpecs"
     >
         <img
             class="min-w-[450px] cursor-pointer rounded-xl"
@@ -99,5 +110,12 @@
                 />
             </video>
         </div>
+    </div>
+
+    <div
+        class="mp-gallery-specs"
+        v-show="showSpecs"
+    >
+        @include('shop::products.view.specs-card')
     </div>
 </div>

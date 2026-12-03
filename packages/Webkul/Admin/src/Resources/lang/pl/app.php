@@ -1238,7 +1238,7 @@ return [
                 ],
 
                 'images' => [
-                    'info' => 'Rozdzielczość obrazu powinna wynosić około 560px X 609px',
+                    'info' => 'Rozdzielczość obrazu powinna wynosić około 1200px X 1200px',
                     'title' => 'Obrazy',
                 ],
 

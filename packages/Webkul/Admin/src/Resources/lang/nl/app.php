@@ -1238,7 +1238,7 @@ return [
                 ],
 
                 'images' => [
-                    'info' => 'De beeldresolutie moet zijn zoals 560px X 609px',
+                    'info' => 'De beeldresolutie moet zijn zoals 1200px X 1200px',
                     'title' => 'Afbeeldingen',
                 ],
 

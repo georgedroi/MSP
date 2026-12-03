@@ -20,6 +20,7 @@
         width="60px"
         height="60px"
         enable-seo="true"
+        enable-editor="true"
         :uploaded-images="$product->images"
     />
 

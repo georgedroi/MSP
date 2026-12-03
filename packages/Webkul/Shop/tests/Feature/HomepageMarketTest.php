@@ -126,7 +126,7 @@ it('greets a signed-in customer without letting their name run as a Vue template
 
     expect($html)->toContain(e(trans('manpleasure.market.hello', ['name' => '{{ 7*7 }}'])))
         ->and($html)->toMatch('/<aside class="mp-market-account"[^>]*v-pre/')
-        ->and($html)->toMatch('/<nav class="mp-market-categories"[^>]*v-pre/');
+        ->and($html)->toMatch('/<div class="mp-side-rail" v-pre>\s*<nav class="mp-market-categories"/');
 });
 
 it('shows the main menu down the side with each category sub-menu folded', function () {
@@ -140,10 +140,10 @@ it('shows the main menu down the side with each category sub-menu folded', funct
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
     expect($html)->toContain('<ul class="mp-side-menu">')
-        ->toContain('>'.trans('manpleasure.home').'</a>')
-        ->toContain('>'.trans('manpleasure.blog').'</a>')
+        ->toContain('<span class="mp-side-label">'.trans('manpleasure.home').'</span>')
+        ->toContain('<span class="mp-side-label">'.trans('manpleasure.blog').'</span>')
         ->toContain(e(trans('manpleasure.market.toggle-menu', ['name' => 'Night Kit'])))
-        ->toMatch('/<ul class="mp-side-submenu" id="mp-side-menu-\d+" hidden>\s*<li>\s*<a href="[^"]*">Night Kit Minis<\/a>/')
+        ->toMatch('/<ul class="mp-side-submenu" id="mp-side-menu-\d+"\s+hidden\s*>\s*<li>\s*<a href="[^"]*"[^>]*>Night Kit Minis<\/a>/')
         ->not->toContain('mp-side-menu-spacer')
         ->toContain('<div class="mp-navigation mp-navigation-spacer">'.trans('manpleasure.header-spacer').'</div>')
         ->not->toContain('<v-desktop-category')
@@ -158,6 +158,19 @@ it('opens and closes each side menu sub-menu on its own, leaving the others open
     expect($html)->toContain("toggle.setAttribute('aria-expanded', String(open));")
         ->toContain("document.getElementById(toggle.getAttribute('aria-controls')).hidden = ! open;")
         ->not->toContain("querySelectorAll('.mp-side-menu-toggle')");
+});
+
+it('puts the side menu in its own fixed rail between the header and the page, placed below the sticky header', function () {
+    homepageCategory();
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toMatch('/<div class="mp-side-rail" v-pre>\s*<nav class="mp-market-categories"/')
+        ->and(strpos($html, '<header'))->toBeLessThan(strpos($html, 'class="mp-side-rail"'))
+        ->and(strpos($html, 'class="mp-side-rail"'))->toBeLessThan(strpos($html, 'id="main"'))
+        ->and(substr_count($html, 'class="mp-side-rail"'))->toBe(1)
+        ->and($html)->toContain("document.documentElement.style.setProperty('--mp-side-top', top + 'px');")
+        ->and($html)->toContain('const height = Math.max(0, window.innerHeight - top);');
 });
 
 it('gives the shop-by-channel section a template id that its component can find', function () {
@@ -179,9 +192,9 @@ it('uses the saved main menu in the side menu, renamed, in order and without hid
 
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
-    expect($html)->toMatch('/<ul class="mp-side-menu">.*?Sale<\/a>.*?Night Gear<\/a>/s')
-        ->not->toContain('>Gone</a>')
-        ->not->toContain('>'.trans('manpleasure.blog').'</a>');
+    expect($html)->toMatch('/<ul class="mp-side-menu">.*?>Sale<\/span>.*?>Night Gear<\/span>/s')
+        ->not->toContain('>Gone</span>')
+        ->not->toContain('<span class="mp-side-label">'.trans('manpleasure.blog').'</span>');
 });
 
 it('shows the MAN SECRET PLEASURE copyright in the footer', function () {

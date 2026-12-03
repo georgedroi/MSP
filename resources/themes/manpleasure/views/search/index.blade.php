@@ -1,6 +1,18 @@
 <?php
     $searchTitle = $suggestion ?? $query;
-    $title = $searchTitle ? trans('shop::app.search.title', ['query' => $searchTitle]) : trans('shop::app.search.results');
+    $collectionTitle = collect([
+        'best_sellers' => 'manpleasure.market.hot-title',
+        'on_sale' => 'manpleasure.market.sale-title',
+        'new' => 'manpleasure.market.new-title',
+        'featured' => 'manpleasure.market.featured-title',
+    ])->first(fn ($key, $param) => request()->filled($param));
+    $isFullCatalog = ! $searchTitle && ! request()->hasAny(['new', 'featured', 'on_sale', 'best_sellers', 'category_id', 'image-search']);
+    $title = match (true) {
+        (bool) $searchTitle => trans('shop::app.search.title', ['query' => $searchTitle]),
+        $collectionTitle !== null && ! request()->has('category_id') => trans($collectionTitle),
+        $isFullCatalog => trans('manpleasure.all-products'),
+        default => trans('shop::app.search.results'),
+    };
     $searchInstead = $suggestion ? $query : null;
 ?>
 

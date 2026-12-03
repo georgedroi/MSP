@@ -1238,7 +1238,7 @@ return [
                 ],
 
                 'images' => [
-                    'info' => 'La risoluzione dell\'immagine dovrebbe essere di circa 560px X 609px',
+                    'info' => 'La risoluzione dell\'immagine dovrebbe essere di circa 1200px X 1200px',
                     'title' => 'Immagini',
                 ],
 

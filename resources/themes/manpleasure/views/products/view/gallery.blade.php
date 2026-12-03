@@ -50,6 +50,8 @@
                     activeIndex: 0,
 
                     containerOffset: 110,
+
+                    showSpecs: false,
                 };
             },
 
@@ -105,7 +107,7 @@
 
             methods: {
                 isActiveMedia(index) {
-                    return index === this.activeIndex;
+                    return ! this.showSpecs && index === this.activeIndex;
                 },
                 
                 onMediaLoad() {
@@ -120,7 +122,13 @@
                     }
                 },
 
+                openSpecs() {
+                    this.showSpecs = true;
+                },
+
                 change(media, index) {
+                    this.showSpecs = false;
+
                     this.isMediaLoading = true;
 
                     if (media.type == 'videos') {

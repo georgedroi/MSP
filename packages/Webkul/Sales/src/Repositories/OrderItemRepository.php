@@ -2,6 +2,7 @@
 
 namespace Webkul\Sales\Repositories;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Eloquent\Repository;
@@ -236,6 +237,31 @@ class OrderItemRepository extends Repository
         $orderItem->additional = $orderItem->product->getTypeInstance()->getAdditionalOptions($additional);
 
         $orderItem->save();
+    }
+
+    /**
+     * The ids of the channel's best-selling products, most sold first. Sold means invoiced (paid) less refunded,
+     * counted on the top-level order line so a configurable product counts once.
+     *
+     * @return array<int, int>
+     */
+    public function bestSellingProductIds(int $channelId, int $limit = 10): array
+    {
+        $sold = 'SUM('.DB::getTablePrefix().'order_items.qty_invoiced - '.DB::getTablePrefix().'order_items.qty_refunded)';
+
+        return $this->resetModel()->getModel()->newQuery()
+            ->join('orders', 'order_items.order_id', '=', 'orders.id')
+            ->whereNull('order_items.parent_id')
+            ->whereNotNull('order_items.product_id')
+            ->where('orders.channel_id', $channelId)
+            ->groupBy('order_items.product_id')
+            ->havingRaw($sold.' > 0')
+            ->orderByRaw($sold.' DESC')
+            ->orderBy('order_items.product_id')
+            ->limit($limit)
+            ->pluck('order_items.product_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
     }
 
     /**

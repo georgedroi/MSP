@@ -126,8 +126,8 @@ class ProductEntryController
 
     /**
      * Save the Add Product page's fields over an existing product, leaving everything the page does not show alone.
-     * A category of another main category moves the product to that category's family, and adding or
-     * removing variations turns it into a configurable or a simple product.
+     * A category of another main category moves the product to that category's family, the extra categories the page
+     * sends replace the ones it shows, and adding or removing variations turns it into a configurable or a simple product.
      */
     public function update(ProductEntryRequest $request, int $id): JsonResponse
     {
@@ -174,7 +174,9 @@ class ProductEntryController
 
             $this->productImageRepository->upload($data, $updated, 'images');
 
-            if (! $product->categories->contains('id', (int) $data['category_id'])) {
+            if (array_key_exists('extra_category_ids', $data)) {
+                $updated->categories()->sync($this->catalog->productCategoryIds($resolved, $this->extraCategoryIds($data), $product->categories->pluck('id')->map(fn ($id) => (int) $id)->all()));
+            } elseif (! $product->categories->contains('id', (int) $data['category_id'])) {
                 $updated->categories()->sync([$resolved['main']->id, $resolved['sub']->id]);
             }
 
@@ -212,7 +214,7 @@ class ProductEntryController
     {
         $hasVariations = ! empty($data['variations']);
 
-        return array_merge(Arr::except($data, ['category_id', 'stock', 'draft', 'variations', 'variation_rows', 'variation_images', 'variation_data']), [
+        return array_merge(Arr::except($data, ['category_id', 'extra_category_ids', 'stock', 'draft', 'variations', 'variation_rows', 'variation_images', 'variation_data']), [
             'channel' => core()->getDefaultChannelCode(),
             'locale' => core()->getDefaultLocaleCodeFromDefaultChannel(),
             'visible_individually' => 1,
@@ -220,8 +222,18 @@ class ProductEntryController
             'manage_stock' => 1,
             'new' => (int) ! empty($data['new']),
             'featured' => (int) ! empty($data['featured']),
-            'categories' => [$resolved['main']->id, $resolved['sub']->id],
+            'categories' => $this->catalog->productCategoryIds($resolved, $this->extraCategoryIds($data)),
             'inventories' => $hasVariations ? [] : [$this->catalog->inventorySourceId() => (int) $data['stock']],
         ]);
+    }
+
+    /**
+     * The extra categories the page sent; the page sends an empty value when the product has none.
+     *
+     * @return array<int, int>
+     */
+    protected function extraCategoryIds(array $data): array
+    {
+        return is_array($data['extra_category_ids'] ?? null) ? array_map('intval', $data['extra_category_ids']) : [];
     }
 }
