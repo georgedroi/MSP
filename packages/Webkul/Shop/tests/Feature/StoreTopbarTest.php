@@ -67,7 +67,56 @@ it('shows the admin welcome text without running it as a Vue template', function
 
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
-    expect($html)->toMatch('/<p\s+class="mp-topbar-welcome"\s+v-pre\s*>\{\{ 7\*7 \}\} &lt;b&gt;Hi&lt;\/b&gt;<\/p>/');
+    expect($html)->toMatch('/<div\s+class="mp-topbar-welcome"\s+v-pre\s*>/')
+        ->toContain('<li class="mp-ticker-item">{{ 7*7 }} &lt;b&gt;Hi&lt;/b&gt;</li>')
+        ->not->toContain('<b>Hi</b>');
+});
+
+it('loops the admin messages across the bar as two copies, the second hidden from screen readers', function () {
+    setTopbar(['messages' => "Free delivery over RM150\r\n\r\n   Discreet   plain box   \nNew arrivals weekly", 'scroll_speed' => 'fast']);
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    preg_match('/<div\s+class="mp-topbar-welcome"\s+v-pre\s*>.*?<\/button>/s', $html, $bar);
+
+    preg_match_all('/<ul\s+class="mp-ticker-group"([^>]*)>(.*?)<\/ul>/s', $bar[0], $groups);
+
+    preg_match_all('/<li class="mp-ticker-item">([^<]*)<\/li>/', $groups[2][0], $items);
+
+    expect($groups[0])->toHaveCount(2)
+        ->and(trim($groups[1][0]))->toBe('')
+        ->and(trim($groups[1][1]))->toBe('aria-hidden="true"')
+        ->and($groups[2][1])->toBe($groups[2][0])
+        ->and($items[1])->toBe(['Free delivery over RM150', 'Discreet plain box', 'New arrivals weekly'])
+        ->and($bar[0])->toContain('data-speed="80"')
+        ->toContain('data-mp-ticker-toggle')
+        ->toContain('aria-pressed="false"')
+        ->toContain('aria-label="'.e(trans('manpleasure.topbar.pause')).'"')
+        ->toContain('data-label-play="'.e(trans('manpleasure.topbar.play')).'"')
+        ->not->toContain(e(trans('manpleasure.topbar.welcome')));
+});
+
+it('scrolls the welcome text when the admin entered no messages, and shows at most ten messages', function () {
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toContain('<li class="mp-ticker-item">'.e(trans('manpleasure.topbar.welcome')).'</li>')
+        ->toContain('data-speed="50"');
+
+    setTopbar(['messages' => implode("\n", array_map(fn ($n) => 'Notice '.$n, range(1, 12)))]);
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect(substr_count($html, '<li class="mp-ticker-item">'))->toBe(20)
+        ->and($html)->toContain('>Notice 10</li>')
+        ->not->toContain('>Notice 11</li>');
+});
+
+it('styles the loop to pause on hover or the button and to stay still for reduced motion', function () {
+    $css = file_get_contents(public_path('themes/shop/manpleasure/storefront.css'));
+
+    expect($css)->toContain('@keyframes mp-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}')
+        ->toContain('.mp-ticker:hover .mp-ticker-track,.mp-ticker.is-paused .mp-ticker-track{animation-play-state:paused}')
+        ->toContain('@media (prefers-reduced-motion:reduce){.mp-ticker-track{animation:none}');
 });
 
 it('keeps the currency and language menus out of the top bar', function () {

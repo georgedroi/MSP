@@ -49,6 +49,35 @@ return [
                 'locale_based' => true,
             ],
             [
+                'name' => 'messages',
+                'title' => 'manpleasure.topbar.messages',
+                'info' => 'manpleasure.topbar.messages-info',
+                'type' => 'textarea',
+                'validation' => 'nullable|max:2000',
+                'channel_based' => true,
+                'locale_based' => true,
+            ],
+            [
+                'name' => 'scroll_speed',
+                'title' => 'manpleasure.topbar.scroll-speed',
+                'type' => 'select',
+                'default' => 'normal',
+                'options' => [
+                    [
+                        'title' => 'manpleasure.topbar.speed-slow',
+                        'value' => 'slow',
+                    ], [
+                        'title' => 'manpleasure.topbar.speed-normal',
+                        'value' => 'normal',
+                    ], [
+                        'title' => 'manpleasure.topbar.speed-fast',
+                        'value' => 'fast',
+                    ],
+                ],
+                'channel_based' => true,
+                'locale_based' => false,
+            ],
+            [
                 'name' => 'facebook_url',
                 'title' => 'manpleasure.topbar.facebook-url',
                 'type' => 'text',

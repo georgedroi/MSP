@@ -3,12 +3,24 @@
 namespace App\Support;
 
 /**
- * The welcome line and social links shown in the storefront's top bar, read from the admin settings
+ * The scrolling messages and social links shown in the storefront's top bar, read from the admin settings
  * under Configure > General > Content. A link the admin leaves empty is not shown.
  */
 class StoreTopbar
 {
     public const CONFIG_KEY = 'general.content.manpleasure_topbar';
+
+    public const MAX_MESSAGES = 10;
+
+    public const SPEEDS = [
+        'slow' => 30,
+        'normal' => 50,
+        'fast' => 80,
+    ];
+
+    public const CHARACTER_WIDTH = 7;
+
+    public const MIN_DURATION = 12;
 
     public const ICONS = [
         'facebook' => '<path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/>',
@@ -31,6 +43,41 @@ class StoreTopbar
     public function welcome(): string
     {
         return trim((string) $this->setting('welcome_text')) ?: trans('manpleasure.topbar.welcome');
+    }
+
+    /**
+     * The messages that loop across the bar: one per line the admin entered, or the welcome line when none.
+     *
+     * @return array<int, string>
+     */
+    public function messages(): array
+    {
+        $messages = collect(preg_split('/\R/u', (string) $this->setting('messages')) ?: [])
+            ->map(fn ($line) => trim((string) preg_replace('/\s+/u', ' ', (string) $line)))
+            ->filter(fn ($line) => $line !== '')
+            ->take(self::MAX_MESSAGES)
+            ->values()
+            ->all();
+
+        return $messages ?: [$this->welcome()];
+    }
+
+    /**
+     * How fast the messages move, in pixels per second.
+     */
+    public function speed(): int
+    {
+        return self::SPEEDS[(string) $this->setting('scroll_speed')] ?? self::SPEEDS['normal'];
+    }
+
+    /**
+     * Seconds one full loop takes, estimated from the text length until the page measures the real width.
+     */
+    public function duration(): int
+    {
+        $characters = collect($this->messages())->sum(fn ($message) => mb_strlen($message) + 8);
+
+        return max(self::MIN_DURATION, (int) ceil($characters * self::CHARACTER_WIDTH / $this->speed()));
     }
 
     /**

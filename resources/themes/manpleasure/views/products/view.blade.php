@@ -287,13 +287,29 @@
                                         class="{{ $showBuyNow ? 'mp-pdp-cart-icon' : 'mp-pdp-buy' }}"
                                         aria-label="@lang('manpleasure.product-page.add-to-cart')"
                                         title="@lang('manpleasure.product-page.add-to-cart')"
+                                        :class="{ 'is-cart-state': cartState }"
+                                        :aria-busy="cartState === 'adding' ? 'true' : 'false'"
                                         :disabled="{{ $product->isSaleable(1) ? 'false' : 'true' }} || isStoring.addToCart"
                                         @click="is_buy_now=0;"
                                     >
-                                        <span class="icon-cart text-2xl" aria-hidden="true"></span>
+                                        <span
+                                            class="icon-cart text-2xl"
+                                            aria-hidden="true"
+                                            v-if="! cartState"
+                                        ></span>
+
+                                        <span
+                                            class="mp-cart-state"
+                                            v-if="cartState === 'adding'"
+                                        >@lang('manpleasure.cart-page.adding')</span>
+
+                                        <span
+                                            class="mp-cart-state"
+                                            v-else-if="cartState === 'added'"
+                                        >@lang('manpleasure.cart-page.added-button') <span aria-hidden="true">&check;</span></span>
 
                                         @unless ($showBuyNow)
-                                            @lang('manpleasure.product-page.add-to-cart')
+                                            <template v-if="! cartState">@lang('manpleasure.product-page.add-to-cart')</template>
                                         @endunless
                                     </button>
 
@@ -610,6 +626,10 @@
                             buyNow: false,
                         },
 
+                        cartState: '',
+
+                        cartStateTimer: null,
+
                         activeSection: 'mp-pdp-reviews',
 
                         sectionLockedUntil: 0,
@@ -635,6 +655,8 @@
                 },
 
                 beforeUnmount() {
+                    clearTimeout(this.cartStateTimer);
+
                     window.removeEventListener('scroll', this.trackSection);
 
                     window.removeEventListener('resize', this.fitPanel);
@@ -647,6 +669,12 @@
                         const operation = this.is_buy_now ? 'buyNow' : 'addToCart';
 
                         this.isStoring[operation] = true;
+
+                        if (operation === 'addToCart') {
+                            clearTimeout(this.cartStateTimer);
+
+                            this.cartState = 'adding';
+                        }
 
                         let formData = new FormData(this.$refs.formData);
 
@@ -661,12 +689,18 @@
                                 if (response.data.message) {
                                     this.$emitter.emit('update-mini-cart', response.data.data);
 
-                                    this.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
-
                                     if (response.data.redirect) {
+                                        this.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
+
                                         window.location.href= response.data.redirect;
+                                    } else if (operation === 'addToCart') {
+                                        this.showCartAdded();
+                                    } else {
+                                        this.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
                                     }
                                 } else {
+                                    this.cartState = '';
+
                                     this.$emitter.emit('add-flash', { type: 'warning', message: response.data.data.message });
                                 }
 
@@ -675,8 +709,20 @@
                             .catch(error => {
                                 this.isStoring[operation] = false;
 
+                                this.cartState = '';
+
                                 this.$emitter.emit('add-flash', { type: 'warning', message: error.response.data.message });
                             });
+                    },
+
+                    showCartAdded() {
+                        this.cartState = 'added';
+
+                        this.$emitter.emit('cart-item-added');
+
+                        this.cartStateTimer = setTimeout(() => {
+                            this.cartState = '';
+                        }, 2000);
                     },
 
                     checkWishlistStatus() {

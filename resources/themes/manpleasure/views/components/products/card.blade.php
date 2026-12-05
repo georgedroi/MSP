@@ -143,11 +143,17 @@
                         {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.before') !!}
 
                         <button
+                            type="button"
                             class="mp-card-add secondary-button w-full max-w-full p-2.5 text-sm font-medium max-sm:rounded-xl max-sm:p-2"
+                            :aria-busy="isAddingToCart ? 'true' : 'false'"
                             :disabled="! product.is_saleable || isAddingToCart"
                             @click="addToCart()"
                         >
-                            @lang('shop::app.components.products.card.add-to-cart')
+                            <template v-if="cartState === 'adding'">@lang('manpleasure.cart-page.adding')</template>
+
+                            <template v-else-if="cartState === 'added'">@lang('manpleasure.cart-page.added-button') <span aria-hidden="true">&check;</span></template>
+
+                            <template v-else>@lang('shop::app.components.products.card.add-to-cart')</template>
                         </button>
 
                         {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.after') !!}
@@ -328,13 +334,19 @@
 
                     {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.before') !!}
 
-                    <x-shop::button
+                    <button
+                        type="button"
                         class="primary-button whitespace-nowrap px-8 py-2.5"
-                        :title="trans('shop::app.components.products.card.add-to-cart')"
-                        ::loading="isAddingToCart"
-                        ::disabled="! product.is_saleable || isAddingToCart"
+                        :aria-busy="isAddingToCart ? 'true' : 'false'"
+                        :disabled="! product.is_saleable || isAddingToCart"
                         @click="addToCart()"
-                    />
+                    >
+                        <template v-if="cartState === 'adding'">@lang('manpleasure.cart-page.adding')</template>
+
+                        <template v-else-if="cartState === 'added'">@lang('manpleasure.cart-page.added-button') <span aria-hidden="true">&check;</span></template>
+
+                        <template v-else>@lang('shop::app.components.products.card.add-to-cart')</template>
+                    </button>
 
                     {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.after') !!}
 
@@ -354,7 +366,15 @@
                     isCustomer: '{{ auth()->guard('customer')->check() }}',
 
                     isAddingToCart: false,
+
+                    cartState: '',
+
+                    cartStateTimer: null,
                 }
+            },
+
+            beforeUnmount() {
+                clearTimeout(this.cartStateTimer);
             },
 
             methods: {
@@ -427,7 +447,11 @@
                 },
 
                 addToCart() {
+                    clearTimeout(this.cartStateTimer);
+
                     this.isAddingToCart = true;
+
+                    this.cartState = 'adding';
 
                     this.$axios.post('{{ route("shop.api.checkout.cart.store") }}', {
                             'quantity': 1,
@@ -437,14 +461,24 @@
                             if (response.data.message) {
                                 this.$emitter.emit('update-mini-cart', response.data.data );
 
-                                this.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
+                                this.$emitter.emit('cart-item-added');
+
+                                this.cartState = 'added';
+
+                                this.cartStateTimer = setTimeout(() => {
+                                    this.cartState = '';
+                                }, 2000);
                             } else {
+                                this.cartState = '';
+
                                 this.$emitter.emit('add-flash', { type: 'warning', message: response.data.data.message });
                             }
 
                             this.isAddingToCart = false;
                         })
                         .catch(error => {
+                            this.cartState = '';
+
                             this.$emitter.emit('add-flash', { type: 'error', message: error.response.data.message });
 
                             if (error.response.data.redirect_uri) {

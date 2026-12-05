@@ -25,6 +25,9 @@ it('shows the top bar settings under Configure, General, Content', function () {
         ->assertOk()
         ->assertSeeText(trans('manpleasure.topbar.settings'))
         ->assertSee('general[content][manpleasure_topbar][welcome_text]', false)
+        ->assertSee('general[content][manpleasure_topbar][messages]', false)
+        ->assertSee('general[content][manpleasure_topbar][scroll_speed]', false)
+        ->assertSee(trans('manpleasure.topbar.messages-info'), false)
         ->assertSee('general[content][manpleasure_topbar][facebook_url]', false)
         ->assertSee('general[content][manpleasure_topbar][whatsapp]', false)
         ->assertSee('general[content][manpleasure_topbar][email]', false)
@@ -52,6 +55,28 @@ it('saves the welcome text and every social link', function () {
             'email' => 'mailto:hello@example.com',
             'x' => 'https://x.com/example',
         ]);
+});
+
+it('saves the scrolling messages and the scroll speed', function () {
+    $this->loginAsAdmin();
+
+    post(route('admin.configuration.store', ['general', 'content']), submitTopbarSettings([
+        'messages' => "Free delivery over RM150\nDiscreet plain box",
+        'scroll_speed' => 'slow',
+    ]))->assertRedirect();
+
+    $topbar = app(StoreTopbar::class);
+
+    expect($topbar->messages())->toBe(['Free delivery over RM150', 'Discreet plain box'])
+        ->and($topbar->speed())->toBe(StoreTopbar::SPEEDS['slow']);
+});
+
+it('refuses messages longer than the limit', function () {
+    $this->loginAsAdmin();
+
+    postJson(route('admin.configuration.store', ['general', 'content']), submitTopbarSettings([
+        'messages' => str_repeat('a', 2001),
+    ]))->assertJsonValidationErrorFor('general.content.manpleasure_topbar.messages');
 });
 
 it('refuses a social link that is not a web address and an invalid email', function () {

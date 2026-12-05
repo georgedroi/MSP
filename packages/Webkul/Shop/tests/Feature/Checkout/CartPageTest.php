@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Blade;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartItem;
 use Webkul\Core\Repositories\CoreConfigRepository;
@@ -146,16 +147,77 @@ it('leaves the category tag and the side navigation panel off the cart page', fu
     expect(getJson(route('shop.api.checkout.cart.index'))->assertOk()->json('data.items.0'))->not->toHaveKey('category');
 });
 
-it('gives the header cart button a pink count badge, a spoken item count and a drawer with a real close button', function () {
+it('links the header cart icon straight to the cart page with a pink count badge and a spoken item count, and renders no drawer', function () {
+    setCartPageConfig('sales.checkout.mini_cart.display_mini_cart', '1');
+
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
-    expect($html)
-        ->toContain('class="msp-cart-toggle"')
+    preg_match('/<script\s+type="text\/x-template"\s+id="v-mini-cart-template"\s*>(.*?)<\/script>/s', $html, $template);
+
+    expect($template[1])
+        ->toMatch('/<a\s+class="msp-cart-toggle"\s+href="'.preg_quote(route('shop.checkout.cart.index'), '/').'"\s+:aria-label="cartLabel"\s*>/')
         ->toContain('class="msp-cart-badge"')
-        ->toContain(':aria-label="cartLabel"')
+        ->not->toContain('v-drawer')
+        ->not->toContain('<button')
+        ->not->toContain('msp-mini')
+        ->not->toContain('@click');
+
+    expect($html)
         ->toContain(json_encode(trans('manpleasure.cart-page.cart-items')))
-        ->toContain('aria-label="'.trans('manpleasure.cart-page.close').'"')
-        ->toContain('width="420px"')
-        ->toContain(trans('manpleasure.cart-page.mini-discreet'))
-        ->toContain(trans('manpleasure.cart-page.view-cart'));
+        ->not->toContain('msp-mini')
+        ->not->toContain('width="420px"')
+        ->toMatch('/<v-mini-cart>\s*<a\s+class="msp-cart-toggle"\s+href="'.preg_quote(route('shop.checkout.cart.index'), '/').'"/');
+});
+
+it('announces an added item in a bar that links to the cart and hides itself after four seconds', function () {
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    preg_match('/<script\s+type="text\/x-template"\s+id="v-mini-cart-template"\s*>(.*?)<\/script>/s', $html, $template);
+
+    expect($template[1])
+        ->toContain('<Teleport to="body">')
+        ->toMatch('/class="msp-added"\s+role="status"\s+aria-live="polite"\s+aria-atomic="true"/')
+        ->toContain(trans('manpleasure.cart-page.added'))
+        ->toMatch('/<a\s+class="msp-added-link"\s+href="'.preg_quote(route('shop.checkout.cart.index'), '/').'"\s*>\s*'.preg_quote(trans('manpleasure.cart-page.view-cart-short'), '/').'/');
+
+    expect($html)
+        ->toContain("this.\$emitter.on('cart-item-added', this.showAdded);")
+        ->toContain('}, 4000);');
+});
+
+it('shows Adding and Added on the add-to-cart buttons and raises the bar instead of a success message', function () {
+    $product = (new ProductFaker(['attributes' => [26 => 'guest_checkout'], 'attribute_value' => ['guest_checkout' => ['boolean_value' => true]]]))->getSimpleProductFactory()->create();
+
+    $page = get(route('shop.product_or_category.index', $product->url_key))->assertOk()->getContent();
+
+    $card = Blade::render("<x-shop::products.card /> @stack('scripts')");
+
+    foreach ([$page, $card] as $html) {
+        expect($html)
+            ->toContain(trans('manpleasure.cart-page.adding'))
+            ->toContain(trans('manpleasure.cart-page.added-button').' <span aria-hidden="true">&check;</span>')
+            ->toContain("this.\$emitter.emit('cart-item-added');")
+            ->toContain('}, 2000);');
+    }
+
+    preg_match('/addToCart\(\) \{.*?\n                \},/s', $card, $cardAdd);
+
+    expect($cardAdd[0])->not->toContain("type: 'success'");
+});
+
+it('ships no drawer styles and styles the bar in the store colours', function () {
+    $css = file_get_contents(public_path('themes/shop/manpleasure/msp-cart.css'));
+
+    expect($css)
+        ->not->toContain('msp-mini')
+        ->not->toContain('msp-icon-button')
+        ->toContain('.msp-cart-badge{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--msp-pink);color:var(--msp-bg);')
+        ->toContain('border:1px solid var(--msp-border);border-radius:12px;background:var(--msp-surface);color:var(--msp-text)')
+        ->toContain('.msp-added-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--msp-blue);')
+        ->toContain('--msp-pink:#FF3D8B')
+        ->toContain('--msp-bg:#0B0B12')
+        ->toContain('--msp-surface:#14141F')
+        ->toContain('--msp-border:#23233A')
+        ->toContain('--msp-text:#F2F2F7')
+        ->toContain('--msp-blue:#3DA9FF');
 });
