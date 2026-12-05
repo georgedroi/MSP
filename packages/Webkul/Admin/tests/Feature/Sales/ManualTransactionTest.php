@@ -76,7 +76,7 @@ it('checks out a manual payment order and records verified payment and physical 
     expect($method === 'duitnowqr_manual' ? $offered['qr_image'] : json_encode($offered['instructions']))
         ->toContain($method === 'duitnowqr_manual' ? 'qa/qr.png' : 'QA-ONLY');
     postJson(route('shop.checkout.onepage.payment_methods.store'), ['payment' => ['method' => $method]])->assertOk();
-    postJson(route('shop.checkout.onepage.orders.store'))->assertOk()->assertJsonPath('data.redirect_url', route('shop.checkout.onepage.success'));
+    postJson(route('shop.checkout.onepage.orders.store'), ['confirm_age' => 1, 'accept_terms' => 1])->assertOk()->assertJsonPath('data.redirect_url', route('shop.checkout.onepage.success'));
 
     $order = app(OrderRepository::class)->with(['items', 'payment'])->findOrFail(session('order_id'));
     $item = $order->items->first();
@@ -86,7 +86,7 @@ it('checks out a manual payment order and records verified payment and physical 
         ->and((int) $product->ordered_inventories()->sum('qty'))->toBe(1)
         ->and((int) $product->fresh()->inventory_source_qty($source))->toBe($stock);
     $success = get(route('shop.checkout.onepage.success'))->assertOk()->assertSeeText('QA payment instructions')
-        ->assertSeeText(trans('shop::app.checkout.onepage.summary.grand-total'))
+        ->assertSeeText(trans('manpleasure.checkout-page.total-due'))
         ->assertDontSee('shop::app.', false);
     $order->checkout_message = '<img src=x onerror="alert(1)">';
     expect(view('shop::checkout.success', compact('order'))->render())->toContain('&lt;img src=x onerror=')->not->toContain('<img src=x onerror=');

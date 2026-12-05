@@ -106,7 +106,7 @@ return [
         'class' => TnGeWallet::class,
         'code' => 'tngewallet',
         'title' => 'Touch \'n Go eWallet',
-        'description' => 'Pay using Touch \'n Go eWallet.',
+        'description' => 'Scan our QR in the Touch \'n Go eWallet app, pay, and upload your receipt for verification.',
         'active' => false,
         'generate_invoice' => false,
         'sort' => 6,

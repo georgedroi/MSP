@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'Masukkan setidaknya satu dompet penerima sebelum mengaktifkan.',
     'wallet-invalid' => 'Masukkan alamat valid dengan checksum jaringan yang benar.',
     'reselect-files' => 'Jika memilih logo atau gambar QR, pilih kembali berkas sebelum menyimpan.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

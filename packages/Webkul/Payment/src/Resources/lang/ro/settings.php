@@ -29,4 +29,6 @@ return [
     'guide-details' => 'Introdu datele de încasare și verifică instrucțiunile pentru client.',
     'guide-save' => 'Salvează configurația și verifică metoda la finalizarea comenzii.',
     'whatsapp-auto' => 'Codul QR WhatsApp se generează automat pentru fiecare comandă. Încarcă aici doar codul QR de plată.',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

@@ -1,3 +1,5 @@
+@include('shop::products.view.photo-viewer')
+
 <v-product-gallery ref="gallery">
     <x-shop::shimmer.products.gallery />
 </v-product-gallery>
@@ -13,11 +15,10 @@
 
             @include('shop::products.view.gallery.mobile')
 
-            <x-shop::image-zoomer
-                ::attachments="attachments"
-                ::is-image-zooming="isImageZooming"
-                ::initial-index="`media_${activeIndex}`"
-            />
+            <v-mp-photo-viewer
+                ref="viewer"
+                :attachments="attachments"
+            ></v-mp-photo-viewer>
         </div>
     </script>
 
@@ -27,8 +28,6 @@
 
             data() {
                 return {
-                    isImageZooming: false,
-
                     isMediaLoading: true,
 
                     placeholderUrl: @js(product_image()->getPlaceholderUrl('large')),
@@ -50,8 +49,6 @@
                     activeIndex: 0,
 
                     containerOffset: 110,
-
-                    showSpecs: false,
                 };
             },
 
@@ -60,9 +57,9 @@
                     deep: true,
 
                     handler(newImages, oldImages) {
-                        let selectedImage = newImages?.[this.activeIndex];
+                        let selectedImage = this.items[this.activeIndex];
 
-                        if (JSON.stringify(newImages) !== JSON.stringify(oldImages) && selectedImage?.large_image_url) {
+                        if (JSON.stringify(newImages) !== JSON.stringify(oldImages) && selectedImage?.type !== 'videos' && selectedImage?.large_image_url) {
                             this.baseFile.path = selectedImage.large_image_url;
 
                             this.baseFile.alt = selectedImage.alt;
@@ -72,30 +69,30 @@
             },
         
             mounted() {
-                if (this.media.images.length) {
+                const first = this.items[0];
 
-                    this.baseFile.type = 'image';
-
-                    this.baseFile.path = this.media.images[0].large_image_url;
-
-                    this.baseFile.alt = this.media.images[0].alt;
-                } else if (this.media.videos.length) {
-
-                    this.baseFile.type = 'video';
-
-                    this.baseFile.path = this.media.videos[0].video_url;
+                if (! first) {
+                    return;
                 }
+
+                this.show(first);
             },
 
             computed: {
+                items() {
+                    return [...this.media.videos, ...this.media.images];
+                },
+
+                hasThumbnails() {
+                    return this.items.length > 1;
+                },
+
                 lengthOfMedia() {
-                    if (this.media.images.length) {
-                        return [...this.media.images, ...this.media.videos].length > 5;
-                    }
+                    return this.items.length > 5;
                 },
 
                 attachments() {
-                    return [...this.media.images, ...this.media.videos].map(media => ({
+                    return this.items.map(media => ({
                         url: media.type === 'videos' ? media.video_url : media.original_image_url,
 
                         type: media.type === 'videos' ? 'video' : 'image',
@@ -107,9 +104,17 @@
 
             methods: {
                 isActiveMedia(index) {
-                    return ! this.showSpecs && index === this.activeIndex;
+                    return index === this.activeIndex;
                 },
                 
+                openViewer(index, event) {
+                    if (event?.target?.closest?.('video')) {
+                        return;
+                    }
+
+                    this.$refs.viewer?.open(index);
+                },
+
                 onMediaLoad() {
                     this.isMediaLoading = false;
                 },
@@ -122,36 +127,46 @@
                     }
                 },
 
-                openSpecs() {
-                    this.showSpecs = true;
-                },
-
-                change(media, index) {
-                    this.showSpecs = false;
-
-                    this.isMediaLoading = true;
-
+                show(media) {
                     if (media.type == 'videos') {
                         this.baseFile.type = 'video';
 
                         this.baseFile.path = media.video_url;
 
                         this.onMediaLoad();
-                    } else {
-                        this.baseFile.type = 'image';
 
-                        this.baseFile.path = media.large_image_url;
-
-                        this.baseFile.alt = media.alt;
+                        return;
                     }
 
+                    if (this.baseFile.type !== 'image' || this.baseFile.path !== media.large_image_url) {
+                        this.isMediaLoading = true;
+                    }
+
+                    this.baseFile.type = 'image';
+
+                    this.baseFile.path = media.large_image_url;
+
+                    this.baseFile.alt = media.alt;
+                },
+
+                preview(media, index) {
+                    if (index === this.activeIndex) {
+                        return;
+                    }
+
+                    this.show(media);
+
+                    this.activeIndex = index;
+                },
+
+                change(media, index) {
                     if (index > this.activeIndex) {
                         this.swipeDown();
                     } else if (index < this.activeIndex) {
                         this.swipeTop();
                     }
 
-                    this.activeIndex = index;
+                    this.preview(media, index);
                 },
 
                 swipeTop() {

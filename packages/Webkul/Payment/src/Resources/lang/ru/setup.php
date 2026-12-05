@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'До включения укажите хотя бы один кошелёк получателя.',
     'wallet-invalid' => 'Введите действительный адрес с верной контрольной суммой сети.',
     'reselect-files' => 'Если вы выбрали логотип или QR-код, выберите файл повторно перед сохранением.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

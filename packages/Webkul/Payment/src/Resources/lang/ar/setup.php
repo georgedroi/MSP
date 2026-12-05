@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'أدخل محفظة استلام واحدة على الأقل قبل التفعيل.',
     'wallet-invalid' => 'أدخل عنواناً صالحاً بمجموع تحقق صحيح للشبكة.',
     'reselect-files' => 'إذا اخترت شعاراً أو صورة QR، فاختر الملف مجدداً قبل الحفظ.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

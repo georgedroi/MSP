@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'Introduceți cel puțin un portofel destinatar înainte de activare.',
     'wallet-invalid' => 'Introduceți o adresă validă cu suma de control corectă pentru rețea.',
     'reselect-files' => 'Dacă ați ales un logo sau o imagine QR, selectați din nou fișierul înainte de salvare.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

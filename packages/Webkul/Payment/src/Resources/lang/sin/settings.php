@@ -29,4 +29,6 @@ return [
     'guide-details' => 'ලබන්නාගේ විස්තර ඇතුළත් කර පාරිභෝගික උපදෙස් පරීක්ෂා කරන්න.',
     'guide-save' => 'සැකසුම් සුරකින්න, පසුව ගෙවීම් පිටුවේ ක්‍රමය පරීක්ෂා කරන්න.',
     'whatsapp-auto' => 'සෑම ඇණවුමකටම WhatsApp QR කේතය ස්වයංක්‍රීයව සෑදේ. මෙහි ගෙවීම් QR කේතය පමණක් උඩුගත කරන්න.',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

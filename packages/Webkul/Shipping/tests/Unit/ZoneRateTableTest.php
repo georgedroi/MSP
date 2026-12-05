@@ -85,3 +85,22 @@ it('reports an empty configuration', function () {
         ->and((new ZoneRateTable('west: MY', 'west, 0, *, 15'))->isEmpty())->toBeFalse()
         ->and((new ZoneRateTable(null, null))->quote('MY', '50150', null, 100))->toBeNull();
 });
+
+it('finds the subtotal from which every zone ships free', function () {
+    expect(malaysiaTable()->freeFrom())->toBe(300.01);
+
+    expect((new ZoneRateTable("west: MY\neast: MY: Sabah", "west, 0, 100, 10\nwest, 100.01, *, 0\neast, 0, 250, 30\neast, 250.01, *, 0"))->freeFrom())->toBe(250.01);
+});
+
+it('has no free-delivery threshold when a zone never ships free or nothing is configured', function () {
+    expect((new ZoneRateTable("west: MY\neast: MY: Sabah", "west, 0, *, 10\neast, 0, 300, 30\neast, 300.01, *, 0"))->freeFrom())->toBeNull()
+        ->and((new ZoneRateTable('', ''))->freeFrom())->toBeNull();
+});
+
+it('gives the lowest fee any zone charges for a subtotal', function (float $subtotal, ?float $fee) {
+    expect(malaysiaTable()->lowestRate($subtotal))->toBe($fee);
+})->with([
+    'first tier' => [100, 15.0],
+    'second tier' => [250, 18.0],
+    'free' => [400, 0.0],
+]);

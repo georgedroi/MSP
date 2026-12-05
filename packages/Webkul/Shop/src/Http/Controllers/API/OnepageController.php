@@ -2,6 +2,8 @@
 
 namespace Webkul\Shop\Http\Controllers\API;
 
+use App\Services\CheckoutAccount;
+use App\Services\CheckoutDeliveryNote;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
@@ -23,7 +25,9 @@ class OnepageController extends APIController
      */
     public function __construct(
         protected OrderRepository $orderRepository,
-        protected CustomerRepository $customerRepository
+        protected CustomerRepository $customerRepository,
+        protected CheckoutAccount $checkoutAccount,
+        protected CheckoutDeliveryNote $deliveryNote
     ) {}
 
     /**
@@ -65,6 +69,12 @@ class OnepageController extends APIController
         Cart::saveAddresses($params);
 
         $cart = Cart::getCart();
+
+        $this->deliveryNote->save($cart, $cartAddressRequest->input('delivery_note'));
+
+        if ($cartAddressRequest->has('create_account')) {
+            $this->checkoutAccount->remember($cart, $cartAddressRequest->wantsAccount(), $cartAddressRequest->input('account_password'));
+        }
 
         Cart::collectTotals();
 
@@ -147,10 +157,18 @@ class OnepageController extends APIController
     }
 
     /**
-     * Store order
+     * Store the order, once the customer has confirmed they are 18 or older and accepted the terms.
      */
     public function storeOrder()
     {
+        $this->validate(request(), [
+            'confirm_age' => 'accepted',
+            'accept_terms' => 'accepted',
+        ], [
+            'confirm_age.accepted' => trans('manpleasure.checkout-page.confirm-required'),
+            'accept_terms.accepted' => trans('manpleasure.checkout-page.confirm-required'),
+        ]);
+
         if (Cart::hasError()) {
             return new JsonResource([
                 'redirect' => true,
@@ -177,6 +195,14 @@ class OnepageController extends APIController
             ]);
         }
 
+        $customer = $this->checkoutAccount->createFor($cart);
+
+        if ($customer) {
+            Cart::refreshCart();
+
+            $cart = Cart::getCart();
+        }
+
         $data = (new OrderResource($cart))->jsonSerialize();
 
         try {
@@ -186,6 +212,8 @@ class OnepageController extends APIController
 
             Cart::collectTotals();
 
+            $this->checkoutAccount->finish($customer);
+
             return new JsonResource([
                 'redirect' => false,
                 'message' => trans('shop::app.checkout.coupon.usage-limit-exceeded'),
@@ -193,6 +221,8 @@ class OnepageController extends APIController
         }
 
         Cart::deActivateCart();
+
+        $this->checkoutAccount->finish($customer);
 
         session()->flash('order_id', $order->id);
 

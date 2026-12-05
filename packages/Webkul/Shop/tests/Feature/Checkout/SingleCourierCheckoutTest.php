@@ -48,11 +48,11 @@ it('shows delivery as pending instead of zero and hides the zero tax line in the
     $cart = get(route('shop.checkout.cart.index'))->assertOk()->getContent();
 
     expect($checkout)
-        ->toContain(trans('shop::app.checkout.onepage.summary.delivery-pending'))
-        ->toContain('cart.have_stockable_items && ! cart.shipping_method')
-        ->toContain('v-if="parseFloat(cart.tax_total) > 0"')
+        ->toContain(trans('manpleasure.checkout-page.shipping-next'))
+        ->toContain('v-if="cart.shipping_method"')
+        ->toContain('v-if="parseFloat(cart.tax_total || 0) > 0')
         ->not->toContain('v-if="! cart.tax_total"')
-        ->toContain('autoSelected')
+        ->toContain('if (rates.length === 1)')
         ->and($cart)
         ->toContain(trans('shop::app.checkout.cart.summary.delivery-pending'))
         ->toContain('v-if="parseFloat(cart.tax_total) > 0"')

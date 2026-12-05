@@ -11,11 +11,12 @@
 >
     <v-product-carousel
         :options="[
-            ...media.images,
-            ...media.videos
+            ...media.videos,
+            ...media.images
         ]"
         :placeholder-url="placeholderUrl"
-        @click="isImageZooming = ! isImageZooming"
+        ref="carousel"
+        @click="openViewer(Math.abs($refs.carousel?.currentIndex ?? 0), $event)"
     >
         <x-shop::shimmer.products.gallery />
     </v-product-carousel>

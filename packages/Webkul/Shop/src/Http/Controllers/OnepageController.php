@@ -2,7 +2,10 @@
 
 namespace Webkul\Shop\Http\Controllers;
 
+use App\Services\CheckoutAccount;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\View\View;
 use Webkul\Checkout\Facades\Cart;
@@ -24,9 +27,6 @@ class OnepageController extends Controller
 
         Event::dispatch('checkout.load.index');
 
-        /**
-         * If guest checkout is not allowed then redirect back to the cart page.
-         */
         if (
             ! auth()->guard('customer')->check()
             && ! core()->getConfigData('sales.checkout.shopping_cart.allow_guest_checkout')
@@ -34,28 +34,18 @@ class OnepageController extends Controller
             return $this->redirectToSignIn();
         }
 
-        /**
-         * If user is suspended then redirect back to the cart page.
-         */
         if (auth()->guard('customer')->user()?->is_suspended) {
             session()->flash('warning', trans('shop::app.checkout.cart.suspended-account-message'));
 
             return redirect()->route('shop.checkout.cart.index');
         }
 
-        /**
-         * If cart has errors then redirect back to the cart page.
-         */
         if (Cart::hasError()) {
             return redirect()->route('shop.checkout.cart.index');
         }
 
         $cart = Cart::getCart();
 
-        /**
-         * If cart is has downloadable items and customer is not logged in
-         * then redirect back to the cart page.
-         */
         if (
             ! auth()->guard('customer')->check()
             && (
@@ -90,7 +80,39 @@ class OnepageController extends Controller
             }
         }
 
+        if ($order->is_guest) {
+            session()->put(CheckoutAccount::ORDER_SESSION_KEY, $order->id);
+        }
+
         return view('shop::checkout.success', compact('order'));
+    }
+
+    /**
+     * Save a guest's details as an account from the success page and file the order just placed under it.
+     */
+    public function createAccount(Request $request, OrderRepository $orderRepository, CheckoutAccount $checkoutAccount): JsonResponse
+    {
+        $request->validate([
+            'password' => ['required', 'string', 'min:'.CheckoutAccount::MIN_PASSWORD, 'max:191'],
+        ], [], [
+            'password' => trans('manpleasure.checkout-account.password'),
+        ]);
+
+        if (! $order = $orderRepository->find(session(CheckoutAccount::ORDER_SESSION_KEY))) {
+            abort(404);
+        }
+
+        $customer = $checkoutAccount->createForOrder($order, $request->input('password'));
+
+        if (! $customer) {
+            return new JsonResponse(['message' => trans('manpleasure.checkout-page.account-exists')], 422);
+        }
+
+        session()->forget(CheckoutAccount::ORDER_SESSION_KEY);
+
+        return new JsonResponse([
+            'message' => trans($customer->is_verified ? 'manpleasure.checkout-page.account-created' : 'manpleasure.checkout-account.created-verify'),
+        ]);
     }
 
     /**

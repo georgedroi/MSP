@@ -148,15 +148,6 @@ return [
                 'channel_based' => true,
                 'locale_based' => true,
             ],
-            [
-                'name' => 'after_sales',
-                'title' => 'manpleasure.product-page.admin.after-sales',
-                'info' => 'manpleasure.product-page.admin.after-sales-info',
-                'type' => 'textarea',
-                'validation' => 'nullable|max:3000',
-                'channel_based' => true,
-                'locale_based' => true,
-            ],
         ],
     ],
 ];

@@ -5,6 +5,7 @@ use App\Support\ManualPaymentPolicy;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Core\Repositories\CoreConfigRepository;
+use Webkul\Payment\Facades\Payment;
 use Webkul\Payment\Payment\CashOnDelivery;
 use Webkul\Payment\PaymentPolicy;
 
@@ -32,7 +33,7 @@ it('blocks runtime availability of an unknown gateway even when its configured f
 });
 
 it('requires at least one approved available manual payment method for launch', function () {
-    app(CoreConfigRepository::class)->create(['channel' => core()->getCurrentChannelCode(), 'locale' => 'en', 'sales' => ['payment_methods' => array_fill_keys(['banktransfer', 'duitnowqr_manual', 'cryptotransfer'], ['active' => 0])]]);
+    app(CoreConfigRepository::class)->create(['channel' => core()->getCurrentChannelCode(), 'locale' => 'en', 'sales' => ['payment_methods' => array_fill_keys(['banktransfer', 'duitnowqr_manual', 'tngewallet', 'cryptotransfer'], ['active' => 0])]]);
 
     expect(ManualPaymentPolicy::readinessChecks()['approved manual payment method available'])->toBeFalse();
 });
@@ -51,7 +52,10 @@ it('offers only approved payment editors and distinguishes checkout logos from r
     $document = new DOMDocument;
     @$document->loadHTML($page->getContent());
     $xpath = new DOMXPath($document);
-    expect($xpath->query('//details[@data-payment-method]')->length)->toBe(2)
+    expect($xpath->query('//details[@data-payment-method]')->length)->toBe(3)
+        ->and($xpath->query('//details[@data-payment-method="tngewallet"]')->length)->toBe(1)
+        ->and($xpath->query('//v-configurable[@name="sales[payment_methods][tngewallet][qr_image]"]')->item(0)->getAttribute('label'))->toBe(trans('payment::settings.qr-label'))
+        ->and($page->getContent())->toContain(e(trans('payment::settings.tng-qr-upload-help')))
         ->and($xpath->query('//details[@data-payment-method="cryptotransfer"]')->length)->toBe(0)
         ->and($xpath->query('//v-configurable[@name="sales[payment_methods][duitnowqr_manual][image]"]')->item(0)->getAttribute('label'))->toBe(trans('payment::settings.logo-label'))
         ->and($xpath->query('//v-configurable[@name="sales[payment_methods][duitnowqr_manual][qr_image]"]')->item(0)->getAttribute('label'))->toBe(trans('payment::settings.qr-label'))
@@ -123,7 +127,7 @@ it('refuses to enable crypto, which checkout does not offer, even with a valid w
 });
 
 it('keeps the admin whitelist equal to the methods checkout offers', function () {
-    expect(ManualPaymentPolicy::METHODS)->toEqualCanonicalizing(['duitnowqr_manual', 'banktransfer'])
+    expect(ManualPaymentPolicy::METHODS)->toEqualCanonicalizing(['duitnowqr_manual', 'banktransfer', 'tngewallet'])
         ->and(collect(ManualPaymentPolicy::METHODS)->every(fn (string $code) => PaymentPolicy::allows($code)))->toBeTrue();
 });
 
@@ -198,3 +202,25 @@ it('validates public checksum vectors for all supported address encodings', func
     'overlong' => [str_repeat('1', 91), 'btc', false],
     'invalid character' => ['0OIl', 'trc20', false],
 ]);
+
+it('refuses enabling TnG eWallet without a QR image, even with the account details filled in', function () {
+    $this->loginAsAdmin();
+    $this->postJson(route('admin.configuration.store', ['slug' => 'sales', 'slug2' => 'payment_methods']), manualPaymentConfigurationPayload('tngewallet', ['account_name' => 'QA Only', 'account_number' => '0123456789']))
+        ->assertUnprocessable()->assertJsonValidationErrors(['sales.payment_methods.tngewallet.qr_image' => trans('payment::setup.tng-required')]);
+    expect(core()->getConfigData('sales.payment_methods.tngewallet.active'))->not->toBeTruthy();
+});
+
+it('rejects a disguised TnG eWallet QR and saves a genuine one, which puts it on the checkout', function () {
+    Storage::fake();
+    $this->loginAsAdmin();
+    $payload = manualPaymentConfigurationPayload('tngewallet', ['account_name' => 'QA Only', 'qr_image' => UploadedFile::fake()->createWithContent('payload.png', '<?php echo 1;')]);
+    $this->postJson(route('admin.configuration.store', ['slug' => 'sales', 'slug2' => 'payment_methods']), $payload)
+        ->assertUnprocessable()->assertJsonValidationErrors('sales.payment_methods.tngewallet.qr_image');
+    $payload['sales']['payment_methods']['tngewallet']['qr_image'] = UploadedFile::fake()->image('tng.png');
+    $this->post(route('admin.configuration.store', ['slug' => 'sales', 'slug2' => 'payment_methods']), $payload)->assertSessionHasNoErrors();
+    $image = app(CoreConfigRepository::class)->findOneWhere(['code' => 'sales.payment_methods.tngewallet.qr_image', 'channel_code' => core()->getCurrentChannelCode()])->value;
+    expect($image)->toStartWith('configuration/')
+        ->and(Storage::exists($image))->toBeTrue()
+        ->and(PaymentPolicy::allows('tngewallet'))->toBeTrue()
+        ->and(collect(Payment::getPaymentMethods())->pluck('method'))->toContain('tngewallet');
+});

@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'Etkinleştirmeden önce en az bir alıcı cüzdan girin.',
     'wallet-invalid' => 'Doğru ağ sağlama toplamına sahip geçerli bir adres girin.',
     'reselect-files' => 'Logo veya QR görseli seçtiyseniz kaydetmeden önce dosyayı yeniden seçin.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

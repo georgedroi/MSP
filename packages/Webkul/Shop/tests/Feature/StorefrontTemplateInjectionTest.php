@@ -79,7 +79,7 @@ it('keeps admin text in the desktop and mobile additional information out of Vue
 
     $html = get(route('shop.product_or_category.index', $product->fresh()->url_key))->assertOk()->getContent();
 
-    expectPayloadNeverCompiled($html, 4);
+    expectPayloadNeverCompiled($html, 2);
 });
 
 it('removes template expressions from existing product and short descriptions on the product page', function () {

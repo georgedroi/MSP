@@ -7,7 +7,7 @@
     };
     $fieldInfo = match ($fieldName) {
         'image' => trans('payment::settings.logo-help'),
-        'qr_image' => trans('payment::settings.qr-upload-help'),
+        'qr_image' => trans(($method ?? null) === 'tngewallet' ? 'payment::settings.tng-qr-upload-help' : 'payment::settings.qr-upload-help'),
         default => trans($field->getInfo()),
     };
     $fieldAccept = in_array($fieldName, ['image', 'qr_image'], true) ? '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp' : '';

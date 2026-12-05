@@ -12,6 +12,7 @@ use Webkul\Core\Core;
 use Webkul\Payment\Payment;
 use Webkul\Payment\Payment\BankTransfer;
 use Webkul\Payment\Payment\DuitNowQRManual;
+use Webkul\Payment\Payment\TnGeWallet;
 use Webkul\Sales\Repositories\OrderRepository;
 
 beforeEach(function () {
@@ -61,7 +62,7 @@ it('excludes every unapproved method even if its provider advertises availabilit
     }
     config(['payment_methods' => $registry]);
 
-    expect(array_column((new Payment)->getPaymentMethods(), 'method'))->toBe(['banktransfer', 'duitnowqr_manual']);
+    expect(array_column((new Payment)->getPaymentMethods(), 'method'))->toBe(['banktransfer', 'duitnowqr_manual', 'tngewallet']);
 });
 
 it('requires all bank details before offering bank transfer', function (string $missing) {
@@ -78,6 +79,16 @@ it('requires an actual QR setting rather than only an account number', function 
     expect((new DuitNowQRManual)->isAvailable())->toBeFalse();
     $this->settings->values['sales.payment_methods.duitnowqr_manual.qr_image'] = 'qa/qr.png';
     expect((new DuitNowQRManual)->isAvailable())->toBeTrue();
+});
+
+it('offers TnG eWallet only once it is switched on and its QR image is saved, and sends no one to a gateway', function () {
+    $this->settings->values = ['sales.payment_methods.tngewallet.active' => true, 'sales.payment_methods.tngewallet.account_number' => '0123456789'];
+    expect((new TnGeWallet)->isAvailable())->toBeFalse();
+    $this->settings->values['sales.payment_methods.tngewallet.qr_image'] = 'configuration/tng.png';
+    expect((new TnGeWallet)->isAvailable())->toBeTrue()
+        ->and((new TnGeWallet)->getRedirectUrl())->toBeNull();
+    $this->settings->values['sales.payment_methods.tngewallet.active'] = false;
+    expect((new TnGeWallet)->isAvailable())->toBeFalse();
 });
 
 it('refuses manipulated cart selections without deleting the existing selection', function (mixed $method) {

@@ -2,6 +2,8 @@
     'hasHeader'  => true,
     'hasFeature' => true,
     'hasFooter'  => true,
+    'hasSideMenu' => true,
+    'checkout'   => null,
     'bare'       => false,
 ])
 
@@ -57,6 +59,14 @@
 
         <link rel="stylesheet" href="{{ asset('themes/shop/manpleasure/storefront.css') }}?v={{ filemtime(public_path('themes/shop/manpleasure/storefront.css')) }}">
 
+        <link rel="preload" href="{{ asset('themes/shop/manpleasure/fonts/anton-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+
+        <link rel="stylesheet" href="{{ asset('themes/shop/manpleasure/msp-cart.css') }}?v={{ filemtime(public_path('themes/shop/manpleasure/msp-cart.css')) }}">
+
+        @if ($checkout)
+            <link rel="stylesheet" href="{{ asset('themes/shop/manpleasure/msp-checkout.css') }}?v={{ filemtime(public_path('themes/shop/manpleasure/msp-checkout.css')) }}">
+        @endif
+
         @stack('styles')
 
         <style>
@@ -85,11 +95,15 @@
         <div id="app">
             <x-shop::flash-group />
             <x-shop::modal.confirm />
-            @unless ($bare)
+            @if ($checkout)
+                @include('shop::checkout.header', ['mode' => $checkout])
+            @elseif (! $bare)
                 <x-shop::layouts.header />
 
-                <x-shop::layouts.side-menu />
-            @endunless
+                @if ($hasSideMenu)
+                    <x-shop::layouts.side-menu />
+                @endif
+            @endif
 
             @if(
                 core()->getConfigData('general.gdpr.settings.enabled')

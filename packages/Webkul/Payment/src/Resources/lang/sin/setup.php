@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'සක්‍රිය කිරීමට පෙර අවම වශයෙන් එක් ලබන පසුම්බියක් ඇතුළත් කරන්න.',
     'wallet-invalid' => 'නිවැරදි ජාල පිරික්සුම් එකතුව සහිත වලංගු ලිපිනයක් ඇතුළත් කරන්න.',
     'reselect-files' => 'ලාංඡනයක් හෝ QR රූපයක් තෝරා තිබුණේ නම්, සුරැකීමට පෙර ගොනුව නැවත තෝරන්න.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

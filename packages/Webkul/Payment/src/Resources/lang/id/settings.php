@@ -29,4 +29,6 @@ return [
     'guide-details' => 'Isi detail penerima dan periksa petunjuk pelanggan.',
     'guide-save' => 'Simpan Konfigurasi, lalu periksa metode saat checkout.',
     'whatsapp-auto' => 'Kode QR WhatsApp dibuat otomatis untuk setiap pesanan. Unggah hanya kode QR pembayaran di sini.',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'Vul minimaal één ontvangende wallet in vóór het inschakelen.',
     'wallet-invalid' => 'Vul een geldig adres met de juiste netwerkcontrolesom in.',
     'reselect-files' => 'Als u een logo of QR-afbeelding koos, selecteer het bestand opnieuw voordat u opslaat.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

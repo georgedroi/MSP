@@ -1,8 +1,8 @@
 @php
     $manualMethods = \App\Support\ManualPaymentPolicy::METHODS;
-    $methodIcons = ['duitnowqr_manual' => 'icon-image', 'banktransfer' => 'icon-store', 'cryptotransfer' => 'icon-sales'];
-    $methodHelp = ['duitnowqr_manual' => 'qr-help', 'banktransfer' => 'bank-help', 'cryptotransfer' => 'crypto-help'];
-    $receivingHelp = ['duitnowqr_manual' => 'qr-required', 'banktransfer' => 'bank-required', 'cryptotransfer' => 'wallet-required'];
+    $methodIcons = ['duitnowqr_manual' => 'icon-image', 'banktransfer' => 'icon-store', 'tngewallet' => 'icon-image', 'cryptotransfer' => 'icon-sales'];
+    $methodHelp = ['duitnowqr_manual' => 'qr-help', 'banktransfer' => 'bank-help', 'tngewallet' => 'tng-help', 'cryptotransfer' => 'crypto-help'];
+    $receivingHelp = ['duitnowqr_manual' => 'qr-required', 'banktransfer' => 'bank-required', 'tngewallet' => 'tng-required', 'cryptotransfer' => 'wallet-required'];
     $paymentChildren = $activeConfiguration->getChildren()->keyBy(fn ($item) => $item->getKey());
 @endphp
 
@@ -59,7 +59,7 @@
                                 <div class="mp-payment-grid">
                                     @foreach ($fieldNames as $fieldName)
                                         @if ($fields->has($fieldName))
-                                            @include('manpleasure-admin::payment-settings-field', ['field' => $fields->get($fieldName)])
+                                            @include('manpleasure-admin::payment-settings-field', ['field' => $fields->get($fieldName), 'method' => $method])
                                         @endif
                                     @endforeach
                                 </div>

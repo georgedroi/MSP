@@ -4,10 +4,9 @@
     :methods="paymentMethods"
     @payment-method-selected="setSelectedPaymentMethod"
     @processing="stepForward"
+    :current="cart.payment_method"
     @processed="stepProcessed"
->
-    <x-shop::shimmer.checkout.onepage.payment-method />
-</v-payment-methods>
+></v-payment-methods>
 
 {!! view_render_event('bagisto.shop.checkout.onepage.payment_methods.after') !!}
 
@@ -16,133 +15,175 @@
         type="text/x-template"
         id="v-payment-methods-template"
     >
-        <div class="mb-7 max-md:last:!mb-0">
-            <template v-if="! methods">
-                <!-- Payment Method shimmer Effect -->
-                <x-shop::shimmer.checkout.onepage.payment-method />
-            </template>
-    
-            <template v-else>
-                {!! view_render_event('bagisto.shop.checkout.onepage.payment_method.accordion.before') !!}
+        <section
+            class="msp-co-card"
+            id="msp-payment"
+            aria-labelledby="msp-payment-title"
+        >
+            <fieldset class="msp-co-fieldset">
+                <legend
+                    class="msp-co-card-title"
+                    id="msp-payment-title"
+                >
+                    @lang('manpleasure.checkout-page.payment-method')
+                </legend>
 
-                <!-- Accordion Blade Component -->
-                <x-shop::accordion class="overflow-hidden !border-b-0 max-md:rounded-lg max-md:!border-none max-md:!bg-gray-100">
-                    <!-- Accordion Blade Component Header -->
-                    <x-slot:header class="px-0 py-4 max-md:p-3 max-md:text-sm max-md:font-medium max-sm:p-2">
-                        
-                        <div class="flex items-center justify-between">
-                            <h2 class="text-2xl font-medium max-md:text-base">
-                                @lang('shop::app.checkout.onepage.payment.payment-method')
-                            </h2>
-                        </div>
-                    </x-slot>
-    
-                    <!-- Accordion Blade Component Content -->
-                    <x-slot:content class="mt-8 !p-0 max-md:mt-0 max-md:rounded-t-none max-md:border max-md:border-t-0 max-md:!p-4">
-                        <div class="flex flex-wrap gap-7 max-md:gap-4 max-sm:gap-2.5">
-                            <div 
-                                class="relative cursor-pointer max-md:max-w-full max-md:flex-auto"
-                                v-for="(payment, index) in methods"
+                <p
+                    class="msp-co-muted"
+                    role="status"
+                    v-if="! methods"
+                >
+                    @lang('manpleasure.checkout-page.delivery-loading')
+                </p>
+
+                <div
+                    class="msp-co-options"
+                    v-else
+                >
+                    {!! view_render_event('bagisto.shop.checkout.onepage.payment_method.accordion.before') !!}
+
+                    <div
+                        class="mp-payment-choice"
+                        v-for="(payment, index) in methods"
+                    >
+                        {!! view_render_event('bagisto.shop.checkout.payment-method.before') !!}
+
+                        <label
+                            class="msp-co-option mp-payment-option"
+                            :class="{ 'is-selected': selectedCode === payment.method }"
+                            :for="payment.method"
+                        >
+                            <input
+                                type="radio"
+                                name="payment[method]"
+                                :value="payment.method"
+                                :id="payment.method"
+                                :checked="selectedCode === payment.method"
+                                @change="store(payment)"
                             >
-                                {!! view_render_event('bagisto.shop.checkout.payment-method.before') !!}
 
-                                <input 
-                                    type="radio" 
-                                    name="payment[method]" 
-                                    :value="payment.payment"
-                                    :id="payment.method"
-                                    class="peer hidden"
-                                    @change="store(payment)"
+                            <span
+                                class="mp-payment-icon"
+                                aria-hidden="true"
+                            >
+                                <svg
+                                    v-if="payment.method.startsWith('duitnowqr')"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.6"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
                                 >
-    
-                                <label 
-                                    :for="payment.method" 
-                                    class="icon-radio-unselect peer-checked:icon-radio-select absolute top-5 cursor-pointer text-2xl text-navyBlue ltr:right-5 rtl:left-5"
+                                    <rect x="3" y="3" width="7" height="7" rx="1.2" />
+                                    <rect x="14" y="3" width="7" height="7" rx="1.2" />
+                                    <rect x="3" y="14" width="7" height="7" rx="1.2" />
+                                    <rect x="5.75" y="5.75" width="1.5" height="1.5" fill="currentColor" stroke="none" />
+                                    <rect x="16.75" y="5.75" width="1.5" height="1.5" fill="currentColor" stroke="none" />
+                                    <rect x="5.75" y="16.75" width="1.5" height="1.5" fill="currentColor" stroke="none" />
+                                    <path d="M14 14h3v3M21 14v.01M14 21h.01M17.5 21H21v-3.5M17.5 17.5h.01" />
+                                </svg>
+
+                                <svg
+                                    v-else-if="payment.method === 'tngewallet'"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.6"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
                                 >
-                                </label>
+                                    <rect x="6" y="2.5" width="12" height="19" rx="2.5" />
+                                    <path d="M10.5 5h3" />
+                                    <rect x="9" y="8.5" width="6" height="6" rx="0.8" />
+                                    <path d="M11.25 10.75h1.5v1.5h-1.5z" fill="currentColor" stroke="none" />
+                                    <path d="M11 18.5h2" />
+                                </svg>
 
-                                <label
-                                    :for="payment.method"
-                                    class="block w-[190px] cursor-pointer rounded-xl border border-zinc-200 p-5 max-md:flex max-md:w-full max-md:gap-5 max-md:rounded-lg max-md:ltr:pr-12 max-md:rtl:pl-12 max-sm:gap-4 max-sm:px-4 max-sm:py-2.5 max-sm:ltr:pr-12 max-sm:rtl:pl-12"
+                                <svg
+                                    v-else
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.6"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
                                 >
-                                    {!! view_render_event('bagisto.shop.checkout.onepage.payment-method.image.before') !!}
+                                    <path d="M3 9.5 12 4l9 5.5" />
+                                    <path d="M4 10h16" />
+                                    <path d="M6 10v7M10 10v7M14 10v7M18 10v7" />
+                                    <path d="M3.5 20h17M4.5 17.5h15" />
+                                </svg>
+                            </span>
 
-                                    <img
-                                        class="max-h-11 max-w-14"
-                                        :src="payment.image"
-                                        width="55"
-                                        height="55"
-                                        :alt="payment.method_title"
-                                        :title="payment.method_title"
-                                    />
+                            <span class="msp-co-option-body">
+                                {!! view_render_event('bagisto.shop.checkout.onepage.payment-method.title.before') !!}
 
-                                    {!! view_render_event('bagisto.shop.checkout.onepage.payment-method.image.after') !!}
+                                <span
+                                    class="msp-co-option-title"
+                                    v-text="label(payment)"
+                                ></span>
 
-                                    <div>
-                                        {!! view_render_event('bagisto.shop.checkout.onepage.payment-method.title.before') !!}
+                                {!! view_render_event('bagisto.shop.checkout.onepage.payment-method.title.after') !!}
 
-                                        <p class="mt-1.5 text-sm font-semibold max-md:mt-1 max-sm:mt-0">
-                                            @{{ payment.method_title }}
-                                        </p>
-                                        
-                                        {!! view_render_event('bagisto.shop.checkout.onepage.payment-method.title.after') !!}
+                                <span
+                                    class="msp-co-option-sub"
+                                    v-if="payment.description"
+                                    v-text="payment.description"
+                                ></span>
+                            </span>
 
-                                        {!! view_render_event('bagisto.shop.checkout.onepage.payment-method.description.before') !!}
-
-                                        <p class="mt-2.5 text-xs font-medium text-zinc-500 max-md:mt-1 max-sm:mt-0">
-                                            @{{ payment.description }}
-                                        </p> 
-
-                                        {!! view_render_event('bagisto.shop.checkout.onepage.payment-method.description.after') !!}
-    
-                                    </div>
-                                </label>
-
-                                {!! view_render_event('bagisto.shop.checkout.payment-method.after') !!}
-
-                            </div>
-                        </div>
+                            <span
+                                class="msp-co-tag"
+                                v-if="tags[payment.method]"
+                                v-text="tags[payment.method]"
+                            ></span>
+                        </label>
 
                         <div
-                            v-if="selected && (selected.instructions.title || selected.qr_image)"
-                            class="mt-6 rounded-xl border border-zinc-200 p-5 max-md:mt-4 max-md:p-4"
-                            style="background-color: var(--panel, #fafafa);"
+                            class="msp-co-pay-details"
+                            v-if="selectedCode === payment.method && (payment.instructions?.title || payment.qr_image)"
                         >
                             <p
-                                class="text-base font-medium max-md:text-sm"
-                                v-text="selected.instructions.title ? selected.instructions.title : selected.method_title"
-                            >
-                            </p>
+                                class="msp-co-pay-details-title"
+                                v-text="payment.instructions?.title ? payment.instructions.title : label(payment)"
+                            ></p>
 
                             <p
-                                v-if="selected.instructions.value"
-                                class="mt-2 break-words text-sm text-zinc-600"
-                                style="white-space: pre-line;"
-                                v-text="selected.instructions.value"
-                            >
-                            </p>
+                                v-if="payment.instructions?.value"
+                                class="msp-co-pay-details-text"
+                                v-text="payment.instructions.value"
+                            ></p>
 
                             <img
-                                v-if="selected.qr_image"
-                                :src="selected.qr_image"
-                                alt=""
-                                class="mt-4 rounded-lg border border-zinc-200 p-2"
-                                style="width: 200px; height: 200px; background-color: #fff; object-fit: contain;"
+                                v-if="payment.qr_image"
+                                :src="payment.qr_image"
+                                :alt="label(payment)"
+                                class="msp-co-qr"
+                                width="200"
+                                height="200"
                             >
 
                             <p
-                                v-if="selected.qr_image"
-                                class="mt-2 text-sm text-zinc-500"
-                            >
-                                @lang('payment::app.duitnowqr-scan')
-                            </p>
+                                v-if="payment.qr_image"
+                                class="msp-co-muted"
+                                v-text="payment.method === 'tngewallet' ? @js(trans('payment::app.tngewallet-scan')) : @js(trans('payment::app.duitnowqr-scan'))"
+                            ></p>
                         </div>
-                    </x-slot>
-                </x-shop::accordion>
 
-                {!! view_render_event('bagisto.shop.checkout.onepage.payment_method.accordion.after') !!}
-            </template>
-        </div>
+                        {!! view_render_event('bagisto.shop.checkout.payment-method.after') !!}
+                    </div>
+
+                    {!! view_render_event('bagisto.shop.checkout.onepage.payment_method.accordion.after') !!}
+                </div>
+            </fieldset>
+
+            <p class="msp-co-note">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" /><path d="m9 12 2 2 4-4" /></svg>
+
+                @lang('manpleasure.checkout-page.payment-note')
+            </p>
+        </section>
     </script>
 
     <script type="module">
@@ -152,8 +193,12 @@
             props: {
                 methods: {
                     type: Object,
-                    required: true,
                     default: () => null,
+                },
+
+                current: {
+                    type: String,
+                    default: null,
                 },
             },
 
@@ -162,20 +207,26 @@
             data() {
                 return {
                     selectedCode: null,
+
+                    labels: @json(trans('manpleasure.checkout-payment.labels')),
+
+                    tags: @json(trans('manpleasure.checkout-page.tags')),
                 };
             },
 
-            computed: {
-                selected() {
-                    if (! this.methods || ! this.selectedCode) {
-                        return null;
-                    }
+            mounted() {
+                const previous = Object.values(this.methods || {}).find(method => method.method === this.current);
 
-                    return Object.values(this.methods).find(method => method.method === this.selectedCode) || null;
-                },
+                if (previous) {
+                    this.store(previous);
+                }
             },
 
             methods: {
+                label(payment) {
+                    return this.labels[payment.method] || payment.method_title;
+                },
+
                 store(selectedMethod) {
                     this.selectedCode = selectedMethod.method;
 
@@ -188,18 +239,13 @@
                         })
                         .then(response => {
                             this.$emit('processed', response.data.cart);
-
-                            if (window.innerWidth <= 768) {
-                                window.scrollTo({
-                                    top: document.body.scrollHeight,
-                                    behavior: 'smooth'
-                                });
-                            }
                         })
                         .catch(error => {
+                            this.selectedCode = null;
+
                             this.$emit('processing', 'payment');
 
-                            if (error.response.data.redirect_url) {
+                            if (error.response?.data?.redirect_url) {
                                 window.location.href = error.response.data.redirect_url;
                             }
                         });

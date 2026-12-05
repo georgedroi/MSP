@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Resources;
 
+use App\Support\FreeShipping;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Webkul\Tax\Facades\Tax;
@@ -69,7 +70,20 @@ class CartResource extends JsonResource
             'shipping_address' => new AddressResource($this->shipping_address),
             'have_stockable_items' => $this->haveStockableItems(),
             'payment_method' => $this->payment?->method,
-            'payment_method_title' => core()->getConfigData('sales.payment_methods.'.$this->payment?->method.'.title'),
+            'payment_method_title' => $paymentTitle = core()->getConfigData('sales.payment_methods.'.$this->payment?->method.'.title'),
+            'payment_method_label' => $this->paymentLabel($this->payment?->method, $paymentTitle),
+            'shipping_method_title' => $this->selected_shipping_rate?->method_title,
+            'free_shipping' => app(FreeShipping::class)->forSubtotal((float) $this->base_sub_total),
         ];
+    }
+
+    /**
+     * The short payment name the checkout shows, such as "DuitNow QR", falling back to the configured title.
+     */
+    protected function paymentLabel(?string $method, ?string $title): ?string
+    {
+        $key = 'manpleasure.checkout-payment.labels.'.$method;
+
+        return $method && trans()->has($key) ? trans($key) : $title;
     }
 }

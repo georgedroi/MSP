@@ -29,4 +29,6 @@ return [
     'guide-details' => 'Introdueix les dades de cobrament i revisa les instruccions.',
     'guide-save' => 'Desa la configuració i revisa el mètode a la caixa.',
     'whatsapp-auto' => 'El codi QR de WhatsApp es genera automàticament per a cada comanda. Puja aquí només el QR de pagament.',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

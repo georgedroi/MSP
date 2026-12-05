@@ -10,9 +10,9 @@ use Webkul\Payment\Payment\Payment;
 class ManualPaymentPolicy
 {
     /**
-     * Manual payment methods permitted by the store owner: the same two that checkout offers (QR Code and Bank Transfer).
+     * Manual payment methods permitted by the store owner: the same three that checkout offers (DuitNow QR, Bank Transfer and Touch 'n Go eWallet QR).
      */
-    public const METHODS = ['banktransfer', 'duitnowqr_manual'];
+    public const METHODS = ['banktransfer', 'duitnowqr_manual', 'tngewallet'];
 
     /**
      * Check every registered gateway and require an available approved payment option.

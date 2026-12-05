@@ -99,6 +99,45 @@ class ZoneRateTable
     }
 
     /**
+     * The order subtotal from which delivery is free in every zone, or null when some zone never ships free.
+     */
+    public function freeFrom(): ?float
+    {
+        if ($this->isEmpty()) {
+            return null;
+        }
+
+        $from = null;
+
+        foreach (array_keys($this->zones) as $zone) {
+            $free = collect($this->rates)
+                ->filter(fn (array $row) => $row['zone'] === $zone && $row['rate'] <= 0)
+                ->min('min');
+
+            if ($free === null) {
+                return null;
+            }
+
+            $from = max($from ?? 0, (float) $free);
+        }
+
+        return $from;
+    }
+
+    /**
+     * The lowest delivery fee any zone charges for an order subtotal, or null when no zone covers it.
+     */
+    public function lowestRate(float $subtotal): ?float
+    {
+        $rates = array_filter(
+            array_map(fn (string $zone) => $this->rateFor($zone, $subtotal), array_keys($this->zones)),
+            fn (?float $rate) => $rate !== null
+        );
+
+        return $rates ? min($rates) : null;
+    }
+
+    /**
      * Whether any zone is configured.
      */
     public function isEmpty(): bool

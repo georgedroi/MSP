@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'Introduïu almenys una cartera receptora abans d’activar-ho.',
     'wallet-invalid' => 'Introduïu una adreça vàlida amb la suma de verificació de la xarxa correcta.',
     'reselect-files' => 'Si heu triat un logotip o una imatge QR, torneu a seleccionar el fitxer abans de desar.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

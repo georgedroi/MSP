@@ -6,6 +6,7 @@ use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Product\Models\Product;
+use Webkul\Product\Models\ProductReview;
 use Webkul\Product\Repositories\ProductAttributeValueRepository;
 
 use function Pest\Laravel\get;
@@ -46,12 +47,53 @@ it('lays the product page out as a gallery, a buy panel and the section tabs', f
         ->toContain('class="mp-pdp-card mp-pdp-media"')
         ->toContain('class="mp-pdp-card mp-pdp-panel"')
         ->toContain('class="mp-pdp-buybar mp-detail-purchase"')
-        ->toContain('class="mp-gallery-specs-tile"')
         ->toContain('id="mp-pdp-reviews"')
         ->toContain('id="mp-pdp-details"')
-        ->toContain('id="mp-pdp-specs"')
-        ->toContain('id="mp-pdp-service"')
-        ->toContain(trans('manpleasure.product-page.tab-service'));
+        ->not->toContain('mp-pdp-service')
+        ->not->toContain('href="#mp-pdp-service"');
+});
+
+it('puts videos first, shows thumbnails only for two or more items and previews a thumbnail on hover or click', function () {
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    $html = productPageHtml($product);
+
+    expect($html)
+        ->toContain('return [...this.media.videos, ...this.media.images];')
+        ->toContain('return this.items.length > 1;')
+        ->toMatch('/class="mp-gallery-thumbnails[^"]*"\s*v-if="hasThumbnails"/')
+        ->toContain('@mouseenter="preview(media, index)"')
+        ->toContain('@click="change(media, index)"')
+        ->toMatch('/:options="\[\s*\.\.\.media\.videos,\s*\.\.\.media\.images\s*\]"/')
+        ->not->toContain('[...media.images, ...media.videos]');
+});
+
+it('opens the main photo in a closable popup window that can zoom, instead of the full screen viewer', function () {
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    $html = productPageHtml($product);
+
+    expect($html)
+        ->toContain('id="v-mp-photo-viewer-template"')
+        ->toMatch('/<v-mp-photo-viewer\s+ref="viewer"\s+:attachments="attachments"\s*>/')
+        ->toContain('@click="openViewer(activeIndex)"')
+        ->toContain('@click="onBackdropClick"')
+        ->toContain('@wheel.prevent="onWheel"')
+        ->toContain('maxScale: 5,')
+        ->toContain(trans('manpleasure.photo-viewer.hint'))
+        ->toContain('aria-label="'.trans('manpleasure.photo-viewer.zoom-in').'"')
+        ->not->toContain('::initial-index="`media_${activeIndex}`"');
+});
+
+it('has no Specifications tile in the photo column', function () {
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    $html = productPageHtml($product);
+
+    expect($html)
+        ->not->toContain('mp-gallery-specs-tile')
+        ->not->toContain('mp-specs-card')
+        ->not->toContain('showSpecs');
 });
 
 it('leaves the Collection and Services rows out of the buy panel', function () {
@@ -77,6 +119,53 @@ it('leaves the Collection and Services rows out of the buy panel', function () {
         ->not->toContain('<span class="mp-pdp-row-label">Services</span>')
         ->not->toContain('mp-pdp-services')
         ->not->toContain('mp-pdp-row-value mp-pdp-chips');
+});
+
+it('lists other products from the same category at the end of the page, and leaves the area out when there are none', function () {
+    $category = app(CategoryRepository::class)->create([
+        'locale' => 'all',
+        'name' => 'Pleasure Rings',
+        'slug' => 'pleasure-rings',
+        'parent_id' => core()->getDefaultChannel()->root_category_id,
+        'position' => 1,
+        'status' => 1,
+        'display_mode' => 'products_only',
+    ]);
+
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    $product->categories()->attach($category->id);
+
+    expect(productPageHtml($product))
+        ->not->toContain('id="mp-pdp-related"')
+        ->not->toContain('href="#mp-pdp-related"');
+
+    $others = collect(range(1, 2))->map(function () use ($category) {
+        $other = (new ProductFaker)->getSimpleProductFactory()->create();
+
+        $other->categories()->attach($category->id);
+
+        return $other->fresh();
+    });
+
+    $related = collect(app(ProductPage::class)->relatedProducts($product->fresh()));
+
+    expect($related->pluck('id')->sort()->values()->all())->toBe($others->pluck('id')->sort()->values()->all());
+
+    expect(productPageHtml($product))
+        ->toContain('id="mp-pdp-related"')
+        ->toContain('href="#mp-pdp-related"')
+        ->toContain(trans('manpleasure.product-page.related-title'))
+        ->toContain('v-for="product in relatedProducts"')
+        ->toContain('relatedProducts: [');
+});
+
+it('has no Visit the store area', function () {
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    expect(productPageHtml($product))
+        ->not->toContain('mp-pdp-store')
+        ->not->toContain('Visit the store');
 });
 
 it('shows a cart icon beside Buy now when the admin turns Buy now on, and a full Add to cart button otherwise', function () {
@@ -113,17 +202,15 @@ it('hides the Recommended section and tab when the product has no related or up-
         ->toContain('href="#mp-pdp-recommended"');
 });
 
-it('shows the default delivery and returns text until the admin sets its own', function () {
+it('shows the default delivery line until the admin sets its own', function () {
     $product = (new ProductFaker)->getSimpleProductFactory()->create();
 
     expect(productPageHtml($product))
-        ->toContain(e(trans('manpleasure.product-page.delivery-default')))
-        ->toContain(e(trans('manpleasure.product-page.after-sales-hygiene')));
+        ->toContain(e(trans('manpleasure.product-page.delivery-default')));
 
     productPageConfig([
         'delivery_note' => 'Plain box, sent from Ipoh',
         'dispatch_note' => 'Order by 3pm for same-day dispatch',
-        'after_sales' => "First returns paragraph\n\n  Second returns paragraph  ",
     ]);
 
     $html = productPageHtml($product);
@@ -131,20 +218,67 @@ it('shows the default delivery and returns text until the admin sets its own', f
     expect($html)
         ->toContain('<p v-pre>Plain box, sent from Ipoh</p>')
         ->toContain('Order by 3pm for same-day dispatch')
-        ->toContain('<p v-pre>First returns paragraph</p>')
-        ->toContain('<p v-pre>Second returns paragraph</p>')
-        ->not->toContain(e(trans('manpleasure.product-page.delivery-default')))
-        ->not->toContain(e(trans('manpleasure.product-page.after-sales-hygiene')));
+        ->not->toContain(e(trans('manpleasure.product-page.delivery-default')));
+});
+
+it('shows the Specifications section and tab only when the product has specifications', function () {
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    Attribute::query()->update(['is_visible_on_front' => 0]);
+
+    expect(productPageHtml($product))
+        ->not->toContain('id="mp-pdp-specs"')
+        ->not->toContain('href="#mp-pdp-specs"')
+        ->not->toContain('mp-specs-grid-full');
+
+    $length = Attribute::query()->where('code', 'length')->firstOrFail();
+
+    $length->forceFill(['is_visible_on_front' => 1])->save();
+
+    app(ProductAttributeValueRepository::class)->updateOrCreate(
+        ['product_id' => $product->id, 'attribute_id' => $length->id, 'channel' => null, 'locale' => null],
+        ['text_value' => '12 cm'],
+    );
+
+    expect(productPageHtml($product))
+        ->toContain('id="mp-pdp-specs"')
+        ->toContain('href="#mp-pdp-specs"')
+        ->toContain('<span v-pre>12 cm</span>');
+});
+
+it('shows two reviews at first with a button to show the rest when there are more than two', function () {
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    $review = fn () => ProductReview::factory()->create([
+        'product_id' => $product->id,
+        'name' => 'Shopper',
+        'rating' => 5,
+        'status' => 'approved',
+    ]);
+
+    $review();
+    $review();
+
+    expect(productPageHtml($product))
+        ->toContain(':class="{ \'is-collapsed\': ! reviewsExpanded }"')
+        ->not->toContain('mp-pdp-reviews-toggle');
+
+    $review();
+
+    expect(productPageHtml($product))
+        ->toContain('mp-pdp-reviews-toggle')
+        ->toContain('@click="toggleReviews"')
+        ->toContain(trans('manpleasure.product-page.show-all-reviews', ['count' => 3]))
+        ->toContain(trans('manpleasure.product-page.show-fewer-reviews'));
 });
 
 it('keeps admin-written product page text out of Vue compilation', function () {
     $product = (new ProductFaker)->getSimpleProductFactory()->create();
 
-    productPageConfig(['delivery_note' => 'Ships {{ 7*7 }} fast', 'after_sales' => 'Line {{ 6*6 }}']);
+    productPageConfig(['delivery_note' => 'Ships {{ 7*7 }} fast']);
 
     expect(productPageHtml($product))
-        ->toContain('<p v-pre>Ships {{ 7*7 }} fast</p>')
-        ->toContain('<p v-pre>Line {{ 6*6 }}</p>');
+        ->toContain('<p v-pre>Ships {{ 7*7 }} fast</p>');
 });
 
 it('badges a new and featured product beside its name', function () {
@@ -165,23 +299,11 @@ it('badges a new and featured product beside its name', function () {
         ->toContain('mp-pdp-badge mp-pdp-badge-featured');
 });
 
-it('works out the share of four and five star reviews and the specification highlights', function () {
+it('works out the share of four and five star reviews', function () {
     $page = app(ProductPage::class);
 
     expect($page->recommendPercent([5 => 60, 4 => 25, 3 => 15, 2 => 0, 1 => 0]))->toBe(85)
-        ->and($page->recommendPercent([5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0]))->toBe(0)
-        ->and($page->highlights([
-            ['label' => 'Material', 'value' => 'Silicone', 'type' => 'text'],
-            ['label' => 'Manual', 'value' => 'manual.pdf', 'type' => 'file'],
-            ['label' => 'Empty', 'value' => '  ', 'type' => 'text'],
-            ['label' => 'Length', 'value' => '12 cm', 'type' => 'text'],
-            ['label' => 'Width', 'value' => '3 cm', 'type' => 'text'],
-            ['label' => 'Weight', 'value' => '80 g', 'type' => 'text'],
-        ]))->toBe([
-            ['label' => 'Material', 'value' => 'Silicone'],
-            ['label' => 'Length', 'value' => '12 cm'],
-            ['label' => 'Width', 'value' => '3 cm'],
-        ]);
+        ->and($page->recommendPercent([5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0]))->toBe(0);
 });
 
 it('renders configurable options as chips in the buy panel', function () {

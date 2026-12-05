@@ -5,11 +5,11 @@ namespace Webkul\Payment;
 class PaymentPolicy
 {
     /**
-     * The owner's approved methods for new purchases and manual verification: QR code and bank transfer.
+     * The owner's approved methods for new purchases and manual verification: DuitNow QR, bank transfer and Touch 'n Go eWallet QR.
      */
     public static function allows(mixed $method): bool
     {
-        return is_string($method) && in_array($method, ['duitnowqr_manual', 'banktransfer'], true);
+        return is_string($method) && in_array($method, ['duitnowqr_manual', 'banktransfer', 'tngewallet'], true);
     }
 
     /**

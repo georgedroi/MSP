@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'Informe pelo menos uma carteira destinatária antes de ativar.',
     'wallet-invalid' => 'Informe um endereço válido com a soma de verificação correta da rede.',
     'reselect-files' => 'Se escolheu um logotipo ou imagem QR, selecione o arquivo novamente antes de salvar.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

@@ -7,4 +7,5 @@ return [
     'wallet-required' => '启用加密货币转账前，请至少填写一个收款钱包。',
     'wallet-invalid' => '请输入校验和正确且符合所选网络的钱包地址。',
     'reselect-files' => '如果刚才选择了标志或二维码图片，请重新选择文件后再保存。',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

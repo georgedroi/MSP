@@ -29,4 +29,6 @@ return [
     'guide-details' => 'Alıcı bilgilerini girin ve müşteri talimatlarını kontrol edin.',
     'guide-save' => 'Yapılandırmayı kaydedin, ardından ödeme ekranında yöntemi inceleyin.',
     'whatsapp-auto' => 'WhatsApp QR kodu her sipariş için otomatik oluşturulur. Buraya yalnızca ödeme QR kodunu yükleyin.',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

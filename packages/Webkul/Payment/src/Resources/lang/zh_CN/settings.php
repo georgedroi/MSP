@@ -29,4 +29,6 @@ return [
     'guide-details' => '填写收款资料并检查买家付款说明。',
     'guide-save' => '点击保存配置，然后在结账页检查该方式。',
     'whatsapp-auto' => 'WhatsApp 二维码会按订单自动生成。此处只需上传收款二维码。',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

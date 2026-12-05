@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'Przed włączeniem podaj co najmniej jeden portfel odbiorcy.',
     'wallet-invalid' => 'Podaj poprawny adres z prawidłową sumą kontrolną sieci.',
     'reselect-files' => 'Jeśli wybrano logo lub obraz QR, wybierz plik ponownie przed zapisaniem.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

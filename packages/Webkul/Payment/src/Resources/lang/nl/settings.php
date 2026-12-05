@@ -29,4 +29,6 @@ return [
     'guide-details' => 'Vul de ontvangstgegevens in en controleer de klantinstructies.',
     'guide-save' => 'Sla de configuratie op en bekijk de methode bij het afrekenen.',
     'whatsapp-auto' => 'De WhatsApp-QR-code wordt automatisch voor elke bestelling gemaakt. Upload hier alleen de betaal-QR-code.',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

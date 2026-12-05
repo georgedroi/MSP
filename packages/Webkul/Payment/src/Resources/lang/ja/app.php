@@ -15,7 +15,7 @@ return [
     'duitnowqr-auto' => 'DuitNow QR (Automated Gateway)',
     'duitnowqr-auto-info' => 'Configure gateway API credentials for dynamic DuitNow QR code payments.',
     'tngewallet' => 'Touch \'n Go eWallet',
-    'tngewallet-info' => 'Configure gateway API credentials for Touch \'n Go eWallet payments.',
+    'tngewallet-info' => "Configure your Touch 'n Go eWallet QR, account details and receipt upload instructions.",
     'api-key' => 'API Key / Merchant ID',
     'api-secret' => 'API Secret / Private Key',
     'automated-gateway-settings' => 'Automated Payment Webhook Settings',
@@ -49,4 +49,8 @@ return [
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',
     'whatsapp-proof-message' => 'Hello, I would like to send my proof of payment for order :order.',
+    'tng-number' => "Touch 'n Go eWallet number",
+    'tng-qr-image' => "Touch 'n Go eWallet QR Code Image",
+    'tngewallet-details' => "Touch 'n Go eWallet details",
+    'tngewallet-scan' => "Scan this QR code with your Touch 'n Go eWallet app.",
 ];

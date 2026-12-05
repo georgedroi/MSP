@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'चालू करने से पहले कम से कम एक प्राप्तकर्ता वॉलेट दें।',
     'wallet-invalid' => 'सही नेटवर्क चेकसम वाला वैध पता दें।',
     'reselect-files' => 'लोगो या QR छवि चुनी थी तो सहेजने से पहले फ़ाइल दोबारा चुनें।',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

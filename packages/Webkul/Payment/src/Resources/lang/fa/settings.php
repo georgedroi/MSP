@@ -29,4 +29,6 @@ return [
     'guide-details' => 'اطلاعات دریافت وجه را وارد و دستورالعمل مشتری را بررسی کنید.',
     'guide-save' => 'پیکربندی را ذخیره و روش را در تسویه‌حساب بررسی کنید.',
     'whatsapp-auto' => 'کد QR واتساپ برای هر سفارش خودکار ساخته می‌شود. اینجا فقط کد QR پرداخت را بارگذاری کنید.',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

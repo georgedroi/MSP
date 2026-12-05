@@ -1,0 +1,117 @@
+<?php
+
+use App\Support\OrderWorkflow;
+use Webkul\Checkout\Models\Cart;
+use Webkul\Checkout\Models\CartItem;
+use Webkul\Checkout\Models\CartShippingRate;
+use Webkul\Core\Repositories\CoreConfigRepository;
+use Webkul\Faker\Helpers\Product as ProductFaker;
+use Webkul\Payment\Facades\Payment;
+use Webkul\Sales\Models\Order;
+
+use function Pest\Laravel\get;
+use function Pest\Laravel\postJson;
+
+beforeEach(function () {
+    config(['responsecache.enabled' => false]);
+
+    core()->getCurrentChannel()->theme = 'manpleasure';
+
+    foreach (['active' => '1', 'title' => "Touch 'n Go eWallet", 'account_name' => 'QA Store', 'account_number' => '0123456789', 'qr_image' => 'configuration/tng.png', 'instructions' => 'Pay the order total and upload your receipt.', 'sort' => '3'] as $field => $value) {
+        app(CoreConfigRepository::class)->updateOrCreate(
+            ['code' => 'sales.payment_methods.tngewallet.'.$field, 'channel_code' => 'default', 'locale_code' => 'en'],
+            ['value' => $value],
+        );
+    }
+
+    $product = (new ProductFaker([
+        'attributes' => [26 => 'guest_checkout'],
+        'attribute_value' => ['guest_checkout' => ['boolean_value' => true]],
+    ]))->getSimpleProductFactory()->create();
+
+    $this->cart = Cart::factory()->create(['shipping_method' => 'free_free']);
+
+    CartItem::factory()->create([
+        'cart_id' => $this->cart->id,
+        'product_id' => $product->id,
+        'sku' => $product->sku,
+        'quantity' => 1,
+        'name' => $product->name,
+        'price' => $price = core()->convertPrice($product->price),
+        'price_incl_tax' => $price,
+        'base_price' => $product->price,
+        'base_price_incl_tax' => $product->price,
+        'total' => $price,
+        'total_incl_tax' => $price,
+        'base_total' => $product->price,
+        'weight' => $product->weight ?? 0,
+        'total_weight' => $product->weight ?? 0,
+        'base_total_weight' => $product->weight ?? 0,
+        'type' => $product->type,
+        'additional' => ['product_id' => $product->id, 'rating' => '0', 'is_buy_now' => '0', 'quantity' => '1'],
+    ]);
+
+    cart()->setCart($this->cart);
+});
+
+it('offers Touch n Go at checkout with its QR, account details and scan hint', function () {
+    $methods = collect(Payment::getPaymentMethods())->keyBy('method');
+
+    expect($methods)->toHaveKey('tngewallet')
+        ->and($methods['tngewallet']['qr_image'])->toContain('configuration/tng.png')
+        ->and($methods['tngewallet']['instructions']['title'])->toBe(trans('payment::app.tngewallet-details'))
+        ->and($methods['tngewallet']['instructions']['value'])->toContain(trans('payment::app.tng-number').': 0123456789');
+
+    expect(get(route('shop.checkout.onepage.index'))->assertOk()->getContent())
+        ->toContain("v-else-if=\"payment.method === 'tngewallet'\"")
+        ->toContain('Scan this QR code with your Touch');
+});
+
+it('places a Touch n Go order that waits for the receipt and shows how to pay on the success page', function () {
+    postJson(route('shop.checkout.onepage.addresses.store'), ['billing' => [
+        'first_name' => 'Adam',
+        'last_name' => 'Lee',
+        'email' => 'adam@example.com',
+        'address' => ['12 Jalan Bunga'],
+        'city' => 'Ipoh',
+        'country' => 'MY',
+        'state' => core()->states('MY')->first()->code,
+        'postcode' => '30000',
+        'phone' => '0123456789',
+        'use_for_shipping' => 1,
+    ]])->assertOk();
+
+    $this->cart->refresh();
+
+    CartShippingRate::factory()->create([
+        'carrier' => 'free',
+        'carrier_title' => 'Free shipping',
+        'method' => 'free_free',
+        'method_title' => 'Free Shipping',
+        'method_description' => 'Free Shipping',
+        'cart_address_id' => $this->cart->shipping_address->id,
+        'cart_id' => $this->cart->id,
+    ]);
+
+    $this->cart->update(['shipping_method' => 'free_free']);
+
+    cart()->setCart($this->cart->fresh());
+
+    postJson(route('shop.checkout.onepage.payment_methods.store'), ['payment' => ['method' => 'tngewallet']])->assertOk();
+
+    postJson(route('shop.checkout.onepage.orders.store'), ['confirm_age' => 1, 'accept_terms' => 1])
+        ->assertOk()
+        ->assertJsonPath('data.redirect_url', route('shop.checkout.onepage.success'));
+
+    $order = Order::query()->where('cart_id', $this->cart->id)->firstOrFail();
+
+    expect($order->payment->method)->toBe('tngewallet')
+        ->and(OrderWorkflow::supports($order))->toBeTrue()
+        ->and(OrderWorkflow::current($order))->toBe('awaiting_payment');
+
+    expect(get(route('shop.checkout.onepage.success'))->assertOk()->getContent())
+        ->toContain(trans('payment::app.how-to-pay'))
+        ->toContain(e(trans('payment::app.tngewallet-details')))
+        ->toContain(e(trans('payment::app.tngewallet-scan')))
+        ->toContain('0123456789');
+});

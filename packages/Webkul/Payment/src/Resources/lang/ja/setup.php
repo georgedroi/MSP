@@ -7,4 +7,5 @@ return [
     'wallet-required' => '有効にする前に受取ウォレットを1つ以上入力してください。',
     'wallet-invalid' => 'ネットワークのチェックサムが正しい有効なアドレスを入力してください。',
     'reselect-files' => 'ロゴやQR画像を選択した場合は、保存する前にファイルをもう一度選択してください。',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

@@ -92,6 +92,12 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
             }
         });
 
+        Event::listen('bagisto.admin.sales.order.shipping_address.after', function (ViewRenderEventManager $manager): void {
+            if ($note = $manager->getParam('order')?->shipping_address?->delivery_note) {
+                $manager->addTemplate('manpleasure-admin::order-delivery-note', ['note' => $note]);
+            }
+        });
+
         Event::listen('bagisto.shop.customers.account.orders.view.after', function (ViewRenderEventManager $manager): void {
             if ($order = $manager->getParam('order')) {
                 $workflowOrder = app(OrderRepository::class)

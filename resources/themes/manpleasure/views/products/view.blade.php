@@ -17,12 +17,14 @@
 
     $hasRecommendations = $productPage->hasRecommendations($product);
 
+    $relatedProducts = $productPage->relatedProducts($product);
+
     $sectionTabs = array_filter([
         'mp-pdp-reviews' => trans('manpleasure.product-page.tab-reviews'),
         'mp-pdp-details' => trans('manpleasure.product-page.tab-details'),
-        'mp-pdp-specs' => trans('manpleasure.product-page.tab-specs'),
-        'mp-pdp-service' => trans('manpleasure.product-page.tab-service'),
+        'mp-pdp-specs' => count($attributeData) ? trans('manpleasure.product-page.tab-specs') : null,
         'mp-pdp-recommended' => $hasRecommendations ? trans('manpleasure.product-page.tab-recommended') : null,
+        'mp-pdp-related' => count($relatedProducts) ? trans('manpleasure.product-page.tab-related') : null,
     ]);
 @endphp
 
@@ -364,9 +366,25 @@
                                 </div>
                             @endif
 
-                            <div class="mp-pdp-reviews">
+                            <div
+                                class="mp-pdp-reviews"
+                                :class="{ 'is-collapsed': ! reviewsExpanded }"
+                            >
                                 @include('shop::products.view.reviews')
                             </div>
+
+                            @if ($totalReviews > 2)
+                                <button
+                                    type="button"
+                                    class="mp-pdp-outline mp-pdp-reviews-toggle"
+                                    :aria-expanded="reviewsExpanded ? 'true' : 'false'"
+                                    @click="toggleReviews"
+                                >
+                                    <span v-if="! reviewsExpanded">@lang('manpleasure.product-page.show-all-reviews', ['count' => $totalReviews])</span>
+
+                                    <span v-else>@lang('manpleasure.product-page.show-fewer-reviews')</span>
+                                </button>
+                            @endif
                         </section>
 
                         {!! view_render_event('bagisto.shop.products.view.description.before', ['product' => $product]) !!}
@@ -390,15 +408,15 @@
 
                         {!! view_render_event('bagisto.shop.products.view.description.after', ['product' => $product]) !!}
 
-                        <section
-                            id="mp-pdp-specs"
-                            class="mp-pdp-card mp-pdp-section"
-                        >
-                            <div class="mp-pdp-section-head">
-                                <h2>@lang('manpleasure.product-page.specifications')</h2>
-                            </div>
+                        @if (count($attributeData))
+                            <section
+                                id="mp-pdp-specs"
+                                class="mp-pdp-card mp-pdp-section"
+                            >
+                                <div class="mp-pdp-section-head">
+                                    <h2>@lang('manpleasure.product-page.specifications')</h2>
+                                </div>
 
-                            @if (count($attributeData))
                                 <dl class="mp-specs-grid mp-specs-grid-full">
                                     @foreach ($customAttributeValues as $customAttributeValue)
                                         @if (! empty($customAttributeValue['value']))
@@ -432,56 +450,8 @@
                                         @endif
                                     @endforeach
                                 </dl>
-                            @else
-                                <p class="mp-pdp-muted">@lang('manpleasure.product-page.no-specs')</p>
-                            @endif
-                        </section>
-
-                        <section
-                            id="mp-pdp-service"
-                            class="mp-pdp-card mp-pdp-section"
-                        >
-                            <div class="mp-pdp-section-head">
-                                <h2>@lang('manpleasure.product-page.service-title')</h2>
-                            </div>
-
-                            <div class="mp-pdp-service">
-                                @foreach ($productPage->afterSales() as $paragraph)
-                                    <p v-pre>{{ $paragraph }}</p>
-                                @endforeach
-                            </div>
-                        </section>
-
-                        <section class="mp-pdp-card mp-pdp-section mp-pdp-store">
-                            <div class="mp-pdp-section-head">
-                                <h2>@lang('manpleasure.product-page.store-title')</h2>
-                            </div>
-
-                            <div class="mp-pdp-store-row">
-                                <div>
-                                    <strong v-pre>{{ core()->getCurrentChannel()->name }}</strong>
-
-                                    <p class="mp-pdp-muted">@lang('manpleasure.product-page.store-tagline')</p>
-                                </div>
-
-                                <div class="mp-pdp-store-actions">
-                                    <button
-                                        type="button"
-                                        class="mp-pdp-outline"
-                                        @click="$refs.contactUsModal.open()"
-                                    >
-                                        @lang('manpleasure.product-page.contact-us')
-                                    </button>
-
-                                    <a
-                                        class="mp-pdp-outline"
-                                        href="{{ route('shop.home.index') }}"
-                                    >
-                                        @lang('manpleasure.product-page.visit-store')
-                                    </a>
-                                </div>
-                            </div>
-                        </section>
+                            </section>
+                        @endif
 
                         @if ($hasRecommendations)
                             <section
@@ -493,6 +463,24 @@
                                 </div>
 
                                 <v-product-associations></v-product-associations>
+                            </section>
+                        @endif
+
+                        @if (count($relatedProducts))
+                            <section
+                                id="mp-pdp-related"
+                                class="mp-pdp-card mp-pdp-section mp-pdp-related"
+                            >
+                                <div class="mp-pdp-section-head">
+                                    <h2>@lang('manpleasure.product-page.related-title')</h2>
+                                </div>
+
+                                <div class="mp-product-track mp-pdp-related-track">
+                                    <x-shop::products.card
+                                        class="min-w-0"
+                                        v-for="product in relatedProducts"
+                                    />
+                                </div>
                             </section>
                         @endif
                     </div>
@@ -625,6 +613,10 @@
                         activeSection: 'mp-pdp-reviews',
 
                         sectionLockedUntil: 0,
+
+                        reviewsExpanded: false,
+
+                        relatedProducts: @json($relatedProducts),
                     }
                 },
 
@@ -800,6 +792,14 @@
                         const tabs = document.querySelector('.mp-pdp-tabs');
 
                         return Math.max(0, header?.getBoundingClientRect().bottom ?? 0) + (tabs?.offsetHeight ?? 0) + 12;
+                    },
+
+                    toggleReviews() {
+                        this.reviewsExpanded = ! this.reviewsExpanded;
+
+                        if (! this.reviewsExpanded) {
+                            this.scrollToSection('mp-pdp-reviews');
+                        }
                     },
 
                     scrollToSection(id) {

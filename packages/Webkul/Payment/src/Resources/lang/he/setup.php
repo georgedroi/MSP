@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'יש להזין לפחות ארנק מקבל אחד לפני ההפעלה.',
     'wallet-invalid' => 'יש להזין כתובת תקינה עם סכום ביקורת נכון לרשת.',
     'reselect-files' => 'אם בחרתם לוגו או תמונת QR, בחרו שוב את הקובץ לפני השמירה.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

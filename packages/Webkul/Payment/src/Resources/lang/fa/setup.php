@@ -7,4 +7,5 @@ return [
     'wallet-required' => 'پیش از فعال‌سازی حداقل یک کیف پول دریافت وارد کنید.',
     'wallet-invalid' => 'نشانی معتبر با جمع کنترلی صحیح شبکه وارد کنید.',
     'reselect-files' => 'اگر نشان یا تصویر QR انتخاب کرده‌اید، پیش از ذخیره فایل را دوباره انتخاب کنید.',
+    'tng-required' => "Upload your Touch 'n Go eWallet QR image before enabling this method.",
 ];

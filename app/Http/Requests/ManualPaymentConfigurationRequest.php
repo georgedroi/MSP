@@ -14,18 +14,25 @@ use Webkul\Admin\Http\Requests\ConfigurationForm;
 class ManualPaymentConfigurationRequest extends ConfigurationForm
 {
     /**
+     * Manual methods paid by scanning the store's QR image.
+     */
+    public const QR_METHODS = ['duitnowqr_manual', 'tngewallet'];
+
+    /**
      * Treat an unchecked image deletion control as keeping the saved image.
      */
     protected function prepareForValidation(): void
     {
-        $path = 'sales.payment_methods.duitnowqr_manual.qr_image';
-        $image = $this->input($path);
+        foreach (self::QR_METHODS as $code) {
+            $path = "sales.payment_methods.{$code}.qr_image";
+            $image = $this->input($path);
 
-        if (! $this->hasFile($path) && is_array($image) && array_keys($image) === ['delete']
-            && in_array($image['delete'], [0, '0', false], true)) {
-            $input = $this->input();
-            data_forget($input, $path);
-            $this->replace($input);
+            if (! $this->hasFile($path) && is_array($image) && array_keys($image) === ['delete']
+                && in_array($image['delete'], [0, '0', false], true)) {
+                $input = $this->input();
+                data_forget($input, $path);
+                $this->replace($input);
+            }
         }
     }
 
@@ -40,17 +47,21 @@ class ManualPaymentConfigurationRequest extends ConfigurationForm
             $rules["sales.payment_methods.{$code}.active"] = ['sometimes', 'boolean'];
         }
 
-        foreach (['banktransfer', 'duitnowqr_manual'] as $code) {
+        foreach (['banktransfer', 'duitnowqr_manual', 'tngewallet'] as $code) {
             foreach (['bank_name', 'account_name', 'account_number'] as $field) {
                 $rules["sales.payment_methods.{$code}.{$field}"] = ['sometimes', 'nullable', 'string', 'max:255'];
             }
         }
 
-        if ($this->hasFile('sales.payment_methods.duitnowqr_manual.qr_image')) {
-            $rules['sales.payment_methods.duitnowqr_manual.qr_image'] = ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'];
-        } else {
-            $rules['sales.payment_methods.duitnowqr_manual.qr_image'] = ['sometimes', 'nullable', 'array:delete'];
-            $rules['sales.payment_methods.duitnowqr_manual.qr_image.delete'] = ['sometimes', 'accepted'];
+        foreach (self::QR_METHODS as $code) {
+            $path = "sales.payment_methods.{$code}.qr_image";
+
+            if ($this->hasFile($path)) {
+                $rules[$path] = ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'];
+            } else {
+                $rules[$path] = ['sometimes', 'nullable', 'array:delete'];
+                $rules["{$path}.delete"] = ['sometimes', 'accepted'];
+            }
         }
 
         foreach (['btc_address', 'usdt_trc20_address', 'usdt_erc20_address'] as $field) {
@@ -78,10 +89,12 @@ class ManualPaymentConfigurationRequest extends ConfigurationForm
                 }
             }
 
-            $qrPath = 'sales.payment_methods.duitnowqr_manual.qr_image';
+            foreach (self::QR_METHODS as $code) {
+                $qrPath = "sales.payment_methods.{$code}.qr_image";
 
-            if ($this->hasFile($qrPath) && ! $this->validQrUpload()) {
-                $validator->errors()->add($qrPath, trans('payment::setup.qr-required'));
+                if ($this->hasFile($qrPath) && ! $this->validQrUpload($code)) {
+                    $validator->errors()->add($qrPath, trans('payment::setup.qr-required'));
+                }
             }
 
             if ($this->enabled('banktransfer')) {
@@ -92,10 +105,14 @@ class ManualPaymentConfigurationRequest extends ConfigurationForm
                 }
             }
 
-            if ($this->enabled('duitnowqr_manual') && ! $this->hasQrImage()) {
+            if ($this->enabled('duitnowqr_manual') && ! $this->hasQrImage('duitnowqr_manual')) {
                 if (collect(['bank_name', 'account_name', 'account_number'])->contains(fn ($field) => $this->value('duitnowqr_manual', $field) === '')) {
                     $validator->errors()->add('sales.payment_methods.duitnowqr_manual.qr_image', trans('payment::setup.qr-required'));
                 }
+            }
+
+            if ($this->enabled('tngewallet') && ! $this->hasQrImage('tngewallet')) {
+                $validator->errors()->add('sales.payment_methods.tngewallet.qr_image', trans('payment::setup.tng-required'));
             }
 
             $wallets = ['btc_address' => 'btc', 'usdt_trc20_address' => 'trc20', 'usdt_erc20_address' => 'erc20'];
@@ -154,19 +171,19 @@ class ManualPaymentConfigurationRequest extends ConfigurationForm
     /**
      * Require a genuine uploaded raster image or an existing local configuration image.
      */
-    private function hasQrImage(): bool
+    private function hasQrImage(string $code): bool
     {
-        $path = 'sales.payment_methods.duitnowqr_manual.qr_image';
+        $path = "sales.payment_methods.{$code}.qr_image";
 
         if ($this->hasFile($path)) {
-            return $this->validQrUpload();
+            return $this->validQrUpload($code);
         }
 
         if ($this->has("{$path}.delete")) {
             return false;
         }
 
-        $image = $this->saved('duitnowqr_manual', 'qr_image');
+        $image = $this->saved($code, 'qr_image');
 
         return is_string($image) && preg_match('/\Aconfiguration\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png|webp)\z/i', $image)
             && Storage::exists($image)
@@ -176,9 +193,9 @@ class ManualPaymentConfigurationRequest extends ConfigurationForm
     /**
      * Inspect raster bytes instead of relying only on the declared file MIME type.
      */
-    private function validQrUpload(): bool
+    private function validQrUpload(string $code): bool
     {
-        $file = $this->file('sales.payment_methods.duitnowqr_manual.qr_image');
+        $file = $this->file("sales.payment_methods.{$code}.qr_image");
 
         if (! $file || ! $file->isValid()) {
             return false;

@@ -1,8 +1,10 @@
 
 <div class="mp-gallery-desktop sticky top-20 flex h-max gap-8 max-1180:hidden">
-    
-    <div class="mp-gallery-thumbnails flex-24 h-509 flex min-w-[100px] max-w-[100px] flex-wrap place-content-start justify-center gap-2.5 overflow-y-auto overflow-x-hidden">
-        
+
+    <div
+        class="mp-gallery-thumbnails flex-24 h-509 flex min-w-[100px] max-w-[100px] flex-wrap place-content-start justify-center gap-2.5 overflow-y-auto overflow-x-hidden"
+        v-if="hasThumbnails"
+    >
         <span
             class="icon-arrow-up cursor-pointer text-2xl"
             role="button"
@@ -17,11 +19,12 @@
             ref="swiperContainer"
             class="flex flex-col max-h-[540px] gap-2.5 [&>*]:flex-[0] overflow-auto scroll-smooth scrollbar-hide"
         >
-            <template v-for="(media, index) in [...media.images, ...media.videos]">
+            <template v-for="(media, index) in items">
                 <video
                     v-if="media.type == 'videos'"
                     :class="`transparent max-h-[100px] min-w-[100px] cursor-pointer rounded-xl border ${isActiveMedia(index) ? 'pointer-events-none border-navyBlue' : 'border-white'}`"
                     @click="change(media, index)"
+                    @mouseenter="preview(media, index)"
                     alt="{{ $product->name }}"
                     tabindex="0"
                 >
@@ -40,19 +43,9 @@
                     height="100"
                     tabindex="0"
                     @click="change(media, index)"
+                    @mouseenter="preview(media, index)"
                 />
             </template>
-
-            <button
-                type="button"
-                class="mp-gallery-specs-tile"
-                :class="{ 'is-active': showSpecs }"
-                @click="openSpecs"
-            >
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-
-                @lang('manpleasure.product-page.specifications')
-            </button>
         </div>
 
         <span
@@ -68,14 +61,14 @@
 
     <div
         class="mp-gallery-main max-h-[610px] max-w-[560px]"
-        v-show="isMediaLoading && ! showSpecs"
+        v-show="isMediaLoading"
     >
         <div class="shimmer min-h-[607px] min-w-[560px] rounded-xl bg-zinc-200"></div>
     </div>
 
     <div
         class="mp-gallery-main max-h-[610px] max-w-[560px]"
-        v-show="! isMediaLoading && ! showSpecs"
+        v-show="! isMediaLoading"
     >
         <img
             class="min-w-[450px] cursor-pointer rounded-xl"
@@ -85,7 +78,8 @@
             width="560"
             height="610"
             tabindex="0"
-            @click="isImageZooming = !isImageZooming"
+            @click="openViewer(activeIndex)"
+            @keydown.enter="openViewer(activeIndex)"
             @load="onMediaLoad()"
             v-on:error="onMediaError($event)"
             fetchpriority="high"
@@ -100,7 +94,6 @@
                 controls
                 width="475"
                 alt="{{ $product->name }}"
-                @click="isImageZooming = !isImageZooming"
                 @loadeddata="onMediaLoad()"
                 :key="baseFile.path"
             >
@@ -110,12 +103,5 @@
                 />
             </video>
         </div>
-    </div>
-
-    <div
-        class="mp-gallery-specs"
-        v-show="showSpecs"
-    >
-        @include('shop::products.view.specs-card')
     </div>
 </div>

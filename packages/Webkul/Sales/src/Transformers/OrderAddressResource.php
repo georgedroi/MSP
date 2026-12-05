@@ -28,6 +28,7 @@ class OrderAddressResource extends JsonResource
             'postcode' => $this->postcode,
             'email' => $this->email,
             'phone' => $this->phone,
+            'delivery_note' => $this->delivery_note,
             'vat_id' => $this->vat_id,
         ];
     }

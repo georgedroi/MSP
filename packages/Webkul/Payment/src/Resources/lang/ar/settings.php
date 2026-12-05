@@ -29,4 +29,6 @@ return [
     'guide-details' => 'أدخل بيانات الاستلام وراجع تعليمات العميل.',
     'guide-save' => 'احفظ الإعدادات ثم راجع الطريقة عند إتمام الشراء.',
     'whatsapp-auto' => 'يُنشأ رمز WhatsApp تلقائياً لكل طلب. ارفع رمز QR للدفع فقط هنا.',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

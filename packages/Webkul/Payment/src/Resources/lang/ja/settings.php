@@ -29,4 +29,6 @@ return [
     'guide-details' => '受取情報を入力し、購入者向けの手順を確認します。',
     'guide-save' => '設定を保存し、購入手続きで表示を確認します。',
     'whatsapp-auto' => 'WhatsApp用QRコードは注文ごとに自動生成されます。ここでは支払い用QRコードのみをアップロードしてください。',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];

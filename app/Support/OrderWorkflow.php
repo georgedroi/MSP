@@ -14,7 +14,7 @@ class OrderWorkflow
     /**
      * Payment methods using the shared receipt and fulfillment workflow.
      */
-    public const PAYMENT_METHODS = ['duitnowqr_manual', 'banktransfer'];
+    public const PAYMENT_METHODS = ['duitnowqr_manual', 'banktransfer', 'tngewallet'];
 
     /**
      * Operational steps, separate from Bagisto's invoice and shipment status.

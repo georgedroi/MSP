@@ -29,4 +29,6 @@ return [
     'guide-details' => 'প্রাপকের তথ্য দিন এবং গ্রাহকের নির্দেশনা যাচাই করুন।',
     'guide-save' => 'কনফিগারেশন সংরক্ষণ করে চেকআউটে পদ্ধতিটি দেখুন।',
     'whatsapp-auto' => 'প্রতি অর্ডারের WhatsApp QR কোড স্বয়ংক্রিয়ভাবে তৈরি হয়। এখানে শুধু পেমেন্ট QR কোড আপলোড করুন।',
+    'tng-help' => "Receive payments with your Touch 'n Go eWallet QR code.",
+    'tng-qr-upload-help' => "Upload your Touch 'n Go eWallet receiving QR image: JPG, PNG or WEBP, up to 5 MB. Check the recipient name before saving.",
 ];
