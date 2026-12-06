@@ -2,13 +2,13 @@
 
 namespace Webkul\Shop\Http\Controllers\API;
 
+use App\Repositories\ProductTagRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Marketing\Jobs\UpdateCreateSearchTerm as UpdateCreateSearchTermJob;
 use Webkul\Product\Repositories\ProductRepository;
-use Webkul\Sales\Repositories\OrderItemRepository;
 use Webkul\Shop\Helpers\CatalogApiCache;
 use Webkul\Shop\Http\Resources\ProductCardResource;
 
@@ -23,7 +23,7 @@ class ProductController extends APIController
         protected CategoryRepository $categoryRepository,
         protected ProductRepository $productRepository,
         protected CatalogApiCache $catalogApiCache,
-        protected OrderItemRepository $orderItemRepository
+        protected ProductTagRepository $productTagRepository
     ) {}
 
     /**
@@ -78,23 +78,24 @@ class ProductController extends APIController
     }
 
     /**
-     * Fetch the storefront product listing for the given search engine and query. "on_sale" keeps discounted
-     * products and "best_sellers" the channel's top 10 sellers, most sold first; both always use the database.
+     * Fetch the storefront product listing for the given search engine and query. The collection filters "new",
+     * "featured", "on_sale" and "best_sellers" list the products carrying the matching internal tag; "on_sale" also
+     * keeps only products with a discount. A collection listing always uses the database.
      */
     protected function getProducts(string $searchEngine, string $query)
     {
-        $params = array_merge(Arr::except(request()->query(), 'best_seller_ids'), [
+        $params = array_merge(Arr::except(request()->query(), 'product_ids'), [
             'query' => $query,
             'channel_id' => core()->getCurrentChannel()->id,
             'status' => 1,
             'visible_individually' => 1,
         ]);
 
-        if (! empty($params['best_sellers'])) {
-            $params['best_seller_ids'] = $this->orderItemRepository->bestSellingProductIds(core()->getCurrentChannel()->id, 10);
-        }
+        $collectionIds = $this->productTagRepository->collectionProductIds($params);
 
-        if (! empty($params['on_sale']) || ! empty($params['best_sellers'])) {
+        if ($collectionIds !== null) {
+            $params = array_merge(Arr::except($params, ['new', 'featured', 'best_sellers']), ['product_ids' => $collectionIds]);
+
             $searchEngine = 'database';
         }
 

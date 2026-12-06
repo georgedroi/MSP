@@ -74,6 +74,8 @@ class ProductEntryRequest extends FormRequest
             'draft' => ['sometimes', 'boolean'],
             'new' => ['sometimes', 'boolean'],
             'featured' => ['sometimes', 'boolean'],
+            'tag_ids' => ['sometimes', 'nullable', 'array'],
+            'tag_ids.*' => ['integer', 'distinct', Rule::exists('product_tags', 'id')],
             'mp_product_type' => ['required', Rule::in(array_column($catalog->productTypes(), 'value'))],
             'images.files.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];

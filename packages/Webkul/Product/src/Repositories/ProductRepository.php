@@ -295,12 +295,11 @@ class ProductRepository extends Repository
                 $qb->whereColumn('product_price_indices.min_price', '<', 'product_price_indices.regular_min_price');
             }
 
-            if (array_key_exists('best_seller_ids', $params)) {
-                $bestSellerIds = array_values(array_filter(array_map('intval', (array) $params['best_seller_ids'])));
+            if (array_key_exists('product_ids', $params)) {
+                $productIds = array_values(array_filter(array_map('intval', (array) $params['product_ids'])));
 
-                if ($bestSellerIds) {
-                    $qb->whereIn('products.id', $bestSellerIds)
-                        ->orderByRaw('FIELD('.$prefix.'products.id, '.implode(',', $bestSellerIds).')');
+                if ($productIds) {
+                    $qb->whereIn('products.id', $productIds);
                 } else {
                     $qb->whereRaw('1 = 0');
                 }

@@ -18,6 +18,7 @@ class AdminMenu
         'reviews' => 'customers.reviews.workspace',
         'customers' => 'customers.customers.workspace',
         'products' => 'catalog.products.workspace',
+        'tags' => 'catalog.product_tags',
         'promotions' => 'marketing.promotions.workspace',
         'income' => 'sales.invoices.workspace',
         'refunds' => 'sales.refunds.workspace',
@@ -30,7 +31,7 @@ class AdminMenu
      */
     public const MENU = [
         'common' => ['overview', 'orders', 'promotions'],
-        'products' => ['products', 'add'],
+        'products' => ['products', 'add', 'tags'],
         'orders' => ['orders', 'shipping', 'returns', 'reviews'],
         'customers' => ['customers'],
         'marketing' => ['promotions'],

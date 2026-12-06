@@ -102,7 +102,22 @@
                 </table></div>
                 <div class="msw-add-flags">
                     <label class="msw-switch-field"><input type="checkbox" id="msw-new"><span class="msw-switch" aria-hidden="true"></span></label> <span>{{ trans('admin::seller-workspace.add.new') }}</span>
-                    <label class="msw-switch-field"><input type="checkbox" id="msw-featured"><span class="msw-switch" aria-hidden="true"></span></label> <span>{{ trans('admin::seller-workspace.add.featured') }}</span>
+                </div>
+                <div class="msw-add-tags" id="msw-tags" role="group" aria-labelledby="msw-tags-title">
+                    <div class="msw-add-tags-head">
+                        <b id="msw-tags-title">{{ trans('admin::seller-workspace.add.tags') }}</b>
+                        @if (bouncer()->hasPermission('catalog.product_tags'))
+                            <a href="{{ route('admin.seller_workspace.tags') }}" target="_blank" rel="noopener">{{ trans('admin::seller-workspace.add.tags-manage') }}</a>
+                        @endif
+                    </div>
+                    <small>{{ trans('admin::seller-workspace.add.tags-help') }}</small>
+                    <div class="msw-add-tag-list">
+                        @forelse ($entry['tags'] as $tag)
+                            <label class="msw-add-tag"><input type="checkbox" value="{{ $tag['id'] }}" data-msw-tag> <span>{{ $tag['name'] }}</span></label>
+                        @empty
+                            <small>{{ trans('admin::seller-workspace.tags.empty') }}</small>
+                        @endforelse
+                    </div>
                 </div>
             </section>
 
@@ -1323,8 +1338,12 @@
                 add('new', 1);
             }
 
-            if (byId('msw-featured').checked) {
-                add('featured', 1);
+            const tagIds = [...document.querySelectorAll('[data-msw-tag]:checked')].map((input) => input.value);
+
+            if (tagIds.length) {
+                tagIds.forEach((id) => data.append('tag_ids[]', id));
+            } else {
+                data.append('tag_ids', '');
             }
 
             visibleFields().forEach((field) => add(field.code, (state.values[field.code] ?? '').trim()));
@@ -1546,7 +1565,9 @@
             byId('msw-description').innerHTML = safeHtml(product.description);
             byId('msw-status').checked = product.status;
             byId('msw-new').checked = product.new;
-            byId('msw-featured').checked = product.featured;
+            document.querySelectorAll('[data-msw-tag]').forEach((input) => {
+                input.checked = (product.tag_ids ?? []).includes(Number(input.value));
+            });
             byId('msw-special-price').value = product.special_price;
             byId('msw-special-from').value = product.special_price_from;
             byId('msw-special-to').value = product.special_price_to;

@@ -167,6 +167,22 @@
     .msw-money span, .msw-add-input small, .msw-add-input > span, .msw-date-select > button .is-empty, .msw-date-range > button span.is-empty, .msw-date-range > button i { color: var(--lux-muted); }
     .msw-money:focus-within, .msw-add-input:focus-within, .msw-stock-table input:focus, .msw-date-range > button:focus-visible, .msw-date-range > button.is-active { border-color: var(--lux-gold); box-shadow: 0 0 0 2px rgba(201, 164, 92, .25); }
     .msw-var-fields input + input { border-color: var(--lux-gold-faint); }
+    .msw-tag-name input { border-color: var(--lux-gold-line); background: var(--lux-well); box-shadow: inset 0 1px 3px rgba(0, 0, 0, .5); color: var(--lux-cream); color-scheme: dark; }
+    .msw-tag-name input::placeholder { color: var(--lux-muted); }
+    .msw-tag-name input:focus { border-color: var(--lux-gold); outline: none; box-shadow: 0 0 0 2px rgba(201, 164, 92, .25); }
+    .msw-tag-name input[aria-invalid] { border-color: var(--lux-down); }
+    .msw-add-tags { border-color: var(--lux-gold-faint); }
+    .msw-add-tags-head b { color: var(--lux-cream); }
+    .msw-add-tags-head a { color: var(--lux-gold-light); }
+    .msw-add-tags > small { color: var(--lux-muted); }
+    .msw-add-tag { border-color: var(--lux-gold-faint); background: rgba(0, 0, 0, .3); color: var(--lux-cream-soft); }
+    .msw-add-tag:has(input:checked) { border-color: var(--lux-gold); background: var(--lux-gold-wash); color: var(--lux-gold-light); }
+    .msw-add-tag input { accent-color: var(--lux-gold); }
+    .msw-tag-flash { border: 1px solid rgba(143, 224, 168, .35); background: rgba(143, 224, 168, .1); color: var(--lux-up); }
+    .msw-tag-flash.is-error { border-color: rgba(255, 155, 143, .35); background: rgba(255, 155, 143, .1); color: var(--lux-down); }
+    .msw-tag-error { color: var(--lux-down); }
+    .msw-tag-delete summary { color: var(--lux-gold-light); }
+    .msw-button.msw-tag-danger { border-color: var(--lux-down); background: rgba(255, 155, 143, .14); color: var(--lux-down); }
 
     .msw-button { border-color: var(--lux-gold-line); background: rgba(0, 0, 0, .2); box-shadow: inset 0 1px 0 rgba(255, 228, 160, .08); color: var(--lux-cream); }
     .msw-button:hover:not(:disabled) { border-color: var(--lux-gold); box-shadow: 0 0 14px -4px rgba(201, 164, 92, .6); color: var(--lux-gold-light); }

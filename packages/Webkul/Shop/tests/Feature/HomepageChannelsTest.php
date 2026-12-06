@@ -1,16 +1,15 @@
 <?php
 
+use App\Repositories\ProductTagRepository;
 use App\Support\HomepageChannels;
 use Illuminate\Http\Request;
-use Webkul\Core\Models\Channel;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Customer\Models\CustomerGroup;
 use Webkul\Faker\Helpers\Category as CategoryFaker;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\FPC\Hasher\DefaultHasher;
 use Webkul\Product\Models\ProductPriceIndex;
-use Webkul\Sales\Models\Order;
-use Webkul\Sales\Models\OrderItem;
+use Webkul\Product\Repositories\ProductRepository;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
@@ -40,22 +39,13 @@ function channelsPriceIndex(int $productId, float $price, float $regular): void
 }
 
 /**
- * Record a sale of a product in the current channel: the quantity invoiced and the quantity refunded.
+ * Give a product the built-in tags with the given codes, replacing any tags it had.
  */
-function channelsSale(object $product, int $invoiced, int $refunded = 0, ?int $channelId = null): void
+function channelsTag(object $product, string ...$codes): void
 {
-    $order = Order::factory()->create(['channel_id' => $channelId ?? core()->getCurrentChannel()->id, 'status' => 'processing']);
+    $repository = app(ProductTagRepository::class);
 
-    OrderItem::factory()->create([
-        'order_id' => $order->id,
-        'product_id' => $product->id,
-        'sku' => $product->sku,
-        'type' => $product->type,
-        'name' => $product->name,
-        'qty_ordered' => $invoiced,
-        'qty_invoiced' => $invoiced,
-        'qty_refunded' => $refunded,
-    ]);
+    $repository->syncProduct($product->id, $repository->findWhereIn('code', $codes)->pluck('id')->all());
 }
 
 it('shows New arrivals, Featured picks, On sale and Hot products instead of the category cards', function () {
@@ -117,44 +107,79 @@ it('links every card picture to the card collection page, not to the pictured pr
         ->toMatch('/<a class="mp-channel-empty" :href="card.url"/');
 });
 
-it('lists only discounted products for On sale', function () {
+it('lists only products tagged On sale that have a discount', function () {
     $category = (new CategoryFaker)->factory()->create();
 
-    [$sale, $full] = (new ProductFaker)->getSimpleProductFactory()->hasAttached($category)->count(2)->create();
+    [$tagged, $fullPrice, $untagged] = (new ProductFaker)->getSimpleProductFactory()->hasAttached($category)->count(3)->create();
 
-    channelsPriceIndex($sale->id, 80, 100);
-    channelsPriceIndex($full->id, 100, 100);
+    channelsPriceIndex($tagged->id, 80, 100);
+    channelsPriceIndex($fullPrice->id, 100, 100);
+    channelsPriceIndex($untagged->id, 80, 100);
+
+    channelsTag($tagged, 'on_sale');
+    channelsTag($fullPrice, 'on_sale');
 
     getJson(route('shop.api.products.index', ['category_id' => $category->id, 'on_sale' => 1]))
         ->assertOk()
         ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.id', $sale->id);
+        ->assertJsonPath('data.0.id', $tagged->id);
 
     getJson(route('shop.api.products.index', ['category_id' => $category->id]))
         ->assertOk()
-        ->assertJsonCount(2, 'data');
+        ->assertJsonCount(3, 'data');
 });
 
-it('lists the top 10 sellers for Hot products, most sold first, counting paid less refunded in this channel', function () {
-    $products = (new ProductFaker)->getSimpleProductFactory()->count(13)->create()->values();
+it('lists the products carrying each collection tag, and not products that only had the old switches or sales', function (array $params, string $code) {
+    $category = (new CategoryFaker)->factory()->create();
 
-    foreach ($products->take(11) as $index => $product) {
-        channelsSale($product, 20 + $index);
+    [$tagged, $other] = (new ProductFaker)->getSimpleProductFactory()->hasAttached($category)->count(2)->create();
+
+    channelsTag($tagged, $code);
+
+    $ids = collect(getJson(route('shop.api.products.index', $params + ['category_id' => $category->id]))->assertOk()->json('data'))->pluck('id')->all();
+
+    expect($ids)->toBe([$tagged->id]);
+})->with([
+    'new arrivals' => [['new' => 1], 'new_arrivals'],
+    'featured picks' => [['featured' => 1], 'featured'],
+    'hot products' => [['best_sellers' => 1], 'hot'],
+]);
+
+it('ignores the New and Featured switches for the collection pages', function () {
+    $category = (new CategoryFaker)->factory()->create();
+
+    $product = (new ProductFaker)->getSimpleProductFactory()->hasAttached($category)->create();
+
+    app(ProductRepository::class)->update([
+        'channel' => core()->getDefaultChannelCode(),
+        'locale' => core()->getDefaultLocaleCodeFromDefaultChannel(),
+        'new' => 1,
+        'featured' => 1,
+    ], $product->id, ['new', 'featured']);
+
+    foreach (['new', 'featured'] as $param) {
+        getJson(route('shop.api.products.index', [$param => 1, 'category_id' => $category->id]))
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
     }
-
-    channelsSale($products[0], 30, 30);
-    channelsSale($products[11], 5, 5);
-    channelsSale($products[12], 500, 0, Channel::factory()->create()->id);
-
-    $ids = collect(getJson(route('shop.api.products.index', ['best_sellers' => 1, 'limit' => 48]))->assertOk()->json('data'))->pluck('id')->all();
-
-    expect($ids)->toBe($products->slice(1, 10)->reverse()->pluck('id')->values()->all());
 });
 
-it('does not let the address choose the Hot products list', function () {
+it('lists nothing for a collection no product is tagged for', function () {
+    (new ProductFaker)->getSimpleProductFactory()->create();
+
+    app(ProductTagRepository::class)->findOneByField('code', 'hot')->products()->detach();
+
+    getJson(route('shop.api.products.index', ['best_sellers' => 1]))
+        ->assertOk()
+        ->assertJsonCount(0, 'data');
+});
+
+it('does not let the address choose the products of a collection', function () {
     $product = (new ProductFaker)->getSimpleProductFactory()->create();
 
-    getJson(route('shop.api.products.index', ['best_sellers' => 1, 'best_seller_ids' => [$product->id]]))
+    app(ProductTagRepository::class)->findOneByField('code', 'hot')->products()->detach();
+
+    getJson(route('shop.api.products.index', ['best_sellers' => 1, 'product_ids' => [$product->id]]))
         ->assertOk()
         ->assertJsonCount(0, 'data');
 });

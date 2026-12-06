@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Repositories\ProductTagRepository;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Webkul\Attribute\Repositories\AttributeFamilyRepository;
@@ -24,7 +25,8 @@ class ProductEntryCatalog
         protected AttributeFamilyRepository $attributeFamilyRepository,
         protected AttributeRepository $attributeRepository,
         protected InventorySourceRepository $inventorySourceRepository,
-        protected ProductRepository $productRepository
+        protected ProductRepository $productRepository,
+        protected ProductTagRepository $productTagRepository
     ) {}
 
     /**
@@ -40,6 +42,7 @@ class ProductEntryCatalog
             'rate' => config('manpleasure-product-entry.usd_rate'),
             'currency' => core()->currencySymbol(core()->getBaseCurrencyCode()),
             'admin' => auth()->guard('admin')->user()?->name,
+            'tags' => $this->productTagRepository->listed()->map(fn ($tag) => ['id' => $tag->id, 'name' => $tag->name])->all(),
             'urls' => [
                 'store' => route('admin.catalog.product_entry.store'),
                 'sku' => route('admin.catalog.product_entry.suggest_sku'),
@@ -326,6 +329,7 @@ class ProductEntryCatalog
             'status' => (bool) $product->status,
             'new' => (bool) $product->new,
             'featured' => (bool) $product->featured,
+            'tag_ids' => $this->productTagRepository->productTagIds($product->id),
             'values' => collect($fields)->mapWithKeys(fn (array $field) => [$field['code'] => (string) $product->{$field['code']}])->all(),
             'images' => $product->images->map(fn ($image) => ['id' => $image->id, 'url' => Storage::url($image->path)])->values()->all(),
             'variation_data' => $product->type === 'configurable' ? app(ProductVariations::class)->forPage($product) : null,

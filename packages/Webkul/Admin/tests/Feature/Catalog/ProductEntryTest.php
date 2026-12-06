@@ -1,5 +1,6 @@
 <?php
 
+use App\Repositories\ProductTagRepository;
 use App\Support\ProductEntryCatalog;
 use Database\Seeders\ManPleasureAttributeSeeder;
 use Database\Seeders\ManPleasureCategorySeeder;
@@ -536,4 +537,65 @@ it('shows the extra categories field on the Add Product page', function () {
         ->assertSeeText(trans('admin::seller-workspace.add.also-in'))
         ->assertSee('id="msw-extra-category"', false)
         ->assertSee("data.append('extra_category_ids[]', id)", false);
+});
+
+it('saves the internal tags ticked on the Add Product page and shows them when the product is opened again', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    $tags = app(ProductTagRepository::class);
+    $newArrivals = $tags->findOneByField('code', 'new_arrivals');
+    $custom = $tags->create(['name' => 'Supplier batch Q7']);
+
+    submitEntry(entryPayload(['tag_ids' => [$newArrivals->id, $custom->id]]))->assertOk();
+
+    $product = ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail();
+
+    expect($tags->productTagIds($product->id))->toBe([$newArrivals->id, $custom->id])
+        ->and(app(ProductEntryCatalog::class)->productData($product->id)['tag_ids'])->toBe([$newArrivals->id, $custom->id]);
+
+    $this->put(route('admin.catalog.product_entry.update', $product->id), entryPayload(['tag_ids' => [$custom->id]]), ['Accept' => 'application/json'])->assertOk();
+
+    expect($tags->productTagIds($product->id))->toBe([$custom->id]);
+
+    $this->put(route('admin.catalog.product_entry.update', $product->id), entryPayload(), ['Accept' => 'application/json'])->assertOk();
+
+    expect($tags->productTagIds($product->id))->toBe([$custom->id]);
+
+    $this->put(route('admin.catalog.product_entry.update', $product->id), entryPayload(['tag_ids' => '']), ['Accept' => 'application/json'])->assertOk();
+
+    expect($tags->productTagIds($product->id))->toBe([]);
+});
+
+it('refuses a tag that does not exist', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload(['tag_ids' => [999999]]))->assertUnprocessable()->assertJsonValidationErrors('tag_ids.0');
+
+    expect(ProductModel::query()->where('sku', 'MP-LUB-901')->exists())->toBeFalse();
+});
+
+it('shows the internal tags on the Add Product page instead of the Featured switch', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    $html = get(route('admin.seller_workspace.add_product'))
+        ->assertOk()
+        ->assertSeeText(trans('admin::seller-workspace.add.tags'))
+        ->assertSeeText(trans('admin::seller-workspace.add.tags-help'))
+        ->assertSeeText(trans('admin::seller-workspace.add.new'))
+        ->assertSee('href="'.route('admin.seller_workspace.tags').'"', false)
+        ->assertDontSee('id="msw-featured"', false)
+        ->getContent();
+
+    foreach (['New arrivals', 'Featured picks', 'On sale', 'Hot products'] as $name) {
+        expect($html)->toContain('<span>'.$name.'</span>');
+    }
+
+    expect($html)->toContain("data.append('tag_ids[]', id)")
+        ->toContain("data.append('tag_ids', '')");
 });

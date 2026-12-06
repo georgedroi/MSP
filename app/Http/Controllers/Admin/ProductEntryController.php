@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Requests\ProductEntryRequest;
 use App\Repositories\MediaAssetRepository;
 use App\Repositories\ProductLifecycleRepository;
+use App\Repositories\ProductTagRepository;
 use App\Support\ProductEntryCatalog;
 use App\Support\ProductVariations;
 use Illuminate\Http\JsonResponse;
@@ -36,7 +37,8 @@ class ProductEntryController
         protected ProductImageRepository $productImageRepository,
         protected ProductVariations $productVariations,
         protected ProductLifecycleRepository $productLifecycleRepository,
-        protected MediaAssetRepository $mediaAssetRepository
+        protected MediaAssetRepository $mediaAssetRepository,
+        protected ProductTagRepository $productTagRepository
     ) {}
 
     /**
@@ -109,6 +111,8 @@ class ProductEntryController
             }
 
             $this->productLifecycleRepository->saveState($product->id, ! empty($data['draft']) ? ProductLifecycleRepository::DRAFT : null);
+
+            $this->saveTags($product->id, $data);
 
             Event::dispatch('catalog.product.update.after', $product);
 
@@ -186,6 +190,8 @@ class ProductEntryController
 
             $this->saveLifecycle($id, $data);
 
+            $this->saveTags($id, $data);
+
             Event::dispatch('catalog.product.update.after', $updated);
         });
 
@@ -208,13 +214,24 @@ class ProductEntryController
     }
 
     /**
+     * Replace the product's internal tags with the ones the page sent; the page sends an empty value when none is
+     * ticked, and a request without the field leaves the tags alone.
+     */
+    protected function saveTags(int $id, array $data): void
+    {
+        if (array_key_exists('tag_ids', $data)) {
+            $this->productTagRepository->syncProduct($id, is_array($data['tag_ids']) ? array_map('intval', $data['tag_ids']) : []);
+        }
+    }
+
+    /**
      * Shape the validated input the way the product editor's save expects it.
      */
     protected function payload(array $data, array $resolved): array
     {
         $hasVariations = ! empty($data['variations']);
 
-        return array_merge(Arr::except($data, ['category_id', 'extra_category_ids', 'stock', 'draft', 'variations', 'variation_rows', 'variation_images', 'variation_data']), [
+        return array_merge(Arr::except($data, ['category_id', 'extra_category_ids', 'stock', 'draft', 'variations', 'variation_rows', 'variation_images', 'variation_data', 'tag_ids']), [
             'channel' => core()->getDefaultChannelCode(),
             'locale' => core()->getDefaultLocaleCodeFromDefaultChannel(),
             'visible_individually' => 1,

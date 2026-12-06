@@ -7,8 +7,9 @@ use Webkul\Product\Repositories\ProductRepository;
 
 /**
  * The homepage "Shop by channel" cards: New arrivals, Featured picks, On sale and Hot products. Every card, its
- * title and its pictures, opens its own collection page. Featured picks pictures the product chosen in the admin
- * configuration, or products marked Featured when none is chosen or the chosen product cannot be shown.
+ * title and its pictures, opens its own collection page, which lists the products carrying that collection's internal
+ * tag. Featured picks pictures the product chosen in the admin configuration, or products tagged Featured picks when
+ * none is chosen or the chosen product cannot be shown.
  */
 class HomepageChannels
 {

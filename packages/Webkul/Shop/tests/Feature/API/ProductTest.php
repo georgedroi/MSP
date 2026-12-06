@@ -1,6 +1,6 @@
 <?php
 
-use Pest\Expectation;
+use App\Repositories\ProductTagRepository;
 use Spatie\ResponseCache\Facades\ResponseCache;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 
@@ -24,9 +24,17 @@ it('returns a new products listing', function () {
         ],
     ];
 
-    (new ProductFaker($newProductOptions))
+    $product = (new ProductFaker($newProductOptions))
         ->getSimpleProductFactory()
         ->create();
+
+    $untagged = (new ProductFaker($newProductOptions))
+        ->getSimpleProductFactory()
+        ->create();
+
+    $tags = app(ProductTagRepository::class);
+
+    $tags->syncProduct($product->id, [$tags->findOneByField('code', 'new_arrivals')->id]);
 
     // Act
     $response = getJson(route('shop.api.products.index', ['new' => 1]))
@@ -34,9 +42,8 @@ it('returns a new products listing', function () {
         ->collect();
 
     // Assert
-    expect($response['data'])->each(function (Expectation $product) {
-        return $product->is_new->toBeTrue();
-    });
+    expect(collect($response['data'])->pluck('id')->all())->toBe([$product->id])
+        ->not->toContain($untagged->id);
 });
 
 it('returns a featured products listing', function () {
@@ -53,9 +60,17 @@ it('returns a featured products listing', function () {
         ],
     ];
 
-    (new ProductFaker($featuredProductOptions))
+    $product = (new ProductFaker($featuredProductOptions))
         ->getSimpleProductFactory()
         ->create();
+
+    $untagged = (new ProductFaker($featuredProductOptions))
+        ->getSimpleProductFactory()
+        ->create();
+
+    $tags = app(ProductTagRepository::class);
+
+    $tags->syncProduct($product->id, [$tags->findOneByField('code', 'featured')->id]);
 
     // Act
     $response = getJson(route('shop.api.products.index', ['featured' => 1]))
@@ -63,9 +78,8 @@ it('returns a featured products listing', function () {
         ->collect();
 
     // Assert
-    expect($response['data'])->each(function (Expectation $product) {
-        return $product->is_featured->toBeTrue();
-    });
+    expect(collect($response['data'])->pluck('id')->all())->toBe([$product->id])
+        ->not->toContain($untagged->id);
 });
 
 it('returns all products listing', function () {

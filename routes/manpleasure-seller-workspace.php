@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ProductTagController;
 use App\Http\Controllers\Admin\SellerWorkspaceController;
 use Illuminate\Support\Facades\Route;
 use Webkul\Core\Http\Middleware\NoCacheMiddleware;
@@ -29,6 +30,13 @@ Route::middleware([
         Route::get('refunds', 'refunds')->name('admin.seller_workspace.refunds');
         Route::get('fees', 'fees')->name('admin.seller_workspace.fees');
         Route::get('settings', 'settings')->name('admin.seller_workspace.settings');
+    });
+
+    Route::controller(ProductTagController::class)->prefix(config('app.admin_url').'/products/tags')->group(function () {
+        Route::get('', 'index')->name('admin.seller_workspace.tags');
+        Route::post('', 'store')->name('admin.seller_workspace.tags.store');
+        Route::put('{id}', 'update')->whereNumber('id')->name('admin.seller_workspace.tags.update');
+        Route::delete('{id}', 'destroy')->whereNumber('id')->name('admin.seller_workspace.tags.delete');
     });
 
     Route::prefix(config('app.admin_url').'/seller-center')->group(function () {

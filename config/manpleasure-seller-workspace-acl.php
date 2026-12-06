@@ -48,6 +48,16 @@ return [
         ],
         'sort' => 8,
     ], [
+        'key' => 'catalog.product_tags',
+        'name' => 'admin::seller-workspace.pages.tags',
+        'route' => [
+            'admin.seller_workspace.tags',
+            'admin.seller_workspace.tags.store',
+            'admin.seller_workspace.tags.update',
+            'admin.seller_workspace.tags.delete',
+        ],
+        'sort' => 9,
+    ], [
         'key' => 'marketing.promotions.workspace',
         'name' => 'admin::seller-workspace.pages.promotions',
         'route' => 'admin.seller_workspace.promotions',
