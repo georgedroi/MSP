@@ -6,7 +6,10 @@
 
 {!! view_render_event('bagisto.shop.components.layouts.header.desktop.top.before') !!}
 
-<div class="mp-topbar">
+<div
+    class="mp-topbar"
+    style="{{ $topbar->colorStyle() }}"
+>
     @include('shop::components.layouts.header.desktop.topbar-content', ['topbar' => $topbar])
 </div>
 

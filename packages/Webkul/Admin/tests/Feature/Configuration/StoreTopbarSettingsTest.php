@@ -34,6 +34,39 @@ it('shows the top bar settings under Configure, General, Content', function () {
         ->assertSee('general[content][manpleasure_topbar][x_url]', false);
 });
 
+it('shows the colour, size, bold, italic, capitals, glow and flashing controls for the moving text', function () {
+    $this->loginAsAdmin();
+
+    $response = get(route('admin.configuration.index', ['general', 'content']))->assertOk();
+
+    foreach (['text_color', 'background_color', 'text_size', 'bold', 'italic', 'uppercase', 'glow', 'flashing'] as $field) {
+        $response->assertSee('general[content][manpleasure_topbar]['.$field.']', false);
+    }
+
+    $response->assertSee(trans('manpleasure.topbar.flashing-info'), false)
+        ->assertSee(StoreTopbar::DEFAULT_BACKGROUND_COLOR, false);
+});
+
+it('saves the look of the moving text', function () {
+    $this->loginAsAdmin();
+
+    post(route('admin.configuration.store', ['general', 'content']), submitTopbarSettings([
+        'text_color' => '#FFD400',
+        'background_color' => '#000000',
+        'text_size' => 'large',
+        'bold' => '1',
+        'italic' => '1',
+        'uppercase' => '1',
+        'glow' => '1',
+        'flashing' => 'fast',
+    ]))->assertRedirect();
+
+    $topbar = app(StoreTopbar::class);
+
+    expect($topbar->colorStyle())->toBe('--mp-topbar-text: #ffd400; --mp-topbar-bg: #000000')
+        ->and($topbar->textClasses())->toBe('is-size-large is-bold is-italic is-uppercase is-glow is-flash-fast');
+});
+
 it('saves the welcome text and every social link', function () {
     $this->loginAsAdmin();
 

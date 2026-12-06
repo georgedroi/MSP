@@ -41,7 +41,7 @@ it('shows only the social icons the admin filled in, in order', function () {
 
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
-    preg_match('/<div class="mp-topbar">.*?<\/nav>/s', $html, $bar);
+    preg_match('/<div\s+class="mp-topbar"[^>]*>.*?<\/nav>/s', $html, $bar);
 
     preg_match_all('/class="mp-topbar-social"\s+aria-label="([^"]+)"/', $bar[0], $labels);
 
@@ -77,7 +77,7 @@ it('runs the admin messages once across the bar, entering at the right edge like
 
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
-    preg_match('/<div\s+class="mp-topbar-welcome"\s+v-pre\s*>.*?<\/button>/s', $html, $bar);
+    preg_match('/<div\s+class="mp-topbar-welcome"\s+v-pre\s*>.*?<\/ul>/s', $html, $bar);
 
     preg_match_all('/<ul\s+class="mp-ticker-track"\s*>(.*?)<\/ul>/s', $bar[0], $tracks);
 
@@ -87,11 +87,77 @@ it('runs the admin messages once across the bar, entering at the right edge like
         ->and($bar[0])->not->toContain('aria-hidden="true"><li')
         ->and($items[1])->toBe(['Free delivery over RM150', 'Discreet plain box', 'New arrivals weekly'])
         ->and($bar[0])->toContain('data-speed="80"')
-        ->toContain('data-mp-ticker-toggle')
-        ->toContain('aria-pressed="false"')
-        ->toContain('aria-label="'.e(trans('manpleasure.topbar.pause')).'"')
-        ->toContain('data-label-play="'.e(trans('manpleasure.topbar.play')).'"')
         ->not->toContain(e(trans('manpleasure.topbar.welcome')));
+});
+
+it('shows no pause or play button on the storefront', function () {
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    $css = file_get_contents(public_path('themes/shop/manpleasure/storefront.css'));
+
+    expect($html)->not->toContain('data-mp-ticker-toggle')
+        ->not->toContain('mp-ticker-toggle')
+        ->not->toContain('aria-pressed');
+
+    expect($css)->not->toContain('mp-ticker-toggle')
+        ->not->toContain('is-paused');
+});
+
+it('paints the bar and the moving text in the default colours and size until the admin changes them', function () {
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toMatch('/<div\s+class="mp-topbar"\s+style="--mp-topbar-text: #f6f4f5; --mp-topbar-bg: #2a0a17"\s*>/')
+        ->toMatch('/class="mp-ticker is-size-small"\s+data-mp-ticker/');
+});
+
+it('applies the admin colours, size, bold, italic, capitals, glow and flashing to the moving text', function () {
+    setTopbar([
+        'text_color' => '#FFD400',
+        'background_color' => '#101010',
+        'text_size' => 'medium',
+        'bold' => '1',
+        'italic' => '0',
+        'uppercase' => '1',
+        'glow' => '1',
+        'flashing' => 'slow',
+    ]);
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toContain('style="--mp-topbar-text: #ffd400; --mp-topbar-bg: #101010"')
+        ->toMatch('/class="mp-ticker is-size-medium is-bold is-uppercase is-glow is-flash-slow"\s+data-mp-ticker/')
+        ->not->toContain('is-italic');
+});
+
+it('never lets a stored colour or style value that is not on the list reach the page', function () {
+    setTopbar([
+        'text_color' => 'red;background:url(https://evil.example/x)',
+        'background_color' => '#12345',
+        'text_size' => 'huge" onmouseover="x',
+        'flashing' => 'strobe',
+    ]);
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toContain('style="--mp-topbar-text: #f6f4f5; --mp-topbar-bg: #2a0a17"')
+        ->toMatch('/class="mp-ticker is-size-small"\s+data-mp-ticker/')
+        ->not->toContain('evil.example')
+        ->not->toContain('onmouseover')
+        ->not->toContain('is-flash-strobe');
+});
+
+it('styles the sizes, bold, italic, capitals, an LED glow and a blink slower than three times a second', function () {
+    $css = file_get_contents(public_path('themes/shop/manpleasure/storefront.css'));
+
+    expect($css)->toContain('background:var(--mp-topbar-bg,#2a0a17);box-shadow:0 0 0 100vmax var(--mp-topbar-bg,#2a0a17)')
+        ->toContain('.mp-ticker{--mp-flash:1.6s;color:var(--mp-topbar-text,var(--text))}')
+        ->toContain('.mp-ticker.is-size-large .mp-ticker-item{font-size:16px;line-height:22px}')
+        ->toContain('.mp-ticker.is-bold .mp-ticker-item{font-weight:700}')
+        ->toContain('.mp-ticker.is-italic .mp-ticker-item{font-style:italic}')
+        ->toContain('.mp-ticker.is-uppercase .mp-ticker-item{text-transform:uppercase')
+        ->toContain('.mp-ticker.is-glow .mp-ticker-item{text-shadow:')
+        ->toContain('.mp-ticker.is-flash-fast{--mp-flash:.8s}')
+        ->toContain('@keyframes mp-ticker-flash{0%{opacity:1}50%{opacity:.2}}');
 });
 
 it('scrolls the welcome text when the admin entered no messages, and shows at most ten messages', function () {
@@ -109,14 +175,21 @@ it('scrolls the welcome text when the admin entered no messages, and shows at mo
         ->not->toContain('>Notice 11</li>');
 });
 
-it('styles the text to enter at the right and leave at the left, pause on hover or the button, and stay still for reduced motion', function () {
+it('styles the text to enter at the right and leave at the left, pause on hover, and keep running when the device asks for reduced motion', function () {
     $css = file_get_contents(public_path('themes/shop/manpleasure/storefront.css'));
 
     expect($css)->toContain('@keyframes mp-ticker{from{transform:translateX(0)}to{transform:translateX(-100%)}}')
         ->toContain('padding:0 0 0 100%;list-style:none;animation:mp-ticker var(--mp-ticker-duration,30s) linear infinite')
-        ->toContain('.mp-ticker:hover .mp-ticker-track,.mp-ticker.is-paused .mp-ticker-track{animation-play-state:paused}')
-        ->toContain('@media (prefers-reduced-motion:reduce){.mp-ticker-track{padding-left:0;animation:none}')
+        ->toContain('.mp-ticker:hover .mp-ticker-track{animation-play-state:paused}')
         ->not->toContain('mp-ticker-group');
+
+    preg_match_all('/@media ?\(prefers-reduced-motion:reduce\)\{[^@]*/', $css, $reducedMotion);
+
+    $reducedMotion = implode('', $reducedMotion[0]);
+
+    expect($reducedMotion)->toContain('.mp-store .mp-ticker-track{animation-duration:var(--mp-ticker-duration,30s)!important}')
+        ->not->toContain('.mp-ticker-track{padding-left:0;animation:none}')
+        ->toContain('.mp-store .mp-ticker:is(.is-flash-slow,.is-flash-fast) .mp-ticker-item{animation-duration:var(--mp-flash)!important}');
 });
 
 it('keeps the currency and language menus out of the top bar', function () {
@@ -131,7 +204,7 @@ it('keeps the currency and language menus out of the top bar', function () {
 
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
-    preg_match('/<div class="mp-topbar">.*?\n<\/div>/s', $html, $bar);
+    preg_match('/<div\s+class="mp-topbar"[^>]*>.*?\n<\/div>/s', $html, $bar);
 
     expect($bar[0])->toContain('class="mp-topbar-welcome"')
         ->not->toContain('switcher')
