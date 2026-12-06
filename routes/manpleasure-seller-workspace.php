@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ProductTagController;
 use App\Http\Controllers\Admin\SellerWorkspaceController;
+use App\Http\Controllers\Admin\ToShipController;
 use Illuminate\Support\Facades\Route;
 use Webkul\Core\Http\Middleware\NoCacheMiddleware;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -30,6 +31,12 @@ Route::middleware([
         Route::get('refunds', 'refunds')->name('admin.seller_workspace.refunds');
         Route::get('fees', 'fees')->name('admin.seller_workspace.fees');
         Route::get('settings', 'settings')->name('admin.seller_workspace.settings');
+    });
+
+    Route::controller(ToShipController::class)->prefix(config('app.admin_url').'/orders/to-ship')->group(function () {
+        Route::get('', 'index')->name('admin.seller_workspace.to_ship');
+        Route::post('awb', 'storeAwb')->name('admin.seller_workspace.to_ship.awb');
+        Route::post('generate', 'generate')->name('admin.seller_workspace.to_ship.generate');
     });
 
     Route::controller(ProductTagController::class)->prefix(config('app.admin_url').'/products/tags')->group(function () {

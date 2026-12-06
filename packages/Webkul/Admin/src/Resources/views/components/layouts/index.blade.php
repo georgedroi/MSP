@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 
 <html
-    class="dark"
     lang="{{ app()->getLocale() }}"
     dir="{{ core()->getCurrentLocale()->direction }}"
 >
@@ -44,11 +43,6 @@
 
     <link
         href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-    />
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap"
         rel="stylesheet"
     />
 

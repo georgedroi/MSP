@@ -2,16 +2,16 @@
     <style>
         .mp-crop { display: grid; gap: 12px; }
         .mp-crop-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-        .mp-crop-current { width: 56px; height: 44px; object-fit: contain; border: 1px solid var(--lux-gold-line); border-radius: 6px; background: #0b0b0f; }
-        .mp-crop-button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--lux-gold-line); border-radius: 6px; color: var(--lux-cream); background: transparent; font-size: 14px; cursor: pointer; }
-        .mp-crop-button:hover, .mp-crop-button:focus-within { border-color: var(--lux-gold); color: var(--lux-gold-light); }
+        .mp-crop-current { width: 56px; height: 44px; object-fit: contain; border: 1px solid var(--msp-line-2); border-radius: 6px; background: #0b0b0f; }
+        .mp-crop-button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--msp-line-2); border-radius: 6px; color: var(--msp-ink); background: transparent; font-size: 14px; cursor: pointer; }
+        .mp-crop-button:hover, .mp-crop-button:focus-within { border-color: var(--msp-gold); color: var(--msp-gold-text); }
         .mp-crop-icon { width: 40px; padding: 0; font-size: 20px; line-height: 1; }
-        .mp-crop-frame { position: relative; width: 100%; max-width: 360px; overflow: hidden; border: 1px solid var(--lux-gold); border-radius: 8px; cursor: grab; touch-action: none; user-select: none; background-color: #f4f4f5; background-image: linear-gradient(45deg, #d4d4d8 25%, transparent 25%), linear-gradient(-45deg, #d4d4d8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d4d4d8 75%), linear-gradient(-45deg, transparent 75%, #d4d4d8 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+        .mp-crop-frame { position: relative; width: 100%; max-width: 360px; overflow: hidden; border: 1px solid var(--msp-gold); border-radius: 8px; cursor: grab; touch-action: none; user-select: none; background-color: #f4f4f5; background-image: linear-gradient(45deg, #d4d4d8 25%, transparent 25%), linear-gradient(-45deg, #d4d4d8 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d4d4d8 75%), linear-gradient(-45deg, transparent 75%, #d4d4d8 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
         .mp-crop-frame:active { cursor: grabbing; }
-        .mp-crop-frame:focus-visible { outline: 2px solid var(--lux-gold-light); outline-offset: 2px; }
+        .mp-crop-frame:focus-visible { outline: 2px solid var(--msp-gold-text); outline-offset: 2px; }
         .mp-crop-frame img { position: absolute; max-width: none; pointer-events: none; }
-        .mp-crop-zoom { flex: 1 1 160px; max-width: 220px; accent-color: var(--lux-gold); }
-        .mp-crop-help { margin: 0; font-size: 12px; line-height: 1.5; color: var(--lux-cream-soft); }
+        .mp-crop-zoom { flex: 1 1 160px; max-width: 220px; accent-color: var(--msp-gold); }
+        .mp-crop-help { margin: 0; font-size: 12px; line-height: 1.5; color: var(--msp-soft-text); }
         .mp-crop-preview { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; background: #0b0b0f; color: #d4d4d8; font-size: 12px; }
         .mp-crop-preview img { width: 56px; height: 44px; object-fit: contain; }
         .mp-crop-error { margin: 0; font-size: 12px; color: #f87171; }

@@ -61,15 +61,18 @@
                 <a href="{{ route('admin.account.edit') }}" aria-label="{{ trans('admin::seller-workspace.side.account') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'user'])</a>
             </div>
         </section>
-        @if ($orderRoute)
-        <section class="msw-card">
-            <h2 class="msw-title">{{ trans('admin::seller-workspace.side.attention') }}</h2>
-            @foreach (['awaiting_payment', 'to_verify', 'to_ship', 'failed_delivery', 'returns'] as $queue)
-                <a class="msw-task-line" href="{{ route($orderRoute, ['queue' => $queue]) }}">
-                    <span>{{ trans(\App\Repositories\OrderQueueRepository::QUEUES[$queue]) }}</span>
-                    <b>{{ number_format($queues[$queue]) }}</b>
-                </a>
-            @endforeach
+        @if ($attention)
+        <section class="msw-card msp-attention" aria-labelledby="msp-attention-title">
+            <h2 class="msw-title" id="msp-attention-title">{{ trans('admin::seller-workspace.side.attention') }}</h2>
+            <div class="msp-tiles">
+                @foreach ($attention as $tile)
+                    <a class="msp-tile msp-tile--{{ $tile['tone'] }}" href="{{ $tile['url'] }}" data-field="attention.{{ $tile['key'] }}">
+                        <span class="msp-tile__count">{{ number_format($tile['count']) }}</span>
+                        <span class="msp-tile__label">{{ $tile['label'] }}</span>
+                        <span class="msp-tile__action">{{ $tile['action'] }} <span aria-hidden="true">&rarr;</span></span>
+                    </a>
+                @endforeach
+            </div>
         </section>
         @endif
     </div>

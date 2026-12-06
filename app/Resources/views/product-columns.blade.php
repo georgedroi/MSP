@@ -12,7 +12,7 @@
         .mpc-hint { margin: 0 0 10px; color: #64748b; font-size: 12px; }
         .mpc-list { display: flex; flex-direction: column; max-height: 340px; margin: 0; padding: 0; overflow: auto; list-style: none; }
         .mpc-list label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 6px; border-radius: 6px; color: #334155; font-size: 13px; cursor: pointer; }
-        .mpc-list label:hover { background: #f5f7ff; }
+        .mpc-list label:hover { background: var(--mp-tint, #f5f7ff); }
         .mpc-list input { width: 18px; height: 18px; accent-color: #3b5bf5; }
         .mpc-reset { margin-block-start: 10px; padding: 0; border: 0; background: transparent; color: #284be7; font-size: 12px; font-weight: 600; cursor: pointer; }
         .dark .mpc-panel { background: #101725; border-color: #263144; }

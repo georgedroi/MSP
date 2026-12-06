@@ -9,6 +9,7 @@ use App\Repositories\ProductLifecycleRepository;
 use App\Repositories\ProductStockAlertRepository;
 use App\Repositories\ProductStockRepository;
 use App\Support\AdminMenu;
+use App\Support\NeedsAttention;
 use App\Support\OrderWorkflow;
 use App\Support\ProductEntryCatalog;
 use Illuminate\Contracts\View\View;
@@ -133,7 +134,8 @@ class SellerWorkspaceController extends Controller
         protected ProductLifecycleRepository $productLifecycleRepository,
         protected ProductRepository $productRepository,
         protected CustomerRepository $customerRepository,
-        protected AdminMenu $adminMenu
+        protected AdminMenu $adminMenu,
+        protected NeedsAttention $needsAttention
     ) {}
 
     /**
@@ -156,11 +158,17 @@ class SellerWorkspaceController extends Controller
             ? 'admin.seller_workspace.products'
             : (bouncer()->hasPermission('catalog.products') ? 'admin.catalog.products.index' : null);
 
+        $queues = $this->orderQueueRepository->queueCounts();
+
+        $stock = bouncer()->hasPermission('catalog.products') ? $this->productStockRepository->stockCounts() : null;
+
         return $this->page('overview', [
             'orderRoute' => $orderRoute,
             'productRoute' => $productRoute,
+            'queues' => $queues,
+            'attention' => $this->needsAttention->tiles($orderRoute, $productRoute, $queues, $stock),
             'stages' => $orderRoute ? $this->orderQueueRepository->workflowCounts() : null,
-            'stock' => bouncer()->hasPermission('catalog.products') ? $this->productStockRepository->stockCounts() : null,
+            'stock' => $stock,
             'lowest' => bouncer()->hasPermission('catalog.products') ? $this->productStockRepository->lowestStock(self::TOP_LIMIT) : null,
             'business' => bouncer()->hasPermission('dashboard') ? $this->businessFigures($data['channel'] ?? null) : null,
             'recent' => $orderRoute ? $this->orderList(null, null, 6) : null,
@@ -610,7 +618,7 @@ class SellerWorkspaceController extends Controller
         return view('manpleasure-admin::seller-workspace.page', $data + [
             'page' => $page,
             'overviewUrl' => $this->adminMenu->overviewUrl(),
-            'queues' => $this->orderQueueRepository->queueCounts(),
+            'queues' => $data['queues'] ?? $this->orderQueueRepository->queueCounts(),
             'admin' => auth()->guard('admin')->user(),
         ]);
     }

@@ -1,0 +1,112 @@
+@include('manpleasure-admin::seller-workspace.heading')
+
+<p class="msw-note">{{ trans('admin::seller-workspace.to-ship.intro') }}</p>
+
+@if (session('to-ship-status'))
+    <p class="msp-ship-flash" role="status">{{ session('to-ship-status') }}</p>
+@endif
+
+@if (session('to-ship-warning'))
+    <p class="msp-ship-flash is-warning" role="status">{{ session('to-ship-warning') }}</p>
+@endif
+
+@if (session('to-ship-error'))
+    <p class="msp-ship-flash is-error" role="alert">{{ session('to-ship-error') }}</p>
+@endif
+
+@if (session('to-ship-errors'))
+    <div class="msp-ship-flash is-error" role="alert">
+        {{ trans('admin::seller-workspace.to-ship.not-shipped') }}
+        <ul>
+            @foreach ((array) session('to-ship-errors') as $message)
+                <li>{{ $message }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
+@if ($errors->any())
+    <p class="msp-ship-flash is-error" role="alert">{{ $errors->first() }}</p>
+@endif
+
+<section class="msw-card">
+    <div class="msw-card-head">
+        <h2>{{ trans('admin::seller-workspace.to-ship.list-title') }}</h2>
+        @if ($rows->total())
+            <span class="msp-ship-count" aria-label="{{ trans('admin::seller-workspace.to-ship.count', ['count' => $rows->total()]) }}">{{ $rows->total() }}</span>
+        @endif
+    </div>
+
+    @if (! $rows->total())
+        <p class="msw-empty">{{ trans('admin::seller-workspace.to-ship.empty') }}</p>
+    @else
+        <p class="msw-add-note">{{ $apiEnabled ? trans('admin::seller-workspace.to-ship.api-help') : trans('admin::seller-workspace.to-ship.manual-help') }}</p>
+
+        @if ($apiEnabled)
+            <form id="msp-ship-generate" method="post" action="{{ route('admin.seller_workspace.to_ship.generate') }}" data-msp-ship-form>
+                @csrf
+            </form>
+        @endif
+
+        <form id="msp-ship-awb" method="post" action="{{ route('admin.seller_workspace.to_ship.awb') }}" data-msp-ship-form>
+            @csrf
+        </form>
+
+        <div class="msp-ship-toolbar">
+            @if ($apiEnabled)
+                <button type="submit" form="msp-ship-generate" class="msw-button msp-ship-gold">{{ trans('admin::seller-workspace.to-ship.generate') }}</button>
+            @endif
+            <button type="submit" form="msp-ship-awb" class="msw-button msw-primary">{{ trans('admin::seller-workspace.to-ship.save-awb') }}</button>
+        </div>
+
+        <div class="msw-table msw-table-soft msp-ship-table"><table>
+            <thead><tr>
+                @if ($apiEnabled)
+                    <th class="msp-ship-check"><input type="checkbox" data-msp-select-all aria-label="{{ trans('admin::seller-workspace.to-ship.select-all') }}"></th>
+                @endif
+                <th>{{ trans('admin::seller-workspace.columns.order') }}</th>
+                <th>{{ trans('admin::seller-workspace.columns.customer') }}</th>
+                <th>{{ trans('admin::seller-workspace.to-ship.items') }}</th>
+                <th>{{ trans('admin::seller-workspace.to-ship.payment') }}</th>
+                <th>{{ trans('admin::seller-workspace.to-ship.total') }}</th>
+                <th>{{ trans('admin::seller-workspace.to-ship.awb') }}</th>
+            </tr></thead>
+            <tbody>
+                @foreach ($rows as $order)
+                    @php
+                        $address = $order->shipping_address;
+                        $quantity = $order->items->sum(fn ($item) => max(0, (int) $item->qty_to_ship));
+                        $method = $order->payment ? (core()->getConfigData('sales.payment_methods.'.$order->payment->method.'.title') ?: $order->payment->method_title ?: $order->payment->method) : '—';
+                    @endphp
+                    <tr>
+                        @if ($apiEnabled)
+                            <td class="msp-ship-check"><input type="checkbox" name="order_ids[]" value="{{ $order->id }}" form="msp-ship-generate" data-msp-select-row aria-label="{{ trans('admin::seller-workspace.to-ship.select-order', ['order' => $order->increment_id]) }}"></td>
+                        @endif
+                        <td data-label="{{ trans('admin::seller-workspace.columns.order') }}">
+                            @if (bouncer()->hasPermission('sales.orders.view'))
+                                <a href="{{ route('admin.sales.orders.view', $order->id) }}"><strong>#{{ $order->increment_id }}</strong></a>
+                            @else
+                                <strong>#{{ $order->increment_id }}</strong>
+                            @endif
+                            <small>{{ $order->created_at?->diffForHumans() }}</small>
+                        </td>
+                        <td data-label="{{ trans('admin::seller-workspace.columns.customer') }}">
+                            {{ $address ? trim($address->first_name.' '.$address->last_name) : trim($order->customer_first_name.' '.$order->customer_last_name) }}
+                            <small>{{ $address ? implode(', ', array_filter([$address->city, trim($address->state.' '.$address->postcode)])) : '' }}</small>
+                        </td>
+                        <td data-label="{{ trans('admin::seller-workspace.to-ship.items') }}">{{ number_format($quantity) }}</td>
+                        <td data-label="{{ trans('admin::seller-workspace.to-ship.payment') }}"><span class="msp-ship-paid">{{ $method }}</span></td>
+                        <td data-label="{{ trans('admin::seller-workspace.to-ship.total') }}"><strong>{{ core()->formatBasePrice($order->base_grand_total) }}</strong></td>
+                        <td data-label="{{ trans('admin::seller-workspace.to-ship.awb') }}">
+                            <input type="text" name="awb[{{ $order->id }}]" form="msp-ship-awb" class="msp-awb" maxlength="40" pattern="[A-Za-z0-9\-]+" autocomplete="off" spellcheck="false" placeholder="{{ trans('admin::seller-workspace.to-ship.awb-placeholder') }}" aria-label="{{ trans('admin::seller-workspace.to-ship.awb-for', ['order' => $order->increment_id]) }}">
+                        </td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table></div>
+    @endif
+</section>
+
+@if ($rows->lastPage() > 1)
+    @include('manpleasure-admin::seller-workspace.pager')
+@endif

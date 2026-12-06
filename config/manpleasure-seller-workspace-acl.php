@@ -14,6 +14,15 @@ return [
         ],
         'sort' => 8,
     ], [
+        'key' => 'sales.to_ship',
+        'name' => 'admin::seller-workspace.pages.to_ship',
+        'route' => [
+            'admin.seller_workspace.to_ship',
+            'admin.seller_workspace.to_ship.awb',
+            'admin.seller_workspace.to_ship.generate',
+        ],
+        'sort' => 8,
+    ], [
         'key' => 'sales.rma.workspace',
         'name' => 'admin::seller-workspace.pages.returns',
         'route' => 'admin.seller_workspace.returns',

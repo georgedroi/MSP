@@ -81,6 +81,16 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
+     * Count the orders still awaiting payment that were placed more than the given number of hours ago.
+     */
+    public function awaitingPaymentOlderThan(int $hours): int
+    {
+        return $this->constrainQueue($this->model->newQuery(), 'awaiting_payment')
+            ->where('orders.created_at', '<', now()->subHours($hours))
+            ->count();
+    }
+
+    /**
      * Apply operational stages while keeping invoice completion separate from delivery.
      */
     public function constrainQueue(Builder|EloquentBuilder $query, string $queue): Builder|EloquentBuilder

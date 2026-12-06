@@ -4,7 +4,6 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ trans('admin::seller-workspace.pages.'.$page) }}</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap" rel="stylesheet">
     @include('manpleasure-admin::admin-menu-styles')
     @include('manpleasure-admin::seller-workspace.styles')
     @include('manpleasure-admin::admin-theme')
