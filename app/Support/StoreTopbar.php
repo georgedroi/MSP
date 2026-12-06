@@ -92,12 +92,16 @@ class StoreTopbar
     }
 
     /**
-     * The text and background colours as CSS custom properties for the bar's style attribute.
+     * The text and background colours as CSS custom properties for the bar's style attribute; a transparent
+     * background takes the place of the background colour when the admin switched it on.
      */
     public function colorStyle(): string
     {
-        return '--mp-topbar-text: '.$this->color('text_color', self::DEFAULT_TEXT_COLOR)
-            .'; --mp-topbar-bg: '.$this->color('background_color', self::DEFAULT_BACKGROUND_COLOR);
+        $background = $this->flag('transparent_background')
+            ? 'transparent'
+            : $this->color('background_color', self::DEFAULT_BACKGROUND_COLOR);
+
+        return '--mp-topbar-text: '.$this->color('text_color', self::DEFAULT_TEXT_COLOR).'; --mp-topbar-bg: '.$background;
     }
 
     /**

@@ -6,9 +6,9 @@ use Webkul\Product\Contracts\Product;
 use Webkul\Product\Repositories\ProductRepository;
 
 /**
- * The homepage "Shop by channel" cards: New arrivals, Featured picks, On sale and Hot products. Featured picks
- * opens the product chosen in the admin configuration, or the featured collection when none is chosen or the
- * chosen product cannot be shown.
+ * The homepage "Shop by channel" cards: New arrivals, Featured picks, On sale and Hot products. Every card, its
+ * title and its pictures, opens its own collection page. Featured picks pictures the product chosen in the admin
+ * configuration, or products marked Featured when none is chosen or the chosen product cannot be shown.
  */
 class HomepageChannels
 {
@@ -23,8 +23,8 @@ class HomepageChannels
     public function __construct(protected ProductRepository $productRepository) {}
 
     /**
-     * The four cards, each with the collection page it opens and the product-list filter for its pictures; a card
-     * for one product carries that product instead of a filter.
+     * The four cards, each with the collection page it opens and the product-list filter for its pictures; the
+     * Featured picks card carries the chosen product as its picture instead of a filter.
      *
      * @return array<int, array{key: string, tall: bool, title: string, subtitle: string, url: string, params: array, product?: array}>
      */
@@ -40,7 +40,7 @@ class HomepageChannels
                     'tall' => true,
                     'title' => trans('manpleasure.market.featured-title'),
                     'subtitle' => trans('manpleasure.market.featured-subtitle'),
-                    'url' => route('shop.product_or_category.index', $featured->url_key),
+                    'url' => route('shop.search.index', ['featured' => 1]),
                     'params' => [],
                     'product' => [
                         'id' => $featured->id,

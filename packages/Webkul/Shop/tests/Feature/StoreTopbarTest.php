@@ -129,6 +129,15 @@ it('applies the admin colours, size, bold, italic, capitals, glow and flashing t
         ->not->toContain('is-italic');
 });
 
+it('makes the bar transparent when the admin switches the transparent background on', function () {
+    setTopbar(['background_color' => '#101010', 'transparent_background' => '1']);
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)->toContain('style="--mp-topbar-text: #f6f4f5; --mp-topbar-bg: transparent"')
+        ->not->toContain('--mp-topbar-bg: #101010');
+});
+
 it('never lets a stored colour or style value that is not on the list reach the page', function () {
     setTopbar([
         'text_color' => 'red;background:url(https://evil.example/x)',

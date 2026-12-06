@@ -39,7 +39,7 @@ it('shows the colour, size, bold, italic, capitals, glow and flashing controls f
 
     $response = get(route('admin.configuration.index', ['general', 'content']))->assertOk();
 
-    foreach (['text_color', 'background_color', 'text_size', 'bold', 'italic', 'uppercase', 'glow', 'flashing'] as $field) {
+    foreach (['text_color', 'background_color', 'transparent_background', 'text_size', 'bold', 'italic', 'uppercase', 'glow', 'flashing'] as $field) {
         $response->assertSee('general[content][manpleasure_topbar]['.$field.']', false);
     }
 
@@ -65,6 +65,24 @@ it('saves the look of the moving text', function () {
 
     expect($topbar->colorStyle())->toBe('--mp-topbar-text: #ffd400; --mp-topbar-bg: #000000')
         ->and($topbar->textClasses())->toBe('is-size-large is-bold is-italic is-uppercase is-glow is-flash-fast');
+});
+
+it('saves a transparent background that takes the place of the background colour', function () {
+    $this->loginAsAdmin();
+
+    post(route('admin.configuration.store', ['general', 'content']), submitTopbarSettings([
+        'background_color' => '#000000',
+        'transparent_background' => '1',
+    ]))->assertRedirect();
+
+    expect(app(StoreTopbar::class)->colorStyle())->toBe('--mp-topbar-text: #f6f4f5; --mp-topbar-bg: transparent');
+
+    post(route('admin.configuration.store', ['general', 'content']), submitTopbarSettings([
+        'background_color' => '#000000',
+        'transparent_background' => '0',
+    ]))->assertRedirect();
+
+    expect(app(StoreTopbar::class)->colorStyle())->toBe('--mp-topbar-text: #f6f4f5; --mp-topbar-bg: #000000');
 });
 
 it('saves the welcome text and every social link', function () {

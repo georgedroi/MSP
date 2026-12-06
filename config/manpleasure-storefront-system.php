@@ -94,6 +94,15 @@ return [
                 'locale_based' => false,
             ],
             [
+                'name' => 'transparent_background',
+                'title' => 'manpleasure.topbar.transparent-background',
+                'info' => 'manpleasure.topbar.transparent-background-info',
+                'type' => 'boolean',
+                'default' => false,
+                'channel_based' => true,
+                'locale_based' => false,
+            ],
+            [
                 'name' => 'text_size',
                 'title' => 'manpleasure.topbar.text-size',
                 'type' => 'select',

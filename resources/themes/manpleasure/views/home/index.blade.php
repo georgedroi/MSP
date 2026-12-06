@@ -136,7 +136,6 @@
 
         <v-home-channels
             src="{{ route('shop.api.products.index') }}"
-            product-url="{{ route('shop.product_or_category.index', ':slug') }}"
             :cards="{{ json_encode($channelCards) }}"
         >
             <section class="mp-channels" aria-label="{{ trans('manpleasure.market.channels-title') }}">
@@ -227,8 +226,8 @@
                                 <a
                                     v-for="product in products[card.key]"
                                     :key="product.id"
-                                    :href="productUrl.replace(':slug', product.url_key)"
-                                    :title="product.name"
+                                    :href="card.url"
+                                    :title="card.title"
                                 >
                                     <img
                                         :src="product.base_image.medium_image_url"
@@ -251,7 +250,7 @@
             app.component('v-home-channels', {
                 template: '#v-home-channels-template',
 
-                props: ['src', 'productUrl', 'cards'],
+                props: ['src', 'cards'],
 
                 data() {
                     return {

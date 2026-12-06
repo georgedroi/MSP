@@ -84,14 +84,14 @@ it('shows New arrivals, Featured picks, On sale and Hot products instead of the 
         ->and(collect($cards)->pluck('params')->all())->not->toContain(['category_id' => (string) $category->id]);
 });
 
-it('opens the chosen product from Featured picks, and the featured collection when the choice cannot be shown', function () {
+it('pictures the chosen product on Featured picks but still opens the Featured picks page, and pictures featured products when the choice cannot be shown', function () {
     $product = (new ProductFaker)->getSimpleProductFactory()->create();
 
     app(CoreConfigRepository::class)->create(['channel' => core()->getCurrentChannelCode(), 'locale' => 'en', 'general' => ['content' => ['manpleasure_home' => ['featured_product' => $product->sku]]]]);
 
     $cards = app(HomepageChannels::class)->cards();
 
-    expect($cards[1]['url'])->toBe(route('shop.product_or_category.index', $product->url_key))
+    expect($cards[1]['url'])->toBe(route('shop.search.index', ['featured' => 1]))
         ->and($cards[1]['product']['id'])->toBe($product->id)
         ->and($cards[1]['params'])->toBe([]);
 
@@ -101,6 +101,20 @@ it('opens the chosen product from Featured picks, and the featured collection wh
 
     expect($fallback[1]['url'])->toBe(route('shop.search.index', ['featured' => 1]))
         ->and($fallback[1])->not->toHaveKey('product');
+});
+
+it('links every card picture to the card collection page, not to the pictured product', function () {
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    preg_match('/<script\s+type="text\/x-template"\s+id="v-home-channels-template"\s*>(.*?)<\/script>/s', $html, $template);
+
+    preg_match('/<a\s+v-for="product in products\[card\.key\]".*?>/s', $template[1], $pictureLink);
+
+    expect($pictureLink[0])->toContain(':href="card.url"')
+        ->toContain(':title="card.title"')
+        ->not->toContain('productUrl')
+        ->and($template[1])->toMatch('/<a class="mp-channel-head" :href="card.url">/')
+        ->toMatch('/<a class="mp-channel-empty" :href="card.url"/');
 });
 
 it('lists only discounted products for On sale', function () {
