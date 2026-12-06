@@ -221,3 +221,14 @@ it('ships no drawer styles and styles the bar in the store colours', function ()
         ->toContain('--msp-text:#F2F2F7')
         ->toContain('--msp-blue:#3DA9FF');
 });
+
+it('paints the area below a short page, such as the empty cart, in the store background instead of white', function () {
+    $css = file_get_contents(public_path('themes/shop/manpleasure/storefront.css'));
+
+    expect($css)->toContain('html{background-color:#050506}')
+        ->toContain('.mp-store{--bg:#050506;');
+
+    expect(get(route('shop.checkout.cart.index'))->assertOk()->getContent())
+        ->toContain('themes/shop/manpleasure/storefront.css')
+        ->toMatch('/<body\s+class="mp-store"/');
+});

@@ -8,18 +8,11 @@
         data-speed="{{ $topbar->speed() }}"
         style="--mp-ticker-duration: {{ $topbar->duration() }}s"
     >
-        <div class="mp-ticker-track">
-            @foreach ([false, true] as $copy)
-                <ul
-                    class="mp-ticker-group"
-                    @if ($copy) aria-hidden="true" @endif
-                >
-                    @foreach ($topbar->messages() as $message)
-                        <li class="mp-ticker-item">{{ $message }}</li>
-                    @endforeach
-                </ul>
+        <ul class="mp-ticker-track">
+            @foreach ($topbar->messages() as $message)
+                <li class="mp-ticker-item">{{ $message }}</li>
             @endforeach
-        </div>
+        </ul>
     </div>
 
     <button
@@ -56,12 +49,12 @@
     <script>
         (() => {
             const fitTicker = (ticker) => {
-                const group = ticker.querySelector('.mp-ticker-group');
+                const track = ticker.querySelector('.mp-ticker-track');
 
                 const speed = parseFloat(ticker.dataset.speed) || 50;
 
-                if (group && group.offsetWidth) {
-                    ticker.style.setProperty('--mp-ticker-duration', Math.max(8, group.offsetWidth / speed).toFixed(2) + 's');
+                if (track && track.offsetWidth) {
+                    ticker.style.setProperty('--mp-ticker-duration', Math.max(8, track.offsetWidth / speed).toFixed(2) + 's');
                 }
             };
 

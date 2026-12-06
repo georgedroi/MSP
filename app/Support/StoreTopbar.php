@@ -20,6 +20,8 @@ class StoreTopbar
 
     public const CHARACTER_WIDTH = 7;
 
+    public const BAR_WIDTH = 1200;
+
     public const MIN_DURATION = 12;
 
     public const ICONS = [
@@ -71,13 +73,14 @@ class StoreTopbar
     }
 
     /**
-     * Seconds one full loop takes, estimated from the text length until the page measures the real width.
+     * Seconds the text takes to enter at the right edge and leave at the left, estimated from its length
+     * and a typical bar width until the page measures the real ones.
      */
     public function duration(): int
     {
         $characters = collect($this->messages())->sum(fn ($message) => mb_strlen($message) + 8);
 
-        return max(self::MIN_DURATION, (int) ceil($characters * self::CHARACTER_WIDTH / $this->speed()));
+        return max(self::MIN_DURATION, (int) ceil(($characters * self::CHARACTER_WIDTH + self::BAR_WIDTH) / $this->speed()));
     }
 
     /**

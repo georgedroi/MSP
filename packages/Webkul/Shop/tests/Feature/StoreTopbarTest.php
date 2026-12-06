@@ -72,21 +72,19 @@ it('shows the admin welcome text without running it as a Vue template', function
         ->not->toContain('<b>Hi</b>');
 });
 
-it('loops the admin messages across the bar as two copies, the second hidden from screen readers', function () {
+it('runs the admin messages once across the bar, entering at the right edge like an LED sign', function () {
     setTopbar(['messages' => "Free delivery over RM150\r\n\r\n   Discreet   plain box   \nNew arrivals weekly", 'scroll_speed' => 'fast']);
 
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
     preg_match('/<div\s+class="mp-topbar-welcome"\s+v-pre\s*>.*?<\/button>/s', $html, $bar);
 
-    preg_match_all('/<ul\s+class="mp-ticker-group"([^>]*)>(.*?)<\/ul>/s', $bar[0], $groups);
+    preg_match_all('/<ul\s+class="mp-ticker-track"\s*>(.*?)<\/ul>/s', $bar[0], $tracks);
 
-    preg_match_all('/<li class="mp-ticker-item">([^<]*)<\/li>/', $groups[2][0], $items);
+    preg_match_all('/<li class="mp-ticker-item">([^<]*)<\/li>/', $tracks[1][0], $items);
 
-    expect($groups[0])->toHaveCount(2)
-        ->and(trim($groups[1][0]))->toBe('')
-        ->and(trim($groups[1][1]))->toBe('aria-hidden="true"')
-        ->and($groups[2][1])->toBe($groups[2][0])
+    expect($tracks[0])->toHaveCount(1)
+        ->and($bar[0])->not->toContain('aria-hidden="true"><li')
         ->and($items[1])->toBe(['Free delivery over RM150', 'Discreet plain box', 'New arrivals weekly'])
         ->and($bar[0])->toContain('data-speed="80"')
         ->toContain('data-mp-ticker-toggle')
@@ -106,17 +104,19 @@ it('scrolls the welcome text when the admin entered no messages, and shows at mo
 
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
-    expect(substr_count($html, '<li class="mp-ticker-item">'))->toBe(20)
+    expect(substr_count($html, '<li class="mp-ticker-item">'))->toBe(10)
         ->and($html)->toContain('>Notice 10</li>')
         ->not->toContain('>Notice 11</li>');
 });
 
-it('styles the loop to pause on hover or the button and to stay still for reduced motion', function () {
+it('styles the text to enter at the right and leave at the left, pause on hover or the button, and stay still for reduced motion', function () {
     $css = file_get_contents(public_path('themes/shop/manpleasure/storefront.css'));
 
-    expect($css)->toContain('@keyframes mp-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}')
+    expect($css)->toContain('@keyframes mp-ticker{from{transform:translateX(0)}to{transform:translateX(-100%)}}')
+        ->toContain('padding:0 0 0 100%;list-style:none;animation:mp-ticker var(--mp-ticker-duration,30s) linear infinite')
         ->toContain('.mp-ticker:hover .mp-ticker-track,.mp-ticker.is-paused .mp-ticker-track{animation-play-state:paused}')
-        ->toContain('@media (prefers-reduced-motion:reduce){.mp-ticker-track{animation:none}');
+        ->toContain('@media (prefers-reduced-motion:reduce){.mp-ticker-track{padding-left:0;animation:none}')
+        ->not->toContain('mp-ticker-group');
 });
 
 it('keeps the currency and language menus out of the top bar', function () {
