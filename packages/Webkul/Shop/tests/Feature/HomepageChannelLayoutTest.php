@@ -61,26 +61,24 @@ it('lays out the channel square with new arrivals, featured picks, on sale and h
         ->not->toContain(e(json_encode(['category_id' => (string) $category->id])));
 });
 
-it('lists the newest journal pages as store news, and says so when there are none', function () {
-    get(route('shop.home.index'))->assertOk()->assertSeeText(trans('manpleasure.market.news-empty'));
-
-    foreach (['Older note', 'Middle note', 'Newest note', 'Fourth note'] as $index => $title) {
-        homepageCmsPage('blog-note-'.$index, $title)->forceFill(['created_at' => now()->addMinutes($index)])->save();
-    }
-
-    homepageCmsPage('not-journal', 'Plain page');
+it('shows no store news panel on the homepage, even when journal pages exist', function () {
+    homepageCmsPage('blog-note-1', 'Newest note');
 
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
-    preg_match('/<ul class="mp-news">.*?<\/ul>/s', $html, $news);
+    expect($html)->not->toContain('mp-news')
+        ->not->toContain('Store news')
+        ->not->toContain('No news yet.')
+        ->not->toContain('Newest note')
+        ->not->toContain('id="mp-news-title"');
+});
 
-    expect($news[0])->toContain('Fourth note')
-        ->toContain('Newest note')
-        ->toContain('Middle note')
-        ->not->toContain('Older note')
-        ->not->toContain('Plain page')
-        ->toContain(route('shop.cms.page', 'blog-note-3'))
-        ->and($html)->not->toContain(trans('manpleasure.market.news-empty'));
+it('heads the payment methods on the homepage with We accept', function () {
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect(trans('manpleasure.market.payment-title'))->toBe('We accept:')
+        ->and($html)->toMatch('/<h2 id="mp-payment-title">We accept:<\/h2>/')
+        ->not->toContain('Ways to pay');
 });
 
 it('links only the service pages that exist', function () {
@@ -125,11 +123,8 @@ it('suggests the admin-marked search terms under the search box without running 
         ->not->toContain('hidden term');
 });
 
-it('keeps journal titles and payment names inside the v-pre panel', function () {
-    homepageCmsPage('blog-vue', '{{ 7*7 }} news');
-
+it('keeps the payment names inside the v-pre panel', function () {
     $html = get(route('shop.home.index'))->assertOk()->getContent();
 
-    expect($html)->toMatch('/<aside class="mp-market-account"[^>]*v-pre/')
-        ->toContain('{{ 7*7 }} news');
+    expect($html)->toMatch('/<aside class="mp-market-account"[^>]*v-pre/');
 });

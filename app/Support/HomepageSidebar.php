@@ -7,14 +7,12 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
- * The homepage's right-hand panel content: the newest journal pages, the store's service pages and the
- * payment methods the admin switched on. Everything comes from the CMS and the payment settings, so
+ * The homepage's right-hand panel content: the store's service pages and the payment methods the admin
+ * switched on. Everything comes from the CMS and the payment settings, so
  * a page or method the admin removes disappears from the panel too.
  */
 class HomepageSidebar
 {
-    public const NEWS_LIMIT = 3;
-
     public const SERVICE_PAGES = [
         'shipping-policy' => 'shipping',
         'customer-service' => 'support',
@@ -31,25 +29,6 @@ class HomepageSidebar
      * Create the homepage panel content reader.
      */
     public function __construct(protected StorefrontPageRepository $pageRepository) {}
-
-    /**
-     * The newest journal pages, as title and address.
-     *
-     * @return Collection<int, array{title: string, url: string}>
-     */
-    public function news(): Collection
-    {
-        $locale = app()->getLocale();
-
-        return $this->pageRepository
-            ->getLatestJournalPages(core()->getCurrentChannel()->id, $locale, self::NEWS_LIMIT)
-            ->map(fn ($page) => [
-                'title' => (string) $page->translate($locale)?->page_title,
-                'url' => route('shop.cms.page', $page->translate($locale)?->url_key),
-            ])
-            ->filter(fn ($page) => $page['title'] !== '')
-            ->values();
-    }
 
     /**
      * The shipping, customer service and returns pages that exist, in that order.

@@ -23,21 +23,6 @@ class StorefrontPageRepository extends PageRepository
     }
 
     /**
-     * The newest journal pages of the current storefront and locale, for the homepage news list.
-     */
-    public function getLatestJournalPages(int $channelId, string $locale, int $limit): Collection
-    {
-        return $this->model
-            ->whereHas('channels', fn ($query) => $query->where('channels.id', $channelId))
-            ->whereHas('translations', fn ($query) => $query
-                ->where('locale', $locale)
-                ->where('url_key', 'like', 'blog-%'))
-            ->latest('created_at')
-            ->limit($limit)
-            ->get();
-    }
-
-    /**
      * The pages of the current storefront whose address is one of the given keys, keyed by that address.
      */
     public function getPagesByUrlKeys(int $channelId, string $locale, array $urlKeys): Collection

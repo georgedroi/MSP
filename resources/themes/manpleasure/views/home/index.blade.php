@@ -10,7 +10,6 @@
     $customer = auth()->guard('customer')->user();
     $homepageMedia = app(\App\Support\HomepageMedia::class);
     $sidebar = app(\App\Support\HomepageSidebar::class);
-    $news = $sidebar->news();
     $services = $sidebar->services();
     $paymentMethods = $sidebar->paymentMethods();
     $branchIds = function ($node) use (&$branchIds) {
@@ -101,23 +100,6 @@
                     <a class="mp-market-primary" href="{{ route('shop.customers.account.orders.index') }}">{{ trans('manpleasure.market.orders') }}</a>
                     <a class="mp-market-secondary" href="{{ route('shop.customers.account.wishlist.index') }}">{{ trans('manpleasure.wishlist') }}</a>
                 </div>
-
-                <section class="mp-panel-block" aria-labelledby="mp-news-title">
-                    <div class="mp-panel-head">
-                        <h2 id="mp-news-title">{{ trans('manpleasure.market.news-title') }}</h2>
-                        <a href="{{ route('manpleasure.blog.index') }}">{{ trans('manpleasure.market.more') }} <span aria-hidden="true">›</span></a>
-                    </div>
-
-                    @if ($news->isNotEmpty())
-                        <ul class="mp-news">
-                            @foreach ($news as $item)
-                                <li><a href="{{ $item['url'] }}" title="{{ $item['title'] }}">{{ $item['title'] }}</a></li>
-                            @endforeach
-                        </ul>
-                    @else
-                        <p class="mp-panel-empty">{{ trans('manpleasure.market.news-empty') }}</p>
-                    @endif
-                </section>
 
                 @if ($services->isNotEmpty())
                     <nav class="mp-panel-services" aria-label="{{ trans('manpleasure.market.services-label') }}">
