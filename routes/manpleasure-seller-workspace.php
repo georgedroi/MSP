@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\EasyParcelConnectionController;
 use App\Http\Controllers\Admin\ProductTagController;
 use App\Http\Controllers\Admin\SellerWorkspaceController;
 use App\Http\Controllers\Admin\ToShipController;
@@ -37,6 +38,12 @@ Route::middleware([
         Route::get('', 'index')->name('admin.seller_workspace.to_ship');
         Route::post('awb', 'storeAwb')->name('admin.seller_workspace.to_ship.awb');
         Route::post('generate', 'generate')->name('admin.seller_workspace.to_ship.generate');
+    });
+
+    Route::controller(EasyParcelConnectionController::class)->prefix(config('app.admin_url').'/easyparcel')->group(function () {
+        Route::post('connect', 'connect')->name('admin.seller_workspace.easyparcel.connect');
+        Route::get('callback', 'callback')->name('admin.seller_workspace.easyparcel.callback');
+        Route::post('disconnect', 'disconnect')->name('admin.seller_workspace.easyparcel.disconnect');
     });
 
     Route::controller(ProductTagController::class)->prefix(config('app.admin_url').'/products/tags')->group(function () {

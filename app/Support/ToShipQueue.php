@@ -3,9 +3,15 @@
 namespace App\Support;
 
 use App\Exceptions\ShipmentRefusedException;
+use App\Models\EasyParcelBooking;
+use App\Models\EasyParcelConnection;
+use App\Repositories\EasyParcelBookingRepository;
 use App\Repositories\OrderQueueRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 use Webkul\Product\Repositories\ProductInventoryRepository;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Models\Order;
@@ -14,8 +20,9 @@ use Webkul\Sales\Repositories\ShipmentRepository;
 
 /**
  * The To ship page's orders: paid orders still waiting to be shipped, oldest first, and the J&T shipment that ships
- * one with its AWB number. Shipping creates a normal Bagisto shipment, so stock is deducted and the customer gets
- * the shipping e-mail with the tracking number, and moves a manual-payment order on to Handed over to courier.
+ * one with its AWB number, typed by hand or generated through EasyParcel or the J&T API. Shipping creates a normal
+ * Bagisto shipment, so stock is deducted and the customer gets the shipping e-mail with the tracking number, and
+ * moves a manual-payment order on to Handed over to courier.
  */
 class ToShipQueue
 {
@@ -25,6 +32,16 @@ class ToShipQueue
     public const STAGES = ['confirmed', 'packing', 'ready_to_ship'];
 
     /**
+     * Seconds an EasyParcel submission is left to finish before Generate may send it again.
+     */
+    protected const EP_RETRY_AFTER = 120;
+
+    /**
+     * Hours a submission may be sent again with its idempotency key; EasyParcel remembers a key for 24 hours.
+     */
+    protected const EP_KEY_HOURS = 23;
+
+    /**
      * Create the queue.
      */
     public function __construct(
@@ -32,8 +49,38 @@ class ToShipQueue
         protected ShipmentRepository $shipmentRepository,
         protected ProductInventoryRepository $productInventoryRepository,
         protected OrderCommentRepository $orderCommentRepository,
-        protected JntClient $jntClient
+        protected JntClient $jntClient,
+        protected EasyParcelClient $easyParcelClient,
+        protected EasyParcelBookingRepository $easyParcelBookingRepository
     ) {}
+
+    /**
+     * Which service Generate AWB uses: easyparcel, jnt, or null when AWBs are only typed by hand.
+     */
+    public function generator(): ?string
+    {
+        return match (true) {
+            $this->easyParcelClient->enabled() => 'easyparcel',
+            $this->jntClient->enabled() => 'jnt',
+            default => null,
+        };
+    }
+
+    /**
+     * The latest EasyParcel bookings, for their labels.
+     */
+    public function easyParcelBookings(int $limit): Collection
+    {
+        return $this->easyParcelBookingRepository->recent($limit);
+    }
+
+    /**
+     * The connected EasyParcel account, if any.
+     */
+    public function easyParcelConnection(): ?EasyParcelConnection
+    {
+        return $this->easyParcelClient->connection();
+    }
 
     /**
      * One page of the orders waiting to be shipped, oldest first.
@@ -52,9 +99,9 @@ class ToShipQueue
     /**
      * Ship an order with the J&T AWB typed by hand and give back its order number.
      */
-    public function shipWithAwb(int $orderId, string $awb): string
+    public function shipWithAwb(int $orderId, string $awb, string $noteKey = 'history-note'): string
     {
-        return DB::transaction(function () use ($orderId, $awb) {
+        return DB::transaction(function () use ($orderId, $awb, $noteKey) {
             $order = $this->lockedOrder($orderId);
 
             $plan = $this->plan($order);
@@ -83,7 +130,7 @@ class ToShipQueue
                     'comment' => trans('admin::order-status.history-entry', [
                         'from' => trans('admin::order-status.'.$from),
                         'to' => trans('admin::order-status.handed_to_courier'),
-                    ]).' — '.trans('admin::seller-workspace.to-ship.history-note', ['awb' => $awb]),
+                    ]).' — '.trans('admin::seller-workspace.to-ship.'.$noteKey, ['awb' => $awb]),
                     'customer_notified' => false,
                 ]);
             }
@@ -106,7 +153,7 @@ class ToShipQueue
 
         try {
             return $this->shipWithAwb($order->id, $awb);
-        } catch (\Throwable $exception) {
+        } catch (Throwable $exception) {
             report($exception);
 
             throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.awb-orphan', [
@@ -114,6 +161,199 @@ class ToShipQueue
                 'awb' => $awb,
             ]), 0, $exception);
         }
+    }
+
+    /**
+     * Book and ship an order through EasyParcel. EasyParcel charges its wallet when the parcel is submitted, so a
+     * booking is never submitted twice: a submission whose answer was lost is sent again with the same body and
+     * idempotency key, and a booking still waiting for its AWB only asks for the AWB. A sandbox account is refused on
+     * the live store, where its fake AWB numbers would be e-mailed to customers.
+     */
+    public function shipWithEasyParcel(int $orderId): string
+    {
+        $order = $this->orderQueueRepository->resetScope()->with(['payment', 'items', 'addresses', 'channel.inventory_sources'])->findOrFail($orderId);
+
+        $environment = $this->easyParcelClient->environment();
+
+        if (! $environment) {
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-not-connected'));
+        }
+
+        if ($environment !== 'live' && app()->isProduction()) {
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-sandbox-live'));
+        }
+
+        $this->plan($order);
+
+        $booking = $this->easyParcelBookingRepository->forOrder($order->id);
+
+        if ($booking && $booking->status !== EasyParcelBooking::SHIPPED && $booking->mode !== $environment) {
+            if ($booking->mode === 'live') {
+                throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-other-account', ['order' => $order->increment_id]));
+            }
+
+            $this->easyParcelBookingRepository->delete($booking->id);
+
+            $booking = null;
+        }
+
+        $booking = match (true) {
+            ! $booking => $this->bookEasyParcel($order, $environment),
+            $booking->status === EasyParcelBooking::SUBMITTING => $this->resubmitEasyParcel($order, $booking, $environment),
+            default => $booking,
+        };
+
+        if (! $booking->awb) {
+            $booking = $this->awbFromEasyParcel($order, $booking);
+        }
+
+        try {
+            $incrementId = $this->shipWithAwb($order->id, $booking->awb, 'history-note-ep');
+        } catch (Throwable $exception) {
+            report($exception);
+
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-awb-orphan', [
+                'order' => $order->increment_id,
+                'awb' => $booking->awb,
+                'reason' => $exception instanceof ShipmentRefusedException ? $exception->getMessage() : trans('admin::seller-workspace.to-ship.errors.see-log'),
+            ]), 0, $exception);
+        }
+
+        $this->easyParcelBookingRepository->update(['status' => EasyParcelBooking::SHIPPED], $booking->id);
+
+        return $incrementId;
+    }
+
+    /**
+     * Quote the order's parcel, check the wallet covers it, remember the exact submission and submit it. A placeholder
+     * row is written first, so a second Generate for the same order at the same time is refused instead of booking
+     * twice.
+     */
+    protected function bookEasyParcel(OrderContract $order, string $environment): EasyParcelBooking
+    {
+        try {
+            $booking = $this->easyParcelBookingRepository->create([
+                'order_id' => $order->id,
+                'mode' => $environment,
+                'status' => EasyParcelBooking::SUBMITTING,
+            ]);
+        } catch (UniqueConstraintViolationException) {
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-in-progress', ['order' => $order->increment_id]));
+        }
+
+        try {
+            $quote = $this->easyParcelClient->quote($order);
+
+            $balance = $this->easyParcelClient->balance($order);
+
+            if ($balance < $quote['price']) {
+                throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-no-credit', [
+                    'order' => $order->increment_id,
+                    'price' => core()->formatBasePrice($quote['price']),
+                    'balance' => core()->formatBasePrice($balance),
+                ]));
+            }
+
+            $booking = $this->easyParcelBookingRepository->update([
+                'service_id' => $quote['service_id'],
+                'courier' => $quote['courier'],
+                'price' => $quote['price'],
+                'request_body' => $this->easyParcelClient->payload($order, $quote),
+            ], $booking->id);
+        } catch (Throwable $exception) {
+            $this->easyParcelBookingRepository->delete($booking->id);
+
+            throw $exception;
+        }
+
+        return $this->submitEasyParcel($order, $booking);
+    }
+
+    /**
+     * Send a submission again whose answer was lost, once the first attempt has had time to finish. A placeholder that
+     * never got as far as EasyParcel is dropped and booked afresh; one older than EasyParcel remembers its idempotency
+     * key is refused, so it can be checked in the EasyParcel account instead of risking a second charge.
+     */
+    protected function resubmitEasyParcel(OrderContract $order, EasyParcelBooking $booking, string $environment): EasyParcelBooking
+    {
+        if ($booking->updated_at?->gt(now()->subSeconds(self::EP_RETRY_AFTER))) {
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-in-progress', ['order' => $order->increment_id]));
+        }
+
+        if (! $booking->request_body) {
+            $this->easyParcelBookingRepository->delete($booking->id);
+
+            return $this->bookEasyParcel($order, $environment);
+        }
+
+        if ($booking->created_at?->lt(now()->subHours(self::EP_KEY_HOURS))) {
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-submit-stale', [
+                'order' => $order->increment_id,
+                'reference' => 'MSP'.$order->increment_id,
+            ]));
+        }
+
+        return $this->submitEasyParcel($order, $booking);
+    }
+
+    /**
+     * Submit the remembered request. Booked: keep EasyParcel's numbers. Rejected: nothing was created, so the booking
+     * is dropped. No clear answer: keep the booking, so the next Generate sends the same request with the same key.
+     */
+    protected function submitEasyParcel(OrderContract $order, EasyParcelBooking $booking): EasyParcelBooking
+    {
+        $result = $this->easyParcelClient->submit($order, (array) $booking->request_body, 'MSP-'.$booking->mode.'-'.$order->increment_id.'-'.$booking->id);
+
+        if ($result['state'] === 'booked') {
+            return $this->easyParcelBookingRepository->update([
+                'status' => EasyParcelBooking::PAID,
+                'ep_order_no' => $result['order_no'],
+                'parcel_no' => $result['shipment_no'],
+                'price' => $result['price'] ?: $booking->price,
+                'awb' => $result['awb'],
+                'label_url' => $result['label_url'],
+                'tracking_url' => $result['tracking_url'],
+                'message' => null,
+                'request_body' => null,
+            ], $booking->id);
+        }
+
+        if ($result['state'] === 'rejected') {
+            $this->easyParcelBookingRepository->delete($booking->id);
+
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.easyparcel', [
+                'order' => $order->increment_id,
+                'message' => mb_substr($result['message'], 0, 200),
+            ]));
+        }
+
+        $this->easyParcelBookingRepository->noteAttempt($booking->id, mb_substr($result['message'], 0, 255) ?: null);
+
+        throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-submit-unknown', [
+            'order' => $order->increment_id,
+            'minutes' => (int) ceil(self::EP_RETRY_AFTER / 60),
+        ]));
+    }
+
+    /**
+     * Ask EasyParcel for the AWB of a paid booking, or refuse until it is issued.
+     */
+    protected function awbFromEasyParcel(OrderContract $order, EasyParcelBooking $booking): EasyParcelBooking
+    {
+        $details = $this->easyParcelClient->details($order, (string) $booking->parcel_no);
+
+        if (! $details['awb']) {
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-awb-pending', [
+                'order' => $order->increment_id,
+                'booking' => $booking->parcel_no,
+            ]));
+        }
+
+        return $this->easyParcelBookingRepository->update([
+            'awb' => $details['awb'],
+            'label_url' => $details['label_url'] ?: $booking->label_url,
+            'tracking_url' => $details['tracking_url'] ?: $booking->tracking_url,
+        ], $booking->id);
     }
 
     /**

@@ -20,6 +20,9 @@ return [
             'admin.seller_workspace.to_ship',
             'admin.seller_workspace.to_ship.awb',
             'admin.seller_workspace.to_ship.generate',
+            'admin.seller_workspace.easyparcel.connect',
+            'admin.seller_workspace.easyparcel.callback',
+            'admin.seller_workspace.easyparcel.disconnect',
         ],
         'sort' => 8,
     ], [
