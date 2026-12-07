@@ -148,8 +148,8 @@
                             class="secondary-button w-full max-w-full p-2.5 text-sm font-medium max-sm:rounded-xl max-sm:p-2"
                             :disabled="! product.is_saleable || isAddingToCart"
                             @click="addToCart()"
+                            v-text="cartLabel"
                         >
-                            @lang('shop::app.components.products.card.add-to-cart')
                         </button>
 
                         {!! view_render_event('bagisto.shop.components.products.card.add_to_cart.after') !!}
@@ -326,7 +326,7 @@
 
                     <x-shop::button
                         class="primary-button whitespace-nowrap px-8 py-2.5"
-                        :title="trans('shop::app.components.products.card.add-to-cart')"
+                        ::title="cartLabel"
                         ::loading="isAddingToCart"
                         ::disabled="! product.is_saleable || isAddingToCart"
                         @click="addToCart()"
@@ -351,6 +351,14 @@
 
                     isAddingToCart: false,
                 }
+            },
+
+            computed: {
+                cartLabel() {
+                    return this.product.needs_options
+                        ? @json(trans('shop::app.components.products.card.select-options'))
+                        : @json(trans('shop::app.components.products.card.add-to-cart'));
+                },
             },
 
             methods: {
@@ -428,6 +436,12 @@
                 },
 
                 addToCart() {
+                    if (this.product.needs_options) {
+                        window.location.href = '{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', this.product.url_key);
+
+                        return;
+                    }
+
                     this.isAddingToCart = true;
 
                     this.$axios.post('{{ route("shop.api.checkout.cart.store") }}', {

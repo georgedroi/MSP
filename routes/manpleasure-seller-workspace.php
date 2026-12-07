@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\EasyParcelConnectionController;
 use App\Http\Controllers\Admin\ProductTagController;
 use App\Http\Controllers\Admin\SellerWorkspaceController;
+use App\Http\Controllers\Admin\TngPaymentController;
 use App\Http\Controllers\Admin\ToShipController;
 use Illuminate\Support\Facades\Route;
 use Webkul\Core\Http\Middleware\NoCacheMiddleware;
@@ -38,6 +39,11 @@ Route::middleware([
         Route::get('', 'index')->name('admin.seller_workspace.to_ship');
         Route::post('awb', 'storeAwb')->name('admin.seller_workspace.to_ship.awb');
         Route::post('generate', 'generate')->name('admin.seller_workspace.to_ship.generate');
+    });
+
+    Route::controller(TngPaymentController::class)->prefix(config('app.admin_url').'/orders/tng-payments')->group(function () {
+        Route::get('', 'index')->name('admin.seller_workspace.tng_payments');
+        Route::post('{orderId}/confirm', 'confirm')->whereNumber('orderId')->name('admin.seller_workspace.tng_payments.confirm');
     });
 
     Route::controller(EasyParcelConnectionController::class)->prefix(config('app.admin_url').'/easyparcel')->group(function () {

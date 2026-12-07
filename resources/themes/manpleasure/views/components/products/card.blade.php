@@ -153,6 +153,8 @@
 
                             <template v-else-if="cartState === 'added'">@lang('manpleasure.cart-page.added-button') <span aria-hidden="true">&check;</span></template>
 
+                            <template v-else-if="product.needs_options">@lang('shop::app.components.products.card.select-options')</template>
+
                             <template v-else>@lang('shop::app.components.products.card.add-to-cart')</template>
                         </button>
 
@@ -345,6 +347,8 @@
 
                         <template v-else-if="cartState === 'added'">@lang('manpleasure.cart-page.added-button') <span aria-hidden="true">&check;</span></template>
 
+                        <template v-else-if="product.needs_options">@lang('shop::app.components.products.card.select-options')</template>
+
                         <template v-else>@lang('shop::app.components.products.card.add-to-cart')</template>
                     </button>
 
@@ -447,6 +451,12 @@
                 },
 
                 addToCart() {
+                    if (this.product.needs_options) {
+                        window.location.href = '{{ route('shop.product_or_category.index', ':slug') }}'.replace(':slug', this.product.url_key);
+
+                        return;
+                    }
+
                     clearTimeout(this.cartStateTimer);
 
                     this.isAddingToCart = true;

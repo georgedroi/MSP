@@ -750,6 +750,7 @@ return [
                 'new' => 'Baru',
                 'review-description' => 'Jadilah yang pertama mengulas produk ini.',
                 'sale' => 'Diskon',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

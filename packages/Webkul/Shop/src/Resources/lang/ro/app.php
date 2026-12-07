@@ -750,6 +750,7 @@ return [
                 'new' => 'Nou',
                 'review-description' => 'Fii primul care recenzează acest produs',
                 'sale' => 'Reducere',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

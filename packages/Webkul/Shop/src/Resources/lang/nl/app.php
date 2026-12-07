@@ -750,6 +750,7 @@ return [
                 'new' => 'Nieuw',
                 'review-description' => 'Wees de eerste om dit product te beoordelen',
                 'sale' => 'Uitverkoop',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

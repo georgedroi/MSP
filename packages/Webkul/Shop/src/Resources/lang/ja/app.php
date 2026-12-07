@@ -750,6 +750,7 @@ return [
                 'new' => '新着',
                 'review-description' => 'この製品の最初のレビュアになる',
                 'sale' => 'セール',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

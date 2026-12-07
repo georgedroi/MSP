@@ -750,6 +750,7 @@ return [
                 'new' => 'חדש',
                 'review-description' => 'הפוך לראשון שמבקר במוצר זה',
                 'sale' => 'מבצע',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

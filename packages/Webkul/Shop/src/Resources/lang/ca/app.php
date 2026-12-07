@@ -750,6 +750,7 @@ return [
                 'new' => 'Nou',
                 'review-description' => 'Sigues el primer a revisar aquest producte',
                 'sale' => 'Oferta',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

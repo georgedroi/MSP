@@ -117,22 +117,51 @@ class PaymentReceiptRepository extends Repository
                 return false;
             }
 
-            if ($order->items->isEmpty() || ! $order->billing_address || (! $order->canInvoice() && $order->base_total_due > 0.01)) {
+            if (! $this->invoiceable($order)) {
                 return false;
             }
 
             $this->update(['status' => 'approved'], $receiptId);
-            $this->orderRepository->update(['workflow_status' => 'confirmed'], $order->id);
+            $this->markPaid($order);
 
-            if ($order->canInvoice()) {
-                $invoiceData = ['order_id' => $order->id];
+            return true;
+        });
+    }
 
-                foreach ($order->items as $item) {
-                    $invoiceData['invoice']['items'][$item->id] = $item->qty_to_invoice;
-                }
+    /**
+     * Confirm a payment the owner matched in the wallet app by its exact amount: approve the order's pending receipt
+     * if it has one, confirm and invoice the order, and note who matched it. Refuses an order that moved on since the
+     * page was loaded or is no longer waiting for payment.
+     */
+    public function confirmMatchedPayment(int $orderId, string $expectedStatus, string $note): bool
+    {
+        return DB::transaction(function () use ($orderId, $expectedStatus, $note) {
+            $order = $this->orderRepository->scopeQuery(fn ($query) => $query->lockForUpdate())
+                ->with(['payment', 'items', 'addresses'])->findOrFail($orderId);
+            $current = OrderWorkflow::current($order);
 
-                $this->invoiceRepository->create($invoiceData);
+            if (
+                ! OrderWorkflow::supports($order)
+                || $current !== $expectedStatus
+                || ! in_array($current, ['awaiting_payment', 'awaiting_verification', 'payment_clarification'], true)
+                || ! $this->invoiceable($order)
+            ) {
+                return false;
             }
+
+            $latest = $this->scopeQuery(fn ($query) => $query->lockForUpdate()->where('order_id', $order->id)->orderByDesc('id'))->first();
+
+            if ($latest?->status === 'pending') {
+                $this->update(['status' => 'approved'], $latest->id);
+            }
+
+            $this->markPaid($order);
+
+            $this->orderCommentRepository->create([
+                'order_id' => $order->id,
+                'comment' => $note,
+                'customer_notified' => false,
+            ]);
 
             return true;
         });
@@ -173,5 +202,34 @@ class PaymentReceiptRepository extends Repository
             && OrderWorkflow::current($order) === 'awaiting_verification';
 
         return [$receipt, $order, $reviewable];
+    }
+
+    /**
+     * Whether the order can be confirmed as paid: it has items, a billing address and something left to invoice, or
+     * nothing left to pay.
+     */
+    protected function invoiceable($order): bool
+    {
+        return $order->items->isNotEmpty()
+            && $order->billing_address
+            && ($order->canInvoice() || $order->base_total_due <= 0.01);
+    }
+
+    /**
+     * Move a locked order to confirmed and invoice what is left to invoice.
+     */
+    protected function markPaid($order): void
+    {
+        $this->orderRepository->update(['workflow_status' => 'confirmed'], $order->id);
+
+        if ($order->canInvoice()) {
+            $invoiceData = ['order_id' => $order->id];
+
+            foreach ($order->items as $item) {
+                $invoiceData['invoice']['items'][$item->id] = $item->qty_to_invoice;
+            }
+
+            $this->invoiceRepository->create($invoiceData);
+        }
     }
 }

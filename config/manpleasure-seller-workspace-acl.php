@@ -26,6 +26,14 @@ return [
         ],
         'sort' => 8,
     ], [
+        'key' => 'sales.tng_payments',
+        'name' => 'admin::seller-workspace.pages.tng_payments',
+        'route' => [
+            'admin.seller_workspace.tng_payments',
+            'admin.seller_workspace.tng_payments.confirm',
+        ],
+        'sort' => 8,
+    ], [
         'key' => 'sales.rma.workspace',
         'name' => 'admin::seller-workspace.pages.returns',
         'route' => 'admin.seller_workspace.returns',

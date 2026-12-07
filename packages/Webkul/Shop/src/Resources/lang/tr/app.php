@@ -750,6 +750,7 @@ return [
                 'new' => 'Yeni',
                 'review-description' => 'İlk yorumu siz yapın',
                 'sale' => 'İndirim',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

@@ -5,6 +5,8 @@
         <p class="mt-2 text-sm font-semibold text-zinc-800">{{ trans('admin::order-status.current-order-stage') }}: {{ trans('admin::order-status.'.\App\Support\OrderWorkflow::current($order)) }}</p>
 
         @if (in_array(\App\Support\OrderWorkflow::current($order), ['awaiting_payment', 'payment_clarification'], true))
+            @include('manpleasure-admin::tng-exact-amount', ['order' => $order])
+
             <form method="POST" action="{{ $receiptUploadUrl ?? route('customer.orders.receipt.upload', $order->id) }}" enctype="multipart/form-data" class="mt-4 flex flex-wrap items-end gap-3">
                 @csrf
                 <label class="grid gap-1 text-sm">

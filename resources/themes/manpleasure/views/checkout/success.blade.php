@@ -101,6 +101,10 @@
                             <p class="msp-co-stage" role="status">{{ trans('admin::order-status.current-order-stage') }}: {{ trans('admin::order-status.'.$stage) }}</p>
                         @endif
 
+                        @if ($isTng)
+                            @include('manpleasure-admin::tng-exact-amount', ['order' => $order])
+                        @endif
+
                         @if (! empty($instructions['details']))
                             <p class="msp-co-pay-details-title">{{ $instructions['details']['title'] }}</p>
 

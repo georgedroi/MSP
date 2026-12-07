@@ -750,6 +750,7 @@ return [
                 'new' => 'නව',
                 'review-description' => 'මෙම නිෂ්පාදනය සඳහා පළිගෙන යයි මේය හරියට දැක්කාය',
                 'sale' => 'විකිණීම',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

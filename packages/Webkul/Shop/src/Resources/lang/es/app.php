@@ -750,6 +750,7 @@ return [
                 'new' => 'Nuevo',
                 'review-description' => 'Sé el primero en revisar este producto',
                 'sale' => 'Venta',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

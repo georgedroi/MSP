@@ -1,0 +1,122 @@
+@include('manpleasure-admin::seller-workspace.heading')
+
+<p class="msw-note">{{ trans('admin::seller-workspace.tng-payments.intro') }}</p>
+
+@if (session('tng-status'))
+    <p class="msp-ship-flash" role="status">{{ session('tng-status') }}</p>
+@endif
+
+@if (session('tng-error'))
+    <p class="msp-ship-flash is-error" role="alert">{{ session('tng-error') }}</p>
+@endif
+
+@if ($errors->any())
+    <p class="msp-ship-flash is-error" role="alert">{{ $errors->first() }}</p>
+@endif
+
+@php
+    $canConfirm = bouncer()->hasPermission('sales.orders.workflow');
+    $canViewOrder = bouncer()->hasPermission('sales.orders.view');
+@endphp
+
+<section class="msw-card">
+    <form class="msp-ship-toolbar msp-ep-connect" method="get" action="{{ route('admin.seller_workspace.tng_payments') }}">
+        <label class="msp-ep-field">
+            <span>{{ trans('admin::seller-workspace.tng-payments.search-label') }}</span>
+            <input type="text" name="amount" inputmode="decimal" autocomplete="off" class="msp-ep-select" value="{{ $amount ?? '' }}" placeholder="{{ trans('admin::seller-workspace.tng-payments.search-placeholder') }}">
+        </label>
+        <button type="submit" class="msw-button msp-ship-gold">{{ trans('admin::seller-workspace.tng-payments.search') }}</button>
+        @if ($amount !== null)
+            <a class="msw-button" href="{{ route('admin.seller_workspace.tng_payments') }}">{{ trans('admin::seller-workspace.tng-payments.clear') }}</a>
+        @endif
+    </form>
+
+    @if ($amount !== null)
+        @if ($rows->isEmpty())
+            <p class="msp-ship-flash is-warning" role="status">{{ trans('admin::seller-workspace.tng-payments.no-match', ['amount' => 'RM'.$amount]) }}</p>
+        @elseif ($rows->count() === 1)
+            <p class="msp-ship-flash" role="status">{{ trans('admin::seller-workspace.tng-payments.one-match') }}</p>
+        @else
+            <p class="msp-ship-flash is-warning" role="status">{{ trans('admin::seller-workspace.tng-payments.many-match') }}</p>
+        @endif
+    @endif
+</section>
+
+<section class="msw-card">
+    <div class="msw-card-head">
+        <h2>{{ trans('admin::seller-workspace.tng-payments.list-title') }}</h2>
+        @if ($rows->count())
+            <span class="msp-ship-count" aria-label="{{ trans('admin::seller-workspace.tng-payments.count', ['count' => $rows->count()]) }}">{{ $rows->count() }}</span>
+        @endif
+    </div>
+
+    @if (! $canConfirm)
+        <p class="msw-add-note">{{ trans('admin::seller-workspace.tng-payments.no-permission') }}</p>
+    @endif
+
+    @if ($rows->isEmpty() && $amount === null)
+        <p class="msw-empty">{{ trans('admin::seller-workspace.tng-payments.empty') }}</p>
+    @elseif ($rows->isNotEmpty())
+        <div class="msw-table msw-table-soft msp-ship-table"><table>
+            <thead><tr>
+                <th>{{ trans('admin::seller-workspace.tng-payments.amount') }}</th>
+                <th>{{ trans('admin::seller-workspace.columns.order') }}</th>
+                <th>{{ trans('admin::seller-workspace.columns.customer') }}</th>
+                <th>{{ trans('admin::seller-workspace.tng-payments.stage') }}</th>
+                <th>{{ trans('admin::seller-workspace.tng-payments.receipt') }}</th>
+                @if ($canConfirm)
+                    <th><span class="msw-hidden">{{ trans('admin::seller-workspace.tng-payments.confirm') }}</span></th>
+                @endif
+            </tr></thead>
+            <tbody>
+                @foreach ($rows as $row)
+                    @php
+                        $order = $row->order;
+                        $address = $order->billing_address ?: $order->shipping_address;
+                        $stage = \App\Support\OrderWorkflow::current($order);
+                        $receipt = $receipts->get($order->id);
+                    @endphp
+                    <tr>
+                        <td data-label="{{ trans('admin::seller-workspace.tng-payments.amount') }}">
+                            <strong class="msp-tng-amount">RM{{ $row->amount }}</strong>
+                            @if ($row->extra_sen)
+                                <small>{{ trans('admin::seller-workspace.tng-payments.total') }}: {{ core()->formatBasePrice($order->base_grand_total) }} {{ trans('admin::seller-workspace.tng-payments.extra', ['sen' => $row->extra_sen]) }}</small>
+                            @endif
+                        </td>
+                        <td data-label="{{ trans('admin::seller-workspace.columns.order') }}">
+                            @if ($canViewOrder)
+                                <a href="{{ route('admin.sales.orders.view', $order->id) }}"><strong>#{{ $order->increment_id }}</strong></a>
+                            @else
+                                <strong>#{{ $order->increment_id }}</strong>
+                            @endif
+                            <small>{{ trans('admin::seller-workspace.tng-payments.placed') }} {{ $order->created_at?->diffForHumans() }}</small>
+                        </td>
+                        <td data-label="{{ trans('admin::seller-workspace.columns.customer') }}">
+                            {{ $address ? trim($address->first_name.' '.$address->last_name) : trim($order->customer_first_name.' '.$order->customer_last_name) }}
+                        </td>
+                        <td data-label="{{ trans('admin::seller-workspace.tng-payments.stage') }}">{{ trans('admin::order-status.'.$stage) }}</td>
+                        <td data-label="{{ trans('admin::seller-workspace.tng-payments.receipt') }}">
+                            @if ($receipt && $canConfirm)
+                                <a href="{{ route('admin.sales.receipts.view', $receipt->id) }}" target="_blank" rel="noopener">{{ trans('admin::seller-workspace.tng-payments.view-receipt') }}</a>
+                            @elseif ($receipt)
+                                —
+                            @else
+                                {{ trans('admin::seller-workspace.tng-payments.no-receipt') }}
+                            @endif
+                        </td>
+                        @if ($canConfirm)
+                            <td>
+                                <form method="post" action="{{ route('admin.seller_workspace.tng_payments.confirm', $order->id) }}">
+                                    @csrf
+                                    <input type="hidden" name="expected_status" value="{{ $stage }}">
+                                    <input type="hidden" name="amount" value="{{ $row->amount }}">
+                                    <button type="submit" class="msw-button msw-primary" aria-label="{{ trans('admin::seller-workspace.tng-payments.confirm-for', ['amount' => 'RM'.$row->amount, 'order' => $order->increment_id]) }}">{{ trans('admin::seller-workspace.tng-payments.confirm') }}</button>
+                                </form>
+                            </td>
+                        @endif
+                    </tr>
+                @endforeach
+            </tbody>
+        </table></div>
+    @endif
+</section>

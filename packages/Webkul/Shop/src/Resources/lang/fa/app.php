@@ -750,6 +750,7 @@ return [
                 'new' => 'جدید',
                 'review-description' => 'اولین نفری باشید که این محصول را مورد بررسی قرار دهید',
                 'sale' => 'حراج',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

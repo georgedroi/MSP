@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\Shop\PhoneVerificationController;
+use App\Listeners\AssignTngPaymentAmount;
 use App\Listeners\SaveCheckoutEmail;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -49,6 +50,8 @@ class ManPleasureStorefrontServiceProvider extends ServiceProvider
             });
 
         Event::listen('checkout.order.save.after', [SaveCheckoutEmail::class, 'handle']);
+
+        Event::listen('checkout.order.save.after', [AssignTngPaymentAmount::class, 'handle']);
 
         Event::listen('bagisto.shop.layout.body.before', function (ViewRenderEventManager $manager): void {
             $manager->addTemplate('manpleasure-storefront::age-gate');

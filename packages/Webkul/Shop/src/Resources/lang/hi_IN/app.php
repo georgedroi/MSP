@@ -750,6 +750,7 @@ return [
                 'new' => 'नया',
                 'review-description' => 'इस उत्पाद की समीक्षा करने का पहला मौका',
                 'sale' => 'बिक्री',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [

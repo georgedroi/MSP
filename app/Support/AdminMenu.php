@@ -13,6 +13,7 @@ class AdminMenu
     public const PAGES = [
         'overview' => 'sales.workspace',
         'orders' => 'sales.workspace',
+        'tng_payments' => 'sales.tng_payments',
         'to_ship' => 'sales.to_ship',
         'shipping' => 'sales.workspace',
         'returns' => 'sales.rma.workspace',
@@ -33,7 +34,7 @@ class AdminMenu
     public const MENU = [
         'common' => ['overview', 'orders', 'promotions'],
         'products' => ['products', 'add', 'tags'],
-        'orders' => ['orders', 'to_ship', 'shipping', 'returns', 'reviews'],
+        'orders' => ['orders', 'tng_payments', 'to_ship', 'shipping', 'returns', 'reviews'],
         'customers' => ['customers'],
         'marketing' => ['promotions'],
         'finance' => ['income', 'refunds', 'fees'],

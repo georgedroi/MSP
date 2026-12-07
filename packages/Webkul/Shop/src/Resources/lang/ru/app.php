@@ -750,6 +750,7 @@ return [
                 'new' => 'Новинка',
                 'review-description' => 'Будьте первым, кто оставит отзыв о продукте',
                 'sale' => 'Распродажа',
+                'select-options' => 'Select options',
             ],
 
             'carousel' => [
