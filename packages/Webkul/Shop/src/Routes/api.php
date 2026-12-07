@@ -40,11 +40,11 @@ Route::group(['prefix' => 'api'], function () {
     });
 
     Route::controller(ReviewController::class)->prefix('product/{id}')->group(function () {
-        Route::get('reviews', 'index')->name('shop.api.products.reviews.index');
+        Route::get('reviews', 'index')->name('shop.api.products.reviews.index')->whereNumber('id');
 
-        Route::post('review', 'store')->name('shop.api.products.reviews.store');
+        Route::post('review', 'store')->name('shop.api.products.reviews.store')->whereNumber('id');
 
-        Route::get('reviews/{review_id}/translate', 'translate')->name('shop.api.products.reviews.translate');
+        Route::get('reviews/{review_id}/translate', 'translate')->name('shop.api.products.reviews.translate')->whereNumber(['id', 'review_id']);
     });
 
     Route::controller(CompareController::class)->prefix('compare-items')->group(function () {
