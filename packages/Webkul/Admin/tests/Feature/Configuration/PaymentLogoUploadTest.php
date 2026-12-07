@@ -127,5 +127,5 @@ it('offers the crop and zoom picker for payment logos only', function () {
         ->toContain("app.component('v-image-crop'")
         ->toContain(trans('payment::settings.crop-help'))
         ->and(substr_count($html, 'crop="{&quot;width&quot;:224,&quot;height&quot;:176}"'))->toBe(count(ManualPaymentPolicy::METHODS))
-        ->and(substr_count($html, 'crop=""'))->toBeGreaterThan(0);
+        ->and(substr_count($html, '<v-configurable'))->toBe(count(ManualPaymentPolicy::METHODS));
 });

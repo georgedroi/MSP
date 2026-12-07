@@ -49,16 +49,22 @@ function manualPaymentConfigurationPayload(string $code, array $fields): array
 it('offers only approved payment editors and distinguishes checkout logos from receiving QR images', function () {
     $this->loginAsAdmin();
     $page = $this->get(route('admin.configuration.index', ['slug' => 'sales', 'slug2' => 'payment_methods']))->assertOk();
+    $html = $page->getContent();
     $document = new DOMDocument;
-    @$document->loadHTML($page->getContent());
+    @$document->loadHTML($html);
     $xpath = new DOMXPath($document);
-    expect($xpath->query('//details[@data-payment-method]')->length)->toBe(3)
-        ->and($xpath->query('//details[@data-payment-method="tngewallet"]')->length)->toBe(1)
-        ->and($xpath->query('//v-configurable[@name="sales[payment_methods][tngewallet][qr_image]"]')->item(0)->getAttribute('label'))->toBe(trans('payment::settings.qr-label'))
-        ->and($page->getContent())->toContain(e(trans('payment::settings.tng-qr-upload-help')))
-        ->and($xpath->query('//details[@data-payment-method="cryptotransfer"]')->length)->toBe(0)
+    $json = fn (string $text) => json_encode($text, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+
+    expect($html)->toContain('id="v-mp-payment-methods-template"')
+        ->toContain('"code":"tngewallet"')
+        ->toContain('"code":"duitnowqr_manual"')
+        ->toContain('"code":"banktransfer"')
+        ->not->toContain('"code":"cryptotransfer"')
+        ->toContain($json('sales[payment_methods][tngewallet][qr_image]'))
+        ->toContain($json('sales[payment_methods][duitnowqr_manual][qr_image]'))
+        ->toContain($json(trans('payment::settings.tng-qr-upload-help')))
+        ->toContain(e(trans('payment::settings.qr-label')))
         ->and($xpath->query('//v-configurable[@name="sales[payment_methods][duitnowqr_manual][image]"]')->item(0)->getAttribute('label'))->toBe(trans('payment::settings.logo-label'))
-        ->and($xpath->query('//v-configurable[@name="sales[payment_methods][duitnowqr_manual][qr_image]"]')->item(0)->getAttribute('label'))->toBe(trans('payment::settings.qr-label'))
         ->and($xpath->query('//v-configurable[@name="sales[payment_methods][stripe][active]"]')->length)->toBe(0)
         ->and($xpath->query('//input[@name="sales[payment_methods][stripe][active]" and @type="hidden" and @value="0"]')->length)->toBe(1);
 });
@@ -138,11 +144,7 @@ it('preserves submitted payment fields and exposes errors after a rejected multi
     $payload['sales']['payment_methods']['banktransfer'] = ['active' => 1, 'title' => 'QA bank', 'bank_name' => '', 'account_name' => '', 'account_number' => ''];
     $this->from($url)->post($url, $payload)->assertRedirect($url)->assertSessionHasErrors('sales.payment_methods.banktransfer.bank_name');
     $page = $this->get($url)->assertOk()->assertSee('role="alert"', false)->assertSeeText(trans('payment::setup.bank-required'));
-    $document = new DOMDocument;
-    @$document->loadHTML($page->getContent());
-    $xpath = new DOMXPath($document);
-    expect($xpath->query('//v-configurable[@name="sales[payment_methods][duitnowqr_manual][bank_name]"]')->item(0)->getAttribute('value'))->toBe('QA preserved bank')
-        ->and($xpath->query('//v-configurable[@name="sales[payment_methods][duitnowqr_manual][active]"]')->item(0)->getAttribute('value'))->toBe('1');
+    expect($page->getContent())->toMatch('/"code":"duitnowqr_manual"[^{]*?"names":\{[^}]*\},"orig":\{"active":true,"sort":"[^"]*","bank_name":"QA preserved bank"/');
 });
 
 it('keeps a saved QR when its delete checkbox is unchecked', function () {
