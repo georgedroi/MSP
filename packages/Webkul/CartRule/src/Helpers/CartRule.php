@@ -70,9 +70,6 @@ class CartRule
 
         $this->canProcessRuleCache = [];
 
-        /**
-         * If cart rules are not available then don't process further.
-         */
         if (
             ! $this->haveCartRules()
             && ! (float) $cart->base_discount_amount
@@ -489,11 +486,11 @@ class CartRule
             ->where('cart_rule_customer_groups.customer_group_id', $customerGroup->id)
             ->where('cart_rule_channels.channel_id', core()->getCurrentChannel()->id)
             ->where(function ($query) {
-                $query->where('cart_rules.starts_from', '<=', Carbon::now()->format('Y-m-d H:m:s'))
+                $query->where('cart_rules.starts_from', '<=', Carbon::now()->format('Y-m-d H:i:s'))
                     ->orWhereNull('cart_rules.starts_from');
             })
             ->where(function ($query) {
-                $query->where('cart_rules.ends_till', '>=', Carbon::now()->format('Y-m-d H:m:s'))
+                $query->where('cart_rules.ends_till', '>=', Carbon::now()->format('Y-m-d H:i:s'))
                     ->orWhereNull('cart_rules.ends_till');
             })
             ->where('status', 1)
@@ -561,10 +558,6 @@ class CartRule
                 return false;
             }
 
-            /** @var \Webkul\CartRule\Models\CartRule $rule */
-            // Use the eloquent relation rather than the coupon repository
-            // here so the `cart_rule_id` scope is applied automatically and
-            // we avoid the extra repository indirection.
             $coupon = $rule->cart_rule_coupon()->where('code', $this->cart->coupon_code)->first();
 
             if (
