@@ -31,6 +31,9 @@ return [
         'route' => [
             'admin.seller_workspace.tng_payments',
             'admin.seller_workspace.tng_payments.confirm',
+            'admin.seller_workspace.tng_payments.dismiss',
+            'admin.seller_workspace.tng_payments.forwarder',
+            'admin.seller_workspace.tng_payments.forwarder.revoke',
         ],
         'sort' => 8,
     ], [

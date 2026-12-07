@@ -1,7 +1,10 @@
 <?php
 
 use App\Models\TngPaymentAmount;
+use App\Models\TngPaymentNotification;
+use App\Repositories\TngForwarderRepository;
 use App\Repositories\TngPaymentAmountRepository;
+use App\Repositories\TngPaymentNotificationRepository;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
 use Webkul\Customer\Models\Customer;
@@ -16,8 +19,10 @@ use Webkul\Sales\Models\OrderPayment;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
+use function Pest\Laravel\delete;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
+use function Pest\Laravel\postJson;
 
 beforeEach(function () {
     Mail::fake();
@@ -246,4 +251,114 @@ it('shows the customer the exact amount to pay on their order page', function ()
         ->assertOk()
         ->assertSeeText(trans('payment::app.tng-pay-exactly', ['amount' => 'RM10.01']))
         ->assertSeeText(trans('payment::app.tng-extra-sen', ['sen' => 1]));
+});
+
+it('reads the one RM amount of a phone notification and nothing when there is none or more than one', function () {
+    $repository = app(TngPaymentNotificationRepository::class);
+
+    expect($repository->readAmount('You have received RM10.01 from ALI BIN ABU'))->toBe('10.01')
+        ->and($repository->readAmount('Received rm 1,234.50 via DuitNow QR'))->toBe('1234.50')
+        ->and($repository->readAmount('RM5.00 received. Your balance is RM5.00'))->toBe('5.00')
+        ->and($repository->readAmount('RM5.00 received. Your balance is RM80.20'))->toBeNull()
+        ->and($repository->readAmount('Your reload of 10.00 is successful'))->toBeNull()
+        ->and($repository->readAmount('Received RM10.011'))->toBeNull();
+});
+
+it('refuses a phone notification without the current key and never names the order in its reply', function () {
+    placeTngOrder(10);
+    $second = placeTngOrder(10);
+
+    postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.01'])->assertUnauthorized();
+    postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.01'], ['Authorization' => 'Bearer tng_wrong'])->assertUnauthorized();
+
+    $key = app(TngForwarderRepository::class)->issue(null);
+    $headers = ['Authorization' => 'Bearer '.$key];
+
+    post(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet'], $headers)->assertStatus(422);
+
+    $reply = postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'You have received RM10.01 from AIMAN', 'posted_at' => '1765000000000'], $headers)
+        ->assertCreated()
+        ->assertJson(['matched' => true, 'amount' => '10.01']);
+
+    expect($reply->getContent())->not->toContain((string) $second->order->increment_id);
+
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'You have received RM10.01 from AIMAN', 'posted_at' => '1765000000000'], $headers)->assertOk();
+
+    expect(TngPaymentNotification::query()->count())->toBe(1)
+        ->and(TngPaymentNotification::query()->first()->order_id)->toBe($second->order_id);
+
+    $newKey = app(TngForwarderRepository::class)->issue(null);
+
+    postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.00'], $headers)->assertUnauthorized();
+    postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.00'], ['X-Forwarder-Key' => $newKey])->assertCreated();
+});
+
+it('puts the order a phone notification matched at the top for a one-tap confirm and lists the rest to check by hand', function () {
+    $first = placeTngOrder(10);
+    $second = placeTngOrder(10);
+    $forwarder = app(TngForwarderRepository::class);
+    $forwarder->issue(null);
+    $notifications = app(TngPaymentNotificationRepository::class);
+
+    $matched = $notifications->record($forwarder->current(), 'TNG eWallet', 'You have received RM10.00 from AIMAN', '1');
+    $unknown = $notifications->record($forwarder->current(), 'TNG eWallet', 'You have received RM77.70 from SOMEONE', '2');
+
+    expect($matched->status)->toBe(TngPaymentNotification::STATUS_MATCHED)
+        ->and($unknown->status)->toBe(TngPaymentNotification::STATUS_UNMATCHED);
+
+    $this->loginAsAdmin();
+
+    $html = get(route('admin.seller_workspace.tng_payments'))
+        ->assertOk()
+        ->assertSeeText('You have received RM10.00 from AIMAN')
+        ->assertSeeText(trans('admin::seller-workspace.tng-payments.unmatched-title'))
+        ->assertSeeText('RM77.70')
+        ->getContent();
+
+    expect(strpos($html, route('admin.sales.orders.view', $first->order_id).'"'))
+        ->toBeLessThan(strpos($html, route('admin.sales.orders.view', $second->order_id).'"'));
+
+    post(route('admin.seller_workspace.tng_payments.confirm', $first->order_id), ['expected_status' => 'awaiting_payment', 'amount' => '10.00'])
+        ->assertSessionHas('tng-status');
+
+    post(route('admin.seller_workspace.tng_payments.dismiss', $unknown->id))->assertSessionHas('tng-status');
+    post(route('admin.seller_workspace.tng_payments.dismiss', $unknown->id))->assertSessionHas('tng-error');
+
+    expect($matched->fresh()->status)->toBe(TngPaymentNotification::STATUS_CONFIRMED)
+        ->and($unknown->fresh()->status)->toBe(TngPaymentNotification::STATUS_DISMISSED)
+        ->and(Invoice::query()->where('order_id', $first->order_id)->count())->toBe(1);
+
+    get(route('admin.seller_workspace.tng_payments'))
+        ->assertOk()
+        ->assertDontSeeText(trans('admin::seller-workspace.tng-payments.unmatched-title'));
+});
+
+it('lets only the store owner create or turn off the phone key, and shows the key once', function () {
+    $admin = $this->loginAsAdmin();
+
+    config(['manpleasure-updates.owner_ids' => []]);
+
+    post(route('admin.seller_workspace.tng_payments.forwarder'))->assertForbidden();
+    delete(route('admin.seller_workspace.tng_payments.forwarder.revoke'))->assertForbidden();
+
+    get(route('admin.seller_workspace.tng_payments'))
+        ->assertOk()
+        ->assertSeeText(trans('admin::seller-workspace.tng-payments.forwarder-owner-only'));
+
+    config(['manpleasure-updates.owner_ids' => [(int) $admin->id]]);
+
+    post(route('admin.seller_workspace.tng_payments.forwarder'))->assertSessionHas('tng-forwarder-key');
+
+    $key = session('tng-forwarder-key');
+
+    expect(app(TngForwarderRepository::class)->findByToken($key))->not->toBeNull();
+
+    get(route('admin.seller_workspace.tng_payments'))->assertOk()->assertSee($key)->assertSee(route('tng.payment_notifications.store'));
+    get(route('admin.seller_workspace.tng_payments'))->assertOk()->assertDontSee($key);
+
+    delete(route('admin.seller_workspace.tng_payments.forwarder.revoke'))->assertSessionHas('tng-status');
+
+    expect(app(TngForwarderRepository::class)->current())->toBeNull();
+
+    postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.00'], ['Authorization' => 'Bearer '.$key])->assertUnauthorized();
 });

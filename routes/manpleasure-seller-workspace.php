@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ProductTagController;
 use App\Http\Controllers\Admin\SellerWorkspaceController;
 use App\Http\Controllers\Admin\TngPaymentController;
 use App\Http\Controllers\Admin\ToShipController;
+use App\Http\Controllers\TngForwarderController;
 use Illuminate\Support\Facades\Route;
 use Webkul\Core\Http\Middleware\NoCacheMiddleware;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -44,6 +45,9 @@ Route::middleware([
     Route::controller(TngPaymentController::class)->prefix(config('app.admin_url').'/orders/tng-payments')->group(function () {
         Route::get('', 'index')->name('admin.seller_workspace.tng_payments');
         Route::post('{orderId}/confirm', 'confirm')->whereNumber('orderId')->name('admin.seller_workspace.tng_payments.confirm');
+        Route::post('notifications/{notificationId}/dismiss', 'dismiss')->whereNumber('notificationId')->name('admin.seller_workspace.tng_payments.dismiss');
+        Route::post('forwarder', 'issueForwarder')->name('admin.seller_workspace.tng_payments.forwarder');
+        Route::delete('forwarder', 'revokeForwarder')->name('admin.seller_workspace.tng_payments.forwarder.revoke');
     });
 
     Route::controller(EasyParcelConnectionController::class)->prefix(config('app.admin_url').'/easyparcel')->group(function () {
@@ -66,3 +70,7 @@ Route::middleware([
         Route::redirect('products/{id}/edit', '/'.config('app.admin_url').'/products/{id}/edit')->whereNumber('id')->name('admin.seller_center.edit_product');
     });
 });
+
+Route::middleware([PreventRequestsDuringMaintenance::class, 'throttle:60,1'])
+    ->post('api/tng/payment-notifications', [TngForwarderController::class, 'store'])
+    ->name('tng.payment_notifications.store');

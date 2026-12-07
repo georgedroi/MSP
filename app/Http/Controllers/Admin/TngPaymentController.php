@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RequireUpdateOwner;
 use App\Repositories\OrderQueueRepository;
+use App\Repositories\TngForwarderRepository;
 use App\Repositories\TngPaymentAmountRepository;
+use App\Repositories\TngPaymentNotificationRepository;
 use App\Support\AdminMenu;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -14,7 +17,8 @@ use Webkul\Payment\Repositories\PaymentReceiptRepository;
 
 /**
  * The TnG payments page: Touch 'n Go orders waiting for payment, each with the exact amount its customer pays, so a
- * payment seen in the TnG app is matched to its order by amount and confirmed in one click.
+ * payment seen in the TnG app is matched to its order by amount and confirmed in one click. When the owner's phone
+ * forwards its TnG notifications, the matching is done for them and the order waits on top for a one-tap confirm.
  */
 class TngPaymentController extends Controller
 {
@@ -25,7 +29,9 @@ class TngPaymentController extends Controller
         protected TngPaymentAmountRepository $tngPaymentAmountRepository,
         protected PaymentReceiptRepository $paymentReceiptRepository,
         protected AdminMenu $adminMenu,
-        protected OrderQueueRepository $orderQueueRepository
+        protected OrderQueueRepository $orderQueueRepository,
+        protected TngPaymentNotificationRepository $tngPaymentNotificationRepository,
+        protected TngForwarderRepository $tngForwarderRepository
     ) {}
 
     /**
@@ -36,6 +42,10 @@ class TngPaymentController extends Controller
         $amount = $this->amount($request);
 
         $rows = $this->tngPaymentAmountRepository->waiting($amount);
+
+        $reported = $this->tngPaymentNotificationRepository->matchedFor($rows->pluck('order_id')->all());
+
+        $rows = $rows->sortBy(fn ($row) => $reported->has($row->order_id) ? 0 : 1)->values();
 
         $receipts = $this->paymentReceiptRepository
             ->scopeQuery(fn ($query) => $query->whereIn('order_id', $rows->pluck('order_id')->all() ?: [0])->orderByDesc('id'))
@@ -51,6 +61,10 @@ class TngPaymentController extends Controller
             'overviewUrl' => $this->adminMenu->overviewUrl(),
             'queues' => $this->orderQueueRepository->queueCounts(),
             'admin' => auth()->guard('admin')->user(),
+            'reported' => $reported,
+            'unmatched' => $this->tngPaymentNotificationRepository->unmatched(),
+            'forwarder' => $this->tngForwarderRepository->current(),
+            'isOwner' => RequireUpdateOwner::allows(auth()->guard('admin')->user()),
         ]);
     }
 
@@ -82,10 +96,50 @@ class TngPaymentController extends Controller
             return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-confirmed'));
         }
 
+        $this->tngPaymentNotificationRepository->markConfirmed($orderId, $admin?->id);
+
         return $this->back('tng-status', trans('admin::seller-workspace.tng-payments.confirmed', [
             'order' => $reserved->order?->increment_id,
             'amount' => 'RM'.$reserved->amount,
         ]));
+    }
+
+    /**
+     * Put aside a phone notification that is not a customer payment.
+     */
+    public function dismiss(int $notificationId): RedirectResponse
+    {
+        abort_unless(bouncer()->hasPermission('sales.orders.workflow'), 403);
+
+        if (! $this->tngPaymentNotificationRepository->dismiss($notificationId, auth()->guard('admin')->id())) {
+            return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-dismissed'));
+        }
+
+        return $this->back('tng-status', trans('admin::seller-workspace.tng-payments.dismissed'));
+    }
+
+    /**
+     * Make a new key for the owner's phone, replacing the old one, and show it once.
+     */
+    public function issueForwarder(): RedirectResponse
+    {
+        abort_unless(RequireUpdateOwner::allows(auth()->guard('admin')->user()), 403);
+
+        $key = $this->tngForwarderRepository->issue(auth()->guard('admin')->id());
+
+        return $this->back('tng-status', trans('admin::seller-workspace.tng-payments.forwarder-issued'))->with('tng-forwarder-key', $key);
+    }
+
+    /**
+     * Turn the phone forwarder off: its key stops working.
+     */
+    public function revokeForwarder(): RedirectResponse
+    {
+        abort_unless(RequireUpdateOwner::allows(auth()->guard('admin')->user()), 403);
+
+        $this->tngForwarderRepository->revoke();
+
+        return $this->back('tng-status', trans('admin::seller-workspace.tng-payments.forwarder-revoked'));
     }
 
     /**

@@ -229,6 +229,16 @@
     .msp-ep-select { min-width: 200px; height: 44px; padding: 0 10px; border: 1px solid var(--msp-line-2); border-radius: 8px; background: #fff; color: var(--msp-ink); font: inherit; font-size: 14px; }
     .msp-ep-select:focus { border-color: var(--msp-gold); outline: none; box-shadow: 0 0 0 3px rgba(201, 162, 75, .22); }
     .msp-tng-amount { display: block; font-size: 18px; font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+    .msp-tng-reported td { background: #f2f8f3; }
+    .msp-tng-reported .msp-ship-paid { margin-top: 6px; white-space: normal; }
+    .msp-tng-text { display: block; max-width: 360px; margin-top: 4px; overflow-wrap: anywhere; }
+    .msp-tng-notes { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+    .msp-tng-notes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--msp-line-2); border-radius: 10px; }
+    .msp-tng-note-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .msp-tng-note-actions .msw-button { min-height: 44px; }
+    .msp-tng-key { display: grid; gap: 4px; margin: 12px 0; padding: 12px; border: 1px dashed var(--msp-gold); border-radius: 10px; }
+    .msp-tng-key dt { color: var(--msp-muted); font-size: 12px; font-weight: 600; }
+    .msp-tng-key code { overflow-wrap: anywhere; user-select: all; }
     .msp-ship-paid { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--msp-ok-bg); color: var(--msp-ok); font-size: 12px; font-weight: 600; white-space: nowrap; }
     .msp-ship-count { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; background: var(--msp-gold); color: var(--msp-black); font-size: 13px; font-weight: 700; }
     .msp-ship-flash { margin: 12px 0 0; padding: 10px 14px; border: 1px solid #c4e2cc; border-radius: 10px; background: var(--msp-ok-bg); color: var(--msp-ok); }

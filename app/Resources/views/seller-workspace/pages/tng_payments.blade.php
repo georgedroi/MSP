@@ -75,12 +75,17 @@
                         $address = $order->billing_address ?: $order->shipping_address;
                         $stage = \App\Support\OrderWorkflow::current($order);
                         $receipt = $receipts->get($order->id);
+                        $report = $reported->get($order->id);
                     @endphp
-                    <tr>
+                    <tr @class(['msp-tng-reported' => $report])>
                         <td data-label="{{ trans('admin::seller-workspace.tng-payments.amount') }}">
                             <strong class="msp-tng-amount">RM{{ $row->amount }}</strong>
                             @if ($row->extra_sen)
                                 <small>{{ trans('admin::seller-workspace.tng-payments.total') }}: {{ core()->formatBasePrice($order->base_grand_total) }} {{ trans('admin::seller-workspace.tng-payments.extra', ['sen' => $row->extra_sen]) }}</small>
+                            @endif
+                            @if ($report)
+                                <span class="msp-ship-paid">{{ trans('admin::seller-workspace.tng-payments.reported', ['time' => $report->created_at?->diffForHumans()]) }}</span>
+                                <small class="msp-tng-text">{{ trim($report->title.' '.$report->text) }}</small>
                             @endif
                         </td>
                         <td data-label="{{ trans('admin::seller-workspace.columns.order') }}">
@@ -118,5 +123,83 @@
                 @endforeach
             </tbody>
         </table></div>
+        @if ($reported->isNotEmpty())
+            <p class="msw-add-note">{{ trans('admin::seller-workspace.tng-payments.reported-help') }}</p>
+        @endif
+    @endif
+</section>
+
+@if ($unmatched->isNotEmpty())
+    <section class="msw-card">
+        <div class="msw-card-head">
+            <h2>{{ trans('admin::seller-workspace.tng-payments.unmatched-title') }}</h2>
+            <span class="msp-ship-count">{{ $unmatched->count() }}</span>
+        </div>
+        <p class="msw-add-note">{{ trans('admin::seller-workspace.tng-payments.unmatched-help') }}</p>
+        <ul class="msp-tng-notes">
+            @foreach ($unmatched as $note)
+                <li>
+                    <div>
+                        <strong class="msp-tng-amount">{{ $note->amount !== null ? 'RM'.$note->amount : trans('admin::seller-workspace.tng-payments.no-amount') }}</strong>
+                        <small>{{ $note->created_at?->diffForHumans() }}</small>
+                        <small class="msp-tng-text">{{ trim($note->title.' '.$note->text) }}</small>
+                    </div>
+                    <div class="msp-tng-note-actions">
+                        @if ($note->amount !== null)
+                            <a class="msw-button" href="{{ route('admin.seller_workspace.tng_payments', ['amount' => $note->amount]) }}">{{ trans('admin::seller-workspace.tng-payments.search') }}</a>
+                        @endif
+                        @if ($canConfirm)
+                            <form method="post" action="{{ route('admin.seller_workspace.tng_payments.dismiss', $note->id) }}">
+                                @csrf
+                                <button type="submit" class="msw-button" aria-label="{{ trans('admin::seller-workspace.tng-payments.dismiss-for', ['time' => $note->created_at?->diffForHumans()]) }}">{{ trans('admin::seller-workspace.tng-payments.dismiss') }}</button>
+                            </form>
+                        @endif
+                    </div>
+                </li>
+            @endforeach
+        </ul>
+    </section>
+@endif
+
+<section class="msw-card">
+    <div class="msw-card-head">
+        <h2>{{ trans('admin::seller-workspace.tng-payments.forwarder-title') }}</h2>
+    </div>
+    <p class="msw-note">{{ trans('admin::seller-workspace.tng-payments.forwarder-intro') }}</p>
+
+    @if (! $forwarder)
+        <p>{{ trans('admin::seller-workspace.tng-payments.forwarder-off') }}</p>
+    @elseif ($forwarder->last_used_at)
+        <p><span class="msp-ship-paid">{{ trans('admin::seller-workspace.tng-payments.forwarder-on', ['time' => $forwarder->last_used_at->diffForHumans()]) }}</span></p>
+    @else
+        <p class="msp-ship-flash is-warning">{{ trans('admin::seller-workspace.tng-payments.forwarder-waiting', ['time' => $forwarder->created_at?->diffForHumans()]) }}</p>
+    @endif
+
+    @if (session('tng-forwarder-key') && $isOwner)
+        <dl class="msp-tng-key">
+            <dt>{{ trans('admin::seller-workspace.tng-payments.forwarder-url') }}</dt>
+            <dd><code>{{ route('tng.payment_notifications.store') }}</code></dd>
+            <dt>{{ trans('admin::seller-workspace.tng-payments.forwarder-key') }}</dt>
+            <dd><code>{{ session('tng-forwarder-key') }}</code></dd>
+        </dl>
+    @endif
+
+    @if ($isOwner)
+        <p class="msw-add-note">{{ trans('admin::seller-workspace.tng-payments.forwarder-steps') }}</p>
+        <div class="msp-tng-note-actions">
+            <form method="post" action="{{ route('admin.seller_workspace.tng_payments.forwarder') }}">
+                @csrf
+                <button type="submit" class="msw-button msp-ship-gold">{{ trans($forwarder ? 'admin::seller-workspace.tng-payments.forwarder-replace' : 'admin::seller-workspace.tng-payments.forwarder-issue') }}</button>
+            </form>
+            @if ($forwarder)
+                <form method="post" action="{{ route('admin.seller_workspace.tng_payments.forwarder.revoke') }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="msw-button">{{ trans('admin::seller-workspace.tng-payments.forwarder-revoke') }}</button>
+                </form>
+            @endif
+        </div>
+    @else
+        <p class="msw-add-note">{{ trans('admin::seller-workspace.tng-payments.forwarder-owner-only') }}</p>
     @endif
 </section>
