@@ -23,9 +23,9 @@ it('should returns the create page of cart rules', function () {
 
     get(route('admin.marketing.promotions.cart_rules.create'))
         ->assertOk()
-        ->assertSeeText(trans('admin::app.marketing.promotions.cart-rules.create.title'))
-        ->assertSeeText(trans('admin::app.account.edit.back-btn'))
-        ->assertSeeText(trans('admin::app.marketing.promotions.cart-rules.create.save-btn'));
+        ->assertSeeText(trans('msp-promo-form::app.title.create'))
+        ->assertSeeText(trans('msp-promo-form::app.head.back'))
+        ->assertSeeText(trans('msp-promo-form::app.head.classic'));
 });
 
 it('should fail the validation with errors when certain field not provided when store the cart rule', function () {
@@ -92,7 +92,7 @@ it('should copy the existing cart rule', function () {
 
     get(route('admin.marketing.promotions.cart_rules.copy', $cartRule->id))
         ->assertOk()
-        ->assertSeeText(trans('admin::app.marketing.promotions.cart-rules.edit.title'));
+        ->assertSeeText(trans('msp-promo-form::app.title.edit'));
 });
 
 it('should update the existing cart rule', function () {
@@ -107,7 +107,7 @@ it('should update the existing cart rule', function () {
 
     get(route('admin.marketing.promotions.cart_rules.edit', $cartRule->id))
         ->assertOk()
-        ->assertSeeText(trans('admin::app.marketing.promotions.cart-rules.edit.title'));
+        ->assertSeeText(trans('msp-promo-form::app.title.edit'));
 });
 
 it('should fail the validation with errors when certain field not provided when update the cart rule', function () {

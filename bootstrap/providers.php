@@ -1,6 +1,9 @@
 <?php
 
 use App\Providers\AppServiceProvider;
+use App\Providers\ManPleasureAdminServiceProvider;
+use App\Providers\ManPleasureStorefrontServiceProvider;
+use MSP\PromoForm\Providers\PromoFormServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
 use Webkul\Attribute\Providers\AttributeServiceProvider;
 use Webkul\BookingProduct\Providers\BookingProductServiceProvider;
@@ -49,8 +52,8 @@ return [
      * Application service providers.
      */
     AppServiceProvider::class,
-    App\Providers\ManPleasureAdminServiceProvider::class,
-    App\Providers\ManPleasureStorefrontServiceProvider::class,
+    ManPleasureAdminServiceProvider::class,
+    ManPleasureStorefrontServiceProvider::class,
 
     /**
      * Webkul's service providers.
@@ -97,4 +100,5 @@ return [
     TaxServiceProvider::class,
     ThemeServiceProvider::class,
     UserServiceProvider::class,
+    PromoFormServiceProvider::class,
 ];

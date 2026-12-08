@@ -1,0 +1,18 @@
+{
+    "name": "msp/promo-form",
+    "description": "MSP admin: simpler form for creating and editing cart promotions and coupons.",
+    "type": "library",
+    "license": "proprietary",
+    "autoload": {
+        "psr-4": {
+            "MSP\\PromoForm\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "MSP\\PromoForm\\Providers\\PromoFormServiceProvider"
+            ]
+        }
+    }
+}

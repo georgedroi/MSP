@@ -652,6 +652,7 @@ return [
         'route' => [
             'admin.marketing.promotions.cart_rules.index',
             'admin.marketing.promotions.cart_rules.coupons.index',
+            'msp.promo_form.check_code',
         ],
         'sort' => 1,
     ], [

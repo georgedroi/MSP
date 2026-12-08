@@ -42,6 +42,7 @@ class TranslationsChecker extends Command
      */
     protected const PACKAGE_DIRECTORIES = [
         'packages/Webkul',
+        'packages/MSP',
     ];
 
     /**
