@@ -113,6 +113,18 @@ it('lays out the checkout with the slim secure header, the steps and the contact
         ->toContain('acceptTerms: false');
 });
 
+it('links every contact and address label to its box so screen readers announce each field', function () {
+    $html = get(route('shop.checkout.onepage.index'))->assertOk()->getContent();
+
+    foreach (['email', 'phone', 'first-name', 'last-name', 'address-1', 'address-2', 'postcode', 'city', 'state', 'country'] as $field) {
+        expect($html)->toContain(":for=\"controlName + '-{$field}'\"");
+    }
+
+    foreach (['first-name', 'last-name', 'address-1', 'address-2', 'postcode', 'city', 'state', 'country'] as $field) {
+        expect($html)->toContain(":id=\"controlName + '-{$field}'\"");
+    }
+});
+
 it('refuses to place the order until the age and terms boxes are ticked', function () {
     checkoutFlowReady($this->cart);
 

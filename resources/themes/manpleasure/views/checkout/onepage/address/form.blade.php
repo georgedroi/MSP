@@ -454,7 +454,7 @@
 
                 <div class="msp-co-grid-2">
                     <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="required !mt-0">
+                        <x-shop::form.control-group.label class="required !mt-0" ::for="controlName + '-email'">
                             @lang('manpleasure.checkout-page.email')
                         </x-shop::form.control-group.label>
 
@@ -473,7 +473,7 @@
                     </x-shop::form.control-group>
 
                     <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="required !mt-0">
+                        <x-shop::form.control-group.label class="required !mt-0" ::for="controlName + '-phone'">
                             @lang('manpleasure.checkout-page.mobile')
                         </x-shop::form.control-group.label>
 
@@ -508,13 +508,14 @@
             <template v-if="part !== 'contact'">
                 <div class="msp-co-grid-2">
                     <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="required !mt-0">
+                        <x-shop::form.control-group.label class="required !mt-0" ::for="controlName + '-first-name'">
                             @lang('manpleasure.checkout-page.first-name')
                         </x-shop::form.control-group.label>
 
                         <x-shop::form.control-group.control
                             type="text"
                             ::name="controlName + '.first_name'"
+                            ::id="controlName + '-first-name'"
                             ::value="address.first_name"
                             rules="required"
                             autocomplete="given-name"
@@ -525,13 +526,14 @@
                     </x-shop::form.control-group>
 
                     <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="required !mt-0">
+                        <x-shop::form.control-group.label class="required !mt-0" ::for="controlName + '-last-name'">
                             @lang('manpleasure.checkout-page.last-name')
                         </x-shop::form.control-group.label>
 
                         <x-shop::form.control-group.control
                             type="text"
                             ::name="controlName + '.last_name'"
+                            ::id="controlName + '-last-name'"
                             ::value="address.last_name"
                             rules="required"
                             autocomplete="family-name"
@@ -550,13 +552,14 @@
                 </p>
 
                 <x-shop::form.control-group>
-                    <x-shop::form.control-group.label class="required !mt-0">
+                    <x-shop::form.control-group.label class="required !mt-0" ::for="controlName + '-address-1'">
                         @lang('manpleasure.checkout-page.address-1')
                     </x-shop::form.control-group.label>
 
                     <x-shop::form.control-group.control
                         type="text"
                         ::name="controlName + '.address.[0]'"
+                        ::id="controlName + '-address-1'"
                         ::value="address.address?.[0]"
                         rules="required|address"
                         autocomplete="address-line1"
@@ -567,13 +570,14 @@
                 </x-shop::form.control-group>
 
                 <x-shop::form.control-group>
-                    <x-shop::form.control-group.label class="!mt-0">
+                    <x-shop::form.control-group.label class="!mt-0" ::for="controlName + '-address-2'">
                         @lang('manpleasure.checkout-page.address-2')
                     </x-shop::form.control-group.label>
 
                     <x-shop::form.control-group.control
                         type="text"
                         ::name="controlName + '.address.[1]'"
+                        ::id="controlName + '-address-2'"
                         ::value="address.address?.slice(1).join(', ')"
                         rules="address"
                         autocomplete="address-line2"
@@ -585,13 +589,14 @@
 
                 <div class="msp-co-grid-3">
                     <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="{{ core()->isPostCodeRequired() ? 'required' : '' }} !mt-0">
+                        <x-shop::form.control-group.label class="{{ core()->isPostCodeRequired() ? 'required' : '' }} !mt-0" ::for="controlName + '-postcode'">
                             @lang('manpleasure.checkout-page.postcode')
                         </x-shop::form.control-group.label>
 
                         <x-shop::form.control-group.control
                             type="text"
                             ::name="controlName + '.postcode'"
+                            ::id="controlName + '-postcode'"
                             ::value="address.postcode"
                             rules="{{ core()->isPostCodeRequired() ? 'required' : '' }}|postcode"
                             inputmode="numeric"
@@ -603,13 +608,14 @@
                     </x-shop::form.control-group>
 
                     <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="required !mt-0">
+                        <x-shop::form.control-group.label class="required !mt-0" ::for="controlName + '-city'">
                             @lang('manpleasure.checkout-page.city')
                         </x-shop::form.control-group.label>
 
                         <x-shop::form.control-group.control
                             type="text"
                             ::name="controlName + '.city'"
+                            ::id="controlName + '-city'"
                             ::value="address.city"
                             rules="required"
                             autocomplete="address-level2"
@@ -620,13 +626,14 @@
                     </x-shop::form.control-group>
 
                     <x-shop::form.control-group>
-                        <x-shop::form.control-group.label class="{{ core()->isStateRequired() ? 'required' : '' }} !mt-0">
+                        <x-shop::form.control-group.label class="{{ core()->isStateRequired() ? 'required' : '' }} !mt-0" ::for="controlName + '-state'">
                             @lang('manpleasure.checkout-page.state')
                         </x-shop::form.control-group.label>
 
                         <x-shop::form.control-group.control
                             type="select"
                             ::name="controlName + '.state'"
+                            ::id="controlName + '-state'"
                             ::value="address.state"
                             v-model="selectedState"
                             rules="{{ core()->isStateRequired() ? 'required' : '' }}"
@@ -660,13 +667,14 @@
                 </x-shop::form.control-group>
 
                 <x-shop::form.control-group v-else>
-                    <x-shop::form.control-group.label class="{{ core()->isCountryRequired() ? 'required' : '' }} !mt-0">
+                    <x-shop::form.control-group.label class="{{ core()->isCountryRequired() ? 'required' : '' }} !mt-0" ::for="controlName + '-country'">
                         @lang('shop::app.checkout.onepage.address.country')
                     </x-shop::form.control-group.label>
 
                     <x-shop::form.control-group.control
                         type="select"
                         ::name="controlName + '.country'"
+                        ::id="controlName + '-country'"
                         ::value="address.country"
                         v-model="selectedCountry"
                         rules="{{ core()->isCountryRequired() ? 'required' : '' }}"
