@@ -190,3 +190,20 @@ it('renders the msp product page with the buy box, fold-out panels and the deliv
         ->toContain('id="msp-pdp-panel-delivery"')
         ->not->toContain('class="mp-pdp-tabs"');
 });
+
+it('shows the msp wordmark in the checkout header and keeps the secure and help variants', function () {
+    themes()->set('msp');
+
+    expect(view('shop::checkout.header', ['mode' => 'secure'])->render())
+        ->toContain('class="msp-wordmark"')
+        ->toContain(trans('manpleasure.checkout-page.secure'))
+        ->not->toContain('msp-co-logo');
+
+    expect(view('shop::checkout.header', ['mode' => 'help'])->render())
+        ->toContain(route('shop.home.contact_us'));
+
+    themes()->set('manpleasure');
+
+    expect(view('shop::checkout.header', ['mode' => 'secure'])->render())
+        ->toContain('msp-co-logo');
+});
