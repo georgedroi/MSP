@@ -81,4 +81,15 @@ return [
         'empty-text' => 'Try fewer filters, or browse another collection.',
         'sold-out' => 'Sold out',
     ],
+
+    'product' => [
+        'pay-by' => 'Pay by :methods.',
+        'description' => 'Description',
+        'delivery' => 'Delivery & returns',
+        'delivery-help' => 'Read more:',
+        'shipping-policy' => 'Shipping',
+        'return-policy' => 'Returns',
+        'download' => 'Download',
+        'also-like' => 'You may *also like*',
+    ],
 ];

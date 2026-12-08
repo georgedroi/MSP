@@ -1,8 +1,10 @@
 <?php
 
+use App\Support\ProductPage;
 use MSP\StorefrontTheme\Support\HomeSections;
 use MSP\StorefrontTheme\Support\Storefront;
 use Webkul\Category\Models\Category;
+use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Theme\Repositories\SectionRepository;
 
 use function Pest\Laravel\get;
@@ -168,4 +170,23 @@ it('keeps the search title, the did-you-mean link and the image search results o
 it('escapes a category name and only sets its ampersand in the accent style', function () {
     expect((string) app(Storefront::class)->collectionTitle('<i>Lube</i> & Care'))
         ->toBe('&lt;i&gt;Lube&lt;/i&gt; <em>&amp;</em> Care');
+});
+
+it('renders the msp product page with the buy box, fold-out panels and the delivery notes', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    $html = get(route('shop.product_or_category.index', $product->fresh()->url_key))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('class="msp-wrap msp-pdp-layout"')
+        ->toContain('class="msp-heading msp-pdp-title"')
+        ->toContain('class="msp-btn msp-pdp-add"')
+        ->toContain('class="msp-pdp-notes"')
+        ->toContain(e(app(ProductPage::class)->deliveryNote()))
+        ->toContain('id="msp-pdp-panel-description"')
+        ->toContain('id="msp-pdp-panel-reviews"')
+        ->toContain('id="msp-pdp-panel-delivery"')
+        ->not->toContain('class="mp-pdp-tabs"');
 });

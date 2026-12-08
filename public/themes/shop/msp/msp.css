@@ -300,7 +300,78 @@
 .msp-card-add:hover:not(:disabled){border-color:var(--m-gold);color:var(--m-gold)}
 .msp-card-add:disabled{color:var(--m-faint);cursor:not-allowed}
 
+.msp-pdp{padding-bottom:112px}
+.msp-pdp-breadcrumb{padding-top:32px}
+.msp-pdp-layout{display:flex;flex-wrap:wrap;align-items:flex-start;gap:56px;padding-top:28px}
+.msp-pdp-gallery{flex:1 1 520px;min-width:0}
+.msp-pdp-buy{flex:1 1 400px;min-width:0;max-width:520px}
+.msp-pdp-buy .msp-eyebrow{margin:0;letter-spacing:.3em}
+.msp-pdp-title{margin:12px 0 0;font-size:52px;line-height:1.02;overflow-wrap:anywhere}
+.msp-pdp-price-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 14px;margin-top:18px}
+.msp-pdp-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;color:var(--m-gold);font-size:26px;font-weight:600}
+.msp-pdp-price *{color:inherit;font-size:inherit}
+.msp-pdp-price [class*="line-through"],.msp-pdp-price s,.msp-pdp-price del{color:var(--m-faint);font-size:16px;font-weight:400}
+.msp-pdp-price [class*="text-zinc"],.msp-pdp-price .final-price+span{font-size:15px}
+.msp-pdp-muted{margin:6px 0 0;color:var(--m-faint);font-size:13px}
+.msp-pdp-offers{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.msp-pdp-meta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px}
+.msp-pdp-link{min-height:32px;padding:0;border:0;background:none;color:var(--m-muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.msp-pdp-link:hover{color:var(--m-gold)}
+.msp-pdp-short{margin-top:22px;color:var(--m-text-soft)}
+.msp-pdp-short p{margin:0 0 8px}
+.msp-pdp-types:not(:empty){margin-top:24px}
+.msp-pdp-types,.msp-pdp-types *{color:inherit}
+.msp-pdp-types select,.msp-pdp-types input:not([type=radio]):not([type=checkbox]){min-height:44px;border:1px solid var(--m-line);border-radius:2px;background:var(--m-surface);color:var(--m-text)}
+.msp-pdp-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.msp-pdp-qty{display:flex;align-items:center;height:52px;border:1px solid var(--m-line)!important;border-radius:0!important;background:transparent!important;color:var(--m-text)}
+.msp-pdp-qty>*{color:var(--m-text)!important}
+.msp-pdp-add{flex:1 1 200px;height:52px}
+.msp-pdp-wish{display:grid;flex:none;place-items:center;width:52px;height:52px;border:1px solid var(--m-line-strong);background:transparent;color:var(--m-text);cursor:pointer}
+.msp-pdp-wish:hover,.msp-pdp-wish[aria-pressed="true"]{border-color:var(--m-gold);color:var(--m-gold)}
+.msp-pdp-buy-now{width:100%;height:52px;margin-top:12px}
+.msp-pdp-notes{display:flex;flex-direction:column;gap:12px;margin:30px 0 0;padding:22px 0 0;border-top:1px solid var(--m-line);color:var(--m-text-soft);font-size:14px;list-style:none}
+.msp-pdp-notes li{position:relative;padding-left:20px}
+.msp-pdp-notes li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;background:var(--m-gold);transform:rotate(45deg)}
+.msp-pdp-panels{margin-top:30px;border-top:1px solid var(--m-line)}
+.msp-pdp-panel{border-bottom:1px solid var(--m-line)}
+.msp-pdp-panel h2{margin:0;font:inherit}
+.msp-pdp-panel h2 button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;padding:0;border:0;background:none;color:var(--m-text);font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.msp-pdp-panel h2 button span{color:var(--m-gold);font-size:20px}
+.msp-pdp-panel-body{padding-bottom:20px;color:var(--m-muted);font-size:14px}
+.msp-pdp-panel-body p{margin:0 0 10px}
+.msp-pdp-description img{max-width:100%;height:auto}
+.msp-pdp-description,.msp-pdp-description *{color:inherit!important;background:transparent!important}
+.msp-pdp-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px 24px;margin:0}
+.msp-pdp-specs dt{color:var(--m-faint);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+.msp-pdp-specs dd{margin:2px 0 0;color:var(--m-text-soft)}
+.msp-pdp-accent{color:var(--m-gold)}
+.msp-pdp-reviews,.msp-pdp-reviews *{color:inherit}
+.msp-pdp-reviews .bg-white,.msp-pdp-reviews [class*="bg-zinc"],.msp-pdp-reviews [class*="bg-gray"]{background:var(--m-surface)!important}
+.msp-pdp-reviews [class*="border"]{border-color:var(--m-line)!important}
+.msp-pdp-related{padding-top:112px}
+.msp-pdp-related-title{margin:0 0 32px;font-size:44px}
+.msp-pdp-recommended{padding-top:72px}
+.msp-pdp-recommended,.msp-pdp-recommended h2{color:var(--m-text)}
+.msp-pdp .mp-product-gallery{color:var(--m-text)}
+.msp-pdp-gallery .mp-gallery-desktop{position:static!important;width:100%;gap:14px!important}
+.msp-pdp-gallery .mp-gallery-thumbnails{min-width:84px!important;max-width:84px!important;height:auto!important}
+.msp-pdp-gallery .mp-gallery-thumbnails img,.msp-pdp-gallery .mp-gallery-thumbnails video{width:84px;min-width:84px!important;max-height:none!important;aspect-ratio:4/5;object-fit:cover;border-radius:0!important;border-color:var(--m-line)!important;background:var(--m-surface)}
+.msp-pdp-gallery .mp-gallery-thumbnails .border-navyBlue{border-color:var(--m-gold)!important}
+.msp-pdp-gallery .mp-gallery-thumbnails [class*="icon-arrow"]{color:var(--m-muted)}
+.msp-pdp-gallery .mp-gallery-main{display:block;flex:1;min-width:0;max-width:none!important;max-height:none!important;overflow:hidden;border:1px solid var(--m-line);border-radius:0;background:var(--m-surface)}
+.msp-pdp-gallery .mp-gallery-main img,.msp-pdp-gallery .mp-gallery-main video{display:block;width:100%;min-width:0!important;max-width:none;height:auto;max-height:none;object-fit:contain;border-radius:0!important}
+.msp-pdp-gallery .mp-gallery-mobile img{border-radius:0!important;object-fit:contain!important}
+
 @media (max-width:767px){
+    .msp-pdp{padding-bottom:72px}
+    .msp-pdp-breadcrumb{padding-top:20px}
+    .msp-pdp-layout{gap:28px;padding-top:18px}
+    .msp-pdp-gallery,.msp-pdp-buy{flex-basis:100%;max-width:none}
+    .msp-pdp-gallery{margin-inline:calc(-1 * var(--m-pad))}
+    .msp-pdp-title{font-size:38px}
+    .msp-pdp-price{font-size:22px}
+    .msp-pdp-related{padding-top:72px}
+    .msp-pdp-related-title{font-size:34px}
     .msp-catalog{padding-bottom:72px}
     .msp-catalog-head{padding-top:24px}
     .msp-catalog-title{font-size:40px}
