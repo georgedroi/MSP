@@ -2,6 +2,7 @@
 
 use MSP\StorefrontTheme\Support\HomeSections;
 use MSP\StorefrontTheme\Support\Storefront;
+use Webkul\Category\Models\Category;
 use Webkul\Theme\Repositories\SectionRepository;
 
 use function Pest\Laravel\get;
@@ -123,4 +124,48 @@ it('removes only the msp sections when the theme sections are rolled back', func
 
     expect(app(SectionRepository::class)->findWhere(['theme_code' => 'msp'])->count())->toBe(0)
         ->and(app(SectionRepository::class)->findWhere([['theme_code', '!=', 'msp']])->count())->toBe($others);
+});
+
+it('renders a category page in the msp style with its number, sub-collections and other collections', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $rootId = core()->getCurrentChannel()->root_category_id;
+
+    $parent = Category::factory()->create(['parent_id' => $rootId, 'position' => 1, 'status' => 1]);
+    $parent->translateOrNew(app()->getLocale())->fill(['name' => 'Rings & Delay', 'slug' => 'msp-rings-delay'])->save();
+
+    $child = Category::factory()->create(['parent_id' => $parent->id, 'status' => 1]);
+    $child->translateOrNew(app()->getLocale())->fill(['name' => 'Cock Rings', 'slug' => 'msp-cock-rings'])->save();
+
+    $html = get(route('shop.product_or_category.index', 'msp-rings-delay'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('<v-msp-catalog')
+        ->toContain('Rings <em>&amp;</em> Delay')
+        ->toContain(trans('msp-storefront::app.catalog.in-collection'))
+        ->toContain('Cock Rings')
+        ->toContain(":base='{\"category_id\":{$parent->id}}'")
+        ->toContain('class="msp-card-product"')
+        ->not->toContain('class="mp-catalog');
+});
+
+it('keeps the search title, the did-you-mean link and the image search results on the msp search page', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $collection = Category::factory()->create(['parent_id' => core()->getCurrentChannel()->root_category_id, 'status' => 1]);
+    $collection->translateOrNew(app()->getLocale())->fill(['name' => 'Lubricants & Care', 'slug' => 'msp-lubricants-care'])->save();
+
+    expect(get(route('shop.search.index', ['query' => 'lube']))->assertOk()->getContent())
+        ->toContain(trans('shop::app.search.title', ['query' => 'lube']))
+        ->toContain('<v-msp-catalog')
+        ->toContain(trans('msp-storefront::app.catalog.collections'))
+        ->toContain('Lubricants &amp; Care');
+
+    expect(get(route('shop.search.index'))->assertOk()->getContent())
+        ->toContain(trans('manpleasure.all-products'));
+});
+
+it('escapes a category name and only sets its ampersand in the accent style', function () {
+    expect((string) app(Storefront::class)->collectionTitle('<i>Lube</i> & Care'))
+        ->toBe('&lt;i&gt;Lube&lt;/i&gt; <em>&amp;</em> Care');
 });

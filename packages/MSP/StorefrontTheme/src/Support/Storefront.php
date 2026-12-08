@@ -16,6 +16,11 @@ use Webkul\Payment\Facades\Payment;
 class Storefront
 {
     /**
+     * The upper bound sent with a price filter that only has a minimum.
+     */
+    public const PRICE_CEILING = 999999;
+
+    /**
      * URL keys of the policy pages linked at the bottom of every page, in display order.
      */
     public const POLICY_PAGES = [
@@ -131,6 +136,54 @@ class Storefront
                 'url' => (string) $category->url,
             ])
             ->all();
+    }
+
+    /**
+     * Where a category sits in the catalog: its number among the top-level collections, its
+     * sub-collections and the other top-level collections.
+     *
+     * @return array{number: ?string, children: array<int, array{name: string, url: string}>, others: array<int, array{name: string, url: string}>}
+     */
+    public function collection($category): array
+    {
+        $rootId = (int) core()->getCurrentChannel()->root_category_id;
+
+        $top = $category;
+
+        while ($top->parent_id && (int) $top->parent_id !== $rootId && $top->parent) {
+            $top = $top->parent;
+        }
+
+        $collections = collect($this->homeCategories(['parent_id' => $rootId, 'limit' => 50]));
+
+        $children = $this->categoryRepository->getAll([
+            'status' => 1,
+            'locale' => app()->getLocale(),
+            'parent_id' => $category->id,
+            'sort' => 'asc',
+            'limit' => 50,
+        ]);
+
+        return [
+            'number' => $collections->firstWhere('url', (string) $top->url)['number'] ?? null,
+            'children' => collect($children->items())
+                ->map(fn ($child) => ['name' => (string) $child->name, 'url' => (string) $child->url])
+                ->values()
+                ->all(),
+            'others' => $collections
+                ->reject(fn ($item) => $item['url'] === (string) $top->url)
+                ->map(fn ($item) => ['name' => $item['name'], 'url' => $item['url']])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * A category name with its ampersand set in the accent style, the rest escaped.
+     */
+    public function collectionTitle(?string $name): HtmlString
+    {
+        return new HtmlString(str_replace(' &amp; ', ' <em>&amp;</em> ', e((string) $name)));
     }
 
     /**
