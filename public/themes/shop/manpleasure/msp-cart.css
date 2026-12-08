@@ -20,6 +20,7 @@
 
 .msp-cart-page{font-family:var(--msp-body);font-size:15px;color:var(--msp-text)}
 .msp-cart-wrap{background:var(--msp-bg)}
+.mp-store .mp-main:has(.msp-cart-page){margin-inline:calc((min(var(--store-width),100cqw) - 100cqw) / 2)}
 .msp-cart-page{box-sizing:border-box;max-width:1240px;margin:0 auto;padding:40px 24px 64px}
 .msp-cart-page *{box-sizing:border-box}
 .msp-cart-alert{margin-bottom:24px;padding:12px 16px;border:1px solid var(--msp-pink);border-radius:12px;color:var(--msp-text)}

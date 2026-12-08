@@ -16,6 +16,7 @@
 }
 
 .mp-main:has(.msp-co){background:var(--msp-bg)!important}
+.mp-store .msp-co-header,.mp-store .mp-main:has(.msp-co){margin-inline:calc((min(var(--store-width),100cqw) - 100cqw) / 2)}
 
 .msp-co-header{background:var(--msp-header);border-bottom:1px solid var(--msp-border);font-family:var(--msp-body)}
 .msp-co-header-inner{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1240px;min-height:76px;margin:0 auto;padding:12px 24px}
