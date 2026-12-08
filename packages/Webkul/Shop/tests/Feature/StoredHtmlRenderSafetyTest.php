@@ -22,16 +22,16 @@ dataset('stored legacy html', [
 ]);
 
 /**
- * Use the production storefront theme for the current request.
+ * Use the given storefront theme (the current one or the MSP redesign) for the current request.
  */
 function useStoredHtmlTheme(string $theme): void
 {
-    if ($theme !== 'manpleasure') {
+    if (! in_array($theme, ['manpleasure', 'msp'], true)) {
         return;
     }
 
     $channel = clone core()->getCurrentChannel();
-    $channel->theme = 'manpleasure';
+    $channel->theme = $theme;
 
     core()->setCurrentChannel($channel);
 }
@@ -81,7 +81,7 @@ it('shows a stored CMS page body without runnable script', function (string $the
     $html = get(route('shop.cms.page', 'qa-stored-html'))->assertOk()->getContent();
 
     expect(executableQaMarkers($html))->toBeEmpty();
-})->with(['default', 'manpleasure'])->with('stored legacy html');
+})->with(['default', 'manpleasure', 'msp'])->with('stored legacy html');
 
 it('shows a stored category description without runnable script', function (string $theme, string $stored) {
     useStoredHtmlTheme($theme);

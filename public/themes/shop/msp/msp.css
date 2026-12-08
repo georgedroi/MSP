@@ -435,7 +435,57 @@
 .msp-wish-empty{padding:80px 0;text-align:center}
 .msp-wish-empty .msp-heading{font-size:36px}
 .msp-wish-empty p{margin:8px 0 24px;color:var(--m-muted)}
+.msp-help{max-width:1080px;padding-top:56px}
+.msp-help-title{margin-top:10px;font-size:clamp(44px,5vw,60px);line-height:1}
+.msp-help-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
+.msp-help-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border:1px solid var(--m-line);border-radius:2px;color:var(--m-text-soft);font-size:14px;text-decoration:none}
+.msp-help-tabs a:hover{border-color:var(--m-gold);color:var(--m-gold)}
+.msp-help-tabs a[aria-current=page]{border-color:var(--m-gold);background:var(--m-gold);color:#0e0d0c;font-weight:600}
+.msp-help-body{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start;margin-top:36px}
+.msp-help-main{flex:999 1 520px;min-width:0}
+.msp-help-heading{margin-bottom:8px;font-size:34px}
+.msp-cms-updated{margin:0 0 12px;color:var(--m-faint);font-size:13px}
+.msp-help-intro{margin-bottom:20px}
+.msp-faq{border-top:1px solid var(--m-line)}
+.msp-faq-item{border-bottom:1px solid var(--m-line)}
+.msp-faq-item summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;color:var(--m-text);font-size:16px;list-style:none;cursor:pointer}
+.msp-faq-item summary::-webkit-details-marker{display:none}
+.msp-faq-sign::before{content:"+";color:var(--m-gold);font-size:20px}
+.msp-faq-item[open] .msp-faq-sign::before{content:"\2212"}
+.msp-faq-item .msp-cms-content{padding-bottom:20px}
+.msp-help-aside{display:flex;flex:1 1 280px;flex-direction:column;gap:16px;min-width:0}
+.msp-help-ask{padding:26px;border:1px solid #3a2a22;background:var(--m-wine-deep)}
+.msp-help-ask .msp-heading{font-size:28px;line-height:1.1}
+.msp-help-ask p:not(.msp-heading){margin:10px 0 18px;color:var(--m-text-soft);font-size:14px}
+.msp-help-ask .msp-btn{width:100%;box-sizing:border-box}
+.msp-help-link{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 22px;border:1px solid var(--m-line);color:var(--m-text);text-decoration:none}
+.msp-help-link span{color:var(--m-gold)}
+.msp-help-link:hover{border-color:var(--m-gold)}
+.msp-cms-content{color:var(--m-muted);line-height:1.7}
+.msp-cms-content p{margin:0 0 12px}
+.msp-cms-content ul,.msp-cms-content ol{margin:0 0 12px;padding-left:20px}
+.msp-cms-content ul{list-style:disc}
+.msp-cms-content ol{list-style:decimal}
+.msp-cms-content li{margin-bottom:6px}
+.msp-cms-content strong{color:var(--m-text-soft)}
+.msp-cms-content a{color:var(--m-gold)}
+.msp-legal{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start;max-width:1080px;padding-top:56px}
+.msp-legal-article{flex:999 1 520px;min-width:0;max-width:680px}
+.msp-legal-title{margin-top:10px;font-size:52px}
+.msp-legal-intro{margin-top:18px;color:var(--m-text-soft);font-size:17px}
+.msp-legal-h{margin:36px 0 8px;font-size:28px}
+.msp-legal-contact{margin:40px 0 0;padding-top:20px;border-top:1px solid var(--m-line);color:var(--m-muted);font-size:14px}
+.msp-legal-contact a{color:var(--m-gold)}
 @media (max-width:767px){
+.msp-help,.msp-legal{padding-top:28px}
+.msp-help-title{font-size:40px}
+.msp-help-tabs a{flex:1 1 auto;justify-content:center}
+.msp-help-heading{font-size:28px}
+.msp-legal{gap:24px}
+.msp-legal-nav{flex-basis:100%;max-width:none}
+.msp-legal-title{font-size:38px}
+.msp-legal-h{font-size:24px}
+
 .msp-auth{gap:28px;padding-top:24px}
 .msp-auth-panel{flex-basis:100%;min-height:200px}
 .msp-auth-panel-text{padding:22px}
@@ -446,6 +496,7 @@
 .msp-account-body{gap:24px;margin-top:24px}
 .msp-account-nav{flex-basis:100%;max-width:none}
 .msp-account-nav a,.msp-account-signout button{min-height:48px;padding-left:0}
+.msp-account-nav a[aria-current=page]{padding-left:14px}
 .msp-account-h{font-size:32px}
 .msp-account-back{display:inline-block}
 .msp-wish-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}

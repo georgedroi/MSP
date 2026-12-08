@@ -114,4 +114,18 @@ return [
         'wishlist-empty-help' => 'Tap the heart on any product to keep it here.',
         'start-browsing' => 'Start browsing',
     ],
+
+    'cms' => [
+        'help-eyebrow' => 'Help & support',
+        'help-title' => 'How can we *help?*',
+        'help-topics' => 'Help topics',
+        'ask-title' => 'Ask us, *privately.*',
+        'ask-text' => 'Real people on WhatsApp. No judgement.',
+        'chat' => 'Chat on WhatsApp',
+        'my-orders' => 'My orders',
+        'policies' => 'Policies',
+        'updated' => 'Last updated :date',
+        'questions' => 'Questions about this page?',
+        'contact' => 'Contact us',
+    ],
 ];

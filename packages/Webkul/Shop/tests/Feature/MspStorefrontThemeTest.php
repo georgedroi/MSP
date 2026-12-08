@@ -2,8 +2,10 @@
 
 use App\Support\ProductPage;
 use MSP\StorefrontTheme\Support\HomeSections;
+use MSP\StorefrontTheme\Support\PolicyPage;
 use MSP\StorefrontTheme\Support\Storefront;
 use Webkul\Category\Models\Category;
+use Webkul\CMS\Repositories\PageRepository;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Theme\Repositories\SectionRepository;
 
@@ -12,6 +14,27 @@ use function Pest\Laravel\get;
 beforeEach(function () {
     config(['responsecache.enabled' => false]);
 });
+
+/**
+ * Gives the CMS page with this URL key the title and body, creating the page when the install has none.
+ */
+function mspPolicyPage(string $urlKey, string $title, string $body): void
+{
+    $repository = app(PageRepository::class);
+
+    $page = $repository->findByUrlKey($urlKey) ?: $repository->create([
+        'page_title' => $title,
+        'url_key' => $urlKey,
+        'html_content' => $body,
+        'meta_title' => $title,
+        'meta_keywords' => '',
+        'meta_description' => '',
+        'channels' => [core()->getCurrentChannel()->id],
+        'locale' => app()->getLocale(),
+    ]);
+
+    $page->translations()->update(['page_title' => $title, 'html_content' => $body]);
+}
 
 it('installs the msp theme on top of the current storefront theme', function () {
     expect(config('themes.shop.msp.parent'))->toBe('manpleasure')
@@ -266,4 +289,58 @@ it('escapes the customer name in the account welcome line', function () {
     expect(get(route('shop.customers.account.index'))->assertOk()->getContent())
         ->toContain('<em>&lt;b&gt;Bold&lt;/b&gt;</em>')
         ->not->toContain('<em><b>Bold</b></em>');
+});
+
+it('splits an admin-written policy page into its date, intro and sections', function () {
+    $parts = app(PolicyPage::class)->split('<h2>Shipping Policy</h2><p><em>Last updated: 24 October 2026</em></p><p>Plain parcels.</p><h3>Where we ship</h3><p>Malaysia only.</p><ul><li>West</li></ul><h3>Tracking</h3><p>J&amp;T Express.</p>');
+
+    expect($parts['updated'])->toBe('24 October 2026')
+        ->and($parts['intro'])->toBe('<p>Plain parcels.</p>')
+        ->and($parts['sections'])->toHaveCount(2)
+        ->and($parts['sections'][0])->toBe(['title' => 'Where we ship', 'body' => '<p>Malaysia only.</p><ul><li>West</li></ul>'])
+        ->and($parts['sections'][1]['body'])->toBe('<p>J&amp;T Express.</p>');
+
+    expect(app(PolicyPage::class)->split('<p>Just text.</p>'))
+        ->toBe(['updated' => null, 'intro' => '<p>Just text.</p>', 'sections' => []]);
+});
+
+it('shows a help page with topic tabs, fold-out sections and the WhatsApp box, keeping the page text', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    config(['manpleasure-contact.whatsapp' => '60123456789']);
+
+    foreach (['customer-service' => 'Customer Service', 'shipping-policy' => 'Shipping Policy'] as $urlKey => $title) {
+        mspPolicyPage($urlKey, $title, "<h2>{$title}</h2><p>Intro for {$title}.</p><h3>Where we ship</h3><p>Malaysia only.</p>");
+    }
+
+    $html = get(route('shop.cms.page', 'shipping-policy'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('How can we <em>help?</em>')
+        ->toMatch('/href="'.preg_quote(route('shop.cms.page', 'shipping-policy'), '/').'"\s+aria-current="page"/')
+        ->toContain('href="'.route('shop.cms.page', 'customer-service').'"')
+        ->toContain('<details class="msp-faq-item"')
+        ->toContain('<span>Where we ship</span>')
+        ->toContain('Malaysia only.')
+        ->toContain('Intro for Shipping Policy.')
+        ->toContain('class="msp-help-ask"')
+        ->toContain('https://wa.me/')
+        ->not->toContain('<h2>Shipping Policy</h2>');
+});
+
+it('shows a legal page with the policy menu, its date and its sections as headings', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    foreach (['privacy-policy' => 'Privacy Policy', 'terms-conditions' => 'Terms & Conditions'] as $urlKey => $title) {
+        mspPolicyPage($urlKey, $title, "<h2>{$title}</h2><p><em>Last updated: 1 May 2026</em></p><h3>What we collect</h3><p>Only what we need.</p>");
+    }
+
+    expect(get(route('shop.cms.page', 'privacy-policy'))->assertOk()->getContent())
+        ->toContain('class="msp-account-nav msp-legal-nav"')
+        ->toMatch('/href="'.preg_quote(route('shop.cms.page', 'privacy-policy'), '/').'"\s+aria-current="page"/')
+        ->toContain('Terms &amp; Conditions')
+        ->toContain(trans('msp-storefront::app.cms.updated', ['date' => '1 May 2026']))
+        ->toContain('<h2 class="msp-heading msp-legal-h">What we collect</h2>')
+        ->toContain('Only what we need.')
+        ->not->toContain('<details');
 });
