@@ -207,3 +207,63 @@ it('shows the msp wordmark in the checkout header and keeps the secure and help 
     expect(view('shop::checkout.header', ['mode' => 'secure'])->render())
         ->toContain('msp-co-logo');
 });
+
+it('frames the sign in and sign up pages with the msp panel, the tabs and the guest checkout link', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    expect(get(route('shop.customer.session.index'))->assertOk()->getContent())
+        ->toContain('class="msp-wrap msp-auth"')
+        ->toContain('Your account. <em>Your secret.</em>')
+        ->toMatch('/href="'.preg_quote(route('shop.customer.session.index'), '/').'"\s+aria-current="page"/')
+        ->toContain('action="'.route('shop.customer.session.create').'"')
+        ->toContain('name="password"')
+        ->toContain(route('shop.customers.forgot_password.create'))
+        ->toContain(trans('msp-storefront::app.auth.guest-link'))
+        ->not->toContain('class="m-auto w-full max-w-[870px]');
+
+    expect(get(route('shop.customers.register.index'))->assertOk()->getContent())
+        ->toContain('class="msp-wrap msp-auth"')
+        ->toMatch('/href="'.preg_quote(route('shop.customers.register.index'), '/').'"\s+aria-current="page"/')
+        ->toContain('action="'.route('shop.customers.register.phone').'"')
+        ->toContain('id="phone"');
+});
+
+it('shows the msp account frame with the welcome line, the flat side menu and a sign out button', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $customer = $this->loginAsCustomer();
+
+    expect(get(route('shop.customers.account.orders.index'))->assertOk()->getContent())
+        ->toContain(trans('msp-storefront::app.account.eyebrow'))
+        ->toContain('Welcome back, <em>'.e($customer->first_name).'</em>')
+        ->toContain('class="msp-account-nav"')
+        ->toMatch('/href="'.preg_quote(route('shop.customers.account.orders.index'), '/').'"\s+aria-current="page"/')
+        ->toContain('action="'.route('shop.customer.session.destroy').'"')
+        ->toContain(trans('msp-storefront::app.account.sign-out'))
+        ->not->toContain('Hello!');
+});
+
+it('lays the msp wishlist out as cards with a heart to remove and move to cart', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $this->loginAsCustomer();
+
+    expect(get(route('shop.customers.account.wishlist.index'))->assertOk()->getContent())
+        ->toContain('class="msp-wish-grid"')
+        ->toContain('class="msp-wish-remove"')
+        ->toContain('aria-label="'.trans('shop::app.customers.account.wishlist.remove').'"')
+        ->toContain(trans('shop::app.customers.account.wishlist.move-to-cart'))
+        ->toContain('Nothing saved <em>yet.</em>');
+});
+
+it('escapes the customer name in the account welcome line', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $customer = $this->loginAsCustomer();
+
+    $customer->update(['first_name' => '<b>Bold</b>']);
+
+    expect(get(route('shop.customers.account.index'))->assertOk()->getContent())
+        ->toContain('<em>&lt;b&gt;Bold&lt;/b&gt;</em>')
+        ->not->toContain('<em><b>Bold</b></em>');
+});

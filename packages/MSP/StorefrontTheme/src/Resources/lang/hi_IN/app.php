@@ -92,4 +92,26 @@ return [
         'download' => 'Download',
         'also-like' => 'You may *also like*',
     ],
+
+    'auth' => [
+        'headline' => 'Your account. *Your secret.*',
+        'lead' => 'Track orders, save favourites and check out faster. We never share your details.',
+        'tabs' => 'Account',
+        'sign-in' => 'Sign in',
+        'create' => 'Create account',
+        'guest' => 'Rather not make an account?',
+        'guest-link' => 'Check out as a guest',
+    ],
+
+    'account' => [
+        'eyebrow' => 'My account',
+        'welcome' => 'Welcome back, :name',
+        'sections' => 'Account sections',
+        'sign-out' => 'Sign out',
+        'wishlist-title' => 'Your *wishlist*',
+        'wishlist-saved' => ':count saved · only you can see this list.',
+        'wishlist-empty' => 'Nothing saved *yet.*',
+        'wishlist-empty-help' => 'Tap the heart on any product to keep it here.',
+        'start-browsing' => 'Start browsing',
+    ],
 ];
