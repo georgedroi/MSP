@@ -124,7 +124,13 @@
                             >
                                 <p
                                     class="msp-ship-text"
-                                    v-if="cart.free_shipping.unlocked"
+                                    v-if="cart.free_shipping.unlocked && cart.free_shipping.coupon"
+                                    v-text="texts.freeCoupon.replace(':code', cart.free_shipping.coupon)"
+                                ></p>
+
+                                <p
+                                    class="msp-ship-text"
+                                    v-else-if="cart.free_shipping.unlocked"
                                 >
                                     @lang('manpleasure.cart-page.free-unlocked')
                                 </p>
@@ -322,6 +328,10 @@
                             updated: @json(trans('manpleasure.cart-page.quantity-updated')),
 
                             shippingFrom: @json(trans('manpleasure.cart-page.shipping-from')),
+
+                            freeCoupon: @json(trans('manpleasure.cart-page.free-coupon')),
+
+                            shippingFreeCoupon: @json(trans('manpleasure.cart-page.shipping-free-coupon')),
                         },
                     };
                 },
@@ -346,6 +356,10 @@
 
                         if (! shipping) {
                             return "@lang('shop::app.checkout.cart.summary.delivery-pending')";
+                        }
+
+                        if (shipping.unlocked && shipping.coupon) {
+                            return this.texts.shippingFreeCoupon.replace(':code', shipping.coupon);
                         }
 
                         if (shipping.unlocked) {

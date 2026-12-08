@@ -349,7 +349,8 @@ class CartRule
     }
 
     /**
-     * Apply free-shipping cart rules to the selected shipping rate.
+     * Apply free-shipping cart rules to the selected shipping rate as a discount of its whole price, so the delivery
+     * charge and the discount that cancels it are both listed on the cart, order and invoice.
      *
      * @return void
      */
@@ -358,10 +359,6 @@ class CartRule
         if (! $selectedShipping = $this->cart->selected_shipping_rate) {
             return;
         }
-
-        $selectedShipping->discount_amount = 0;
-
-        $selectedShipping->base_discount_amount = 0;
 
         $appliedRuleIds = [];
 
@@ -393,10 +390,8 @@ class CartRule
             }
 
             if (! $freeShippingApplied) {
-                $selectedShipping->price = 0;
-                $selectedShipping->price_incl_tax = 0;
-                $selectedShipping->base_price = 0;
-                $selectedShipping->base_price_incl_tax = 0;
+                $selectedShipping->discount_amount = $selectedShipping->price;
+                $selectedShipping->base_discount_amount = $selectedShipping->base_price;
 
                 $selectedShipping->save();
 

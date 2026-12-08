@@ -73,7 +73,7 @@ class CartResource extends JsonResource
             'payment_method_title' => $paymentTitle = core()->getConfigData('sales.payment_methods.'.$this->payment?->method.'.title'),
             'payment_method_label' => $this->paymentLabel($this->payment?->method, $paymentTitle),
             'shipping_method_title' => $this->selected_shipping_rate?->method_title,
-            'free_shipping' => app(FreeShipping::class)->forSubtotal((float) $this->base_sub_total),
+            'free_shipping' => app(FreeShipping::class)->forCart($this->resource),
         ];
     }
 
