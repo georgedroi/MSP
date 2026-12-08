@@ -23,10 +23,12 @@ class StorefrontThemeServiceProvider extends ServiceProvider
     }
 
     /**
-     * Load the theme's translations.
+     * Load the theme's translations and the migration that adds its home page sections.
      */
     public function boot(): void
     {
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'msp-storefront');
+
+        $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
     }
 }

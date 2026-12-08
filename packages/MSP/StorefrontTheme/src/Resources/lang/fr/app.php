@@ -32,4 +32,16 @@ return [
         'adults' => 'For adults 18+',
         'policies' => 'Policies',
     ],
+
+    'home' => [
+        'promises' => 'Our promise',
+        'categories-title' => 'Find *your* pleasure',
+        'categories-lead' => 'Eight collections, chosen for quality and kept private from checkout to doorstep.',
+        'products-title' => 'Tonight\'s *selection*',
+        'product-groups' => 'Product groups',
+        'badge-sale' => 'Sale',
+        'badge-new' => 'New',
+        'no-products' => 'Nothing here yet. Try another tab.',
+        'view-all' => 'View all products',
+    ],
 ];

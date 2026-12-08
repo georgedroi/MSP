@@ -4,6 +4,8 @@ namespace MSP\StorefrontTheme\Support;
 
 use App\Support\NavigationMenu;
 use App\Support\StoreTopbar;
+use Illuminate\Support\HtmlString;
+use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\CMS\Repositories\PageRepository;
 use Webkul\Payment\Facades\Payment;
 
@@ -28,7 +30,8 @@ class Storefront
     public function __construct(
         protected StoreTopbar $topbar,
         protected NavigationMenu $navigationMenu,
-        protected PageRepository $pageRepository
+        protected PageRepository $pageRepository,
+        protected CategoryRepository $categoryRepository
     ) {}
 
     /**
@@ -91,6 +94,42 @@ class Storefront
             ->pluck('method_title')
             ->filter()
             ->values()
+            ->all();
+    }
+
+    /**
+     * Escape a heading and set the words written between asterisks in the gold italic, so
+     * "Find *your* pleasure" shows "your" emphasised.
+     */
+    public function emphasis(?string $text): HtmlString
+    {
+        $escaped = e((string) $text);
+
+        return new HtmlString(preg_replace('/\*([^*]+)\*/u', '<em>$1</em>', $escaped));
+    }
+
+    /**
+     * The categories a home page category section points at, numbered in display order.
+     *
+     * @return array<int, array{number: string, name: string, url: string}>
+     */
+    public function homeCategories(array $filters): array
+    {
+        $categories = $this->categoryRepository->getAll([
+            'status' => 1,
+            'locale' => app()->getLocale(),
+            'parent_id' => $filters['parent_id'] ?? core()->getCurrentChannel()->root_category_id,
+            'sort' => $filters['sort'] ?? 'asc',
+            'limit' => (int) ($filters['limit'] ?? 8),
+        ]);
+
+        return collect($categories->items())
+            ->values()
+            ->map(fn ($category, $index) => [
+                'number' => str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT),
+                'name' => (string) $category->name,
+                'url' => (string) $category->url,
+            ])
             ->all();
     }
 
