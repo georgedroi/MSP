@@ -1,6 +1,7 @@
 <?php
 
 use App\Repositories\ProductTagRepository;
+use App\Support\ProductCurrency;
 use App\Support\ProductEntryCatalog;
 use Database\Seeders\ManPleasureAttributeSeeder;
 use Database\Seeders\ManPleasureCategorySeeder;
@@ -654,4 +655,89 @@ it('accepts the packed weight limits and a SKU of 200 characters', function () {
 
     expect((float) ProductModel::query()->where('sku', str_repeat('A', 200))->firstOrFail()->weight)->toBe(300.0)
         ->and((float) ProductModel::query()->where('sku', 'MP-LUB-902')->firstOrFail()->weight)->toBe(0.001);
+});
+
+it('shows the classic Add Product form unless the MSP form switch says new', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    config(['manpleasure-product-form.form' => 'classic']);
+
+    $classic = get(route('admin.seller_workspace.add_product'))->assertOk()->getContent();
+
+    expect($classic)->toContain('id="msw-next"')
+        ->and($classic)->not->toContain('data-msw-form="new"');
+
+    config(['manpleasure-product-form.form' => 'new']);
+
+    $new = get(route('admin.seller_workspace.add_product'))->assertOk()->getContent();
+
+    expect($new)->toContain('data-msw-form="new"')
+        ->and($new)->toContain('id="msw-submit"')
+        ->and($new)->toContain('Water-Based Lubricants')
+        ->and($new)->not->toContain('id="msw-next"');
+});
+
+it('opens a saved product in the new MSP form with its values', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload())->assertOk();
+
+    $product = ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail();
+
+    config(['manpleasure-product-form.form' => 'new']);
+
+    get(route('admin.seller_workspace.edit_product', $product->id))
+        ->assertOk()
+        ->assertSee('data-msw-form="new"', false)
+        ->assertSee('"sku":"MP-LUB-901"', false)
+        ->assertSee('"featured":false', false)
+        ->assertSeeText(trans('admin::seller-workspace.form.save'));
+});
+
+it('refuses the new MSP form and its save to a role without product entry permission', function () {
+    seedProductEntryCatalog();
+
+    config(['manpleasure-product-form.form' => 'new']);
+
+    $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['catalog', 'catalog.products']]);
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+    get(route('admin.seller_workspace.add_product'))->assertUnauthorized();
+    submitEntry(entryPayload())->assertUnauthorized();
+
+    expect(ProductModel::query()->where('sku', 'MP-LUB-901')->exists())->toBeFalse();
+});
+
+it('labels product prices in the channel base currency without converting them when the base currency setting differs', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload())->assertOk();
+
+    $product = ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail();
+
+    config(['app.currency' => 'USD', 'manpleasure-product-form.form' => 'new']);
+
+    $symbol = core()->getDefaultChannel()->base_currency->symbol;
+
+    expect($symbol)->toBe('RM');
+
+    get(route('admin.seller_workspace.add_product'))->assertOk()->assertSee('"currency":"RM"', false);
+
+    $sale = app(ProductCurrency::class)->format(34.9);
+
+    expect($sale)->toStartWith('RM')
+        ->and(core()->formatBasePrice(34.9))->toStartWith('$');
+
+    get(route('admin.seller_workspace.products'))->assertOk()->assertSee($sale, false)->assertSee(app(ProductCurrency::class)->format(39.9), false)->assertDontSee('$34.90', false);
+    getJson(route('admin.catalog.product_pricing.show', $product->id))->assertOk()->assertJsonPath('data.currency', 'RM');
+
+    expect((float) $product->fresh()->price)->toBe(39.9)
+        ->and((float) $product->fresh()->special_price)->toBe(34.9);
 });

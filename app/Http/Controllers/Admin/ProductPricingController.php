@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Requests\ProductPricingRequest;
+use App\Support\ProductCurrency;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -95,7 +96,7 @@ class ProductPricingController
             'cost' => $product->cost !== null ? (float) $product->cost : null,
             'has_cost_field' => $this->hasCostField($product),
             'status' => (bool) $product->status,
-            'currency' => preg_replace('/[\d.,\s]/u', '', core()->formatBasePrice(0)),
+            'currency' => app(ProductCurrency::class)->symbol(),
             'storefront_url' => $product->url_key ? route('shop.product_or_category.index', $product->url_key) : null,
         ];
     }

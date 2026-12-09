@@ -287,7 +287,7 @@
     'families' => $entry['families'],
     'productTypes' => $entry['productTypes'],
     'numeric' => $entry['numeric'],
-    'currency' => preg_replace('/[\d.,\s]/u', '', core()->formatBasePrice(0)),
+    'currency' => app(\App\Support\ProductCurrency::class)->symbol(),
     'csrf' => csrf_token(),
     'product' => $editing ?? null,
     'urls' => [
