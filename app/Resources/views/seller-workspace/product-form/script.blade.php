@@ -18,7 +18,7 @@
             children: main.children.map((sub) => ({ id: sub.id, name: sub.name, type: sub.type, family: main.family, mainId: main.id, path: main.name + ' > ' + sub.name })),
         }));
         const subcategories = mains.flatMap((main) => main.children);
-        const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null, multi: false, saleOn: false, skuTouched: false, variations: [], rows: {}, uid: 0, dragging: null, datesRow: null };
+        const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null, multi: false, saleOn: false, skuTouched: false, variations: [], rows: {}, uid: 0, dragging: null, datesRow: null, visible: true, isNew: false, featured: false, tags: [], shortOpen: false, descriptionRange: null };
         const MAX_VALUES = 20;
         const MONEY = /^\d+(\.\d{1,2})?$/;
         const SKU = /^[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)*$/u;
@@ -195,6 +195,8 @@
         }
 
         function afterCategory() {
+            renderFields();
+
             if (! state.skuTouched && ! value('msw-sku')) {
                 createSku();
             }
@@ -390,7 +392,11 @@
         }
 
         function afterVariations() {
-            return null;
+            const shown = [...byId('msw-spec').querySelectorAll('[data-field]')].map((node) => node.dataset.field).join();
+
+            if (shown !== visibleFields().map((field) => field.code).join()) {
+                renderFields();
+            }
         }
 
         function commitValue(variation) {
@@ -759,6 +765,229 @@
             }
         }
 
+        function descriptionText() {
+            return byId('msw-description').innerText.replace(/\s+/g, ' ').trim();
+        }
+
+        function descriptionMessage(message) {
+            byId('msw-description-message').textContent = message;
+            byId('msw-description-message').hidden = message === '';
+        }
+
+        function rememberDescriptionPlace() {
+            const selection = window.getSelection();
+
+            if (selection.rangeCount && byId('msw-description').contains(selection.getRangeAt(0).commonAncestorContainer)) {
+                state.descriptionRange = selection.getRangeAt(0).cloneRange();
+            }
+        }
+
+        function placeDescriptionImage(url) {
+            const editor = byId('msw-description');
+            const block = el('div', {}, [el('img', { src: url, alt: value('msw-name'), style: 'max-width: 100%; height: auto' })]);
+            const range = state.descriptionRange && editor.contains(state.descriptionRange.commonAncestorContainer) ? state.descriptionRange : null;
+
+            if (range) {
+                range.deleteContents();
+                range.insertNode(block);
+            } else {
+                editor.appendChild(block);
+            }
+
+            state.descriptionRange = document.createRange();
+            state.descriptionRange.setStartAfter(block);
+            state.descriptionRange.collapse(true);
+        }
+
+        async function uploadDescriptionImages(files) {
+            if (! files.length) {
+                return;
+            }
+
+            if (! files.every((file) => IMAGE_TYPES.includes(file.type) && file.size <= MAX_BYTES)) {
+                descriptionMessage(entry.text.add['bad-image']);
+
+                return;
+            }
+
+            byId('msw-description-image').disabled = true;
+            descriptionMessage(entry.text.add['image-uploading']);
+
+            try {
+                for (const file of files) {
+                    const data = new FormData();
+
+                    data.append('image', file);
+
+                    const response = await fetch(entry.urls.descriptionImage, { method: 'POST', body: data, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': entry.csrf }, credentials: 'same-origin' });
+                    const body = await response.json().catch(() => ({}));
+
+                    if (! response.ok || ! body.url) {
+                        throw new Error(Object.values(body.errors ?? {}).flat()[0] ?? body.message ?? entry.text.add['image-failed']);
+                    }
+
+                    placeDescriptionImage(body.url);
+                }
+
+                descriptionMessage('');
+            } catch (error) {
+                descriptionMessage(error.message || entry.text.add['image-failed']);
+            }
+
+            byId('msw-description-image').disabled = false;
+            changed();
+        }
+
+        function safeHtml(html) {
+            const parsed = new DOMParser().parseFromString(html, 'text/html');
+
+            parsed.querySelectorAll('script, style, iframe, object, embed, link, meta, form').forEach((node) => node.remove());
+            parsed.body.querySelectorAll('*').forEach((node) => [...node.attributes].forEach((attribute) => {
+                if (/^on/i.test(attribute.name) || /^\s*javascript:/i.test(attribute.value)) {
+                    node.removeAttribute(attribute.name);
+                }
+            }));
+
+            return parsed.body.innerHTML;
+        }
+
+        function addOutline() {
+            const editor = byId('msw-description');
+            const lines = ['outline-what', 'outline-how', 'outline-box'].map((key) => el('p', {}, [el('b', { text: text[key] }), ' ']));
+
+            editor.append(...lines);
+            editor.focus();
+
+            const range = document.createRange();
+
+            range.selectNodeContents(lines[0]);
+            range.collapse(false);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            changed();
+        }
+
+        function renderDescription() {
+            const length = descriptionText().length;
+            const editor = byId('msw-description');
+
+            editor.classList.toggle('is-empty', length === 0 && ! editor.querySelector('img'));
+            byId('msw-description-bar').style.width = Math.min(100, Math.round(length / 0.6)) + '%';
+            byId('msw-description-bar').classList.toggle('is-done', length >= 60);
+            byId('msw-description-progress').textContent = length >= 60 ? text['description-enough'] : say(text['description-more'], { count: 60 - length });
+            byId('msw-short-row').hidden = ! state.shortOpen;
+            byId('msw-short-toggle').setAttribute('aria-expanded', String(state.shortOpen));
+            byId('msw-short-count').textContent = byId('msw-short').value.length + '/255';
+        }
+
+        function visibleFields() {
+            const names = state.multi ? activeVariations().map((variation) => variation.name.trim().toLowerCase()) : [];
+
+            return (familyOf(state.category)?.fields ?? []).filter((field) => ! names.includes(field.label.toLowerCase()));
+        }
+
+        function fieldControl(field, labelId) {
+            const current = state.values[field.code] ?? '';
+            const put = (next) => {
+                state.values[field.code] = next;
+                renderFields();
+                changed();
+            };
+
+            if (field.type === 'select' || field.type === 'boolean') {
+                const options = field.type === 'boolean' ? [{ value: '1', label: text.yes }, { value: '0', label: text.no }] : field.options;
+
+                return el('div', { class: 'msw-pf-pills', role: 'group', 'aria-labelledby': labelId, 'data-field': field.code, 'data-msw-key': field.code }, options.map((option) => {
+                    const chosen = String(current) === String(option.value);
+
+                    return el('button', { type: 'button', class: 'msw-pf-pill', 'aria-pressed': String(chosen), text: option.label, 'data-msw-focus': 'field-' + field.code + '-' + option.value, onClick: () => put(chosen ? '' : String(option.value)) });
+                }));
+            }
+
+            const numeric = entry.numeric.includes(field.code);
+            const input = el(field.type === 'textarea' ? 'textarea' : 'input', {
+                type: field.type === 'textarea' ? null : (field.type === 'date' ? 'date' : 'text'),
+                class: 'msw-pf-input' + (field.type === 'date' || numeric ? ' msw-pf-short-input' : ''),
+                rows: field.type === 'textarea' ? '2' : null,
+                inputmode: numeric ? 'decimal' : null,
+                autocomplete: 'off',
+                'aria-labelledby': labelId,
+                'data-field': field.code,
+                'data-msw-key': field.code,
+                'data-msw-focus': 'field-' + field.code,
+            });
+
+            input.value = current;
+
+            if (numeric) {
+                bindNumber(input, 4);
+            }
+
+            input.addEventListener('input', () => {
+                state.values[field.code] = input.value;
+                renderFieldNote();
+                changed();
+            });
+
+            return input;
+        }
+
+        function renderFieldNote() {
+            const fields = visibleFields();
+            const filled = fields.filter((field) => (state.values[field.code] ?? '') !== '').length;
+
+            byId('msw-details-note').textContent = ! state.category
+                ? text['details-none']
+                : (fields.length ? say(text['details-count'], { filled, total: fields.length }) : text['details-empty']);
+        }
+
+        function renderFields() {
+            keepFocus(() => {
+                const holder = byId('msw-spec');
+
+                holder.textContent = '';
+                visibleFields().forEach((field) => {
+                    const labelId = 'msw-field-label-' + field.code;
+
+                    holder.appendChild(el('div', { class: 'msw-pf-detail' }, [
+                        el('div', { class: 'msw-pf-detail-label', id: labelId, text: field.label }),
+                        el('div', { class: 'msw-pf-detail-control' }, [fieldControl(field, labelId), el('p', { class: 'msw-pf-error', 'data-msw-error-key': field.code, hidden: true })]),
+                    ]));
+                });
+            });
+            renderFieldNote();
+        }
+
+        function detailErrors() {
+            const errors = {};
+            const length = descriptionText().length;
+            const short = value('msw-short');
+
+            if (length < 60) {
+                errors.description = text.error.description;
+            }
+
+            if (short !== '' && (short.length < 20 || short.length > 255)) {
+                errors.short_description = text.error.short;
+            }
+
+            visibleFields().filter((field) => entry.numeric.includes(field.code)).forEach((field) => {
+                const current = String(state.values[field.code] ?? '').trim();
+
+                if (current !== '' && ! /^\d+(\.\d+)?$/.test(current)) {
+                    errors[field.code] = text.error['detail-number'];
+                }
+            });
+
+            return errors;
+        }
+
+        function renderStore() {
+            byId('msw-status').setAttribute('aria-checked', String(state.visible));
+            byId('msw-new').setAttribute('aria-checked', String(state.isNew));
+            document.querySelectorAll('[data-msw-tag]').forEach((button) => button.setAttribute('aria-pressed', String(state.tags.includes(Number(button.dataset.mswTag)))));
+        }
+
         function renderCategories() {
             const query = state.query.trim().toLowerCase();
             const grid = byId('msw-pf-mains');
@@ -827,7 +1056,7 @@
                 errors.category_id = text.error.category;
             }
 
-            return { ...errors, ...priceErrors(), ...(state.multi ? variationErrors() : {}) };
+            return { ...errors, ...priceErrors(), ...(state.multi ? variationErrors() : {}), ...detailErrors() };
         }
 
         function renderErrors() {
@@ -879,6 +1108,8 @@
         function refresh() {
             byId('msw-name-count').textContent = byId('msw-name').value.length + '/255';
             renderPrice();
+            renderDescription();
+            renderStore();
             renderErrors();
         }
 
@@ -905,6 +1136,13 @@
             byId('msw-special-price').value = product.special_price;
             byId('msw-special-from').value = product.special_price_from;
             byId('msw-special-to').value = product.special_price_to;
+            byId('msw-description').innerHTML = safeHtml(product.description);
+            byId('msw-short').value = product.short_description;
+            state.shortOpen = product.short_description !== '';
+            state.visible = Boolean(product.status);
+            state.isNew = Boolean(product.new);
+            state.featured = Boolean(product.featured);
+            state.tags = (product.tag_ids ?? []).map(Number);
 
             if (product.variation_data) {
                 state.multi = true;
@@ -997,6 +1235,82 @@
             renderVersionTable();
             document.querySelector('[data-msw-focus="row-' + index + '-dates"]')?.focus();
         });
+        const descriptionPicker = el('input', { type: 'file', accept: IMAGE_TYPES.join(','), multiple: true, hidden: true, tabindex: '-1', 'aria-hidden': 'true', onChange: (event) => {
+            uploadDescriptionImages(Array.from(event.target.files));
+            event.target.value = '';
+        } });
+
+        document.body.appendChild(descriptionPicker);
+        document.querySelectorAll('[data-msw-format]').forEach((button) => button.addEventListener('click', () => {
+            byId('msw-description').focus();
+            document.execCommand(button.dataset.mswFormat);
+            changed();
+        }));
+        byId('msw-description-outline').addEventListener('click', addOutline);
+        byId('msw-description').addEventListener('input', changed);
+        ['keyup', 'mouseup', 'input'].forEach((name) => byId('msw-description').addEventListener(name, rememberDescriptionPlace));
+        byId('msw-description-image').addEventListener('mousedown', (event) => event.preventDefault());
+        byId('msw-description-image').addEventListener('click', () => {
+            rememberDescriptionPlace();
+            descriptionPicker.click();
+        });
+        byId('msw-description').addEventListener('paste', (event) => {
+            const files = Array.from(event.clipboardData.files);
+
+            event.preventDefault();
+
+            if (files.length) {
+                rememberDescriptionPlace();
+                uploadDescriptionImages(files);
+
+                return;
+            }
+
+            document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
+        });
+        byId('msw-description').addEventListener('dragover', (event) => event.preventDefault());
+        byId('msw-description').addEventListener('drop', (event) => {
+            const files = Array.from(event.dataTransfer.files);
+            const point = document.caretRangeFromPoint ? document.caretRangeFromPoint(event.clientX, event.clientY) : null;
+
+            event.preventDefault();
+
+            if (point && byId('msw-description').contains(point.commonAncestorContainer)) {
+                state.descriptionRange = point;
+            }
+
+            if (files.length) {
+                uploadDescriptionImages(files);
+
+                return;
+            }
+
+            byId('msw-description').focus();
+            document.execCommand('insertText', false, event.dataTransfer.getData('text/plain'));
+        });
+        byId('msw-short-toggle').addEventListener('click', () => {
+            state.shortOpen = ! state.shortOpen;
+            refresh();
+
+            if (state.shortOpen) {
+                byId('msw-short').focus();
+            }
+        });
+        byId('msw-short').addEventListener('input', changed);
+        byId('msw-status').addEventListener('click', () => {
+            state.visible = ! state.visible;
+            changed();
+        });
+        byId('msw-new').addEventListener('click', () => {
+            state.isNew = ! state.isNew;
+            changed();
+        });
+        document.querySelectorAll('[data-msw-tag]').forEach((button) => button.addEventListener('click', () => {
+            const id = Number(button.dataset.mswTag);
+
+            state.tags = state.tags.includes(id) ? state.tags.filter((other) => other !== id) : [...state.tags, id];
+            changed();
+        }));
         byId('msw-sale-toggle').addEventListener('click', () => {
             state.saleOn = ! state.saleOn;
             changed();
@@ -1035,6 +1349,7 @@
         renderCategories();
         renderExtra();
         renderVariations();
+        renderFields();
         refresh();
     })();
 </script>

@@ -159,6 +159,70 @@
                 </div>
             </div>
         </section>
+
+        <section class="msw-pf-card" id="msw-pf-description" aria-labelledby="msw-pf-description-title">
+            <div class="msw-pf-head">
+                <h2 id="msw-pf-description-title">{{ trans('admin::seller-workspace.form.description') }}</h2>
+                <button type="button" class="msw-pf-button" id="msw-description-outline">{{ trans('admin::seller-workspace.form.outline') }}</button>
+            </div>
+            <div class="msw-pf-editor-wrap" data-msw-field="description">
+                <div class="msw-pf-tools" role="toolbar" aria-label="{{ trans('admin::seller-workspace.form.tools') }}">
+                    @foreach (['justifyLeft' => 'align-left', 'justifyCenter' => 'align-center', 'justifyRight' => 'align-right', 'insertUnorderedList' => 'list-bullet', 'insertOrderedList' => 'list-number'] as $command => $tool)
+                        <button type="button" class="msw-pf-icon-button" data-msw-format="{{ $command }}" title="{{ trans('admin::seller-workspace.add.tool-'.$tool) }}" aria-label="{{ trans('admin::seller-workspace.add.tool-'.$tool) }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => $tool])</button>
+                    @endforeach
+                    <button type="button" class="msw-pf-tool-text" id="msw-description-image">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'image']) {{ trans('admin::seller-workspace.add.tool-image') }}</button>
+                </div>
+                <div class="msw-pf-editor" id="msw-description" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="msw-pf-description-title" aria-describedby="msw-description-progress msw-error-description" data-placeholder="{{ trans('admin::seller-workspace.form.description-placeholder') }}"></div>
+            </div>
+            <div class="msw-pf-progress">
+                <span class="msw-pf-progress-bar" aria-hidden="true"><span id="msw-description-bar"></span></span>
+                <span id="msw-description-progress" aria-live="polite"></span>
+            </div>
+            <p class="msw-pf-note" id="msw-description-message" aria-live="polite" hidden></p>
+            <p class="msw-pf-error" id="msw-error-description" hidden></p>
+            <button type="button" class="msw-pf-link" id="msw-short-toggle" aria-expanded="false" aria-controls="msw-short-row">{{ trans('admin::seller-workspace.form.short-toggle') }}</button>
+            <div class="msw-pf-field" id="msw-short-row" hidden>
+                <label class="msw-pf-label" for="msw-short">{{ trans('admin::seller-workspace.form.short') }} <small>{{ trans('admin::seller-workspace.form.optional') }}</small></label>
+                <div class="msw-pf-count-wrap">
+                    <textarea class="msw-pf-input" id="msw-short" rows="2" maxlength="255" placeholder="{{ trans('admin::seller-workspace.add.short-placeholder') }}" data-msw-field="short_description"></textarea>
+                    <small class="msw-pf-count msw-pf-count-low" id="msw-short-count" aria-hidden="true">0/255</small>
+                </div>
+                <p class="msw-pf-error" id="msw-error-short_description" hidden></p>
+            </div>
+        </section>
+
+        <section class="msw-pf-card" id="msw-pf-details" aria-labelledby="msw-pf-details-title">
+            <div>
+                <h2 id="msw-pf-details-title">{{ trans('admin::seller-workspace.form.details') }} <small>{{ trans('admin::seller-workspace.form.optional') }}</small></h2>
+                <p class="msw-pf-note" id="msw-details-note"></p>
+            </div>
+            <div class="msw-pf-details" id="msw-spec"></div>
+        </section>
+
+        <section class="msw-pf-card" id="msw-pf-store" aria-labelledby="msw-pf-store-title">
+            <h2 id="msw-pf-store-title">{{ trans('admin::seller-workspace.form.store') }}</h2>
+            <div class="msw-pf-switches">
+                <button type="button" class="msw-pf-switch" id="msw-status" role="switch" aria-checked="true"><span class="msw-pf-switch-track" aria-hidden="true"><span></span></span><span><b>{{ trans('admin::seller-workspace.form.visible') }}</b><small>{{ trans('admin::seller-workspace.form.visible-hint') }}</small></span></button>
+                <button type="button" class="msw-pf-switch" id="msw-new" role="switch" aria-checked="false"><span class="msw-pf-switch-track" aria-hidden="true"><span></span></span><span><b>{{ trans('admin::seller-workspace.form.new') }}</b><small>{{ trans('admin::seller-workspace.form.new-hint') }}</small></span></button>
+            </div>
+            <div class="msw-pf-divided msw-pf-field" role="group" aria-labelledby="msw-tags-title">
+                <div class="msw-pf-head">
+                    <b class="msw-pf-label" id="msw-tags-title">{{ trans('admin::seller-workspace.form.tags') }}</b>
+                    @if (bouncer()->hasPermission('catalog.product_tags'))
+                        <a class="msw-pf-link" href="{{ route('admin.seller_workspace.tags') }}" target="_blank" rel="noopener">{{ trans('admin::seller-workspace.add.tags-manage') }}</a>
+                    @endif
+                </div>
+                <p class="msw-pf-note">{{ trans('admin::seller-workspace.add.tags-help') }}</p>
+                <div class="msw-pf-pills" id="msw-tags">
+                    @forelse ($entry['tags'] as $tag)
+                        <button type="button" class="msw-pf-pill" data-msw-tag="{{ $tag['id'] }}" aria-pressed="false">{{ $tag['name'] }}</button>
+                    @empty
+                        <p class="msw-pf-note">{{ trans('admin::seller-workspace.tags.empty') }}</p>
+                    @endforelse
+                </div>
+                <p class="msw-pf-error" id="msw-error-tag_ids" hidden></p>
+            </div>
+        </section>
     </div>
 
     <aside class="msw-pf-side" id="msw-pf-side" aria-label="{{ trans('admin::seller-workspace.form.side') }}"></aside>
