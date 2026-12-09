@@ -359,7 +359,10 @@ class SellerWorkspaceController extends Controller
      */
     public function addProduct(): View
     {
-        return $this->page('add-product', ['entry' => $this->productEntryCatalog->pageData()]);
+        return $this->page('add-product', [
+            'entry' => $this->productEntryCatalog->pageData(),
+            'pageView' => $this->productFormView(),
+        ]);
     }
 
     /**
@@ -379,6 +382,7 @@ class SellerWorkspaceController extends Controller
 
         return $this->page('add-product', [
             'entry' => $this->productEntryCatalog->pageData(),
+            'pageView' => $this->productFormView(),
             'editing' => $editing,
             'back' => str_starts_with($previous, route('admin.seller_workspace.products')) ? $previous : route('admin.seller_workspace.products', ['tab' => $editing['status'] ? 'active' : 'inactive']),
         ]);
@@ -608,6 +612,14 @@ class SellerWorkspaceController extends Controller
             'closed' => 'to-return-refund',
             default => 'on-hold',
         };
+    }
+
+    /**
+     * The MSP Add Product form chosen by MSP_PRODUCT_FORM: the one-page form for "new", the classic form otherwise.
+     */
+    protected function productFormView(): string
+    {
+        return config('manpleasure-product-form.form') === 'new' ? 'add-product-form' : 'add-product';
     }
 
     /**

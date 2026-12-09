@@ -13,7 +13,7 @@
         @include('manpleasure-admin::admin-menu', ['menuPage' => $page])
 
         <main @class(['msw-main', 'msw-main-hero' => $page === 'overview'])>
-            @include('manpleasure-admin::seller-workspace.pages.'.$page)
+            @include('manpleasure-admin::seller-workspace.pages.'.($pageView ?? $page))
         </main>
 
         @include('manpleasure-admin::admin-rail')
