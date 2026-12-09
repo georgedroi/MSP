@@ -74,12 +74,12 @@
                         @if ($onDeal && $dealDates !== '~')
                             <small class="msw-deal-dates">{{ $dealDates }}</small>
                         @endif
-                        <span class="msw-price">{{ core()->formatBasePrice((float) ($onDeal ? $product->special_price : $product->price)) }}</span>
+                        <span class="msw-price">{{ app(\App\Support\ProductCurrency::class)->format((float) ($onDeal ? $product->special_price : $product->price)) }}</span>
                         @if ($editable && bouncer()->hasPermission('catalog.product_pricing'))
                             <button type="button" class="msw-pencil" data-msw-open="msw-price-{{ $product->product_id }}" aria-label="{{ trans('admin::seller-workspace.actions.edit-price') }}" title="{{ trans('admin::seller-workspace.actions.edit-price') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'pencil'])</button>
                         @endif
                         @if ($onDeal)
-                            <s class="msw-was">{{ core()->formatBasePrice((float) $product->price) }}</s>
+                            <s class="msw-was">{{ app(\App\Support\ProductCurrency::class)->format((float) $product->price) }}</s>
                         @endif
                     </td>
                     <td>

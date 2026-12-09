@@ -4,6 +4,8 @@ use App\Support\ProductEntryCatalog;
 use Database\Seeders\ManPleasureAttributeSeeder;
 use Database\Seeders\ManPleasureCategorySeeder;
 use Database\Seeders\ManPleasureFamilySeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Product\Repositories\ProductRepository;
@@ -12,6 +14,8 @@ it('preserves the shipping weight when a product is reopened and saved', functio
     app(ManPleasureAttributeSeeder::class)->run();
     app(ManPleasureCategorySeeder::class)->run();
     app(ManPleasureFamilySeeder::class)->run();
+
+    Storage::fake();
 
     $this->loginAsAdmin();
 
@@ -29,9 +33,10 @@ it('preserves the shipping weight when a product is reopened and saved', functio
         'short_description' => 'A neutral product for a shipping weight rehearsal.',
         'description' => '<p>A neutral product for verifying that reopening and saving its editor preserves the shipping weight.</p>',
         'status' => '1',
+        'images' => ['files' => ['image_0' => UploadedFile::fake()->image('main.png', 400, 400)]],
     ];
 
-    $response = $this->postJson(route('admin.catalog.product_entry.store'), $payload)->assertOk();
+    $response = $this->post(route('admin.catalog.product_entry.store'), $payload, ['Accept' => 'application/json'])->assertOk();
 
     $id = (int) basename($response->json('data.redirect_url'));
 
@@ -39,7 +44,7 @@ it('preserves the shipping weight when a product is reopened and saved', functio
 
     expect($data['weight'])->toBe($display);
 
-    $this->putJson(route('admin.catalog.product_entry.update', $id), array_replace($payload, ['weight' => $data['weight']]))->assertOk();
+    $this->put(route('admin.catalog.product_entry.update', $id), array_replace($payload, ['weight' => $data['weight']]), ['Accept' => 'application/json'])->assertOk();
 
     expect((float) app(ProductRepository::class)->findOrFail($id)->weight)->toBe((float) $weight);
 })->with([

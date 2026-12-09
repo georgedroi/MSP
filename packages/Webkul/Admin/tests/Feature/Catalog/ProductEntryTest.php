@@ -1,6 +1,7 @@
 <?php
 
 use App\Repositories\ProductTagRepository;
+use App\Support\ProductCurrency;
 use App\Support\ProductEntryCatalog;
 use Database\Seeders\ManPleasureAttributeSeeder;
 use Database\Seeders\ManPleasureCategorySeeder;
@@ -20,6 +21,10 @@ use Webkul\User\Models\Role;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
+
+beforeEach(function () {
+    Storage::fake();
+});
 
 /**
  * Seed the categories, fields and families the Add product page works from.
@@ -70,6 +75,7 @@ function entryPayload(array $overrides = []): array
         'mp_volume_ml' => '100',
         'mp_lubricant_base' => entryOptionId('mp_lubricant_base', 'Water-Based'),
         'mp_condom_compatible' => '1',
+        'images' => ['files' => ['image_0' => UploadedFile::fake()->image('main.png', 400, 400)]],
     ], $overrides);
 }
 
@@ -599,3 +605,186 @@ it('shows the internal tags on the Add Product page instead of the Featured swit
     expect($html)->toContain("data.append('tag_ids[]', id)")
         ->toContain("data.append('tag_ids', '')");
 });
+
+it('refuses a product without a photo and one with more than nine photos', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(array_diff_key(entryPayload(), ['images' => true]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['images' => trans('admin::seller-workspace.form.error.photos')]);
+
+    $ten = collect(range(0, 9))->mapWithKeys(fn (int $index) => ['image_'.$index => UploadedFile::fake()->image('photo'.$index.'.png', 100, 100)])->all();
+
+    submitEntry(entryPayload(['images' => ['files' => $ten]]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['images.files' => trans('admin::seller-workspace.form.error.photos-max')]);
+
+    $nine = array_slice($ten, 0, 9, true);
+
+    submitEntry(entryPayload(['images' => ['files' => $nine]]))->assertOk();
+
+    expect(ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail()->images()->count())->toBe(9);
+});
+
+it('refuses a packed weight outside 0.001 to 300 kg and a SKU longer than 200 characters', function (array $overrides, string $field) {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload($overrides))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([$field]);
+
+    expect(ProductModel::query()->where('sku', $overrides['sku'] ?? 'MP-LUB-901')->exists())->toBeFalse();
+})->with([
+    'weight above 300' => [['weight' => '300.5'], 'weight'],
+    'weight below 0.001' => [['weight' => '0.0005'], 'weight'],
+    'weight of zero' => [['weight' => '0'], 'weight'],
+    'SKU of 201 characters' => [['sku' => str_repeat('A', 201)], 'sku'],
+]);
+
+it('accepts the packed weight limits and a SKU of 200 characters', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload(['weight' => '300', 'sku' => str_repeat('A', 200)]))->assertOk();
+    submitEntry(entryPayload(['weight' => '0.001', 'sku' => 'MP-LUB-902', 'url_key' => 'water-based-lubricant-902']))->assertOk();
+
+    expect((float) ProductModel::query()->where('sku', str_repeat('A', 200))->firstOrFail()->weight)->toBe(300.0)
+        ->and((float) ProductModel::query()->where('sku', 'MP-LUB-902')->firstOrFail()->weight)->toBe(0.001);
+});
+
+it('shows the classic Add Product form unless the MSP form switch says new', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    config(['manpleasure-product-form.form' => 'classic']);
+
+    $classic = get(route('admin.seller_workspace.add_product'))->assertOk()->getContent();
+
+    expect($classic)->toContain('id="msw-next"')
+        ->and($classic)->not->toContain('data-msw-form="new"');
+
+    config(['manpleasure-product-form.form' => 'new']);
+
+    $new = get(route('admin.seller_workspace.add_product'))->assertOk()->getContent();
+
+    expect($new)->toContain('data-msw-form="new"')
+        ->and($new)->toContain('id="msw-submit"')
+        ->and($new)->toContain('Water-Based Lubricants')
+        ->and($new)->not->toContain('id="msw-next"');
+});
+
+it('opens a saved product in the new MSP form with its values', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload())->assertOk();
+
+    $product = ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail();
+
+    config(['manpleasure-product-form.form' => 'new']);
+
+    get(route('admin.seller_workspace.edit_product', $product->id))
+        ->assertOk()
+        ->assertSee('data-msw-form="new"', false)
+        ->assertSee('"sku":"MP-LUB-901"', false)
+        ->assertSee('"featured":false', false)
+        ->assertSeeText(trans('admin::seller-workspace.form.save'));
+});
+
+it('refuses the new MSP form and its save to a role without product entry permission', function () {
+    seedProductEntryCatalog();
+
+    config(['manpleasure-product-form.form' => 'new']);
+
+    $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['catalog', 'catalog.products']]);
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+    get(route('admin.seller_workspace.add_product'))->assertUnauthorized();
+    submitEntry(entryPayload())->assertUnauthorized();
+
+    expect(ProductModel::query()->where('sku', 'MP-LUB-901')->exists())->toBeFalse();
+});
+
+it('labels product prices in the channel base currency without converting them when the base currency setting differs', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload())->assertOk();
+
+    $product = ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail();
+
+    config(['app.currency' => 'USD', 'manpleasure-product-form.form' => 'new']);
+
+    $symbol = core()->getDefaultChannel()->base_currency->symbol;
+
+    expect($symbol)->toBe('RM');
+
+    get(route('admin.seller_workspace.add_product'))->assertOk()->assertSee('"currency":"RM"', false);
+
+    $sale = app(ProductCurrency::class)->format(34.9);
+
+    expect($sale)->toStartWith('RM')
+        ->and(core()->formatBasePrice(34.9))->toStartWith('$');
+
+    get(route('admin.seller_workspace.products'))->assertOk()->assertSee($sale, false)->assertSee(app(ProductCurrency::class)->format(39.9), false)->assertDontSee('$34.90', false);
+    getJson(route('admin.catalog.product_pricing.show', $product->id))->assertOk()->assertJsonPath('data.currency', 'RM');
+
+    expect((float) $product->fresh()->price)->toBe(39.9)
+        ->and((float) $product->fresh()->special_price)->toBe(34.9);
+});
+
+/**
+ * A product with two options the MSP form could send, changed by the given rows and variations.
+ */
+function entryVariationPayload(array $variations, array $rows): array
+{
+    return entryPayload(['variation_data' => json_encode(['variations' => $variations, 'rows' => $rows])]);
+}
+
+it('refuses on the server every MSP form rule the browser also checks', function (Closure $payload, string $field) {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry($payload())
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([$field]);
+
+    expect(ProductModel::query()->where('sku', 'MP-LUB-901')->exists())->toBeFalse();
+})->with([
+    'no photo' => [fn () => entryPayload(['images' => ['files' => []]]), 'images.files'],
+    'ten photos' => [fn () => entryPayload(['images' => ['files' => collect(range(0, 9))->mapWithKeys(fn ($i) => ['image_'.$i => UploadedFile::fake()->image($i.'.png', 50, 50)])->all()]]), 'images.files'],
+    'a GIF photo' => [fn () => entryPayload(['images' => ['files' => ['image_0' => UploadedFile::fake()->create('photo.gif', 20, 'image/gif')]]]), 'images.files.image_0'],
+    'a photo over 5 MB' => [fn () => entryPayload(['images' => ['files' => ['image_0' => UploadedFile::fake()->image('big.png', 50, 50)->size(5200)]]]), 'images.files.image_0'],
+    'no name' => [fn () => entryPayload(['name' => '']), 'name'],
+    'a name over 255' => [fn () => entryPayload(['name' => str_repeat('n', 256)]), 'name'],
+    'no category' => [fn () => entryPayload(['category_id' => '']), 'category_id'],
+    'no price' => [fn () => entryPayload(['price' => '']), 'price'],
+    'a price of 0' => [fn () => entryPayload(['price' => '0']), 'price'],
+    'no stock' => [fn () => entryPayload(['stock' => '']), 'stock'],
+    'a negative stock' => [fn () => entryPayload(['stock' => '-1']), 'stock'],
+    'no SKU' => [fn () => entryPayload(['sku' => '']), 'sku'],
+    'a SKU with a double hyphen' => [fn () => entryPayload(['sku' => 'AB--C']), 'sku'],
+    'a sale price not below the price' => [fn () => entryPayload(['special_price' => '39.90']), 'special_price'],
+    'a sale that ends before it starts' => [fn () => entryPayload(['special_price_from' => '2027-02-10', 'special_price_to' => '2027-02-01']), 'special_price_to'],
+    'a negative cost' => [fn () => entryPayload(['cost' => '-1']), 'cost'],
+    'no packed weight' => [fn () => entryPayload(['weight' => '']), 'weight'],
+    'a description under 60 characters' => [fn () => entryPayload(['description' => 'Too short.']), 'description'],
+    'a short description under 20 characters' => [fn () => entryPayload(['short_description' => 'Too short']), 'short_description'],
+    'three options' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]], ['name' => 'Colour', 'options' => [['label' => 'Black']]], ['name' => 'Scent', 'options' => [['label' => 'None']]]], [['options' => [0, 0, 0], 'price' => '20', 'stock' => '1']]), 'variations'],
+    'twenty-one values' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => array_map(fn ($i) => ['label' => 'V'.$i], range(1, 21))]], array_map(fn ($i) => ['options' => [$i], 'price' => '20', 'stock' => '1'], range(0, 20))), 'variations.0.options'],
+    'an option without a name' => [fn () => entryVariationPayload([['name' => '', 'options' => [['label' => 'S']]]], [['options' => [0], 'price' => '20', 'stock' => '1']]), 'variations.0.name'],
+    'a value with an edge space' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => ' S']]]], [['options' => [0], 'price' => '20', 'stock' => '1']]), 'variations.0.options.0.label'],
+    'a version price of 0' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]]], [['options' => [0], 'price' => '0', 'stock' => '1']]), 'variation_rows.0.price'],
+    'a version without stock' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]]], [['options' => [0], 'price' => '20', 'stock' => '']]), 'variation_rows.0.stock'],
+    'a version sale price not below its price' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]]], [['options' => [0], 'price' => '20', 'special_price' => '20', 'stock' => '1']]), 'variation_rows.0.special_price'],
+]);

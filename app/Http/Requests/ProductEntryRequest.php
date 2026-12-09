@@ -16,6 +16,11 @@ use Webkul\Core\Rules\Slug;
 class ProductEntryRequest extends FormRequest
 {
     /**
+     * The most photos an MSP product may have, the main photo included.
+     */
+    public const MAX_IMAGES = 9;
+
+    /**
      * Determine if the admin may add a product; the route's permission has already decided.
      */
     public function authorize(): bool
@@ -59,7 +64,7 @@ class ProductEntryRequest extends FormRequest
             'extra_category_ids' => ['sometimes', 'nullable', 'array', 'max:20'],
             'extra_category_ids.*' => ['integer', 'distinct', Rule::in(array_keys($catalog->placeableCategories()))],
             'name' => ['required', 'string', 'max:255'],
-            'sku' => ['required', Rule::unique('products', 'sku')->ignore($productId), new Slug],
+            'sku' => ['required', 'string', 'max:200', Rule::unique('products', 'sku')->ignore($productId), new Slug],
             'url_key' => ['required', new ProductCategoryUniqueSlug('products', $productId)],
             'price' => ['required', new Decimal, 'numeric', 'gt:0'],
             'special_price' => ['nullable', new Decimal, 'numeric', 'gt:0', 'lt:price'],
@@ -67,7 +72,7 @@ class ProductEntryRequest extends FormRequest
             'special_price_from' => ['nullable', 'date'],
             'special_price_to' => ['nullable', 'date', 'after_or_equal:special_price_from'],
             'stock' => ['required', 'integer', 'min:0'],
-            'weight' => ['required', new Decimal, 'numeric', 'gt:0'],
+            'weight' => ['required', new Decimal, 'numeric', 'min:0.001', 'max:300'],
             'short_description' => ['required', 'string', 'min:20', 'max:255'],
             'description' => ['required', 'string', 'min:60'],
             'status' => ['required', 'in:0,1'],
@@ -77,6 +82,8 @@ class ProductEntryRequest extends FormRequest
             'tag_ids' => ['sometimes', 'nullable', 'array'],
             'tag_ids.*' => ['integer', 'distinct', Rule::exists('product_tags', 'id')],
             'mp_product_type' => ['required', Rule::in(array_column($catalog->productTypes(), 'value'))],
+            'images' => ['required', 'array'],
+            'images.files' => ['required', 'array', 'min:1', 'max:'.self::MAX_IMAGES],
             'images.files.*' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
 
@@ -96,6 +103,19 @@ class ProductEntryRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    /**
+     * The messages for the photo count, which name the rule instead of the request field.
+     */
+    public function messages(): array
+    {
+        return [
+            'images.required' => trans('admin::seller-workspace.form.error.photos'),
+            'images.files.required' => trans('admin::seller-workspace.form.error.photos'),
+            'images.files.min' => trans('admin::seller-workspace.form.error.photos'),
+            'images.files.max' => trans('admin::seller-workspace.form.error.photos-max'),
+        ];
     }
 
     /**

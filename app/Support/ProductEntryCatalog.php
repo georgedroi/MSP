@@ -40,7 +40,7 @@ class ProductEntryCatalog
             'productTypes' => $this->productTypes(),
             'numeric' => config('manpleasure-product-entry.numeric_attributes'),
             'rate' => config('manpleasure-product-entry.usd_rate'),
-            'currency' => core()->currencySymbol(core()->getBaseCurrencyCode()),
+            'currency' => app(ProductCurrency::class)->symbol(),
             'admin' => auth()->guard('admin')->user()?->name,
             'tags' => $this->productTagRepository->listed()->map(fn ($tag) => ['id' => $tag->id, 'name' => $tag->name])->all(),
             'urls' => [
