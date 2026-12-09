@@ -741,3 +741,50 @@ it('labels product prices in the channel base currency without converting them w
     expect((float) $product->fresh()->price)->toBe(39.9)
         ->and((float) $product->fresh()->special_price)->toBe(34.9);
 });
+
+/**
+ * A product with two options the MSP form could send, changed by the given rows and variations.
+ */
+function entryVariationPayload(array $variations, array $rows): array
+{
+    return entryPayload(['variation_data' => json_encode(['variations' => $variations, 'rows' => $rows])]);
+}
+
+it('refuses on the server every MSP form rule the browser also checks', function (Closure $payload, string $field) {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry($payload())
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([$field]);
+
+    expect(ProductModel::query()->where('sku', 'MP-LUB-901')->exists())->toBeFalse();
+})->with([
+    'no photo' => [fn () => entryPayload(['images' => ['files' => []]]), 'images.files'],
+    'ten photos' => [fn () => entryPayload(['images' => ['files' => collect(range(0, 9))->mapWithKeys(fn ($i) => ['image_'.$i => UploadedFile::fake()->image($i.'.png', 50, 50)])->all()]]), 'images.files'],
+    'a GIF photo' => [fn () => entryPayload(['images' => ['files' => ['image_0' => UploadedFile::fake()->create('photo.gif', 20, 'image/gif')]]]), 'images.files.image_0'],
+    'a photo over 5 MB' => [fn () => entryPayload(['images' => ['files' => ['image_0' => UploadedFile::fake()->image('big.png', 50, 50)->size(5200)]]]), 'images.files.image_0'],
+    'no name' => [fn () => entryPayload(['name' => '']), 'name'],
+    'a name over 255' => [fn () => entryPayload(['name' => str_repeat('n', 256)]), 'name'],
+    'no category' => [fn () => entryPayload(['category_id' => '']), 'category_id'],
+    'no price' => [fn () => entryPayload(['price' => '']), 'price'],
+    'a price of 0' => [fn () => entryPayload(['price' => '0']), 'price'],
+    'no stock' => [fn () => entryPayload(['stock' => '']), 'stock'],
+    'a negative stock' => [fn () => entryPayload(['stock' => '-1']), 'stock'],
+    'no SKU' => [fn () => entryPayload(['sku' => '']), 'sku'],
+    'a SKU with a double hyphen' => [fn () => entryPayload(['sku' => 'AB--C']), 'sku'],
+    'a sale price not below the price' => [fn () => entryPayload(['special_price' => '39.90']), 'special_price'],
+    'a sale that ends before it starts' => [fn () => entryPayload(['special_price_from' => '2027-02-10', 'special_price_to' => '2027-02-01']), 'special_price_to'],
+    'a negative cost' => [fn () => entryPayload(['cost' => '-1']), 'cost'],
+    'no packed weight' => [fn () => entryPayload(['weight' => '']), 'weight'],
+    'a description under 60 characters' => [fn () => entryPayload(['description' => 'Too short.']), 'description'],
+    'a short description under 20 characters' => [fn () => entryPayload(['short_description' => 'Too short']), 'short_description'],
+    'three options' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]], ['name' => 'Colour', 'options' => [['label' => 'Black']]], ['name' => 'Scent', 'options' => [['label' => 'None']]]], [['options' => [0, 0, 0], 'price' => '20', 'stock' => '1']]), 'variations'],
+    'twenty-one values' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => array_map(fn ($i) => ['label' => 'V'.$i], range(1, 21))]], array_map(fn ($i) => ['options' => [$i], 'price' => '20', 'stock' => '1'], range(0, 20))), 'variations.0.options'],
+    'an option without a name' => [fn () => entryVariationPayload([['name' => '', 'options' => [['label' => 'S']]]], [['options' => [0], 'price' => '20', 'stock' => '1']]), 'variations.0.name'],
+    'a value with an edge space' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => ' S']]]], [['options' => [0], 'price' => '20', 'stock' => '1']]), 'variations.0.options.0.label'],
+    'a version price of 0' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]]], [['options' => [0], 'price' => '0', 'stock' => '1']]), 'variation_rows.0.price'],
+    'a version without stock' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]]], [['options' => [0], 'price' => '20', 'stock' => '']]), 'variation_rows.0.stock'],
+    'a version sale price not below its price' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]]], [['options' => [0], 'price' => '20', 'special_price' => '20', 'stock' => '1']]), 'variation_rows.0.special_price'],
+]);
