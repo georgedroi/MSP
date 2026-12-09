@@ -58,6 +58,80 @@
                 <p class="msw-pf-error" id="msw-error-extra_category_ids" hidden></p>
             </div>
         </section>
+
+        <section class="msw-pf-card" id="msw-pf-price" aria-labelledby="msw-pf-price-title">
+            <h2 id="msw-pf-price-title">{{ trans('admin::seller-workspace.form.price-title') }}</h2>
+
+            <div class="msw-pf-row" id="msw-pf-single">
+                <div class="msw-pf-field msw-pf-grow">
+                    <label class="msw-pf-label" for="msw-price">{{ trans('admin::seller-workspace.form.price') }} (<span data-msw-currency></span>)</label>
+                    <input type="text" class="msw-pf-input" id="msw-price" inputmode="decimal" autocomplete="off" placeholder="0.00" data-msw-field="price" data-msw-pf-money>
+                    <p class="msw-pf-error" id="msw-error-price" hidden></p>
+                </div>
+                <div class="msw-pf-field msw-pf-grow-small">
+                    <label class="msw-pf-label" for="msw-stock">{{ trans('admin::seller-workspace.form.stock') }}</label>
+                    <input type="text" class="msw-pf-input" id="msw-stock" inputmode="numeric" autocomplete="off" placeholder="0" data-msw-field="stock" data-msw-pf-integer>
+                    <p class="msw-pf-error" id="msw-error-stock" hidden></p>
+                </div>
+            </div>
+
+            <div class="msw-pf-field">
+                <label class="msw-pf-label" for="msw-sku" id="msw-sku-label" data-msw-single-text="{{ trans('admin::seller-workspace.form.sku') }}" data-msw-multi-text="{{ trans('admin::seller-workspace.form.sku-main') }}">{{ trans('admin::seller-workspace.form.sku') }}</label>
+                <div class="msw-pf-inline">
+                    <div class="msw-pf-count-wrap msw-pf-grow">
+                        <input type="text" class="msw-pf-input" id="msw-sku" maxlength="200" autocomplete="off" placeholder="{{ trans('admin::seller-workspace.form.sku-placeholder') }}" data-msw-field="sku">
+                        <small class="msw-pf-count" id="msw-sku-count" aria-hidden="true">0/200</small>
+                    </div>
+                    <button type="button" class="msw-pf-button" id="msw-sku-create">{{ trans('admin::seller-workspace.form.sku-create') }}</button>
+                </div>
+                <p class="msw-pf-note" id="msw-sku-note" data-msw-single-text="{{ trans('admin::seller-workspace.form.sku-note') }}" data-msw-multi-text="{{ trans('admin::seller-workspace.form.sku-main-note') }}">{{ trans('admin::seller-workspace.form.sku-note') }}</p>
+                <p class="msw-pf-error" id="msw-error-sku" hidden></p>
+            </div>
+
+            <div class="msw-pf-row msw-pf-divided">
+                <div class="msw-pf-field msw-pf-grow">
+                    <label class="msw-pf-label" for="msw-weight">{{ trans('admin::seller-workspace.form.weight') }}</label>
+                    <div class="msw-pf-inline msw-pf-wrap" role="group" aria-label="{{ trans('admin::seller-workspace.form.weight') }}">
+                        <input type="text" class="msw-pf-input msw-pf-weight" id="msw-weight" inputmode="decimal" autocomplete="off" placeholder="0.25" aria-describedby="msw-weight-note" data-msw-field="weight">
+                        @foreach (['0.1', '0.25', '0.5', '1'] as $weight)
+                            <button type="button" class="msw-pf-pill msw-pf-quick" data-msw-weight="{{ $weight }}" aria-pressed="false" aria-label="{{ trans('admin::seller-workspace.form.weight-pick', ['weight' => $weight]) }}">{{ $weight }}</button>
+                        @endforeach
+                    </div>
+                    <p class="msw-pf-note" id="msw-weight-note">{{ trans('admin::seller-workspace.form.weight-note') }}</p>
+                    <p class="msw-pf-error" id="msw-error-weight" hidden></p>
+                </div>
+                <div class="msw-pf-field msw-pf-grow" id="msw-cost-field" hidden>
+                    <label class="msw-pf-label" for="msw-cost">{{ trans('admin::seller-workspace.form.cost') }} (<span data-msw-currency></span>) <small>{{ trans('admin::seller-workspace.form.optional') }}</small></label>
+                    <input type="text" class="msw-pf-input" id="msw-cost" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-describedby="msw-cost-note" data-msw-field="cost" data-msw-pf-money>
+                    <p class="msw-pf-note" id="msw-cost-note" aria-live="polite"></p>
+                    <p class="msw-pf-error" id="msw-error-cost" hidden></p>
+                </div>
+            </div>
+
+            <div class="msw-pf-divided" id="msw-pf-sale">
+                <button type="button" class="msw-pf-switch" id="msw-sale-toggle" role="switch" aria-checked="false" aria-controls="msw-pf-sale-fields"><span class="msw-pf-switch-track" aria-hidden="true"><span></span></span><span><b>{{ trans('admin::seller-workspace.form.sale') }}</b></span></button>
+                <div id="msw-pf-sale-fields" hidden>
+                    <div class="msw-pf-row">
+                        <div class="msw-pf-field msw-pf-grow-small">
+                            <label class="msw-pf-label" for="msw-special-price">{{ trans('admin::seller-workspace.form.sale-price') }} (<span data-msw-currency></span>)</label>
+                            <input type="text" class="msw-pf-input" id="msw-special-price" inputmode="decimal" autocomplete="off" placeholder="0.00" data-msw-field="special_price" data-msw-pf-money>
+                            <p class="msw-pf-error" id="msw-error-special_price" hidden></p>
+                        </div>
+                        <div class="msw-pf-field msw-pf-grow-small">
+                            <label class="msw-pf-label" for="msw-special-from">{{ trans('admin::seller-workspace.form.sale-from') }}</label>
+                            <input type="date" class="msw-pf-input" id="msw-special-from" data-msw-field="special_price_from">
+                            <p class="msw-pf-error" id="msw-error-special_price_from" hidden></p>
+                        </div>
+                        <div class="msw-pf-field msw-pf-grow-small">
+                            <label class="msw-pf-label" for="msw-special-to">{{ trans('admin::seller-workspace.form.sale-to') }}</label>
+                            <input type="date" class="msw-pf-input" id="msw-special-to" data-msw-field="special_price_to">
+                            <p class="msw-pf-error" id="msw-error-special_price_to" hidden></p>
+                        </div>
+                    </div>
+                    <p class="msw-pf-note">{{ trans('admin::seller-workspace.form.sale-note') }}</p>
+                </div>
+            </div>
+        </section>
     </div>
 
     <aside class="msw-pf-side" id="msw-pf-side" aria-label="{{ trans('admin::seller-workspace.form.side') }}"></aside>

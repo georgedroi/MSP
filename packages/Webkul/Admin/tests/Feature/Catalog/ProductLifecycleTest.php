@@ -4,7 +4,9 @@ use App\Repositories\ProductStockRepository;
 use Database\Seeders\ManPleasureAttributeSeeder;
 use Database\Seeders\ManPleasureCategorySeeder;
 use Database\Seeders\ManPleasureFamilySeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Product\Models\Product as ProductModel;
@@ -13,6 +15,10 @@ use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
 use function Pest\Laravel\get;
+
+beforeEach(function () {
+    Storage::fake();
+});
 
 /**
  * A product with this name and status in the list.
@@ -51,6 +57,7 @@ function lifecyclePayload(array $overrides = []): array
         'short_description' => 'A smooth, long-lasting water-based lubricant.',
         'description' => '<p>Compatible with latex condoms and silicone toys. Non-staining and easy to rinse.</p>',
         'status' => '0',
+        'images' => ['files' => ['image_0' => UploadedFile::fake()->image('main.png', 400, 400)]],
     ], $overrides);
 }
 

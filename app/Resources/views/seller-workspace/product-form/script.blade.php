@@ -18,7 +18,9 @@
             children: main.children.map((sub) => ({ id: sub.id, name: sub.name, type: sub.type, family: main.family, mainId: main.id, path: main.name + ' > ' + sub.name })),
         }));
         const subcategories = mains.flatMap((main) => main.children);
-        const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null };
+        const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null, multi: false, saleOn: false, skuTouched: false };
+        const MONEY = /^\d+(\.\d{1,2})?$/;
+        const SKU = /^[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)*$/u;
 
         function say(template, values) {
             return Object.entries(values).reduce((out, [key, value]) => out.split(':' + key).join(value), template);
@@ -55,6 +57,30 @@
 
         function familyOf(category) {
             return category ? entry.families[category.family] ?? null : null;
+        }
+
+        function money(value) {
+            return entry.currency + ' ' + Number(value).toFixed(2);
+        }
+
+        function cleanNumber(value, decimals) {
+            const [whole, ...rest] = value.replace(/[^0-9.]/g, '').split('.');
+
+            return rest.length && decimals ? whole + '.' + rest.join('').slice(0, decimals) : whole;
+        }
+
+        function bindNumber(input, decimals) {
+            input.addEventListener('input', () => {
+                const clean = cleanNumber(input.value, decimals);
+
+                if (clean !== input.value) {
+                    input.value = clean;
+                }
+            });
+        }
+
+        function value(id) {
+            return byId(id).value.trim();
         }
 
         function changed() {
@@ -168,7 +194,115 @@
         }
 
         function afterCategory() {
-            return null;
+            if (! state.skuTouched && ! value('msw-sku')) {
+                createSku();
+            }
+        }
+
+        async function createSku() {
+            if (! state.category) {
+                state.errors = { ...state.errors, sku: text.error['sku-category'] };
+                refresh();
+
+                return;
+            }
+
+            const button = byId('msw-sku-create');
+
+            button.disabled = true;
+
+            try {
+                const response = await fetch(entry.urls.sku + '?category_id=' + state.category.id, { headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' });
+                const data = response.ok ? await response.json() : {};
+
+                if (! data.sku) {
+                    throw new Error(text.error['sku-failed']);
+                }
+
+                byId('msw-sku').value = data.sku;
+                delete state.errors.sku;
+            } catch (error) {
+                state.errors = { ...state.errors, sku: text.error['sku-failed'] };
+            }
+
+            button.disabled = false;
+            changed();
+        }
+
+        function hasCost() {
+            return Boolean(familyOf(state.category)?.has_cost) && ! state.multi;
+        }
+
+        function sellingPrice() {
+            const price = Number(value('msw-price')) || 0;
+            const sale = Number(value('msw-special-price')) || 0;
+
+            return state.saleOn && sale > 0 && sale < price ? sale : price;
+        }
+
+        function renderPrice() {
+            const cost = Number(value('msw-cost'));
+            const sell = sellingPrice();
+            const weight = value('msw-weight');
+
+            byId('msw-pf-single').hidden = state.multi;
+            byId('msw-cost-field').hidden = ! hasCost();
+            byId('msw-pf-sale').hidden = state.multi;
+            byId('msw-pf-sale-fields').hidden = ! state.saleOn;
+            byId('msw-sale-toggle').setAttribute('aria-checked', String(state.saleOn));
+            ['msw-sku-label', 'msw-sku-note'].forEach((id) => {
+                byId(id).textContent = byId(id).dataset[state.multi ? 'mswMultiText' : 'mswSingleText'];
+            });
+            byId('msw-sku-count').textContent = byId('msw-sku').value.length + '/200';
+            byId('msw-cost-note').textContent = cost > 0 && sell > 0
+                ? (sell >= cost ? say(text.profit, { amount: money(sell - cost), percent: Math.round((1 - cost / sell) * 100) }) : say(text.loss, { amount: money(cost - sell) }))
+                : text['cost-note'];
+            document.querySelectorAll('[data-msw-weight]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mswWeight === weight)));
+        }
+
+        function priceErrors() {
+            const errors = {};
+            const price = value('msw-price');
+            const sku = value('msw-sku');
+            const weight = value('msw-weight');
+            const cost = value('msw-cost');
+            const sale = value('msw-special-price');
+            const from = byId('msw-special-from').value;
+            const to = byId('msw-special-to').value;
+
+            if (! state.multi) {
+                if (! MONEY.test(price) || Number(price) <= 0) {
+                    errors.price = text.error.price;
+                }
+
+                if (! /^\d+$/.test(value('msw-stock'))) {
+                    errors.stock = text.error.stock;
+                }
+
+                if (hasCost() && cost !== '' && ! MONEY.test(cost)) {
+                    errors.cost = text.error.cost;
+                }
+
+                if (state.saleOn && (! MONEY.test(sale) || Number(sale) <= 0 || (errors.price === undefined && Number(sale) >= Number(price)))) {
+                    errors.special_price = text.error['sale-price'];
+                }
+
+                if (state.saleOn && from && to && to < from) {
+                    errors.special_price_to = text.error['sale-dates'];
+                }
+            }
+
+            if (! sku) {
+                errors.sku = text.error.sku;
+            } else if (! SKU.test(sku) || sku.length > 200) {
+                errors.sku = text.error['sku-format'];
+            }
+
+            if (! /^\d*(\.\d{1,4})?$/.test(weight) || weight === '' || Number(weight) < 0.001 || Number(weight) > 300) {
+                errors.weight = text.error.weight;
+            }
+
+            return errors;
         }
 
         function renderCategories() {
@@ -239,7 +373,7 @@
                 errors.category_id = text.error.category;
             }
 
-            return errors;
+            return { ...errors, ...priceErrors() };
         }
 
         function renderErrors() {
@@ -271,6 +405,7 @@
 
         function refresh() {
             byId('msw-name-count').textContent = byId('msw-name').value.length + '/255';
+            renderPrice();
             renderErrors();
         }
 
@@ -287,6 +422,16 @@
             }
 
             state.values = { ...product.values };
+            state.skuTouched = true;
+            state.saleOn = product.special_price !== '';
+            byId('msw-price').value = product.price;
+            byId('msw-stock').value = product.stock;
+            byId('msw-sku').value = product.sku;
+            byId('msw-weight').value = product.weight;
+            byId('msw-cost').value = product.cost;
+            byId('msw-special-price').value = product.special_price;
+            byId('msw-special-from').value = product.special_price_from;
+            byId('msw-special-to').value = product.special_price_to;
         }
 
         byId('msw-images-input').addEventListener('change', (event) => {
@@ -304,6 +449,33 @@
             addPhotos(Array.from(event.dataTransfer.files));
         });
         byId('msw-name').addEventListener('input', changed);
+        document.querySelectorAll('[data-msw-currency]').forEach((node) => {
+            node.textContent = entry.currency;
+        });
+        document.querySelectorAll('[data-msw-pf-money]').forEach((input) => bindNumber(input, 2));
+        document.querySelectorAll('[data-msw-pf-integer]').forEach((input) => bindNumber(input, 0));
+        bindNumber(byId('msw-weight'), 4);
+        ['msw-price', 'msw-stock', 'msw-weight', 'msw-cost', 'msw-special-price', 'msw-special-from', 'msw-special-to'].forEach((id) => byId(id).addEventListener('input', changed));
+        byId('msw-sku').addEventListener('input', () => {
+            state.skuTouched = true;
+            changed();
+        });
+        byId('msw-sku-create').addEventListener('click', () => {
+            state.skuTouched = true;
+            createSku();
+        });
+        document.querySelectorAll('[data-msw-weight]').forEach((button) => button.addEventListener('click', () => {
+            byId('msw-weight').value = button.dataset.mswWeight;
+            changed();
+        }));
+        byId('msw-sale-toggle').addEventListener('click', () => {
+            state.saleOn = ! state.saleOn;
+            changed();
+
+            if (state.saleOn) {
+                byId('msw-special-price').focus();
+            }
+        });
         byId('msw-category').addEventListener('input', (event) => {
             state.query = event.target.value;
             renderCategories();

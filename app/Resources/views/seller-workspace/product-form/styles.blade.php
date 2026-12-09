@@ -60,6 +60,27 @@
     .msw-pf-extra-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--msp-row-line); }
     .msw-pf-extra-group > b { flex: 0 0 100%; font-size: 13px; font-weight: 600; color: var(--msp-muted); }
 
+    .msw-pf-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 20px; }
+    .msw-pf-grow { flex: 2 1 220px; }
+    .msw-pf-grow-small { flex: 1 1 140px; }
+    .msw-pf-inline { display: flex; align-items: center; gap: 8px; }
+    .msw-pf-wrap { flex-wrap: wrap; }
+    .msw-pf-divided { padding-top: 20px; border-top: 1px solid var(--msp-row-line); }
+    .msw-pf-weight { width: 96px; flex: none; }
+    .msw-pf-quick { padding: 0 10px; border-radius: 8px; }
+    .msw-pf-button { box-sizing: border-box; flex: none; height: 44px; padding: 0 14px; border: 1px solid var(--msp-line-2); border-radius: 8px; background: #fff; color: var(--msp-ink); font-weight: 500; white-space: nowrap; }
+    .msw-pf-button:hover { border-color: var(--msp-ink); }
+    .msw-pf-button:disabled { opacity: .55; cursor: progress; }
+    .msw-pf-switch { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0; border: 0; background: none; color: var(--msp-ink); text-align: left; }
+    .msw-pf-switch b, .msw-pf-switch small { display: block; }
+    .msw-pf-switch b { font-weight: 600; }
+    .msw-pf-switch small { font-size: 13px; color: var(--msp-muted); }
+    .msw-pf-switch-track { position: relative; flex: none; display: block; width: 44px; height: 26px; border-radius: 13px; background: var(--msp-side-muted); transition: background .15s; }
+    .msw-pf-switch-track span { position: absolute; top: 3px; left: 3px; display: block; width: 20px; height: 20px; border-radius: 10px; background: #fff; transition: left .15s; }
+    .msw-pf-switch[aria-checked="true"] .msw-pf-switch-track { background: var(--msp-black); }
+    .msw-pf-switch[aria-checked="true"] .msw-pf-switch-track span { left: 21px; }
+    #msw-pf-sale-fields { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; }
+
     .msw-pf-dialog { max-width: min(480px, calc(100vw - 32px)); }
     .msw-pf-dialog .msw-modal-body p { margin: 0; }
     .msw-pf-dialog .msw-modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }

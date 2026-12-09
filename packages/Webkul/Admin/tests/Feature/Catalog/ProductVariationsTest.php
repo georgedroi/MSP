@@ -15,6 +15,10 @@ use Webkul\Product\Helpers\ConfigurableOption;
 use Webkul\Product\Models\Product as ProductModel;
 use Webkul\Product\Models\ProductFlat;
 
+beforeEach(function () {
+    Storage::fake();
+});
+
 /**
  * Seed the categories, fields and families the page works from, and log in.
  */
@@ -49,6 +53,7 @@ function variationPayload(array $variationData, array $overrides = []): array
         'description' => '<p>Thin, comfortable and tested. A pack that fits an everyday routine with no fuss.</p>',
         'status' => '1',
         'variation_data' => json_encode($variationData),
+        'images' => ['files' => ['image_0' => UploadedFile::fake()->image('main.png', 400, 400)]],
     ], $overrides);
 }
 

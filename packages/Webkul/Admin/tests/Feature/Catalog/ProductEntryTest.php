@@ -21,6 +21,10 @@ use Webkul\User\Models\Role;
 use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
 
+beforeEach(function () {
+    Storage::fake();
+});
+
 /**
  * Seed the categories, fields and families the Add product page works from.
  */
@@ -70,6 +74,7 @@ function entryPayload(array $overrides = []): array
         'mp_volume_ml' => '100',
         'mp_lubricant_base' => entryOptionId('mp_lubricant_base', 'Water-Based'),
         'mp_condom_compatible' => '1',
+        'images' => ['files' => ['image_0' => UploadedFile::fake()->image('main.png', 400, 400)]],
     ], $overrides);
 }
 
@@ -598,4 +603,55 @@ it('shows the internal tags on the Add Product page instead of the Featured swit
 
     expect($html)->toContain("data.append('tag_ids[]', id)")
         ->toContain("data.append('tag_ids', '')");
+});
+
+it('refuses a product without a photo and one with more than nine photos', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(array_diff_key(entryPayload(), ['images' => true]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['images' => trans('admin::seller-workspace.form.error.photos')]);
+
+    $ten = collect(range(0, 9))->mapWithKeys(fn (int $index) => ['image_'.$index => UploadedFile::fake()->image('photo'.$index.'.png', 100, 100)])->all();
+
+    submitEntry(entryPayload(['images' => ['files' => $ten]]))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['images.files' => trans('admin::seller-workspace.form.error.photos-max')]);
+
+    $nine = array_slice($ten, 0, 9, true);
+
+    submitEntry(entryPayload(['images' => ['files' => $nine]]))->assertOk();
+
+    expect(ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail()->images()->count())->toBe(9);
+});
+
+it('refuses a packed weight outside 0.001 to 300 kg and a SKU longer than 200 characters', function (array $overrides, string $field) {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload($overrides))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([$field]);
+
+    expect(ProductModel::query()->where('sku', $overrides['sku'] ?? 'MP-LUB-901')->exists())->toBeFalse();
+})->with([
+    'weight above 300' => [['weight' => '300.5'], 'weight'],
+    'weight below 0.001' => [['weight' => '0.0005'], 'weight'],
+    'weight of zero' => [['weight' => '0'], 'weight'],
+    'SKU of 201 characters' => [['sku' => str_repeat('A', 201)], 'sku'],
+]);
+
+it('accepts the packed weight limits and a SKU of 200 characters', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload(['weight' => '300', 'sku' => str_repeat('A', 200)]))->assertOk();
+    submitEntry(entryPayload(['weight' => '0.001', 'sku' => 'MP-LUB-902', 'url_key' => 'water-based-lubricant-902']))->assertOk();
+
+    expect((float) ProductModel::query()->where('sku', str_repeat('A', 200))->firstOrFail()->weight)->toBe(300.0)
+        ->and((float) ProductModel::query()->where('sku', 'MP-LUB-902')->firstOrFail()->weight)->toBe(0.001);
 });

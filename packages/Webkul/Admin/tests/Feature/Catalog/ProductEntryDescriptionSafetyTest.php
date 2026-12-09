@@ -4,11 +4,15 @@ use App\Support\ProductDescriptionSanitizer;
 use Database\Seeders\ManPleasureAttributeSeeder;
 use Database\Seeders\ManPleasureCategorySeeder;
 use Database\Seeders\ManPleasureFamilySeeder;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\Product\Repositories\ProductRepository;
 
 beforeEach(function () {
+    Storage::fake();
+
     app(ManPleasureAttributeSeeder::class)->run();
     app(ManPleasureCategorySeeder::class)->run();
     app(ManPleasureFamilySeeder::class)->run();
@@ -33,13 +37,14 @@ function descriptionSafetyPayload(string $sku, string $description, string $shor
         'status' => '1',
         'short_description' => $shortDescription,
         'description' => $description,
+        'images' => ['files' => ['image_0' => UploadedFile::fake()->image('main.png', 400, 400)]],
     ];
 }
 
 it('removes Vue template expressions from a description entered through the Add Product form and keeps its formatting', function (string $description) {
     $payload = descriptionSafetyPayload('QA-DESC-SAFE', $description, 'A neutral short description for this check.');
 
-    $this->postJson(route('admin.catalog.product_entry.store'), $payload)->assertOk();
+    $this->post(route('admin.catalog.product_entry.store'), $payload, ['Accept' => 'application/json'])->assertOk();
 
     $stored = (string) app(ProductRepository::class)->findOneByField('sku', 'QA-DESC-SAFE')->description;
 
@@ -58,7 +63,7 @@ it('removes Vue template expressions from a description entered through the Add 
 it('cleans the short description entered through the Add Product form', function () {
     $payload = descriptionSafetyPayload('QA-SHORT-SAFE', '<p>A neutral description that is long enough to pass the sixty character minimum.</p>', '<p>Short <em>gentle</em> text {{ 7*191 }}<img src=x onerror="alert(1)"><script>alert(2)</script></p>');
 
-    $this->postJson(route('admin.catalog.product_entry.store'), $payload)->assertOk();
+    $this->post(route('admin.catalog.product_entry.store'), $payload, ['Accept' => 'application/json'])->assertOk();
 
     $stored = (string) app(ProductRepository::class)->findOneByField('sku', 'QA-SHORT-SAFE')->short_description;
 
