@@ -18,7 +18,8 @@
             children: main.children.map((sub) => ({ id: sub.id, name: sub.name, type: sub.type, family: main.family, mainId: main.id, path: main.name + ' > ' + sub.name })),
         }));
         const subcategories = mains.flatMap((main) => main.children);
-        const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null, multi: false, saleOn: false, skuTouched: false };
+        const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null, multi: false, saleOn: false, skuTouched: false, variations: [], rows: {}, uid: 0, dragging: null, datesRow: null };
+        const MAX_VALUES = 20;
         const MONEY = /^\d+(\.\d{1,2})?$/;
         const SKU = /^[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)*$/u;
 
@@ -246,6 +247,8 @@
             const weight = value('msw-weight');
 
             byId('msw-pf-single').hidden = state.multi;
+            byId('msw-pf-versions').hidden = ! state.multi;
+            document.querySelectorAll('[data-msw-mode]').forEach((button) => button.setAttribute('aria-pressed', String((button.dataset.mswMode === 'multi') === state.multi)));
             byId('msw-cost-field').hidden = ! hasCost();
             byId('msw-pf-sale').hidden = state.multi;
             byId('msw-pf-sale-fields').hidden = ! state.saleOn;
@@ -303,6 +306,457 @@
             }
 
             return errors;
+        }
+
+        function nextUid() {
+            state.uid += 1;
+
+            return state.uid;
+        }
+
+        function newVariation(name = '') {
+            return { uid: nextUid(), name, options: [], draft: '', hint: '', notesOpen: false };
+        }
+
+        function newOption(label, note = '', image = null) {
+            return { uid: nextUid(), label, note, image, file: null };
+        }
+
+        function hasEdgeSpace(text) {
+            return text !== text.trim();
+        }
+
+        function slug(label) {
+            return label.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        }
+
+        function activeVariations() {
+            return state.variations.filter((variation) => variation.name.trim() !== '' || variation.options.length > 0);
+        }
+
+        function rowKey(one, two) {
+            return one.uid + '-' + (two ? two.uid : 0);
+        }
+
+        function rowFor(key) {
+            state.rows[key] = state.rows[key] ?? { price: '', special_price: '', special_price_from: '', special_price_to: '', stock: '', sku: '' };
+
+            return state.rows[key];
+        }
+
+        function combinations() {
+            const [first, second] = activeVariations();
+
+            if (! first || ! first.options.length) {
+                return [];
+            }
+
+            return first.options.flatMap((one, a) => (second && second.options.length
+                ? second.options.map((two, b) => ({ one, two, positions: [a, b], label: one.label + ' / ' + two.label }))
+                : [{ one, two: null, positions: [a], label: one.label }]));
+        }
+
+        function autoSku(combo, row) {
+            const own = row.sku.trim();
+            const suffix = [combo.one, combo.two].filter(Boolean).map((option, index) => slug(option.label) || 'option-' + combo.positions[index]).join('-');
+
+            if (own !== '' && ! own.endsWith('-')) {
+                return own;
+            }
+
+            return (own === '' ? value('msw-sku') + '-' : own) + suffix;
+        }
+
+        function keepFocus(render) {
+            const key = document.activeElement?.dataset?.mswFocus;
+
+            render();
+
+            if (key) {
+                document.querySelector('[data-msw-focus="' + key + '"]')?.focus();
+            }
+        }
+
+        function renderVariations() {
+            keepFocus(() => {
+                const holder = byId('msw-variations');
+
+                holder.textContent = '';
+                state.variations.forEach((variation, index) => holder.appendChild(optionBox(variation, index)));
+                byId('msw-var-add').hidden = state.variations.length >= 2;
+                renderVersionTable();
+            });
+            afterVariations();
+        }
+
+        function afterVariations() {
+            return null;
+        }
+
+        function commitValue(variation) {
+            const label = variation.draft;
+
+            if (label.trim() === '') {
+                return;
+            }
+
+            if (hasEdgeSpace(label)) {
+                variation.hint = text.error.spaces;
+            } else if (variation.options.some((option) => option.label.toLowerCase() === label.toLowerCase())) {
+                variation.hint = say(text['option-duplicate'], { value: label });
+            } else if (variation.options.length >= MAX_VALUES) {
+                variation.hint = text['option-full'];
+            } else {
+                variation.options.push(newOption(label));
+                variation.draft = '';
+                variation.hint = '';
+            }
+
+            renderVariations();
+            changed();
+        }
+
+        function moveValue(variation, from, to) {
+            if (to < 0 || to >= variation.options.length || from === to) {
+                return;
+            }
+
+            variation.options.splice(to, 0, ...variation.options.splice(from, 1));
+            renderVariations();
+            changed();
+        }
+
+        function valueChip(variation, index, option, position) {
+            const key = index >= 0 ? 'variations.' + index + '.options.' + position + '.label' : null;
+            const chip = el('li', { class: 'msw-pf-value', draggable: 'true', 'data-msw-key': key });
+            const move = el('button', { type: 'button', class: 'msw-pf-value-move', text: option.label, 'aria-label': say(text['option-move'], { value: option.label }), 'data-msw-focus': 'move-' + option.uid });
+            const remove = el('button', { type: 'button', class: 'msw-pf-value-remove', html: icons.close, 'aria-label': say(text['option-value-remove'], { value: option.label }), 'data-msw-focus': 'remove-' + option.uid });
+
+            if (state.variations[0] === variation) {
+                chip.appendChild(option.image
+                    ? el('button', { type: 'button', class: 'msw-pf-value-pic', style: 'background-image: url("' + option.image + '")', 'aria-label': say(text['option-picture-remove'], { value: option.label }), 'data-msw-focus': 'pic-' + option.uid, onClick: () => {
+                        if (option.file) {
+                            URL.revokeObjectURL(option.image);
+                        }
+
+                        option.image = null;
+                        option.file = null;
+                        renderVariations();
+                        changed();
+                    } })
+                    : el('label', { class: 'msw-pf-value-pic is-empty', title: say(text['option-picture'], { value: option.label }) }, [
+                        el('span', { 'aria-hidden': 'true', text: '+' }),
+                        el('input', { type: 'file', accept: IMAGE_TYPES.join(','), 'aria-label': say(text['option-picture'], { value: option.label }), 'data-msw-focus': 'pic-' + option.uid, onChange: (event) => {
+                            const file = event.target.files[0];
+
+                            if (file && IMAGE_TYPES.includes(file.type) && file.size <= MAX_BYTES) {
+                                option.file = file;
+                                option.image = URL.createObjectURL(file);
+                                variation.hint = '';
+                            } else if (file) {
+                                variation.hint = text['photos-skipped'];
+                            }
+
+                            renderVariations();
+                            changed();
+                        } }),
+                    ]));
+            }
+
+            move.addEventListener('keydown', (event) => {
+                const step = event.key === 'ArrowRight' ? 1 : (event.key === 'ArrowLeft' ? -1 : 0);
+
+                if (step) {
+                    event.preventDefault();
+                    moveValue(variation, position, position + step);
+                }
+            });
+            remove.addEventListener('click', () => {
+                variation.options.splice(position, 1);
+                renderVariations();
+                changed();
+                (document.querySelector('[data-variation="' + variation.uid + '"] .msw-pf-value-move') ?? document.querySelector('[data-msw-focus="draft-' + variation.uid + '"]'))?.focus();
+            });
+            chip.addEventListener('dragstart', (event) => {
+                state.dragging = { variation: variation.uid, from: position };
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', option.label);
+            });
+            chip.addEventListener('dragover', (event) => {
+                if (state.dragging?.variation === variation.uid) {
+                    event.preventDefault();
+                }
+            });
+            chip.addEventListener('drop', (event) => {
+                event.preventDefault();
+
+                if (state.dragging?.variation === variation.uid) {
+                    moveValue(variation, state.dragging.from, position);
+                }
+
+                state.dragging = null;
+            });
+            chip.append(move, remove);
+
+            return chip;
+        }
+
+        function optionBox(variation, index) {
+            const number = index + 1;
+            const active = activeVariations().indexOf(variation);
+            const title = variation.name.trim() || say(text['option-number'], { number });
+            const nameKey = active >= 0 ? 'variations.' + active + '.name' : 'variations.new.name';
+            const name = el('input', { type: 'text', class: 'msw-pf-input msw-pf-option-name', id: 'msw-var-name-' + variation.uid, maxlength: '40', autocomplete: 'off', placeholder: text['option-name-placeholder'], 'data-msw-key': nameKey, 'data-msw-focus': 'name-' + variation.uid, 'aria-describedby': 'msw-var-name-error-' + variation.uid });
+            const draft = el('input', { type: 'text', class: 'msw-pf-input msw-pf-value-input', maxlength: '60', autocomplete: 'off', placeholder: text['option-value-placeholder'], 'aria-label': text['option-value'] + ': ' + title, 'data-msw-focus': 'draft-' + variation.uid, 'aria-describedby': 'msw-var-hint-' + variation.uid });
+            const list = el('ul', { class: 'msw-pf-values', 'aria-label': say(text['option-values'], { name: title }) });
+            const notes = el('div', { class: 'msw-pf-notes', hidden: ! variation.notesOpen });
+
+            name.value = variation.name;
+            name.addEventListener('input', () => {
+                variation.name = name.value;
+                changed();
+                renderVersionTable();
+                afterVariations();
+            });
+            draft.value = variation.draft;
+            draft.addEventListener('input', () => {
+                variation.draft = draft.value;
+                variation.hint = hasEdgeSpace(draft.value) ? text.error.spaces : '';
+                byId('msw-var-hint-' + variation.uid).textContent = variation.hint;
+            });
+            draft.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ',') {
+                    event.preventDefault();
+                    commitValue(variation);
+                }
+            });
+            draft.addEventListener('change', () => setTimeout(() => {
+                if (! hasEdgeSpace(variation.draft)) {
+                    commitValue(variation);
+                }
+            }));
+            variation.options.forEach((option, position) => list.appendChild(valueChip(variation, active, option, position)));
+            variation.options.forEach((option) => {
+                const input = el('input', { type: 'text', class: 'msw-pf-input', id: 'msw-var-note-' + option.uid, maxlength: '120', autocomplete: 'off', placeholder: text['option-notes'], 'data-msw-focus': 'note-' + option.uid });
+
+                input.value = option.note;
+                input.addEventListener('input', () => {
+                    option.note = input.value;
+                    changed();
+                });
+                notes.appendChild(el('div', { class: 'msw-pf-note-row' }, [el('label', { for: input.id, text: say(text['option-note'], { value: option.label }) }), input]));
+            });
+
+            return el('div', { class: 'msw-pf-option', 'data-variation': variation.uid, role: 'group', 'aria-label': title }, [
+                el('div', { class: 'msw-pf-option-head' }, [
+                    el('label', { class: 'msw-pf-label', for: name.id, text: say(text['option-name'], { number }) }),
+                    el('div', { class: 'msw-pf-inline msw-pf-wrap' }, [
+                        name,
+                        el('button', { type: 'button', class: 'msw-pf-link msw-pf-muted-link', text: text['option-remove'], 'aria-label': text['option-remove'] + ': ' + title, 'data-msw-focus': 'drop-' + variation.uid, onClick: () => {
+                            state.variations.splice(index, 1);
+
+                            if (! state.variations.length) {
+                                state.multi = false;
+                            }
+
+                            renderVariations();
+                            changed();
+                            (state.multi ? byId('msw-var-add') : document.querySelector('[data-msw-mode="multi"]')).focus();
+                        } }),
+                    ]),
+                    el('p', { class: 'msw-pf-error', id: 'msw-var-name-error-' + variation.uid, 'data-msw-error-key': nameKey, hidden: true }),
+                ]),
+                list,
+                el('div', { class: 'msw-pf-inline msw-pf-wrap' }, [draft]),
+                el('p', { class: 'msw-pf-error', id: 'msw-var-hint-' + variation.uid, 'aria-live': 'polite', text: variation.hint }),
+                el('p', { class: 'msw-pf-error', 'data-msw-error-key': active >= 0 ? 'variations.' + active + '.options' : 'variations.new.options', hidden: true }),
+                index === 0 ? el('p', { class: 'msw-pf-note', text: text['option-picture-note'] }) : '',
+                variation.options.length ? el('button', { type: 'button', class: 'msw-pf-link', 'aria-expanded': String(variation.notesOpen), 'data-msw-focus': 'notes-' + variation.uid, text: variation.notesOpen ? text['option-notes-hide'] : text['option-notes'], onClick: () => {
+                    variation.notesOpen = ! variation.notesOpen;
+                    renderVariations();
+                } }) : '',
+                notes,
+            ]);
+        }
+
+        function cellInput(row, field, rowIndex, label, decimals, placeholder) {
+            const input = el('input', { type: 'text', class: 'msw-pf-input', autocomplete: 'off', inputmode: decimals === null ? null : (decimals ? 'decimal' : 'numeric'), maxlength: field === 'sku' ? '200' : null, placeholder, 'aria-label': label, 'data-msw-key': 'variation_rows.' + rowIndex + '.' + field, 'data-msw-focus': 'row-' + rowIndex + '-' + field });
+
+            input.value = row[field];
+
+            if (decimals !== null) {
+                bindNumber(input, decimals);
+            }
+
+            input.addEventListener('input', () => {
+                row[field] = input.value;
+                changed();
+            });
+
+            return input;
+        }
+
+        function dayFirst(date) {
+            return date ? date.split('-').reverse().join('/') : '…';
+        }
+
+        function renderVersionTable() {
+            keepFocus(() => {
+                const combos = combinations();
+                const table = byId('msw-var-table');
+                const titles = [text.version, text.price + ' (' + entry.currency + ')', text['sale-price'] + ' (' + entry.currency + ')', text.stock, text.sku];
+                const body = el('tbody');
+
+                byId('msw-var-list').hidden = combos.length === 0;
+                byId('msw-var-all-title').textContent = say(text['all-title'], { count: combos.length });
+                table.querySelectorAll('thead, tbody').forEach((node) => node.remove());
+                combos.forEach((combo, rowIndex) => {
+                    const row = rowFor(rowKey(combo.one, combo.two));
+                    const dated = row.special_price_from || row.special_price_to;
+                    const dates = el('button', { type: 'button', class: 'msw-pf-link msw-pf-dates', 'data-msw-key': 'variation_rows.' + rowIndex + '.special_price_to', 'data-msw-focus': 'row-' + rowIndex + '-dates', 'aria-label': say(text['row-dates'], { version: combo.label }), text: dated ? dayFirst(row.special_price_from) + ' – ' + dayFirst(row.special_price_to) : text['row-dates-none'], onClick: () => openDates(row, combo.label) });
+
+                    body.appendChild(el('tr', {}, [
+                        el('th', { scope: 'row', text: combo.label }),
+                        el('td', {}, [cellInput(row, 'price', rowIndex, say(text['row-price'], { version: combo.label }), 2, '0.00')]),
+                        el('td', {}, [cellInput(row, 'special_price', rowIndex, say(text['row-sale'], { version: combo.label }), 2, text['sale-none']), dates]),
+                        el('td', {}, [cellInput(row, 'stock', rowIndex, say(text['row-stock'], { version: combo.label }), 0, '0')]),
+                        el('td', {}, [cellInput(row, 'sku', rowIndex, say(text['row-sku'], { version: combo.label }), null, value('msw-sku') ? autoSku(combo, { sku: '' }) : text['sku-placeholder'])]),
+                    ]));
+                });
+                table.append(el('thead', {}, [el('tr', {}, titles.map((title) => el('th', { scope: 'col', text: title })))]), body);
+            });
+        }
+
+        function openDates(row, label) {
+            state.datesRow = row;
+            byId('msw-pf-dates-title').textContent = say(text['dates-title'], { version: label });
+            byId('msw-pf-dates-from').value = row.special_price_from;
+            byId('msw-pf-dates-to').value = row.special_price_to;
+            byId('msw-pf-dates-note').textContent = text['sale-note'];
+            byId('msw-pf-dates-note').classList.remove('is-bad');
+            byId('msw-pf-dates').showModal();
+        }
+
+        function fillAll() {
+            const price = value('msw-var-all-price');
+            const stock = value('msw-var-all-stock');
+            const combos = combinations();
+
+            if (price === '' && stock === '') {
+                byId('msw-var-all-note').textContent = text['all-empty'];
+
+                return;
+            }
+
+            combos.forEach((combo) => {
+                const row = rowFor(rowKey(combo.one, combo.two));
+
+                row.price = price !== '' ? price : row.price;
+                row.stock = stock !== '' ? stock : row.stock;
+            });
+            byId('msw-var-all-note').textContent = say(text['all-applied'], { count: combos.length });
+            renderVersionTable();
+            changed();
+        }
+
+        async function makeSkus() {
+            if (! value('msw-sku')) {
+                await createSku();
+            }
+
+            if (! value('msw-sku')) {
+                return;
+            }
+
+            combinations().forEach((combo) => {
+                const row = rowFor(rowKey(combo.one, combo.two));
+
+                if (row.sku.trim() === '') {
+                    row.sku = autoSku(combo, row);
+                }
+            });
+            byId('msw-var-all-note').textContent = text['skus-made'];
+            renderVersionTable();
+            changed();
+        }
+
+        function variationErrors() {
+            const errors = {};
+            const active = activeVariations();
+            const names = [];
+            const combos = combinations();
+            const skus = [value('msw-sku')];
+
+            if (! active.some((variation) => variation.name.trim() && variation.options.length)) {
+                errors.variations = text.error.options;
+            }
+
+            active.forEach((variation, index) => {
+                const name = variation.name.trim().toLowerCase();
+
+                if (name === '') {
+                    errors['variations.' + index + '.name'] = text.error['option-name'];
+                } else if (hasEdgeSpace(variation.name)) {
+                    errors['variations.' + index + '.name'] = text.error.spaces;
+                } else if (names.includes(name)) {
+                    errors['variations.' + index + '.name'] = text.error['option-same-name'];
+                }
+
+                if (! variation.options.length) {
+                    errors['variations.' + index + '.options'] = text.error.options;
+                }
+
+                names.push(name);
+            });
+
+            combos.forEach((combo, index) => {
+                const row = rowFor(rowKey(combo.one, combo.two));
+                const key = 'variation_rows.' + index + '.';
+                const sku = autoSku(combo, row);
+
+                if (! MONEY.test(row.price) || Number(row.price) <= 0) {
+                    errors[key + 'price'] = text.error.price;
+                }
+
+                if (! /^\d+$/.test(row.stock)) {
+                    errors[key + 'stock'] = text.error.stock;
+                }
+
+                if (row.special_price !== '' && (! MONEY.test(row.special_price) || Number(row.special_price) <= 0 || Number(row.special_price) >= Number(row.price))) {
+                    errors[key + 'special_price'] = text.error['sale-price'];
+                }
+
+                if (row.special_price_from && row.special_price_to && row.special_price_to < row.special_price_from) {
+                    errors[key + 'special_price_to'] = text.error['sale-dates'];
+                }
+
+                if (! SKU.test(sku) || sku.length > 200 || skus.includes(sku)) {
+                    errors[key + 'sku'] = text.error['row-sku'];
+                }
+
+                skus.push(sku);
+            });
+
+            if (Object.keys(errors).some((key) => key.startsWith('variation_rows.'))) {
+                errors.variation_rows = text.error.rows;
+            }
+
+            return errors;
+        }
+
+        function setMode(multi) {
+            state.multi = multi;
+
+            if (multi && ! state.variations.length) {
+                state.variations.push(newVariation());
+            }
+
+            renderVariations();
+            changed();
+
+            if (multi) {
+                document.querySelector('#msw-variations .msw-pf-option-name')?.focus();
+            }
         }
 
         function renderCategories() {
@@ -373,7 +827,7 @@
                 errors.category_id = text.error.category;
             }
 
-            return { ...errors, ...priceErrors() };
+            return { ...errors, ...priceErrors(), ...(state.multi ? variationErrors() : {}) };
         }
 
         function renderErrors() {
@@ -394,6 +848,25 @@
                 if (target && byId('msw-error-' + key)) {
                     target.setAttribute('aria-describedby', 'msw-error-' + key);
                 }
+            });
+
+            document.querySelectorAll('[data-msw-key]').forEach((node) => {
+                const message = state.errors[node.dataset.mswKey] ?? '';
+
+                node.classList.toggle('is-bad', message !== '');
+                node.setAttribute('aria-invalid', String(message !== ''));
+
+                if (message) {
+                    node.title = message;
+                } else {
+                    node.removeAttribute('title');
+                }
+            });
+            document.querySelectorAll('[data-msw-error-key]').forEach((node) => {
+                const message = state.errors[node.dataset.mswErrorKey] ?? '';
+
+                node.textContent = message;
+                node.hidden = message === '';
             });
 
             const note = byId('msw-images-note');
@@ -432,6 +905,25 @@
             byId('msw-special-price').value = product.special_price;
             byId('msw-special-from').value = product.special_price_from;
             byId('msw-special-to').value = product.special_price_to;
+
+            if (product.variation_data) {
+                state.multi = true;
+                state.variations = product.variation_data.variations.map((saved) => {
+                    const variation = newVariation(saved.name);
+
+                    variation.options = saved.options.map((option) => newOption(option.label, option.note ?? '', option.image ?? null));
+
+                    return variation;
+                });
+                product.variation_data.rows.forEach((row) => {
+                    const one = state.variations[0]?.options[row.options[0]];
+                    const two = state.variations[1]?.options[row.options[1]];
+
+                    if (one) {
+                        state.rows[rowKey(one, two)] = { price: row.price, special_price: row.special_price ?? '', special_price_from: row.special_price_from ?? '', special_price_to: row.special_price_to ?? '', stock: String(row.stock), sku: row.sku ?? '' };
+                    }
+                });
+            }
         }
 
         byId('msw-images-input').addEventListener('change', (event) => {
@@ -468,6 +960,43 @@
             byId('msw-weight').value = button.dataset.mswWeight;
             changed();
         }));
+        document.querySelectorAll('[data-msw-mode]').forEach((button) => button.addEventListener('click', () => setMode(button.dataset.mswMode === 'multi')));
+        byId('msw-var-add').addEventListener('click', () => {
+            state.variations.push(newVariation());
+            renderVariations();
+            changed();
+            document.querySelector('[data-msw-focus="name-' + state.variations[state.variations.length - 1].uid + '"]')?.focus();
+        });
+        byId('msw-var-apply').addEventListener('click', fillAll);
+        byId('msw-var-skus').addEventListener('click', makeSkus);
+        byId('msw-sku').addEventListener('change', renderVersionTable);
+        byId('msw-pf-dates').querySelectorAll('[data-msw-pf-dates]').forEach((button) => button.addEventListener('click', () => {
+            const from = byId('msw-pf-dates-from').value;
+            const to = byId('msw-pf-dates-to').value;
+
+            if (button.dataset.mswPfDates === 'ok') {
+                if (from && to && to < from) {
+                    byId('msw-pf-dates-note').textContent = text.error['sale-dates'];
+                    byId('msw-pf-dates-note').classList.add('is-bad');
+
+                    return;
+                }
+
+                state.datesRow.special_price_from = from;
+                state.datesRow.special_price_to = to;
+                changed();
+            }
+
+            byId('msw-pf-dates').close();
+        }));
+        byId('msw-pf-dates').addEventListener('close', () => {
+            const row = state.datesRow;
+            const index = combinations().findIndex((combo) => rowFor(rowKey(combo.one, combo.two)) === row);
+
+            state.datesRow = null;
+            renderVersionTable();
+            document.querySelector('[data-msw-focus="row-' + index + '-dates"]')?.focus();
+        });
         byId('msw-sale-toggle').addEventListener('click', () => {
             state.saleOn = ! state.saleOn;
             changed();
@@ -505,6 +1034,7 @@
         renderPhotos();
         renderCategories();
         renderExtra();
+        renderVariations();
         refresh();
     })();
 </script>

@@ -62,6 +62,11 @@
         <section class="msw-pf-card" id="msw-pf-price" aria-labelledby="msw-pf-price-title">
             <h2 id="msw-pf-price-title">{{ trans('admin::seller-workspace.form.price-title') }}</h2>
 
+            <div class="msw-pf-modes" role="group" aria-label="{{ trans('admin::seller-workspace.form.price-title') }}">
+                <button type="button" class="msw-pf-mode" data-msw-mode="single" aria-pressed="true"><b>{{ trans('admin::seller-workspace.form.mode-single') }}</b><small>{{ trans('admin::seller-workspace.form.mode-single-hint') }}</small></button>
+                <button type="button" class="msw-pf-mode" id="msw-var-enable" data-msw-mode="multi" aria-pressed="false"><b>{{ trans('admin::seller-workspace.form.mode-multi') }}</b><small>{{ trans('admin::seller-workspace.form.mode-multi-hint') }}</small></button>
+            </div>
+
             <div class="msw-pf-row" id="msw-pf-single">
                 <div class="msw-pf-field msw-pf-grow">
                     <label class="msw-pf-label" for="msw-price">{{ trans('admin::seller-workspace.form.price') }} (<span data-msw-currency></span>)</label>
@@ -86,6 +91,28 @@
                 </div>
                 <p class="msw-pf-note" id="msw-sku-note" data-msw-single-text="{{ trans('admin::seller-workspace.form.sku-note') }}" data-msw-multi-text="{{ trans('admin::seller-workspace.form.sku-main-note') }}">{{ trans('admin::seller-workspace.form.sku-note') }}</p>
                 <p class="msw-pf-error" id="msw-error-sku" hidden></p>
+            </div>
+
+            <div class="msw-pf-versions" id="msw-pf-versions" hidden>
+                <div id="msw-variations" class="msw-pf-options"></div>
+                <button type="button" class="msw-pf-dashed" id="msw-var-add">{{ trans('admin::seller-workspace.form.option-add') }}</button>
+                <div id="msw-var-list" class="msw-pf-versions-list" hidden>
+                    <div class="msw-pf-all" role="group" aria-labelledby="msw-var-all-title">
+                        <b id="msw-var-all-title"></b>
+                        <input type="text" class="msw-pf-input" id="msw-var-all-price" inputmode="decimal" autocomplete="off" data-msw-pf-money aria-label="{{ trans('admin::seller-workspace.form.all-price') }}" placeholder="{{ trans('admin::seller-workspace.form.price') }}">
+                        <input type="text" class="msw-pf-input" id="msw-var-all-stock" inputmode="numeric" autocomplete="off" data-msw-pf-integer aria-label="{{ trans('admin::seller-workspace.form.all-stock') }}" placeholder="{{ trans('admin::seller-workspace.form.stock') }}">
+                        <button type="button" class="msw-pf-button msw-pf-dark" id="msw-var-apply">{{ trans('admin::seller-workspace.form.all-apply') }}</button>
+                        <button type="button" class="msw-pf-button" id="msw-var-skus">{{ trans('admin::seller-workspace.form.all-skus') }}</button>
+                    </div>
+                    <p class="msw-pf-note" id="msw-var-all-note" aria-live="polite"></p>
+                    <div class="msw-pf-tablewrap" tabindex="0" role="region" aria-labelledby="msw-var-table-caption">
+                        <table class="msw-pf-table" id="msw-var-table">
+                            <caption id="msw-var-table-caption">{{ trans('admin::seller-workspace.form.versions') }}</caption>
+                        </table>
+                    </div>
+                </div>
+                <p class="msw-pf-error" id="msw-error-variations" hidden></p>
+                <p class="msw-pf-error" id="msw-error-variation_rows" hidden></p>
             </div>
 
             <div class="msw-pf-row msw-pf-divided">
@@ -143,6 +170,25 @@
     <div class="msw-modal-foot">
         <button type="button" class="msw-button msw-modal-cancel" data-msw-pf-change="keep">{{ trans('admin::seller-workspace.form.change-keep') }}</button>
         <button type="button" class="msw-button msw-primary" data-msw-pf-change="confirm">{{ trans('admin::seller-workspace.form.change-confirm') }}</button>
+    </div>
+</dialog>
+
+<dialog class="msw-modal msw-pf-dialog" id="msw-pf-dates" aria-labelledby="msw-pf-dates-title">
+    <h2 class="msw-modal-title" id="msw-pf-dates-title"></h2>
+    <div class="msw-modal-body msw-pf-row">
+        <div class="msw-pf-field msw-pf-grow-small">
+            <label class="msw-pf-label" for="msw-pf-dates-from">{{ trans('admin::seller-workspace.form.sale-from') }}</label>
+            <input type="date" class="msw-pf-input" id="msw-pf-dates-from">
+        </div>
+        <div class="msw-pf-field msw-pf-grow-small">
+            <label class="msw-pf-label" for="msw-pf-dates-to">{{ trans('admin::seller-workspace.form.sale-to') }}</label>
+            <input type="date" class="msw-pf-input" id="msw-pf-dates-to">
+        </div>
+    </div>
+    <p class="msw-pf-note msw-pf-dialog-note" id="msw-pf-dates-note" aria-live="polite">{{ trans('admin::seller-workspace.form.sale-note') }}</p>
+    <div class="msw-modal-foot">
+        <button type="button" class="msw-button msw-modal-cancel" data-msw-pf-dates="cancel">{{ trans('admin::seller-workspace.editor.cancel') }}</button>
+        <button type="button" class="msw-button msw-primary" data-msw-pf-dates="ok">{{ trans('admin::seller-workspace.editor.ok') }}</button>
     </div>
 </dialog>
 
