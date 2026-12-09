@@ -225,7 +225,33 @@
         </section>
     </div>
 
-    <aside class="msw-pf-side" id="msw-pf-side" aria-label="{{ trans('admin::seller-workspace.form.side') }}"></aside>
+    <aside class="msw-pf-side" id="msw-pf-side" aria-label="{{ trans('admin::seller-workspace.form.side') }}">
+        <section class="msw-pf-card" aria-labelledby="msw-pf-checklist-title">
+            <div class="msw-pf-head">
+                <h2 id="msw-pf-checklist-title">{{ trans('admin::seller-workspace.form.checklist') }}</h2>
+                <small class="msw-pf-note" id="msw-pf-checklist-count"></small>
+            </div>
+            <ul class="msw-pf-checklist" id="msw-pf-checklist"></ul>
+        </section>
+        <section class="msw-pf-card" aria-labelledby="msw-pf-preview-title">
+            <h2 id="msw-pf-preview-title">{{ trans('admin::seller-workspace.form.preview') }}</h2>
+            <div class="msw-pf-preview">
+                <div class="msw-pf-preview-photo" id="msw-preview-photo"><span>{{ trans('admin::seller-workspace.form.preview-photo') }}</span></div>
+                <div class="msw-pf-preview-badges" id="msw-preview-badges"></div>
+                <p class="msw-pf-preview-name" id="msw-preview-name"></p>
+                <p class="msw-pf-preview-price" id="msw-preview-price"></p>
+                <p class="msw-pf-note" id="msw-preview-state"></p>
+            </div>
+        </section>
+    </aside>
+</div>
+
+<div class="msw-pf-bar" role="region" aria-label="{{ trans('admin::seller-workspace.form.bar') }}">
+    <p class="msw-pf-bar-status" id="msw-pf-status" role="status" aria-live="polite"></p>
+    <div class="msw-pf-bar-buttons">
+        <button type="button" class="msw-button" id="msw-draft">{{ trans('admin::seller-workspace.add.draft') }}</button>
+        <button type="button" class="msw-button msw-primary" id="msw-submit">{{ isset($editing) ? trans('admin::seller-workspace.form.save') : trans('admin::seller-workspace.form.publish') }}</button>
+    </div>
 </div>
 
 <dialog class="msw-modal msw-pf-dialog" id="msw-pf-change" aria-labelledby="msw-pf-change-title">
@@ -277,6 +303,7 @@
     'text' => [
         'form' => trans('admin::seller-workspace.form'),
         'add' => trans('admin::seller-workspace.add'),
+        'failed' => trans('admin::product-entry.save-failed'),
     ],
 ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @include('manpleasure-admin::seller-workspace.product-form.script')

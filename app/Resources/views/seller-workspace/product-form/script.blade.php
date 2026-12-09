@@ -18,7 +18,9 @@
             children: main.children.map((sub) => ({ id: sub.id, name: sub.name, type: sub.type, family: main.family, mainId: main.id, path: main.name + ' > ' + sub.name })),
         }));
         const subcategories = mains.flatMap((main) => main.children);
-        const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null, multi: false, saleOn: false, skuTouched: false, variations: [], rows: {}, uid: 0, dragging: null, datesRow: null, visible: true, isNew: false, featured: false, tags: [], shortOpen: false, descriptionRange: null };
+        const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null, multi: false, saleOn: false, skuTouched: false, variations: [], rows: {}, uid: 0, dragging: null, datesRow: null, visible: true, isNew: false, featured: false, tags: [], shortOpen: false, descriptionRange: null, serverErrors: {}, barMessage: '', leaving: false };
+        const CHECKS = ['photo', 'name', 'category', 'price', 'versions', 'weight', 'description', 'sale', 'details', 'store'];
+        const REQUIRED = ['photo', 'name', 'category', 'price', 'weight', 'description'];
         const MAX_VALUES = 20;
         const MONEY = /^\d+(\.\d{1,2})?$/;
         const SKU = /^[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)*$/u;
@@ -86,11 +88,8 @@
 
         function changed() {
             state.dirty = true;
-
-            if (state.tried) {
-                state.errors = clientErrors();
-            }
-
+            state.barMessage = '';
+            state.errors = { ...(state.tried ? clientErrors() : {}), ...state.serverErrors };
             refresh();
         }
 
@@ -1111,6 +1110,345 @@
             renderDescription();
             renderStore();
             renderErrors();
+            renderSide();
+        }
+
+        function checkFor(key) {
+            if (key === 'images') {
+                return 'photo';
+            }
+
+            if (key === 'name' || key === 'url_key') {
+                return 'name';
+            }
+
+            if (['category_id', 'extra_category_ids', 'mp_product_type'].includes(key)) {
+                return 'category';
+            }
+
+            if (key.startsWith('special_price')) {
+                return 'sale';
+            }
+
+            if (/^variation/.test(key) || (state.multi && key === 'sku')) {
+                return 'versions';
+            }
+
+            if (['price', 'stock', 'sku', 'cost'].includes(key)) {
+                return 'price';
+            }
+
+            if (key === 'weight') {
+                return 'weight';
+            }
+
+            if (key === 'description' || key === 'short_description') {
+                return 'description';
+            }
+
+            return key === 'tag_ids' ? 'store' : 'details';
+        }
+
+        function targetFor(key) {
+            if (key === 'images') {
+                return byId('msw-images-input');
+            }
+
+            if (key === 'category_id') {
+                return document.querySelector('#msw-pf-subs [aria-pressed]') ?? document.querySelector('#msw-pf-mains button');
+            }
+
+            if (key === 'description') {
+                return byId('msw-description');
+            }
+
+            const node = document.querySelector('[data-msw-key="' + key + '"]') ?? document.querySelector('[data-msw-field="' + key + '"]') ?? byId('msw-error-' + key) ?? document.querySelector('[data-msw-error-key="' + key + '"]');
+
+            if (! node || node.matches('input, textarea, button, [contenteditable]')) {
+                return node;
+            }
+
+            return node.querySelector('input, textarea, button, [contenteditable]') ?? node.closest('.msw-pf-field, .msw-pf-option, .msw-pf-card')?.querySelector('input, textarea, button');
+        }
+
+        function orderedKeys(errors) {
+            return Object.keys(errors)
+                .map((key) => ({ key, node: targetFor(key) }))
+                .sort((a, b) => {
+                    if (! a.node || ! b.node) {
+                        return a.node ? -1 : (b.node ? 1 : 0);
+                    }
+
+                    return a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+                });
+        }
+
+        function focusKey(key) {
+            const node = targetFor(key);
+
+            if (! node) {
+                return;
+            }
+
+            (node.closest('.msw-pf-field, .msw-pf-option, .msw-pf-detail, .msw-pf-card') ?? node).scrollIntoView({ block: 'center', behavior: 'smooth' });
+            node.focus({ preventScroll: true });
+        }
+
+        function checks() {
+            const errors = { ...clientErrors(), ...state.serverErrors };
+            const shown = CHECKS.filter((check) => (check === 'price' ? ! state.multi : (check === 'versions' ? state.multi : true)));
+
+            return shown
+                .map((check) => ({ check, keys: orderedKeys(errors).map((item) => item.key).filter((key) => checkFor(key) === check) }))
+                .filter((item) => REQUIRED.includes(item.check) || item.check === 'versions' || item.keys.length);
+        }
+
+        function salePrice() {
+            const rows = combinations().map((combo) => rowFor(rowKey(combo.one, combo.two)));
+            const valid = (price, sale) => MONEY.test(sale) && Number(sale) > 0 && Number(sale) < Number(price);
+
+            if (! state.multi) {
+                const onSale = state.saleOn && valid(value('msw-price'), value('msw-special-price'));
+
+                return { price: Number(value('msw-price')) || 0, shown: onSale ? Number(value('msw-special-price')) : (Number(value('msw-price')) || 0), onSale, from: false };
+            }
+
+            const priced = rows.filter((row) => Number(row.price) > 0);
+            const shown = priced.map((row) => (valid(row.price, row.special_price) ? Number(row.special_price) : Number(row.price)));
+            const prices = [...new Set(priced.map((row) => Number(row.price)))];
+
+            return { price: prices.length === 1 ? prices[0] : 0, shown: shown.length ? Math.min(...shown) : 0, onSale: priced.some((row) => valid(row.price, row.special_price)), from: new Set(shown).size > 1 };
+        }
+
+        function renderPreview() {
+            const photo = byId('msw-preview-photo');
+            const main = state.photos[0];
+            const { price, shown, onSale, from } = salePrice();
+            const amount = from ? say(text['preview-from'], { price: money(shown) }) : money(shown);
+
+            photo.style.backgroundImage = main ? 'url("' + main.url + '")' : '';
+            photo.classList.toggle('has-photo', Boolean(main));
+            byId('msw-preview-badges').replaceChildren(...[onSale ? el('span', { class: 'is-sale', text: text['preview-sale'] }) : '', state.isNew ? el('span', { text: text['preview-new'] }) : ''].filter(Boolean));
+            byId('msw-preview-name').textContent = value('msw-name') || text['preview-name'];
+            byId('msw-preview-name').classList.toggle('is-empty', ! value('msw-name'));
+            byId('msw-preview-price').replaceChildren(el('b', { text: amount }), onSale && ! from && price > shown ? el('s', { text: money(price) }) : '');
+            byId('msw-preview-state').textContent = state.visible ? text['preview-visible'] : text['preview-hidden'];
+        }
+
+        function renderSide() {
+            const items = checks();
+            const missing = items.filter((item) => item.keys.length);
+            const done = items.length - missing.length;
+            const list = byId('msw-pf-checklist');
+
+            list.replaceChildren(...items.map((item) => el('li', { class: item.keys.length ? '' : 'is-done' }, [
+                el('button', { type: 'button', class: 'msw-pf-check', 'aria-label': text['check-' + item.check] + ': ' + (item.keys.length ? text['check-todo'] : text['check-done']), onClick:() => focusKey(item.keys[0] ?? ({ photo: 'images', name: 'name', category: 'category_id', price: 'price', versions: 'variations', weight: 'weight', description: 'description' })[item.check]) }, [
+                    el('span', { class: 'msw-pf-check-mark', 'aria-hidden': 'true', text: item.keys.length ? '' : '✓' }),
+                    el('span', { text: text['check-' + item.check] }),
+                ]),
+            ])));
+            byId('msw-pf-checklist-count').textContent = say(text['checklist-count'], { done, total: items.length });
+            renderPreview();
+
+            const names = missing.map((item) => text['check-' + item.check]).join(', ');
+            const status = byId('msw-pf-status');
+
+            status.textContent = state.busy ? text.saving : (state.barMessage || (missing.length ? say(state.tried ? text.still : text.todo, { items: names }) : text.ready));
+            status.classList.toggle('is-bad', ! state.busy && (state.barMessage !== '' || (state.tried && missing.length > 0)));
+            byId('msw-draft').disabled = state.busy;
+            byId('msw-submit').disabled = state.busy;
+        }
+
+        function serverKey(key) {
+            const dates = key.match(/^(variation_rows\.\d+)\.special_price_(from|to)$/);
+
+            if (dates) {
+                return dates[1] + '.special_price_to';
+            }
+
+            if (/^images(\.|$)/.test(key)) {
+                return 'images';
+            }
+
+            if (/^variation_images|^variation_data/.test(key)) {
+                return 'variations';
+            }
+
+            if (key === 'url_key') {
+                return 'name';
+            }
+
+            if (key === 'mp_product_type') {
+                return 'category_id';
+            }
+
+            return key.replace(/^(extra_category_ids|tag_ids)\..*$/, '$1');
+        }
+
+        function variationPayload() {
+            const variations = activeVariations().map((variation) => ({
+                name: variation.name,
+                options: variation.options.map((option) => ({ label: option.label, note: option.note, keep_image: Boolean(option.image && ! option.file) })),
+            }));
+            const rows = combinations().map((combo) => {
+                const row = rowFor(rowKey(combo.one, combo.two));
+
+                return { options: combo.positions, price: row.price, special_price: row.special_price, special_price_from: row.special_price ? row.special_price_from : '', special_price_to: row.special_price ? row.special_price_to : '', stock: row.stock, sku: row.sku.trim() };
+            });
+
+            return { variations, rows };
+        }
+
+        function buildPayload(draft, status, urlKey) {
+            const data = new FormData();
+            const add = (key, given) => {
+                if (given !== undefined && given !== null && given !== '') {
+                    data.append(key, given);
+                }
+            };
+            const description = descriptionText();
+            const unchanged = entry.product && state.category?.id === entry.product.category_id && entry.product.mp_product_type;
+            const type = unchanged ? { value: entry.product.mp_product_type } : (entry.productTypes.find((item) => item.label === state.category?.type) ?? entry.productTypes[0]);
+
+            add('category_id', state.category?.id);
+
+            if (state.extra.length) {
+                state.extra.forEach((id) => data.append('extra_category_ids[]', id));
+            } else {
+                data.append('extra_category_ids', '');
+            }
+
+            add('mp_product_type', type?.value);
+            add('name', value('msw-name'));
+            add('sku', value('msw-sku'));
+            add('url_key', urlKey);
+
+            if (state.multi) {
+                data.append('variation_data', JSON.stringify(variationPayload()));
+                (activeVariations()[0]?.options ?? []).forEach((option, position) => {
+                    if (option.file) {
+                        data.append('variation_images[' + position + ']', option.file);
+                    }
+                });
+            } else {
+                add('price', value('msw-price'));
+                add('stock', value('msw-stock'));
+                add('cost', hasCost() ? value('msw-cost') : '');
+
+                if (state.saleOn) {
+                    add('special_price', value('msw-special-price'));
+                    add('special_price_from', value('msw-special-from'));
+                    add('special_price_to', value('msw-special-to'));
+                }
+            }
+
+            add('weight', value('msw-weight'));
+            add('short_description', value('msw-short') || description.slice(0, 255));
+            add('description', description ? byId('msw-description').innerHTML : '');
+            add('status', status);
+
+            if (draft) {
+                add('draft', 1);
+            }
+
+            if (state.isNew) {
+                add('new', 1);
+            }
+
+            if (entry.product) {
+                data.append('featured', state.featured ? 1 : 0);
+                data.append('_method', 'PUT');
+            }
+
+            if (state.tags.length) {
+                state.tags.forEach((id) => data.append('tag_ids[]', id));
+            } else {
+                data.append('tag_ids', '');
+            }
+
+            visibleFields().forEach((field) => add(field.code, String(state.values[field.code] ?? '').trim()));
+            state.photos.forEach((photo, index) => data.append('images[files][' + (photo.id ?? 'image_' + index) + ']', photo.file ?? ''));
+
+            return data;
+        }
+
+        function send(draft, status, urlKey) {
+            return fetch(entry.urls.store, { method: 'POST', body: buildPayload(draft, status, urlKey), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': entry.csrf }, credentials: 'same-origin' });
+        }
+
+        function showProblems(errors) {
+            const first = orderedKeys(errors).find((item) => item.node);
+
+            state.errors = errors;
+            refresh();
+
+            if (first) {
+                focusKey(first.key);
+            }
+        }
+
+        async function save(draft) {
+            if (state.busy) {
+                return;
+            }
+
+            const status = draft ? 0 : (state.visible ? 1 : 0);
+
+            state.tried = true;
+            state.serverErrors = {};
+            state.barMessage = '';
+
+            const problems = clientErrors();
+
+            if (Object.keys(problems).length) {
+                showProblems(problems);
+
+                return;
+            }
+
+            state.busy = true;
+            state.errors = {};
+            refresh();
+
+            const baseKey = entry.product?.url_key || slug(value('msw-name')) || slug(value('msw-sku'));
+
+            try {
+                let response = await send(draft, status, baseKey);
+                let body = await response.json().catch(() => ({}));
+
+                if (response.status === 422 && body.errors?.url_key) {
+                    response = await send(draft, status, slug(baseKey + '-' + value('msw-sku')));
+                    body = await response.json().catch(() => ({}));
+                }
+
+                if (response.ok) {
+                    state.leaving = true;
+                    window.location.assign(entry.urls.done[draft ? 'draft' : status]);
+
+                    return;
+                }
+
+                const mapped = {};
+
+                Object.entries(body.errors ?? {}).forEach(([key, messages]) => {
+                    const target = serverKey(key);
+
+                    mapped[target] = mapped[target] ?? [].concat(messages)[0];
+                });
+
+                if (Object.keys(mapped).some((key) => key.startsWith('variation_rows.')) && ! mapped.variation_rows) {
+                    mapped.variation_rows = text.error.rows;
+                }
+
+                state.serverErrors = mapped;
+                state.barMessage = Object.values(mapped)[0] ?? body.message ?? entry.text.failed;
+                state.busy = false;
+                showProblems(mapped);
+            } catch (error) {
+                state.busy = false;
+                state.barMessage = entry.text.failed;
+                refresh();
+            }
         }
 
         function loadProduct(product) {
@@ -1348,8 +1686,44 @@
         renderPhotos();
         renderCategories();
         renderExtra();
+        ['input', 'change', 'click'].forEach((name) => document.querySelector('.msw-pf').addEventListener(name, (event) => {
+            const node = event.target;
+            const keys = [node.closest('[data-msw-key]')?.dataset.mswKey, node.closest('[data-msw-field]')?.dataset.mswField];
+
+            if (node.closest('#msw-images-add, #msw-pf-photo-list')) {
+                keys.push('images');
+            }
+
+            if (node.closest('#msw-pf-mains, #msw-pf-subs, #msw-pf-extra-groups')) {
+                keys.push('category_id', 'extra_category_ids');
+            }
+
+            if (node.closest('.msw-pf-editor-wrap')) {
+                keys.push('description');
+            }
+
+            if (node.closest('#msw-pf-sale')) {
+                keys.push('special_price', 'special_price_from', 'special_price_to');
+            }
+
+            if (node.closest('#msw-tags')) {
+                keys.push('tag_ids');
+            }
+
+            keys.filter(Boolean).forEach((key) => delete state.serverErrors[key]);
+        }, true));
+        byId('msw-draft').addEventListener('click', () => save(true));
+        byId('msw-submit').addEventListener('click', () => save(false));
+        window.addEventListener('beforeunload', (event) => {
+            if (state.dirty && ! state.leaving) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        });
+
         renderVariations();
         renderFields();
         refresh();
+        state.dirty = false;
     })();
 </script>
