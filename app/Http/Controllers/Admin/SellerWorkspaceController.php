@@ -325,16 +325,17 @@ class SellerWorkspaceController extends Controller
     public function products(): View
     {
         $data = request()->validate([
-            'tab' => ['nullable', 'string', 'in:'.implode(',', array_keys(ProductStockRepository::PRODUCT_TABS))],
+            'tab' => ['nullable', 'string', 'in:'.implode(',', array_keys(ProductStockRepository::PRODUCT_TABS + ProductStockRepository::EXTRA_TABS))],
             'search' => ['nullable', 'string', 'max:255'],
             'stock' => ['nullable', 'string', 'in:out,low'],
             'alert' => ['nullable', 'boolean'],
+            'category' => ['nullable', 'integer', 'min:1'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $tab = $data['tab'] ?? 'all';
 
-        $filter = ProductStockRepository::PRODUCT_TABS[$tab];
+        $filter = (ProductStockRepository::PRODUCT_TABS + ProductStockRepository::EXTRA_TABS)[$tab];
 
         $rows = $this->productStockRepository->paginateList(
             $filter['status'],
@@ -342,12 +343,14 @@ class SellerWorkspaceController extends Controller
             $data['stock'] ?? null,
             self::PER_PAGE,
             (bool) ($data['alert'] ?? false),
-            $filter['state']
+            $filter['state'],
+            isset($data['category']) ? (int) $data['category'] : null
         );
 
         return $this->page('products', [
             'tab' => $tab,
             'tabs' => array_keys(ProductStockRepository::PRODUCT_TABS),
+            'category' => isset($data['category']) ? (int) $data['category'] : null,
             'states' => $this->productLifecycleRepository->states($rows->pluck('product_id')->all()),
             'search' => $data['search'] ?? null,
             'stockFilter' => $data['stock'] ?? null,

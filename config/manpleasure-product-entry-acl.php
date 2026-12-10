@@ -22,6 +22,7 @@ return [
         'route' => [
             'admin.catalog.product_pricing.show',
             'admin.catalog.product_pricing.update',
+            'admin.msp_studio.products.price',
         ],
         'sort' => 7,
     ], [
@@ -31,6 +32,7 @@ return [
             'admin.catalog.product_stock.show',
             'admin.catalog.product_stock.update',
             'admin.catalog.product_stock.alert',
+            'admin.msp_studio.products.stock',
         ],
         'sort' => 8,
     ], [
