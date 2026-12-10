@@ -47,7 +47,7 @@
         trans('msp-storefront::app.footer.more'),
     ];
 
-    $paymentMethods = $storefront->paymentMethods();
+    $paymentMethods = $storefront->paymentLogos();
 
     $policyLinks = $storefront->policyLinks();
 @endphp
@@ -85,9 +85,21 @@
             <div class="msp-footer-column msp-footer-payments">
                 <p class="msp-footer-heading">@lang('msp-storefront::app.footer.we-accept')</p>
 
-                <ul class="msp-chip-list">
-                    @foreach ($paymentMethods as $title)
-                        <li class="msp-chip">{{ $title }}</li>
+                <ul class="msp-pay-logos">
+                    @foreach ($paymentMethods as $method)
+                        @if (! $method['logo'])
+                            <li class="msp-chip">{{ $method['title'] }}</li>
+                        @elseif ($method['brand'])
+                            <li class="msp-pay-logo" title="{{ $method['title'] }}">
+                                <img src="{{ $method['logo'] }}" alt="{{ $method['title'] }}" width="40" height="40" loading="lazy" decoding="async">
+                            </li>
+                        @else
+                            <li class="msp-pay-logo msp-pay-logo-text">
+                                <img src="{{ $method['logo'] }}" alt="" width="28" height="28" loading="lazy" decoding="async">
+
+                                <span>{{ $method['title'] }}</span>
+                            </li>
+                        @endif
                     @endforeach
                 </ul>
             </div>
