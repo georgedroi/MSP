@@ -12,9 +12,43 @@ use Illuminate\Support\Carbon;
 class FormState
 {
     /**
-     * The form values for a saved rule, or the defaults when there is none.
+     * Ready-made vouchers a new promotion can start from: the values each one fills in.
+     */
+    public const TEMPLATES = [
+        'ship' => ['offer' => 'free_shipping', 'freeShipping' => true, 'amount' => '', 'code' => 'FREESHIP'],
+        'percent' => ['offer' => 'percent', 'amount' => '10', 'code' => 'SAVE10'],
+        'order' => ['offer' => 'order_fixed', 'amount' => '20', 'minSpend' => '150', 'code' => 'TAKE20'],
+        'bxgy' => ['offer' => 'bxgy', 'buyQty' => '1', 'amount' => '1', 'couponMode' => 'auto', 'code' => ''],
+    ];
+
+    /**
+     * The ready-made voucher picked for a new promotion, when one is.
+     */
+    public static function template($rule = null): ?string
+    {
+        $template = request()->query('template');
+
+        return ! $rule && ! session()->hasOldInput() && is_string($template) && isset(self::TEMPLATES[$template]) ? $template : null;
+    }
+
+    /**
+     * The form values for a saved rule, the defaults when there is none, or a ready-made voucher's values.
      */
     public static function make($rule = null): array
+    {
+        $state = self::build($rule);
+
+        if ($template = self::template($rule)) {
+            $state = array_merge($state, self::TEMPLATES[$template]);
+        }
+
+        return $state;
+    }
+
+    /**
+     * The form values for a saved rule, or the defaults when there is none.
+     */
+    protected static function build($rule = null): array
     {
         $hasOld = session()->hasOldInput();
 

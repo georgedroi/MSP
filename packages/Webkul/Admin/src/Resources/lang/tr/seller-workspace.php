@@ -735,6 +735,7 @@ return [
         'ep-help' => 'Tick orders and press Generate AWB (EasyParcel). Each order is booked as a J&T pickup and EasyParcel takes the charge from your EasyParcel credit straight away; its label then appears under EasyParcel labels below. You can still type an AWB number in a row and press Save.',
         'ep-account' => 'EasyParcel account',
         'ep-connect-help' => 'Connect your EasyParcel account to generate AWBs. Choose the account type, press Connect EasyParcel, sign in to EasyParcel and pick the same account there.',
+        'ep-owner-only' => 'Only the store owner can connect or disconnect the EasyParcel account.',
         'ep-environment' => 'Account type',
         'ep-environments' => [
             'sandbox' => 'Sandbox (test)',

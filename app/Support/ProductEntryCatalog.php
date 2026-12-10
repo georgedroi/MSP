@@ -337,6 +337,37 @@ class ProductEntryCatalog
     }
 
     /**
+     * A product's data for starting a new one from it: category, details, description, weight and tags are kept;
+     * name, SKU, link, prices, stock, photos and versions are left blank because they belong to that product alone.
+     */
+    public function copyData(int $id): ?array
+    {
+        $data = $this->productData($id);
+
+        if (! $data) {
+            return null;
+        }
+
+        return array_merge($data, [
+            'id' => null,
+            'name' => '',
+            'sku' => '',
+            'url_key' => '',
+            'price' => '',
+            'special_price' => '',
+            'special_price_from' => '',
+            'special_price_to' => '',
+            'cost' => '',
+            'stock' => '',
+            'status' => true,
+            'new' => false,
+            'featured' => false,
+            'images' => [],
+            'variation_data' => null,
+        ]);
+    }
+
+    /**
      * The id of the inventory source stock is recorded against.
      */
     public function inventorySourceId(): ?int

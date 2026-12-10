@@ -24,7 +24,7 @@ class AdminMenu
         'promotions' => 'marketing.promotions.workspace',
         'income' => 'sales.invoices.workspace',
         'refunds' => 'sales.refunds.workspace',
-        'fees' => 'sales.workspace',
+        'fees' => 'sales.invoices.workspace',
         'settings' => 'settings.workspace',
     ];
 

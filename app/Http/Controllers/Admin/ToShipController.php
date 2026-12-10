@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exceptions\ShipmentRefusedException;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RequireUpdateOwner;
 use App\Repositories\OrderQueueRepository;
 use App\Support\AdminMenu;
 use App\Support\ToShipQueue;
@@ -56,6 +57,7 @@ class ToShipController extends Controller
             'overviewUrl' => $this->adminMenu->overviewUrl(),
             'queues' => $this->orderQueueRepository->queueCounts(),
             'admin' => auth()->guard('admin')->user(),
+            'isOwner' => RequireUpdateOwner::allows(auth()->guard('admin')->user()),
         ]);
     }
 
@@ -67,6 +69,7 @@ class ToShipController extends Controller
         $data = $request->validate([
             'awb' => ['required', 'array', 'max:'.self::PER_PAGE],
             'awb.*' => ['nullable', 'string', 'max:40', 'regex:/^[A-Za-z0-9-]+$/'],
+            'return_order' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $awbs = collect($data['awb'])
@@ -74,10 +77,10 @@ class ToShipController extends Controller
             ->filter(fn (string $awb, int $orderId) => $orderId > 0 && $awb !== '');
 
         if ($awbs->isEmpty()) {
-            return redirect()->route('admin.seller_workspace.to_ship')->with('to-ship-warning', trans('admin::seller-workspace.to-ship.nothing-entered'));
+            return $this->destination($data['return_order'] ?? null)->with('to-ship-warning', trans('admin::seller-workspace.to-ship.nothing-entered'));
         }
 
-        return $this->run($awbs->keys()->all(), fn (int $orderId) => $this->toShipQueue->shipWithAwb($orderId, $awbs[$orderId]));
+        return $this->run($awbs->keys()->all(), fn (int $orderId) => $this->toShipQueue->shipWithAwb($orderId, $awbs[$orderId]), $data['return_order'] ?? null);
     }
 
     /**
@@ -94,17 +97,19 @@ class ToShipController extends Controller
         $data = $request->validate([
             'order_ids' => ['required', 'array', 'max:'.self::PER_PAGE],
             'order_ids.*' => ['integer', 'min:1', 'distinct'],
+            'return_order' => ['nullable', 'integer', 'min:1'],
         ]);
 
         return $this->run(array_map('intval', $data['order_ids']), fn (int $orderId) => $generator === 'easyparcel'
             ? $this->toShipQueue->shipWithEasyParcel($orderId)
-            : $this->toShipQueue->shipWithJnt($orderId));
+            : $this->toShipQueue->shipWithJnt($orderId), $data['return_order'] ?? null);
     }
 
     /**
-     * Ship the orders one by one, so one refused order does not stop the others, and report what happened.
+     * Ship the orders one by one, so one refused order does not stop the others, and report what happened, back on the
+     * order page when the shipping was started there.
      */
-    protected function run(array $orderIds, callable $ship): RedirectResponse
+    protected function run(array $orderIds, callable $ship, ?int $returnOrder = null): RedirectResponse
     {
         $shipped = 0;
 
@@ -124,12 +129,22 @@ class ToShipController extends Controller
             }
         }
 
-        $redirect = redirect()->route('admin.seller_workspace.to_ship');
+        $redirect = $this->destination($returnOrder);
 
         if ($shipped) {
             $redirect->with('to-ship-status', trans_choice('admin::seller-workspace.to-ship.shipped', $shipped, ['count' => $shipped]));
         }
 
         return $errors ? $redirect->with('to-ship-errors', $errors) : $redirect;
+    }
+
+    /**
+     * Where to go after shipping: the order page it was started from, or the To ship list.
+     */
+    protected function destination(?int $returnOrder): RedirectResponse
+    {
+        return $returnOrder
+            ? redirect()->route('admin.sales.orders.view', $returnOrder)
+            : redirect()->route('admin.seller_workspace.to_ship');
     }
 }

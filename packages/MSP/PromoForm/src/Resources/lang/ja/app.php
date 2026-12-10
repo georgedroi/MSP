@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => '用意されたクーポンから始める',
+        'ship' => [
+            'title' => '送料無料',
+            'sub' => 'コード FREESHIP',
+        ],
+        'percent' => [
+            'title' => '10% オフ',
+            'sub' => 'コード SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM150 以上で RM20 オフ',
+            'sub' => 'コード TAKE20',
+        ],
+        'bxgy' => [
+            'title' => '1つ買うと1つ無料',
+            'sub' => '自動適用、コードなし',
+        ],
+        'blank' => [
+            'title' => '空白',
+            'sub' => '空の状態から',
+        ],
+    ],
 ];

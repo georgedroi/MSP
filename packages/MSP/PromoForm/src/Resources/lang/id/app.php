@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'Mulai dari voucher siap pakai',
+        'ship' => [
+            'title' => 'Gratis ongkir',
+            'sub' => 'Kode FREESHIP',
+        ],
+        'percent' => [
+            'title' => 'Diskon 10%',
+            'sub' => 'Kode SAVE10',
+        ],
+        'order' => [
+            'title' => 'Potongan RM20 di atas RM150',
+            'sub' => 'Kode TAKE20',
+        ],
+        'bxgy' => [
+            'title' => 'Beli 1 gratis 1',
+            'sub' => 'Otomatis, tanpa kode',
+        ],
+        'blank' => [
+            'title' => 'Kosong',
+            'sub' => 'Mulai dari kosong',
+        ],
+    ],
 ];

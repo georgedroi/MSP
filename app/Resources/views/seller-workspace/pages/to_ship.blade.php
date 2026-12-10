@@ -46,10 +46,14 @@
                 'date' => core()->formatDate($easyParcelConnection->created_at, 'd M Y'),
             ]) }}</p>
 
-            <form class="msp-ship-toolbar" method="post" action="{{ route('admin.seller_workspace.easyparcel.disconnect') }}">
-                @csrf
-                <button type="submit" class="msw-button">{{ trans('admin::seller-workspace.to-ship.ep-disconnect') }}</button>
-            </form>
+            @if ($isOwner ?? false)
+                <form class="msp-ship-toolbar" method="post" action="{{ route('admin.seller_workspace.easyparcel.disconnect') }}">
+                    @csrf
+                    <button type="submit" class="msw-button">{{ trans('admin::seller-workspace.to-ship.ep-disconnect') }}</button>
+                </form>
+            @endif
+        @elseif (! ($isOwner ?? false))
+            <p class="msw-add-note">{{ trans('admin::seller-workspace.to-ship.ep-owner-only') }}</p>
         @else
             <p class="msw-add-note">{{ trans('admin::seller-workspace.to-ship.ep-connect-help') }}</p>
 
