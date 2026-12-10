@@ -5749,8 +5749,8 @@ return [
 
         'modal' => [
             'confirm' => [
-                'agree-btn' => 'সম্মত',
-                'disagree-btn' => 'অসম্মত',
+                'agree-btn' => 'ঠিক আছে',
+                'disagree-btn' => 'বাতিল',
                 'message' => 'আপনি কি নিশ্চিত যে আপনি এই কাজটি করতে চান?',
                 'title' => 'আপনি কি নিশ্চিত?',
             ],

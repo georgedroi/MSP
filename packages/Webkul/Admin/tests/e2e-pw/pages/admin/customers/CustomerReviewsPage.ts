@@ -27,7 +27,7 @@ export class CustomerReviewsPage extends BasePage {
     }
 
     private get agreeButton() {
-        return this.page.locator('button.primary-button:has-text("Agree")');
+        return this.page.locator('button.primary-button:text-is("OK")');
     }
 
     private get deleteActionLink() {

@@ -733,8 +733,8 @@ return [
             'default-header' => 'Header Default',
 
             'confirm' => [
-                'agree-btn' => 'Setuju',
-                'disagree-btn' => 'Tidak Setuju',
+                'agree-btn' => 'OK',
+                'disagree-btn' => 'Batal',
                 'message' => 'Apakah Anda yakin ingin melakukan tindakan ini?',
                 'title' => 'Apakah Anda yakin?',
             ],

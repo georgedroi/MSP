@@ -20,7 +20,7 @@ export class SalesAclPage extends SettingsAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             checkBox: this.page.locator('input[name^="isChecked["]'),

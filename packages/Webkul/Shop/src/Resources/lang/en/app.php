@@ -733,8 +733,8 @@ return [
             'default-header' => 'Default Header',
 
             'confirm' => [
-                'agree-btn' => 'Agree',
-                'disagree-btn' => 'Disagree',
+                'agree-btn' => 'OK',
+                'disagree-btn' => 'Cancel',
                 'message' => 'Are you sure you want to perform this action?',
                 'title' => 'Are you sure?',
             ],

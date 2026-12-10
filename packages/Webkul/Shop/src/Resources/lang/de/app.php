@@ -733,8 +733,8 @@ return [
             'default-header' => 'Standardüberschrift',
 
             'confirm' => [
-                'agree-btn' => 'Zustimmen',
-                'disagree-btn' => 'Nicht zustimmen',
+                'agree-btn' => 'OK',
+                'disagree-btn' => 'Abbrechen',
                 'message' => 'Sind Sie sicher, dass Sie diese Aktion ausführen möchten?',
                 'title' => 'Sind Sie sicher?',
             ],

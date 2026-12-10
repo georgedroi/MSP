@@ -17,7 +17,7 @@ export class CatalogAclPage extends ACLSharedPage {
             successMSG: this.page.getByText("Product updated successfully"),
             viewBtn: this.page.locator("span.cursor-pointer.icon-sort-right"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             copyBtn: this.page.locator("span.icon-copy"),
@@ -49,7 +49,7 @@ export class CatalogAclPage extends ACLSharedPage {
             }),
             deleteBtn: this.page.getByRole("link", { name: "Delete" }),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             categoryDeleteSuccess: this.page.getByText(
@@ -77,7 +77,7 @@ export class CatalogAclPage extends ACLSharedPage {
             ),
             deleteBtn: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             attributeDeleteSuccess: this.page.getByText(/Attribute Deleted/),
@@ -102,7 +102,7 @@ export class CatalogAclPage extends ACLSharedPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
         };

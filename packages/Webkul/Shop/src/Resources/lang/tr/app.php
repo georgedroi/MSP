@@ -733,7 +733,7 @@ return [
             'default-header' => 'Varsayılan Başlık',
 
             'confirm' => [
-                'agree-btn' => 'Onayla',
+                'agree-btn' => 'Tamam',
                 'disagree-btn' => 'İptal',
                 'message' => 'Bu işlemi yapmak istediğinizden emin misiniz?',
                 'title' => 'Emin misiniz?',

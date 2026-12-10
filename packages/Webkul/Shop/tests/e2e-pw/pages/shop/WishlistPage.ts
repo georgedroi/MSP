@@ -23,7 +23,7 @@ export class WishlistPage extends BasePage {
     async clickBinIcon(): Promise<void> {
         await this.page.locator(".icon-bin").nth(1).click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 
@@ -45,7 +45,7 @@ export class WishlistPage extends BasePage {
         await this.openWishlist();
         await this.page.getByText("Delete All", { exact: true }).click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 

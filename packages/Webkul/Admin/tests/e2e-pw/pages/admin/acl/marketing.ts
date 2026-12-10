@@ -48,7 +48,7 @@ export class MarketingAclPage extends CmsAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             cartRuleEditSuccess: this.page.getByText(
@@ -82,7 +82,7 @@ export class MarketingAclPage extends CmsAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             catalogRuleCreateSuccess: this.page.getByText(
@@ -103,7 +103,7 @@ export class MarketingAclPage extends CmsAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             name: this.page.locator('input[name="name"]'),
@@ -134,7 +134,7 @@ export class MarketingAclPage extends CmsAclPage {
             ),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
         };
@@ -166,7 +166,7 @@ export class MarketingAclPage extends CmsAclPage {
             createBtn: this.page.locator(".primary-button"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
         };
@@ -191,7 +191,7 @@ export class MarketingAclPage extends CmsAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             deleteRedirectSuccess: this.page.getByText("URL Rewrite deleted"),
@@ -208,7 +208,7 @@ export class MarketingAclPage extends CmsAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             searchQuery: this.page.getByRole("textbox", {
@@ -244,7 +244,7 @@ export class MarketingAclPage extends CmsAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
         };
@@ -258,7 +258,7 @@ export class MarketingAclPage extends CmsAclPage {
             channelInput: this.page.locator("input#channels_1"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             fileName: this.page.locator('input[name="file_name"]'),

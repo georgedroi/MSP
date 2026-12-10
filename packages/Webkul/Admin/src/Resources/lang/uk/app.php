@@ -5749,8 +5749,8 @@ return [
 
         'modal' => [
             'confirm' => [
-                'agree-btn' => 'Згоден',
-                'disagree-btn' => 'Не згоден',
+                'agree-btn' => 'Гаразд',
+                'disagree-btn' => 'Скасувати',
                 'message' => 'Ви впевнені, що хочете виконати цю дію?',
                 'title' => 'Ви впевнені?',
             ],

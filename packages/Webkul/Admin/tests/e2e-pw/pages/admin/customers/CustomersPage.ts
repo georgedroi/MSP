@@ -133,7 +133,7 @@ export class CustomersPage extends BasePage {
             timeout: 1000,
         });
         const agreeButton = this.page.locator(
-            'button.primary-button:has-text("Agree")',
+            'button.primary-button:text-is("OK")',
         );
         await expect(agreeButton).toBeVisible();
         await agreeButton.click();

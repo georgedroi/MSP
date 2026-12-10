@@ -23,7 +23,7 @@ export class CmsAclPage extends CustomersAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             successPageCreate: this.page.getByText("CMS created successfully."),

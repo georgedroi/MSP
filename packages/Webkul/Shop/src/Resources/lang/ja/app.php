@@ -733,8 +733,8 @@ return [
             'default-header' => 'デフォルトヘッダー',
 
             'confirm' => [
-                'agree-btn' => '同意',
-                'disagree-btn' => '同意しない',
+                'agree-btn' => 'OK',
+                'disagree-btn' => 'キャンセル',
                 'message' => 'このアクションを実行してもよろしいですか？',
                 'title' => '確認',
             ],

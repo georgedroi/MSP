@@ -54,7 +54,7 @@ export class TaxesPage extends BasePage {
     }
 
     private get agreeButton() {
-        return this.page.locator('button.primary-button:has-text("Agree")');
+        return this.page.locator('button.primary-button:text-is("OK")');
     }
 
     private get codeInput() {
@@ -127,7 +127,7 @@ export class TaxesPage extends BasePage {
         if (await agreeButton.isVisible()) {
             await agreeButton.click();
         } else {
-            console.error("Agree button not found or not visible.");
+            console.error("OK button not found or not visible.");
         }
 
         await expect(

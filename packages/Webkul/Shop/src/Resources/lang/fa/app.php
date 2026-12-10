@@ -733,8 +733,8 @@ return [
             'default-header' => 'سربرگ پیش‌فرض',
 
             'confirm' => [
-                'agree-btn' => 'موافقم',
-                'disagree-btn' => 'مخالفم',
+                'agree-btn' => 'تأیید',
+                'disagree-btn' => 'لغو',
                 'message' => 'آیا مطمئن هستید که می خواهید این کار را انجام دهید؟',
                 'title' => 'آیا مطمئن هستید؟',
             ],

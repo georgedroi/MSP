@@ -11,7 +11,7 @@ export class CMSDeletePage extends BasePage {
     }
 
     private get agreeButton() {
-        return this.page.getByRole("button", { name: "Agree" });
+        return this.page.getByRole("button", { name: "OK", exact: true });
     }
 
     private get massDeleteCheckbox() {

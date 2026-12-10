@@ -52,12 +52,12 @@ test.describe('promotion management', () => {
             await iconDelete[0].click();
             await adminPage.waitForSelector("text=Are you sure");
             const agreeButton = await adminPage.locator(
-                'button.primary-button:has-text("Agree")'
+                'button.primary-button:text-is("OK")'
             );
             if (await agreeButton.isVisible()) {
                 await agreeButton.click();
             } else {
-                console.error("Agree button not found or not visible.");
+                console.error("OK button not found or not visible.");
             }
 
             await expect(adminPage.getByText('Cart Rule Deleted Successfully').first()).toBeVisible();
@@ -118,13 +118,13 @@ test.describe('promotion management', () => {
 
             await adminPage.waitForSelector("text=Are you sure");
             const agreeButton = await adminPage.locator(
-                'button.primary-button:has-text("Agree")'
+                'button.primary-button:text-is("OK")'
             );
 
             if (await agreeButton.isVisible()) {
                 await agreeButton.click();
             } else {
-                console.error("Agree button not found or not visible.");
+                console.error("OK button not found or not visible.");
             }
 
             await expect(adminPage.getByText('Catalog rule deleted successfully').first()).toBeVisible({ timeout: REPRICE_TIMEOUT });

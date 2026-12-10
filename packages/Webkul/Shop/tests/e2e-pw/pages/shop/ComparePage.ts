@@ -26,14 +26,14 @@ export class ComparePage extends BasePage {
     async removeFirstProductFromCompare(): Promise<void> {
         await this.page.locator(".relative > .icon-cancel").first().click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 
     async deleteAllProductsFromCompare(): Promise<void> {
         await this.page.getByText("Delete All", { exact: true }).click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 

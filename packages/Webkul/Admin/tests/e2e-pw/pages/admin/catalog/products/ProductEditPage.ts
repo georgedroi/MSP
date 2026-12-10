@@ -224,7 +224,7 @@ export class ProductEditPage extends BasePage {
         await this.page.getByText("Edit").nth(2).click();
         await this.page.getByRole("button", { name: "Delete" }).click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 

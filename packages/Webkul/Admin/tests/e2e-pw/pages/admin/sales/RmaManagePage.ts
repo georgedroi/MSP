@@ -156,7 +156,7 @@ export class RmaManagePage extends BasePage {
             .selectOption("2");
         await this.page.locator('button:has-text("Save")').click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
         await expect(
             this.page.getByText("RMA Status updated").first(),
@@ -185,7 +185,7 @@ export class RmaManagePage extends BasePage {
             .selectOption("7");
         await this.page.locator('button:has-text("Save")').click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
         await expect(
             this.page.getByText("RMA Status updated").first(),

@@ -85,7 +85,7 @@ export class CustomerGDPRPage extends BasePage {
         await expect(requestRow).toBeVisible({ timeout: 20000 });
         await requestRow.locator(".flex > a").nth(1).click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 

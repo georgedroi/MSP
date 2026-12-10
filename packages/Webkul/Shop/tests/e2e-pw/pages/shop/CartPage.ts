@@ -56,14 +56,14 @@ export class CartPage extends BasePage {
     async removeProductFromMiniCart(): Promise<void> {
         await this.page.getByRole("button", { name: "Remove" }).first().click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 
     async clickBinIcon(): Promise<void> {
         await this.page.locator(".icon-bin").click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 
@@ -86,14 +86,14 @@ export class CartPage extends BasePage {
     async removeProductFromCartView(): Promise<void> {
         await this.page.getByRole("button", { name: "Remove" }).first().click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 
     async clickBinIconFromCartView(): Promise<void> {
         await this.page.locator(".icon-bin").first().click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 
@@ -109,7 +109,7 @@ export class CartPage extends BasePage {
             .waitFor({ state: "visible" });
         await this.page.getByRole("button", { name: "Remove" }).first().click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
     }
 
