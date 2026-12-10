@@ -187,7 +187,7 @@ export class SalesCreatePage extends BasePage {
             .click();
         await this.page.getByText("Edit Prices").click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
         await this.page
             .getByRole("paragraph")
@@ -205,7 +205,7 @@ export class SalesCreatePage extends BasePage {
             .click();
         await this.page.getByText("Edit Inventories").click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
         await this.page.locator('input[name="inventories\\[1\\]"]').fill("010");
         await this.page.getByRole("button", { name: "Apply to All" }).click();
@@ -219,7 +219,7 @@ export class SalesCreatePage extends BasePage {
             .click();
         await this.page.getByText("Edit Weight").click();
         await this.page
-            .getByRole("button", { name: "Agree", exact: true })
+            .getByRole("button", { name: "OK", exact: true })
             .click();
         await this.page.locator('input[name="weight"]').fill("01");
         await this.page.getByRole("button", { name: "Apply to All" }).click();

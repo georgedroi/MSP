@@ -24,7 +24,7 @@ export class SettingsAclPage extends MarketingAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             fillCode: this.page.locator('input[name="code"]'),
@@ -48,7 +48,7 @@ export class SettingsAclPage extends MarketingAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             fillCode: this.page.locator('input[name="code"]'),
@@ -71,7 +71,7 @@ export class SettingsAclPage extends MarketingAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             targetCurrency: this.page.locator('select[name="target_currency"]'),
@@ -94,7 +94,7 @@ export class SettingsAclPage extends MarketingAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             fillCode: this.page.locator('input[name="code"]'),
@@ -153,7 +153,7 @@ export class SettingsAclPage extends MarketingAclPage {
             ),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             channelDeleteSuccess: this.page.getByText(
@@ -177,7 +177,7 @@ export class SettingsAclPage extends MarketingAclPage {
             ),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             successDeleteTaxRate: this.page.getByText(
@@ -204,7 +204,7 @@ export class SettingsAclPage extends MarketingAclPage {
             ),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             successDeleteTaxCategory: this.page.getByText(

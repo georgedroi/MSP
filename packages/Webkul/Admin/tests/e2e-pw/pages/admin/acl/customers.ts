@@ -34,7 +34,7 @@ export class CustomersAclPage extends CatalogAclPage {
             }),
             deleteBtn: this.page.getByRole("link", { name: "Delete" }),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
         };
@@ -50,7 +50,7 @@ export class CustomersAclPage extends CatalogAclPage {
             iconEdit: this.page.locator(".icon-edit"),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             successGroupDeleteMSG: this.page.getByText(

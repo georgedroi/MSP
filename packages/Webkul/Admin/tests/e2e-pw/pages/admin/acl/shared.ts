@@ -44,7 +44,7 @@ export class ACLSharedPage extends BasePage {
             ),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             successDeleteRole: this.page.getByText(
@@ -73,7 +73,7 @@ export class ACLSharedPage extends BasePage {
             ),
             deleteIcon: this.page.locator(".icon-delete"),
             agreeBtn: this.page.getByRole("button", {
-                name: "Agree",
+                name: "OK",
                 exact: true,
             }),
             successUserDelete: this.page.getByText(

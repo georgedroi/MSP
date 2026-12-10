@@ -5749,8 +5749,8 @@ return [
 
         'modal' => [
             'confirm' => [
-                'agree-btn' => '同意',
-                'disagree-btn' => '同意しない',
+                'agree-btn' => 'OK',
+                'disagree-btn' => 'キャンセル',
                 'message' => 'この操作を実行してもよろしいですか？',
                 'title' => '本当によろしいですか？',
             ],

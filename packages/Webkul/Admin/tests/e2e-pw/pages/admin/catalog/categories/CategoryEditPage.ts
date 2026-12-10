@@ -23,7 +23,7 @@ export class CategoryEditPage extends BasePage {
     }
 
     private get confirmAgreeButton() {
-        return this.page.locator('button.primary-button:has-text("Agree")');
+        return this.page.locator('button.primary-button:text-is("OK")');
     }
 
     async visit() {

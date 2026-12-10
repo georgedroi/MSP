@@ -5749,8 +5749,8 @@ return [
 
         'modal' => [
             'confirm' => [
-                'agree-btn' => 'Kabul Et',
-                'disagree-btn' => 'Reddet',
+                'agree-btn' => 'Tamam',
+                'disagree-btn' => 'İptal',
                 'message' => 'Bu işlemi gerçekleştirmek istediğinizden emin misiniz?',
                 'title' => 'Emin misiniz?',
             ],

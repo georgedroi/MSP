@@ -14,7 +14,7 @@ export class RuleDeletePage extends BasePage {
     }
 
     get agree() {
-        return this.page.getByRole("button", { name: "Agree", exact: true });
+        return this.page.getByRole("button", { name: "OK", exact: true });
     }
 
     get selectRowBtn() {

@@ -5749,8 +5749,8 @@ return [
 
         'modal' => [
             'confirm' => [
-                'agree-btn' => 'D\'accord',
-                'disagree-btn' => 'Pas d\'accord',
+                'agree-btn' => 'OK',
+                'disagree-btn' => 'Annuler',
                 'message' => 'Êtes-vous sûr(e) de vouloir effectuer cette action ?',
                 'title' => 'Êtes-vous sûr(e) ?',
             ],

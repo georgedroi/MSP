@@ -733,8 +733,8 @@ return [
             'default-header' => 'පෙරනි ශීර්ෂය',
 
             'confirm' => [
-                'agree-btn' => 'එකඟයි',
-                'disagree-btn' => 'එකඟයි',
+                'agree-btn' => 'හරි',
+                'disagree-btn' => 'අවලංගු කරන්න',
                 'message' => 'මෙම ක්‍රියාවම උත්සහ කරනවාද?',
                 'title' => 'මෙමෙයට හේතුවක්ද?',
             ],

@@ -733,8 +733,8 @@ return [
             'default-header' => 'Capçalera per defecte',
 
             'confirm' => [
-                'agree-btn' => 'Acceptar',
-                'disagree-btn' => 'No acceptar',
+                'agree-btn' => 'D\'acord',
+                'disagree-btn' => 'Cancel·lar',
                 'message' => 'Estàs segur que vols realitzar aquesta acció?',
                 'title' => 'Estàs segur?',
             ],

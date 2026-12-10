@@ -62,7 +62,7 @@ export class ProductCreatePage extends BasePage {
     }
 
     private get agreeButton() {
-        return this.page.getByRole("button", { name: "Agree", exact: true });
+        return this.page.getByRole("button", { name: "OK", exact: true });
     }
 
     private get selectActionButton() {

@@ -733,8 +733,8 @@ return [
             'default-header' => 'ডিফল্ট হেডার',
 
             'confirm' => [
-                'agree-btn' => 'সম্মত',
-                'disagree-btn' => 'অসম্মত',
+                'agree-btn' => 'ঠিক আছে',
+                'disagree-btn' => 'বাতিল',
                 'message' => 'আপনি কি নিশ্চিত যে আপনি এই কাজটি সম্পাদন করতে চান?',
                 'title' => 'আপনি কি নিশ্চিত?',
             ],

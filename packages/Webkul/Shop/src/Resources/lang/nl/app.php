@@ -733,8 +733,8 @@ return [
             'default-header' => 'Standaard kop',
 
             'confirm' => [
-                'agree-btn' => 'Akkoord',
-                'disagree-btn' => 'Niet akkoord',
+                'agree-btn' => 'OK',
+                'disagree-btn' => 'Annuleren',
                 'message' => 'Weet je zeker dat je deze actie wilt uitvoeren?',
                 'title' => 'Weet je het zeker?',
             ],

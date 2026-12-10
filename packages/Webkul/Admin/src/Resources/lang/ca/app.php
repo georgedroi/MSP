@@ -5749,7 +5749,7 @@ return [
 
         'modal' => [
             'confirm' => [
-                'agree-btn' => 'Acceptar',
+                'agree-btn' => 'D\'acord',
                 'disagree-btn' => 'Cancel·lar',
                 'message' => 'Estàs segur que vols realitzar aquesta acció?',
                 'title' => 'Estàs segur?',

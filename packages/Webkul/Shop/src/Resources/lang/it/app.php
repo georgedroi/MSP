@@ -733,8 +733,8 @@ return [
             'default-header' => 'Intestazione predefinita',
 
             'confirm' => [
-                'agree-btn' => 'Concordo',
-                'disagree-btn' => 'Non concordo',
+                'agree-btn' => 'OK',
+                'disagree-btn' => 'Annulla',
                 'message' => 'Sei sicuro di voler eseguire questa azione?',
                 'title' => 'Sei sicuro?',
             ],

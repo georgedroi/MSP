@@ -733,8 +733,8 @@ return [
             'default-header' => 'Antet implicit',
 
             'confirm' => [
-                'agree-btn' => 'De acord',
-                'disagree-btn' => 'Nu sunt de acord',
+                'agree-btn' => 'OK',
+                'disagree-btn' => 'Anulează',
                 'message' => 'Sigur doriți să efectuați această acțiune?',
                 'title' => 'Sunteți sigur?',
             ],

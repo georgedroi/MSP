@@ -24,7 +24,7 @@ export class DataTransferPage extends BasePage {
     }
 
     private get agreeButton(): Locator {
-        return this.page.getByRole("button", { name: "Agree", exact: true });
+        return this.page.getByRole("button", { name: "OK", exact: true });
     }
 
     private get typeSelect(): Locator {

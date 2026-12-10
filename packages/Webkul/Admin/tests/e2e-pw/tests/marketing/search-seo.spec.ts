@@ -28,7 +28,7 @@ async function openFirstSitemapForEdit(adminPage: Page) {
 }
 
 async function confirmAgreeDialog(adminPage: Page) {
-    await adminPage.getByRole("button", { name: "Agree", exact: true }).click();
+    await adminPage.getByRole("button", { name: "OK", exact: true }).click();
 }
 
 async function selectSitemapChannel(adminPage: Page, channelName: string) {

@@ -5750,7 +5750,7 @@ return [
         'modal' => [
             'confirm' => [
                 'agree-btn' => 'موافق',
-                'disagree-btn' => 'غير موافق',
+                'disagree-btn' => 'إلغاء',
                 'message' => 'هل أنت متأكد أنك تريد أن تقوم بهذا الإجراء؟',
                 'title' => 'هل أنت متأكد؟',
             ],

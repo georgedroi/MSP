@@ -734,7 +734,7 @@ return [
 
             'confirm' => [
                 'agree-btn' => 'Aceptar',
-                'disagree-btn' => 'No estar de acuerdo',
+                'disagree-btn' => 'Cancelar',
                 'message' => '¿Estás seguro de que quieres realizar esta acción?',
                 'title' => '¿Estás seguro?',
             ],

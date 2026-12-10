@@ -733,8 +733,8 @@ return [
             'default-header' => '默认标题',
 
             'confirm' => [
-                'agree-btn' => '同意',
-                'disagree-btn' => '不同意',
+                'agree-btn' => '确定',
+                'disagree-btn' => '取消',
                 'message' => '您确定要执行此操作吗？',
                 'title' => '您确定吗？',
             ],

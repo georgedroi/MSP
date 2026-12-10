@@ -51,7 +51,7 @@ export class CustomerDetailsPage extends BasePage {
     }
 
     private get confirmAgreeButton() {
-        return this.page.getByRole("button", { name: "Agree", exact: true });
+        return this.page.getByRole("button", { name: "OK", exact: true });
     }
 
     async openFirstCustomerDetails(): Promise<void> {

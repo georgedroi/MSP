@@ -142,7 +142,7 @@ export class SalesManagePage extends BasePage {
             .first()
             .click();
         await this.page.getByRole("link", { name: "Cancel" }).click();
-        await this.page.getByRole("button", { name: "Agree", exact: true }).click();
+        await this.page.getByRole("button", { name: "OK", exact: true }).click();
         await expect(this.page.locator("#app")).toContainText(
             "Order cancelled successfully",
         );
@@ -168,7 +168,7 @@ export class SalesManagePage extends BasePage {
             .click();
         await this.page.getByRole("link", { name: "Update Status " }).hover();
         await this.page.getByRole("link", { name: status }).click();
-        await this.page.getByRole("button", { name: "Agree", exact: true }).click();
+        await this.page.getByRole("button", { name: "OK", exact: true }).click();
         await expect(this.page.locator("#app")).toContainText(status);
         await expect(
             this.page.getByText("Selected invoice updated successfully"),
