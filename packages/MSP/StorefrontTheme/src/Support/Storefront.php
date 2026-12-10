@@ -89,6 +89,42 @@ class Storefront
     }
 
     /**
+     * Logo files, under public/themes/shop/msp/payments, for the payment methods that have one.
+     */
+    protected const PAYMENT_LOGOS = [
+        'duitnowqr' => 'duitnow-qr.svg',
+        'duitnowqr_auto' => 'duitnow-qr.svg',
+        'duitnowqr_manual' => 'duitnow-qr.svg',
+        'tngewallet' => 'tng-ewallet.svg',
+        'banktransfer' => 'bank-transfer.svg',
+    ];
+
+    /**
+     * Payment methods that have a brand logo, so the footer shows the logo instead of the name.
+     */
+    protected const BRAND_LOGOS = ['duitnowqr', 'duitnowqr_auto', 'duitnowqr_manual', 'tngewallet'];
+
+    /**
+     * The switched-on payment methods for the footer: each with its title, a logo URL when MSP has one, and
+     * whether that logo is a brand mark (shown alone) or an icon (shown beside the title).
+     *
+     * @return array<int, array{title: string, logo: string|null, brand: bool}>
+     */
+    public function paymentLogos(): array
+    {
+        return collect(Payment::getPaymentMethods())
+            ->filter(fn (array $method) => filled($method['method_title'] ?? null))
+            ->unique(fn (array $method) => self::PAYMENT_LOGOS[$method['method']] ?? 'title:'.$method['method_title'])
+            ->map(fn (array $method) => [
+                'title' => (string) $method['method_title'],
+                'logo' => isset(self::PAYMENT_LOGOS[$method['method']]) ? asset('themes/shop/msp/payments/'.self::PAYMENT_LOGOS[$method['method']]) : null,
+                'brand' => in_array($method['method'], self::BRAND_LOGOS, true),
+            ])
+            ->values()
+            ->all();
+    }
+
+    /**
      * Titles of the payment methods that are switched on.
      *
      * @return array<int, string>

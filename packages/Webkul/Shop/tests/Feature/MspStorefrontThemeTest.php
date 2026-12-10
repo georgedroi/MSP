@@ -7,6 +7,7 @@ use MSP\StorefrontTheme\Support\Storefront;
 use Webkul\Category\Models\Category;
 use Webkul\CMS\Repositories\PageRepository;
 use Webkul\Faker\Helpers\Product as ProductFaker;
+use Webkul\Payment\Facades\Payment;
 use Webkul\Theme\Repositories\SectionRepository;
 
 use function Pest\Laravel\get;
@@ -343,4 +344,36 @@ it('shows a legal page with the policy menu, its date and its sections as headin
         ->toContain('<h2 class="msp-heading msp-legal-h">What we collect</h2>')
         ->toContain('Only what we need.')
         ->not->toContain('<details');
+});
+
+it('shows payment logos in the footer, the bank icon beside its name, and plain text for methods without a logo', function () {
+    Payment::shouldReceive('getPaymentMethods')->andReturn([
+        ['method' => 'duitnowqr_manual', 'method_title' => 'DuitNow QR', 'sort' => 1],
+        ['method' => 'tngewallet', 'method_title' => "Touch 'n Go", 'sort' => 2],
+        ['method' => 'banktransfer', 'method_title' => 'Bank Transfer', 'sort' => 3],
+        ['method' => 'cryptotransfer', 'method_title' => 'Crypto', 'sort' => 4],
+    ]);
+
+    expect(app(Storefront::class)->paymentLogos())->toBe([
+        ['title' => 'DuitNow QR', 'logo' => asset('themes/shop/msp/payments/duitnow-qr.svg'), 'brand' => true],
+        ['title' => "Touch 'n Go", 'logo' => asset('themes/shop/msp/payments/tng-ewallet.svg'), 'brand' => true],
+        ['title' => 'Bank Transfer', 'logo' => asset('themes/shop/msp/payments/bank-transfer.svg'), 'brand' => false],
+        ['title' => 'Crypto', 'logo' => null, 'brand' => false],
+    ]);
+
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('<img src="'.asset('themes/shop/msp/payments/duitnow-qr.svg').'" alt="DuitNow QR"')
+        ->toContain('<img src="'.asset('themes/shop/msp/payments/tng-ewallet.svg').'" alt="Touch &#039;n Go"')
+        ->toContain('<span>Bank Transfer</span>')
+        ->toContain('<li class="msp-chip">Crypto</li>');
+
+    foreach (['duitnow-qr', 'tng-ewallet', 'bank-transfer'] as $logo) {
+        $svg = file_get_contents(public_path('themes/shop/msp/payments/'.$logo.'.svg'));
+
+        expect($svg)->toContain('<svg')->not->toMatch('/<script|\son\w+=|javascript:|<foreignObject/i');
+    }
 });
