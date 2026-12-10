@@ -4,6 +4,18 @@ use Webkul\Core\Enums\CurrencyPositionEnum;
 use Webkul\Core\Models\Channel;
 use Webkul\Core\Models\Currency;
 
+/**
+ * Make the given currency the default channel's base currency, which MSP's base price formatting follows.
+ */
+function coreTestUseChannelBaseCurrency(Currency $currency): void
+{
+    $channel = core()->getDefaultChannel();
+
+    $channel->forceFill(['base_currency_id' => $currency->id])->save();
+
+    $channel->unsetRelation('base_currency');
+}
+
 it('returns all channels', function () {
     // Arrange
     $expectedChannel = Channel::factory()->create();
@@ -566,7 +578,7 @@ it('should format the base price and place the symbol on the left side', functio
         'currency_position' => CurrencyPositionEnum::LEFT->value,
     ]);
 
-    config()->set('app.currency', $indianCurrency->code);
+    coreTestUseChannelBaseCurrency($indianCurrency);
 
     $price = number_format(fake()->randomFloat(min: 1, max: 500), $indianCurrency->decimal);
 
@@ -586,7 +598,7 @@ it('should format the base price and place the symbol on the left side with spac
         'currency_position' => CurrencyPositionEnum::LEFT_WITH_SPACE->value,
     ]);
 
-    config()->set('app.currency', $indianCurrency->code);
+    coreTestUseChannelBaseCurrency($indianCurrency);
 
     $price = number_format(fake()->randomFloat(min: 1, max: 500), $indianCurrency->decimal);
 
@@ -606,7 +618,7 @@ it('should format the base price and place the symbol on the right side', functi
         'currency_position' => CurrencyPositionEnum::RIGHT->value,
     ]);
 
-    config()->set('app.currency', $indianCurrency->code);
+    coreTestUseChannelBaseCurrency($indianCurrency);
 
     $price = number_format(fake()->randomFloat(min: 1, max: 500), $indianCurrency->decimal);
 
@@ -626,7 +638,7 @@ it('should format the base price and place the symbol on the right side with spa
         'currency_position' => CurrencyPositionEnum::RIGHT_WITH_SPACE->value,
     ]);
 
-    config()->set('app.currency', $indianCurrency->code);
+    coreTestUseChannelBaseCurrency($indianCurrency);
 
     $price = number_format(fake()->randomFloat(min: 1, max: 500), $indianCurrency->decimal);
 
@@ -646,7 +658,7 @@ it('should format the base price and place the code on the left side if symbol i
         'currency_position' => CurrencyPositionEnum::LEFT->value,
     ]);
 
-    config()->set('app.currency', $indianCurrency->code);
+    coreTestUseChannelBaseCurrency($indianCurrency);
 
     $price = number_format(fake()->randomFloat(min: 1, max: 500), $indianCurrency->decimal);
 
@@ -666,7 +678,7 @@ it('should format the base price and place the code on the left side with space 
         'currency_position' => CurrencyPositionEnum::LEFT_WITH_SPACE->value,
     ]);
 
-    config()->set('app.currency', $indianCurrency->code);
+    coreTestUseChannelBaseCurrency($indianCurrency);
 
     $price = number_format(fake()->randomFloat(min: 1, max: 500), $indianCurrency->decimal);
 
@@ -686,7 +698,7 @@ it('should format the base price and place the code on the right side if symbol 
         'currency_position' => CurrencyPositionEnum::RIGHT->value,
     ]);
 
-    config()->set('app.currency', $indianCurrency->code);
+    coreTestUseChannelBaseCurrency($indianCurrency);
 
     $price = number_format(fake()->randomFloat(min: 1, max: 500), $indianCurrency->decimal);
 
@@ -706,7 +718,7 @@ it('should format the base price and place the code on the right side with space
         'currency_position' => CurrencyPositionEnum::RIGHT_WITH_SPACE->value,
     ]);
 
-    config()->set('app.currency', $indianCurrency->code);
+    coreTestUseChannelBaseCurrency($indianCurrency);
 
     $price = number_format(fake()->randomFloat(min: 1, max: 500), $indianCurrency->decimal);
 

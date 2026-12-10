@@ -733,7 +733,7 @@ it('labels product prices in the channel base currency without converting them w
     $sale = app(ProductCurrency::class)->format(34.9);
 
     expect($sale)->toStartWith('RM')
-        ->and(core()->formatBasePrice(34.9))->toStartWith('$');
+        ->and(core()->formatBasePrice(34.9))->toStartWith('RM');
 
     get(route('admin.seller_workspace.products'))->assertOk()->assertSee($sale, false)->assertSee(app(ProductCurrency::class)->format(39.9), false)->assertDontSee('$34.90', false);
     getJson(route('admin.catalog.product_pricing.show', $product->id))->assertOk()->assertJsonPath('data.currency', 'RM');
