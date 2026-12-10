@@ -22,6 +22,7 @@ use Webkul\Admin\Helpers\Reporting\Customer as CustomerReporting;
 use Webkul\Admin\Helpers\Reporting\Sale;
 use Webkul\CartRule\Repositories\CartRuleRepository;
 use Webkul\CatalogRule\Repositories\CatalogRuleRepository;
+use Webkul\Customer\Repositories\CustomerGroupRepository;
 use Webkul\Customer\Repositories\CustomerRepository;
 use Webkul\Payment\PaymentPolicy;
 use Webkul\Product\Repositories\ProductRepository;
@@ -134,6 +135,7 @@ class SellerWorkspaceController extends Controller
         protected ProductLifecycleRepository $productLifecycleRepository,
         protected ProductRepository $productRepository,
         protected CustomerRepository $customerRepository,
+        protected CustomerGroupRepository $customerGroupRepository,
         protected AdminMenu $adminMenu,
         protected NeedsAttention $needsAttention
     ) {}
@@ -285,23 +287,32 @@ class SellerWorkspaceController extends Controller
     }
 
     /**
-     * List customers by name, email or phone.
+     * List customers by name, email or phone, optionally in one customer group. `guest` is left to the studio
+     * page, which lists guest buyers itself.
      */
     public function customers(): View
     {
         $data = request()->validate([
             'search' => ['nullable', 'string', 'max:255'],
             'page' => ['nullable', 'integer', 'min:1'],
+            'group' => ['nullable', 'string', 'max:255'],
         ]);
 
         $search = $data['search'] ?? null;
+        $groupId = isset($data['group']) && $data['group'] !== 'guest' ? $this->customerGroupRepository->findOneByField('code', $data['group'])?->id : null;
+
+        abort_if(isset($data['group']) && $data['group'] !== 'guest' && ! $groupId, 404);
 
         return $this->page('customers', [
             'search' => $search,
             'total' => $this->customerRepository->resetScope()->count(),
             'rows' => $this->customerRepository->resetScope()
                 ->with('group')
-                ->scopeQuery(function ($query) use ($search) {
+                ->scopeQuery(function ($query) use ($search, $groupId) {
+                    if ($groupId) {
+                        $query = $query->where('customer_group_id', $groupId);
+                    }
+
                     if ($search !== null && $search !== '') {
                         $term = '%'.addcslashes($search, '\\%_').'%';
 

@@ -72,7 +72,7 @@ class OrderQueueRepository extends OrderRepository
     public const PERIODS = ['today' => 0, '7d' => 6, '30d' => 29];
 
     /**
-     * Narrow the order list by search text (order number, customer name, phone or AWB), payment method and period.
+     * Narrow the order list by search text (order number, customer name, email, phone or AWB), payment method and period.
      */
     public function constrainFilters(Builder|EloquentBuilder $query, ?string $search, ?string $payment = null, ?string $period = null): Builder|EloquentBuilder
     {
@@ -83,6 +83,7 @@ class OrderQueueRepository extends OrderRepository
                 ->where('orders.increment_id', 'like', $term)
                 ->orWhere('orders.customer_first_name', 'like', $term)
                 ->orWhere('orders.customer_last_name', 'like', $term)
+                ->orWhere('orders.customer_email', 'like', $term)
                 ->orWhereExists(fn ($query) => $query->selectRaw('1')->from('addresses')
                     ->whereColumn('addresses.order_id', 'orders.id')
                     ->where('addresses.phone', 'like', $term))

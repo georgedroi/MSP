@@ -11,6 +11,9 @@
             <h1 class="msp-orders-title">{{ trans('msp-admin-theme::app.orders.title') }}</h1>
             <p class="msp-orders-sub">{{ trans('msp-admin-theme::app.orders.subtitle') }}</p>
         </div>
+        @if ($queue === 'to_verify' && $queues['to_verify'] && bouncer()->hasPermission('sales.orders.workflow'))
+            <a class="msp-orders-btn is-gold" href="{{ route('admin.msp_studio.payments') }}" data-msp-payment-queue>{{ trans('msp-admin-theme::app.payments.start') }}</a>
+        @endif
     </div>
 
     <nav class="msp-orders-tabs" aria-label="{{ trans('msp-admin-theme::app.orders.tabs-label') }}">

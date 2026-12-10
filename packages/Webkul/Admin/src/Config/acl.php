@@ -498,6 +498,7 @@ return [
         'route' => [
             'admin.customers.customers.index',
             'admin.customers.customers.view',
+            'admin.msp_studio.customers.edit',
             'admin.customers.customers.search',
             'admin.customers.customers.cart.items',
             'admin.customers.customers.compare.items',
@@ -677,6 +678,7 @@ return [
             'admin.marketing.promotions.cart_rules.coupons.store',
             'admin.marketing.promotions.cart_rules.coupons.delete',
             'admin.marketing.promotions.cart_rules.coupons.mass_delete',
+            'admin.msp_studio.promotions.status',
         ],
         'sort' => 2,
     ], [

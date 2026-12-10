@@ -22,6 +22,7 @@ class StudioMenu
         ],
         'orders' => [
             'all-orders' => [['admin.seller_workspace.orders', 'sales.workspace'], ['admin.sales.orders.index', 'sales.orders']],
+            'payment-queue' => [['admin.msp_studio.payments', 'sales.orders.workflow']],
             'verify-payments' => [['admin.seller_workspace.tng_payments', 'sales.tng_payments']],
             'to-ship' => [['admin.seller_workspace.to_ship', 'sales.to_ship']],
             'shipping' => [['admin.seller_workspace.shipping', 'sales.workspace'], ['admin.sales.shipments.index', 'sales.shipments']],
@@ -71,6 +72,9 @@ class StudioMenu
         'admin.seller_workspace.to_ship' => 'orders',
         'admin.seller_workspace.shipping' => 'orders',
         'admin.seller_workspace.returns' => 'orders',
+        'admin.msp_studio.payments' => 'orders',
+        'admin.msp_studio.orders.' => 'orders',
+        'admin.msp_studio.customers.' => 'customers',
         'admin.reporting.' => 'sales',
         'admin.catalog.products.' => 'products',
         'admin.seller_workspace.products' => 'products',
