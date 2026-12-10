@@ -364,6 +364,11 @@ class Core
     /**
      * Returns base channel's currency model.
      *
+     * MSP follows the default channel's base currency (MYR, shown as RM), so the
+     * back office labels prices the way they are stored even when APP_CURRENCY
+     * names another currency. APP_CURRENCY is only the fallback when no channel
+     * has a base currency. Labels change; stored amounts are never converted.
+     *
      * @return Contracts\Currency
      */
     public function getBaseCurrency()
@@ -372,7 +377,8 @@ class Core
             return $this->baseCurrency;
         }
 
-        $this->baseCurrency = $this->currencyRepository->findOneByField('code', config('app.currency'));
+        $this->baseCurrency = $this->getDefaultChannel()?->base_currency
+            ?? $this->currencyRepository->findOneByField('code', config('app.currency'));
 
         if (! $this->baseCurrency) {
             $this->baseCurrency = $this->currencyRepository->first();
