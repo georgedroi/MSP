@@ -105,6 +105,37 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
+     * Ids of the orders in a queue, newest first like the order list, for the order page's previous and next arrows.
+     *
+     * @return array<int, int>
+     */
+    public function queueIds(string $queue, int $limit = 500): array
+    {
+        return $this->constrainQueue($this->model->newQuery(), $queue)
+            ->orderByDesc('orders.id')
+            ->limit($limit)
+            ->pluck('orders.id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
+     * The queue an order is worked from, chosen by its workflow stage.
+     */
+    public function queueFor(string $stage): ?string
+    {
+        return match ($stage) {
+            'awaiting_payment' => 'awaiting_payment',
+            'awaiting_verification' => 'to_verify',
+            'confirmed', 'packing', 'ready_to_ship' => 'to_ship',
+            'handed_to_courier', 'in_transit', 'out_for_delivery' => 'shipping',
+            'failed_to_deliver' => 'failed_delivery',
+            'delivered' => 'delivered',
+            default => null,
+        };
+    }
+
+    /**
      * Count each queue using the same constraints as its destination page.
      */
     public function queueCounts(): array

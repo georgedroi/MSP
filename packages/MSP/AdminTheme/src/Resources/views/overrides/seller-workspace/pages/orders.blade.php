@@ -97,7 +97,7 @@
                                 $stage = $order->workspace_status;
                                 $action = $queue === 'returns' ? 'review' : (\MSP\AdminTheme\Http\ViewComposers\OrdersComposer::ACTIONS[$stage] ?? 'view');
                                 $address = $order->addresses->firstWhere('address_type', \Webkul\Sales\Models\OrderAddress::ADDRESS_TYPE_SHIPPING);
-                                $url = $studioOrders['canView'] ? route('admin.sales.orders.view', $order->id) : null;
+                                $url = $studioOrders['canView'] ? route('admin.sales.orders.view', [$order->id] + ($queue ? ['queue' => $queue] : [])) : null;
                             @endphp
                             <tr data-order="{{ $order->increment_id }}">
                                 @if ($bulk)

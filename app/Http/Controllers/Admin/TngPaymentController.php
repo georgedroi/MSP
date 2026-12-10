@@ -78,12 +78,15 @@ class TngPaymentController extends Controller
         $data = $request->validate([
             'expected_status' => ['required', 'string', Rule::in(TngPaymentAmountRepository::OPEN_STAGES)],
             'amount' => ['required', 'string', 'regex:/^\d{1,9}\.\d{2}$/'],
+            'return_order' => ['nullable', 'boolean'],
         ]);
+
+        $returnOrder = ($data['return_order'] ?? false) ? $orderId : null;
 
         $reserved = $this->tngPaymentAmountRepository->forOrder($orderId);
 
         if (! $reserved || $reserved->amount !== $data['amount']) {
-            return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-confirmed'));
+            return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-confirmed'), $returnOrder);
         }
 
         $admin = auth()->guard('admin')->user();
@@ -93,7 +96,7 @@ class TngPaymentController extends Controller
         ]);
 
         if (! $this->paymentReceiptRepository->confirmMatchedPayment($orderId, $data['expected_status'], $note)) {
-            return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-confirmed'));
+            return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-confirmed'), $returnOrder);
         }
 
         $this->tngPaymentNotificationRepository->markConfirmed($orderId, $admin?->id);
@@ -101,7 +104,7 @@ class TngPaymentController extends Controller
         return $this->back('tng-status', trans('admin::seller-workspace.tng-payments.confirmed', [
             'order' => $reserved->order?->increment_id,
             'amount' => 'RM'.$reserved->amount,
-        ]));
+        ]), $returnOrder);
     }
 
     /**
@@ -160,10 +163,14 @@ class TngPaymentController extends Controller
     }
 
     /**
-     * Back to the TnG payments page with a message.
+     * Back to the TnG payments page with a message, or to the order page the payment was confirmed from.
      */
-    protected function back(string $key, string $message): RedirectResponse
+    protected function back(string $key, string $message, ?int $orderId = null): RedirectResponse
     {
-        return redirect()->route('admin.seller_workspace.tng_payments')->with($key, $message);
+        $redirect = $orderId
+            ? redirect()->route('admin.sales.orders.view', $orderId)
+            : redirect()->route('admin.seller_workspace.tng_payments');
+
+        return $redirect->with($key, $message);
     }
 }
