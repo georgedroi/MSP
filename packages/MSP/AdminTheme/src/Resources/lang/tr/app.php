@@ -335,4 +335,20 @@ return [
             'not-simple' => 'Burada yalnızca basit ürünler değiştirilebilir. Düzenle\'yi kullanın.',
         ],
     ],
+
+    'product-form' => [
+        'start-from' => 'Şununla başla',
+        'blank' => 'Boş',
+        'copy-option' => ':product kopyala',
+        'start' => 'Başla',
+        'copy-hint' => 'Kopyalama kategori, ayrıntılar, açıklama, ağırlık ve etiketleri doldurur. Ad, SKU, fiyat, stok ve fotoğraflar boş kalır.',
+        'copied' => ':name ürününden başlatıldı. Kendi adını, SKU\'sunu, fiyatını, stoğunu ve fotoğraflarını ekleyin.',
+        'view-store' => 'Mağazada gör',
+        'duplicate' => 'Çoğalt',
+        'last-saved' => 'Son kayıt :date',
+        'google' => 'Google önizlemesi',
+        'google-hint' => 'Bu ürünün arama sonuçlarında yaklaşık görünümü.',
+        'google-name' => 'Ürün adı',
+        'add-another' => 'Kaydet ve yenisini ekle',
+    ],
 ];

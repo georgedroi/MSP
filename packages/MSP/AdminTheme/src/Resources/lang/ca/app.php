@@ -335,4 +335,20 @@ return [
             'not-simple' => 'Aquí només es poden canviar productes simples. Fes servir Edita.',
         ],
     ],
+
+    'product-form' => [
+        'start-from' => 'Comença des de',
+        'blank' => 'En blanc',
+        'copy-option' => 'Copia :product',
+        'start' => 'Comença',
+        'copy-hint' => 'Copiar omple la categoria, els detalls, la descripció, el pes i les etiquetes. Nom, SKU, preu, estoc i fotos queden buits.',
+        'copied' => 'Començat des de :name. Afegeix-hi el seu nom, SKU, preu, estoc i fotos.',
+        'view-store' => 'Mostra a la botiga',
+        'duplicate' => 'Duplica',
+        'last-saved' => 'Desat per última vegada :date',
+        'google' => 'Previsualització de Google',
+        'google-hint' => 'Com pot aparèixer aproximadament aquest producte als resultats de cerca.',
+        'google-name' => 'Nom del producte',
+        'add-another' => 'Desa i afegeix-ne un altre',
+    ],
 ];

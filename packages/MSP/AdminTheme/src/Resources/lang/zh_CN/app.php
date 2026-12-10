@@ -335,4 +335,20 @@ return [
             'not-simple' => '这里只能修改简单商品，请点编辑。',
         ],
     ],
+
+    'product-form' => [
+        'start-from' => '开始方式',
+        'blank' => '空白',
+        'copy-option' => '复制 :product',
+        'start' => '开始',
+        'copy-hint' => '复制会填好分类、详情、描述、重量和标签。名称、SKU、价格、库存和图片留空。',
+        'copied' => '已从 :name 复制。请填写这件商品自己的名称、SKU、价格、库存和图片。',
+        'view-store' => '在商店查看',
+        'duplicate' => '复制商品',
+        'last-saved' => '上次保存 :date',
+        'google' => 'Google 预览',
+        'google-hint' => '这件商品在搜索结果里大概的样子。',
+        'google-name' => '商品名称',
+        'add-another' => '保存并继续添加',
+    ],
 ];

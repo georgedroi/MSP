@@ -335,4 +335,20 @@ return [
             'not-simple' => 'Only simple products can be changed here. Use Edit.',
         ],
     ],
+
+    'product-form' => [
+        'start-from' => 'Start from',
+        'blank' => 'Blank',
+        'copy-option' => 'Copy :product',
+        'start' => 'Start',
+        'copy-hint' => 'Copying fills category, details, description, weight and tags. Name, SKU, price, stock and photos stay empty.',
+        'copied' => 'Started from :name. Add its own name, SKU, price, stock and photos.',
+        'view-store' => 'View in store',
+        'duplicate' => 'Duplicate',
+        'last-saved' => 'Last saved :date',
+        'google' => 'Google preview',
+        'google-hint' => 'Roughly how this product can look in search results.',
+        'google-name' => 'Product name',
+        'add-another' => 'Save & add another',
+    ],
 ];

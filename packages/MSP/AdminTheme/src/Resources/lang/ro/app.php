@@ -335,4 +335,20 @@ return [
             'not-simple' => 'Aici se pot schimba doar produse simple. Folosește Editează.',
         ],
     ],
+
+    'product-form' => [
+        'start-from' => 'Pornește de la',
+        'blank' => 'Gol',
+        'copy-option' => 'Copiază :product',
+        'start' => 'Pornește',
+        'copy-hint' => 'Copierea completează categoria, detaliile, descrierea, greutatea și etichetele. Numele, SKU, prețul, stocul și fotografiile rămân goale.',
+        'copied' => 'Pornit de la :name. Adaugă numele, SKU, prețul, stocul și fotografiile proprii.',
+        'view-store' => 'Vezi în magazin',
+        'duplicate' => 'Duplică',
+        'last-saved' => 'Salvat ultima dată :date',
+        'google' => 'Previzualizare Google',
+        'google-hint' => 'Cam așa poate arăta produsul în rezultatele căutării.',
+        'google-name' => 'Numele produsului',
+        'add-another' => 'Salvează și adaugă altul',
+    ],
 ];

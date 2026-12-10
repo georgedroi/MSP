@@ -335,4 +335,20 @@ return [
             'not-simple' => 'Hier kun je alleen eenvoudige producten wijzigen. Gebruik Bewerken.',
         ],
     ],
+
+    'product-form' => [
+        'start-from' => 'Beginnen met',
+        'blank' => 'Leeg',
+        'copy-option' => ':product kopiëren',
+        'start' => 'Beginnen',
+        'copy-hint' => 'Kopiëren vult categorie, details, beschrijving, gewicht en tags. Naam, SKU, prijs, voorraad en foto\'s blijven leeg.',
+        'copied' => 'Begonnen vanaf :name. Vul een eigen naam, SKU, prijs, voorraad en foto\'s in.',
+        'view-store' => 'Bekijk in winkel',
+        'duplicate' => 'Dupliceren',
+        'last-saved' => 'Laatst opgeslagen :date',
+        'google' => 'Google-voorbeeld',
+        'google-hint' => 'Ongeveer hoe dit product er in zoekresultaten uit kan zien.',
+        'google-name' => 'Productnaam',
+        'add-another' => 'Opslaan en nog een toevoegen',
+    ],
 ];

@@ -335,4 +335,20 @@ return [
             'not-simple' => 'ここではシンプル商品のみ変更できます。「編集」を使ってください。',
         ],
     ],
+
+    'product-form' => [
+        'start-from' => '開始方法',
+        'blank' => '空白',
+        'copy-option' => ':product をコピー',
+        'start' => '開始',
+        'copy-hint' => 'コピーするとカテゴリー、詳細、説明、重量、タグが入ります。名前、SKU、価格、在庫、写真は空のままです。',
+        'copied' => ':name から作成しました。この商品の名前、SKU、価格、在庫、写真を入力してください。',
+        'view-store' => 'ストアで見る',
+        'duplicate' => '複製',
+        'last-saved' => '最終保存 :date',
+        'google' => 'Google プレビュー',
+        'google-hint' => '検索結果でのおおよその見え方です。',
+        'google-name' => '商品名',
+        'add-another' => '保存して続けて追加',
+    ],
 ];

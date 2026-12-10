@@ -335,4 +335,20 @@ return [
             'not-simple' => 'Aqui só dá para mudar produtos simples. Use Editar.',
         ],
     ],
+
+    'product-form' => [
+        'start-from' => 'Começar de',
+        'blank' => 'Em branco',
+        'copy-option' => 'Copiar :product',
+        'start' => 'Começar',
+        'copy-hint' => 'Copiar preenche categoria, detalhes, descrição, peso e tags. Nome, SKU, preço, estoque e fotos ficam vazios.',
+        'copied' => 'Começado a partir de :name. Adicione nome, SKU, preço, estoque e fotos próprios.',
+        'view-store' => 'Ver na loja',
+        'duplicate' => 'Duplicar',
+        'last-saved' => 'Salvo por último :date',
+        'google' => 'Prévia do Google',
+        'google-hint' => 'Mais ou menos como este produto pode aparecer nos resultados de busca.',
+        'google-name' => 'Nome do produto',
+        'add-another' => 'Salvar e adicionar outro',
+    ],
 ];

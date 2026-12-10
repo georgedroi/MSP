@@ -335,4 +335,20 @@ return [
             'not-simple' => 'Hanya produk sederhana yang bisa diubah di sini. Gunakan Ubah.',
         ],
     ],
+
+    'product-form' => [
+        'start-from' => 'Mulai dari',
+        'blank' => 'Kosong',
+        'copy-option' => 'Salin :product',
+        'start' => 'Mulai',
+        'copy-hint' => 'Menyalin mengisi kategori, detail, deskripsi, berat, dan tag. Nama, SKU, harga, stok, dan foto tetap kosong.',
+        'copied' => 'Dimulai dari :name. Isi nama, SKU, harga, stok, dan fotonya sendiri.',
+        'view-store' => 'Lihat di toko',
+        'duplicate' => 'Duplikat',
+        'last-saved' => 'Terakhir disimpan :date',
+        'google' => 'Pratinjau Google',
+        'google-hint' => 'Kira-kira tampilan produk ini di hasil penelusuran.',
+        'google-name' => 'Nama produk',
+        'add-another' => 'Simpan & tambah lagi',
+    ],
 ];

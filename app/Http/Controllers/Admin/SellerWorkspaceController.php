@@ -363,13 +363,17 @@ class SellerWorkspaceController extends Controller
     }
 
     /**
-     * Show the Add product form; it saves through the existing product entry route.
+     * Show the Add product form; it saves through the existing product entry route. With `copy` the form starts
+     * from that product's category, details, description, weight and tags.
      */
     public function addProduct(): View
     {
+        $data = request()->validate(['copy' => ['nullable', 'integer', 'min:1']]);
+
         return $this->page('add-product', [
             'entry' => $this->productEntryCatalog->pageData(),
             'pageView' => $this->productFormView(),
+            'copy' => isset($data['copy']) && $this->productRepository->find($data['copy']) ? $this->productEntryCatalog->copyData($data['copy']) : null,
         ]);
     }
 
