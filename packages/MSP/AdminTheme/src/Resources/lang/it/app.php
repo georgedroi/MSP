@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Solo lo staff vede queste note.',
         'add-note' => 'Aggiungi nota',
     ],
+
+    'team' => [
+        'full-page' => 'Pagina completa: modifica, elimina, password',
+        'saved' => 'Salvato.',
+        'not-yourself' => 'Qui non puoi cambiare il tuo ruolo né disattivarti.',
+        'last-owner' => 'Almeno una persona attiva deve mantenere l\'accesso completo.',
+        'title' => 'Team',
+        'subtitle' => 'Chi può accedere all\'amministrazione e cosa può fare ognuno.',
+        'roles-link' => 'Ruoli e permessi',
+        'members' => 'Membri del team (:count)',
+        'you' => 'Tu',
+        'role' => 'Ruolo',
+        'active' => 'Attivo',
+        'save' => 'Salva',
+        'resend' => 'Reinvia l\'email della password',
+        'off' => 'Disattivato',
+        'add' => 'Aggiungi un membro',
+        'add-hint' => 'Riceverà un\'email per impostare la propria password. Tu non vedi né invii mai password.',
+        'name' => 'Nome',
+        'email' => 'Email',
+        'send' => 'Invia invito',
+        'invited' => 'Invito inviato a :email.',
+        'invite-failed' => 'Il membro è stato aggiunto, ma l\'email a :email non è partita. Reinviala dall\'elenco.',
+    ],
+
+    'roles' => [
+        'title' => 'Ruoli',
+        'subtitle' => 'Scegli un ruolo, poi attiva cosa possono fare le persone che lo hanno.',
+        'people' => 'Persone: :count',
+        'all' => 'Questo ruolo può fare tutto. Non si modifica qui.',
+        'name' => 'Nome del ruolo',
+        'description' => 'Breve descrizione',
+        'partly' => 'Attivo in parte: solo una parte è consentita.',
+        'technical' => 'Mostra nomi tecnici',
+        'outside' => 'Altri :count permessi restano invariati.',
+        'save' => 'Salva ruolo',
+        'read-only' => 'Puoi vedere questo ruolo ma non modificarlo.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Ordini e pagamenti',
+                'text' => 'Vedere ordini, verificare pagamenti e far avanzare gli ordini.',
+            ],
+            'shipping' => [
+                'title' => 'Imballaggio e J&T',
+                'text' => 'Imballare ordini, creare spedizioni J&T e stampare etichette.',
+            ],
+            'returns' => [
+                'title' => 'Resi',
+                'text' => 'Vedere e gestire le richieste di reso.',
+            ],
+            'sales-figures' => [
+                'title' => 'Dati di vendita',
+                'text' => 'Vedere il report vendite.',
+            ],
+            'order-changes' => [
+                'title' => 'Creare e annullare ordini',
+                'text' => 'Per cambiare un ordine, annullalo e rifallo.',
+            ],
+            'refunds' => [
+                'title' => 'Rimborsi',
+                'text' => 'Restituire denaro ai clienti.',
+            ],
+            'promotions' => [
+                'title' => 'Buoni e prezzi scontati',
+                'text' => 'Creare, attivare e modificare buoni e prezzi scontati.',
+            ],
+            'finance' => [
+                'title' => 'Entrate e commissioni',
+                'text' => 'Vedere entrate, rimborsi e report clienti e prodotti.',
+            ],
+            'products' => [
+                'title' => 'Prodotti',
+                'text' => 'Aggiungere e modificare prodotti, prezzi, scorte, foto e tag.',
+            ],
+            'customers' => [
+                'title' => 'Clienti',
+                'text' => 'Vedere e modificare clienti, indirizzi, note e recensioni.',
+            ],
+            'store' => [
+                'title' => 'Impostazioni negozio',
+                'text' => 'Impostazioni, tema, pagine e categorie.',
+            ],
+            'team' => [
+                'title' => 'Team e ruoli',
+                'text' => 'Aggiungere membri e cambiare cosa può fare ogni ruolo.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMIN',
+        'tagline' => 'Ordini, prodotti e clienti, in un unico posto tranquillo.',
+        'title' => 'Accedi',
+        'subtitle' => 'Usa email e password del tuo account del team.',
+        'show' => 'Mostra',
+        'remember' => 'Ricordami su questo dispositivo',
+        'note' => 'Accedi solo da dispositivi di cui ti fidi.',
+    ],
 ];

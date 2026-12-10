@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Só a equipe vê estas notas.',
         'add-note' => 'Adicionar nota',
     ],
+
+    'team' => [
+        'full-page' => 'Página completa: editar, excluir, senhas',
+        'saved' => 'Salvo.',
+        'not-yourself' => 'Aqui você não pode mudar a própria função nem se desativar.',
+        'last-owner' => 'Pelo menos uma pessoa ativa precisa manter acesso total.',
+        'title' => 'Equipe',
+        'subtitle' => 'Quem pode entrar no admin e o que cada pessoa pode fazer.',
+        'roles-link' => 'Funções e permissões',
+        'members' => 'Membros da equipe (:count)',
+        'you' => 'Você',
+        'role' => 'Função',
+        'active' => 'Ativo',
+        'save' => 'Salvar',
+        'resend' => 'Reenviar o e-mail de senha',
+        'off' => 'Desativado',
+        'add' => 'Adicionar membro',
+        'add-hint' => 'A pessoa recebe um e-mail para criar a própria senha. Você nunca vê nem envia senhas.',
+        'name' => 'Nome',
+        'email' => 'E-mail',
+        'send' => 'Enviar convite',
+        'invited' => 'Convite enviado para :email.',
+        'invite-failed' => 'O membro foi adicionado, mas o e-mail para :email não foi enviado. Reenvie pela lista.',
+    ],
+
+    'roles' => [
+        'title' => 'Funções',
+        'subtitle' => 'Escolha uma função e ative o que as pessoas com ela podem fazer.',
+        'people' => 'Pessoas: :count',
+        'all' => 'Esta função pode tudo. Não pode ser alterada aqui.',
+        'name' => 'Nome da função',
+        'description' => 'Descrição curta',
+        'partly' => 'Ativo em parte: só uma parte é permitida.',
+        'technical' => 'Mostrar nomes técnicos',
+        'outside' => 'Outras :count permissões ficam como estão.',
+        'save' => 'Salvar função',
+        'read-only' => 'Você pode ver esta função, mas não alterá-la.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Pedidos e pagamentos',
+                'text' => 'Ver pedidos, verificar pagamentos e avançar pedidos.',
+            ],
+            'shipping' => [
+                'title' => 'Embalagem e J&T',
+                'text' => 'Embalar pedidos, criar envios J&T e imprimir etiquetas.',
+            ],
+            'returns' => [
+                'title' => 'Devoluções',
+                'text' => 'Ver e tratar pedidos de devolução.',
+            ],
+            'sales-figures' => [
+                'title' => 'Números de vendas',
+                'text' => 'Ver o relatório de vendas.',
+            ],
+            'order-changes' => [
+                'title' => 'Criar e cancelar pedidos',
+                'text' => 'Para mudar um pedido, cancele e faça de novo.',
+            ],
+            'refunds' => [
+                'title' => 'Reembolsos',
+                'text' => 'Devolver dinheiro aos clientes.',
+            ],
+            'promotions' => [
+                'title' => 'Cupons e preços promocionais',
+                'text' => 'Criar, ativar e editar cupons e preços promocionais.',
+            ],
+            'finance' => [
+                'title' => 'Receitas e taxas',
+                'text' => 'Ver receitas, reembolsos e relatórios de clientes e produtos.',
+            ],
+            'products' => [
+                'title' => 'Produtos',
+                'text' => 'Adicionar e editar produtos, preços, estoque, fotos e tags.',
+            ],
+            'customers' => [
+                'title' => 'Clientes',
+                'text' => 'Ver e editar clientes, endereços, notas e avaliações.',
+            ],
+            'store' => [
+                'title' => 'Configurações da loja',
+                'text' => 'Configurações, tema, páginas e categorias.',
+            ],
+            'team' => [
+                'title' => 'Equipe e funções',
+                'text' => 'Adicionar membros e mudar o que cada função pode fazer.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMIN',
+        'tagline' => 'Pedidos, produtos e clientes em um só lugar tranquilo.',
+        'title' => 'Entrar',
+        'subtitle' => 'Use o e-mail e a senha da sua conta da equipe.',
+        'show' => 'Mostrar',
+        'remember' => 'Lembrar de mim neste dispositivo',
+        'note' => 'Entre apenas em dispositivos confiáveis.',
+    ],
 ];

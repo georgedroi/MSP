@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Tylko zespół widzi te notatki.',
         'add-note' => 'Dodaj notatkę',
     ],
+
+    'team' => [
+        'full-page' => 'Pełna strona: edycja, usuwanie, hasła',
+        'saved' => 'Zapisano.',
+        'not-yourself' => 'Nie możesz tu zmienić własnej roli ani się wyłączyć.',
+        'last-owner' => 'Co najmniej jedna aktywna osoba musi zachować pełny dostęp.',
+        'title' => 'Zespół',
+        'subtitle' => 'Kto może logować się do panelu i co każda osoba może robić.',
+        'roles-link' => 'Role i uprawnienia',
+        'members' => 'Członkowie zespołu (:count)',
+        'you' => 'Ty',
+        'role' => 'Rola',
+        'active' => 'Aktywny',
+        'save' => 'Zapisz',
+        'resend' => 'Wyślij ponownie e-mail z hasłem',
+        'off' => 'Wyłączony',
+        'add' => 'Dodaj członka zespołu',
+        'add-hint' => 'Dostanie e-mail, by samemu ustawić hasło. Ty nigdy nie widzisz ani nie wysyłasz hasła.',
+        'name' => 'Imię i nazwisko',
+        'email' => 'E-mail',
+        'send' => 'Wyślij zaproszenie',
+        'invited' => 'Zaproszenie wysłane na :email.',
+        'invite-failed' => 'Dodano członka, ale e-mail na :email nie został wysłany. Wyślij go ponownie z listy.',
+    ],
+
+    'roles' => [
+        'title' => 'Role',
+        'subtitle' => 'Wybierz rolę i włącz, co mogą robić osoby z tą rolą.',
+        'people' => 'Osoby: :count',
+        'all' => 'Ta rola może wszystko. Nie da się jej tu zmienić.',
+        'name' => 'Nazwa roli',
+        'description' => 'Krótki opis',
+        'partly' => 'Częściowo włączone: dozwolona jest tylko część.',
+        'technical' => 'Pokaż nazwy techniczne',
+        'outside' => 'Pozostałe uprawnienia (:count) zostają bez zmian.',
+        'save' => 'Zapisz rolę',
+        'read-only' => 'Możesz zobaczyć tę rolę, ale nie zmienić.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Zamówienia i płatności',
+                'text' => 'Przeglądanie zamówień, sprawdzanie płatności i prowadzenie zamówień.',
+            ],
+            'shipping' => [
+                'title' => 'Pakowanie i J&T',
+                'text' => 'Pakowanie, tworzenie przesyłek J&T i drukowanie etykiet.',
+            ],
+            'returns' => [
+                'title' => 'Zwroty',
+                'text' => 'Przeglądanie i obsługa zwrotów.',
+            ],
+            'sales-figures' => [
+                'title' => 'Dane sprzedaży',
+                'text' => 'Raport sprzedaży.',
+            ],
+            'order-changes' => [
+                'title' => 'Tworzenie i anulowanie zamówień',
+                'text' => 'Aby zmienić zamówienie, anuluj je i złóż ponownie.',
+            ],
+            'refunds' => [
+                'title' => 'Zwroty pieniędzy',
+                'text' => 'Oddawanie pieniędzy klientom.',
+            ],
+            'promotions' => [
+                'title' => 'Kupony i ceny promocyjne',
+                'text' => 'Tworzenie, włączanie i edycja kuponów i cen promocyjnych.',
+            ],
+            'finance' => [
+                'title' => 'Przychody i opłaty',
+                'text' => 'Przychody, zwroty oraz raporty klientów i produktów.',
+            ],
+            'products' => [
+                'title' => 'Produkty',
+                'text' => 'Dodawanie i edycja produktów, cen, stanów, zdjęć i tagów.',
+            ],
+            'customers' => [
+                'title' => 'Klienci',
+                'text' => 'Przeglądanie i edycja klientów, adresów, notatek i opinii.',
+            ],
+            'store' => [
+                'title' => 'Ustawienia sklepu',
+                'text' => 'Ustawienia sklepu, motyw, strony i kategorie.',
+            ],
+            'team' => [
+                'title' => 'Zespół i role',
+                'text' => 'Dodawanie członków i zmiana uprawnień ról.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'PANEL',
+        'tagline' => 'Zamówienia, produkty i klienci w jednym spokojnym miejscu.',
+        'title' => 'Zaloguj się',
+        'subtitle' => 'Użyj e-maila i hasła konta zespołu.',
+        'show' => 'Pokaż',
+        'remember' => 'Zapamiętaj mnie na tym urządzeniu',
+        'note' => 'Loguj się tylko na zaufanych urządzeniach.',
+    ],
 ];

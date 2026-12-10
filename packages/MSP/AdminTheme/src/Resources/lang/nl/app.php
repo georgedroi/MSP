@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Alleen het team ziet deze notities.',
         'add-note' => 'Notitie toevoegen',
     ],
+
+    'team' => [
+        'full-page' => 'Volledige pagina: bewerken, verwijderen, wachtwoorden',
+        'saved' => 'Opgeslagen.',
+        'not-yourself' => 'Je kunt hier je eigen rol niet wijzigen of jezelf uitzetten.',
+        'last-owner' => 'Minstens één actieve persoon moet volledige toegang houden.',
+        'title' => 'Team',
+        'subtitle' => 'Wie in de admin mag inloggen en wat ieder mag doen.',
+        'roles-link' => 'Rollen en rechten',
+        'members' => 'Teamleden (:count)',
+        'you' => 'Jij',
+        'role' => 'Rol',
+        'active' => 'Actief',
+        'save' => 'Opslaan',
+        'resend' => 'Wachtwoordmail opnieuw sturen',
+        'off' => 'Uit',
+        'add' => 'Teamlid toevoegen',
+        'add-hint' => 'Ze krijgen een mail om zelf een wachtwoord te kiezen. Jij ziet of stuurt nooit een wachtwoord.',
+        'name' => 'Naam',
+        'email' => 'E-mail',
+        'send' => 'Uitnodiging sturen',
+        'invited' => 'Uitnodiging verstuurd naar :email.',
+        'invite-failed' => 'Het lid is toegevoegd, maar de mail naar :email kon niet weg. Stuur hem opnieuw vanuit de lijst.',
+    ],
+
+    'roles' => [
+        'title' => 'Rollen',
+        'subtitle' => 'Kies een rol en zet aan wat mensen met die rol mogen.',
+        'people' => 'Personen: :count',
+        'all' => 'Deze rol mag alles. Hij kan hier niet worden gewijzigd.',
+        'name' => 'Naam van de rol',
+        'description' => 'Korte omschrijving',
+        'partly' => 'Deels aan: een deel is toegestaan.',
+        'technical' => 'Technische namen tonen',
+        'outside' => ':count andere rechten blijven zoals ze zijn.',
+        'save' => 'Rol opslaan',
+        'read-only' => 'Je kunt deze rol zien maar niet wijzigen.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Bestellingen en betalingen',
+                'text' => 'Bestellingen zien, betalingen controleren en bestellingen verder zetten.',
+            ],
+            'shipping' => [
+                'title' => 'Inpakken en J&T',
+                'text' => 'Bestellingen inpakken, J&T-zendingen maken en labels printen.',
+            ],
+            'returns' => [
+                'title' => 'Retouren',
+                'text' => 'Retourverzoeken zien en afhandelen.',
+            ],
+            'sales-figures' => [
+                'title' => 'Verkoopcijfers',
+                'text' => 'Het verkooprapport zien.',
+            ],
+            'order-changes' => [
+                'title' => 'Bestellingen maken en annuleren',
+                'text' => 'Een bestelling wijzigen: annuleren en opnieuw plaatsen.',
+            ],
+            'refunds' => [
+                'title' => 'Terugbetalingen',
+                'text' => 'Klanten geld teruggeven.',
+            ],
+            'promotions' => [
+                'title' => 'Kortingsbonnen en actieprijzen',
+                'text' => 'Kortingsbonnen en actieprijzen maken, aanzetten en wijzigen.',
+            ],
+            'finance' => [
+                'title' => 'Inkomsten en kosten',
+                'text' => 'Inkomsten, terugbetalingen en klant- en productrapporten zien.',
+            ],
+            'products' => [
+                'title' => 'Producten',
+                'text' => 'Producten, prijzen, voorraad, foto\'s en tags toevoegen en wijzigen.',
+            ],
+            'customers' => [
+                'title' => 'Klanten',
+                'text' => 'Klanten, adressen, notities en reviews zien en wijzigen.',
+            ],
+            'store' => [
+                'title' => 'Winkelinstellingen',
+                'text' => 'Winkelinstellingen, thema, pagina\'s en categorieën.',
+            ],
+            'team' => [
+                'title' => 'Team en rollen',
+                'text' => 'Leden toevoegen en wijzigen wat elke rol mag.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMIN',
+        'tagline' => 'Bestellingen, producten en klanten op één rustige plek.',
+        'title' => 'Inloggen',
+        'subtitle' => 'Gebruik het e-mailadres en wachtwoord van je teamaccount.',
+        'show' => 'Tonen',
+        'remember' => 'Onthoud mij op dit apparaat',
+        'note' => 'Log alleen in op apparaten die je vertrouwt.',
+    ],
 ];

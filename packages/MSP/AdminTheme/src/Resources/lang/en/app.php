@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Only staff see these notes.',
         'add-note' => 'Add note',
     ],
+
+    'team' => [
+        'full-page' => 'Full page: edit, delete, passwords',
+        'saved' => 'Saved.',
+        'not-yourself' => 'You cannot change your own role or switch yourself off here.',
+        'last-owner' => 'At least one active person must keep full access.',
+        'title' => 'Team',
+        'subtitle' => 'Who can sign in to the admin, and what each person can do.',
+        'roles-link' => 'Roles and permissions',
+        'members' => 'Team members (:count)',
+        'you' => 'You',
+        'role' => 'Role',
+        'active' => 'Active',
+        'save' => 'Save',
+        'resend' => 'Send the password email again',
+        'off' => 'Off',
+        'add' => 'Add a team member',
+        'add-hint' => 'They get an email to set their own password. You never see or send a password.',
+        'name' => 'Name',
+        'email' => 'Email',
+        'send' => 'Send invite',
+        'invited' => 'Invite sent to :email.',
+        'invite-failed' => 'The member was added, but the email to :email could not be sent. Send it again from the list.',
+    ],
+
+    'roles' => [
+        'title' => 'Roles',
+        'subtitle' => 'Pick a role, then switch on what people with it can do.',
+        'people' => 'People: :count',
+        'all' => 'This role can do everything. It cannot be changed here.',
+        'name' => 'Role name',
+        'description' => 'Short description',
+        'partly' => 'Partly on: some of these are allowed.',
+        'technical' => 'Show technical names',
+        'outside' => ':count other permissions stay as they are.',
+        'save' => 'Save role',
+        'read-only' => 'You can see this role but not change it.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Orders and payments',
+                'text' => 'See orders, verify payments and move orders along.',
+            ],
+            'shipping' => [
+                'title' => 'Packing and J&T',
+                'text' => 'Pack orders, create J&T shipments and print labels.',
+            ],
+            'returns' => [
+                'title' => 'Returns',
+                'text' => 'See and handle return requests.',
+            ],
+            'sales-figures' => [
+                'title' => 'Sales figures',
+                'text' => 'See the sales report.',
+            ],
+            'order-changes' => [
+                'title' => 'Create and cancel orders',
+                'text' => 'Change an order by cancelling it and placing it again.',
+            ],
+            'refunds' => [
+                'title' => 'Refunds',
+                'text' => 'Give money back to customers.',
+            ],
+            'promotions' => [
+                'title' => 'Vouchers and sale prices',
+                'text' => 'Create, switch on and edit vouchers and sale prices.',
+            ],
+            'finance' => [
+                'title' => 'Income and fees',
+                'text' => 'See income, refunds and the customer and product reports.',
+            ],
+            'products' => [
+                'title' => 'Products',
+                'text' => 'Add and edit products, prices, stock, photos and tags.',
+            ],
+            'customers' => [
+                'title' => 'Customers',
+                'text' => 'See and edit customers, addresses, notes and reviews.',
+            ],
+            'store' => [
+                'title' => 'Store settings',
+                'text' => 'Store settings, theme, pages and categories.',
+            ],
+            'team' => [
+                'title' => 'Team and roles',
+                'text' => 'Add team members and change what each role can do.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMIN',
+        'tagline' => 'Orders, products and customers, in one calm place.',
+        'title' => 'Sign in',
+        'subtitle' => 'Use the email and password for your team account.',
+        'show' => 'Show',
+        'remember' => 'Remember me on this device',
+        'note' => 'Only sign in on devices you trust.',
+    ],
 ];

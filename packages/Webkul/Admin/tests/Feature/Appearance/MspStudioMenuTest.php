@@ -84,8 +84,8 @@ it('keeps every page of the classic menu reachable from the studio menu', functi
     expect($html)->toContain('href="'.route('admin.dashboard.index').'"')
         ->toContain('href="'.route('admin.reporting.sales.index').'"')
         ->toContain('href="'.route('admin.marketing.promotions.catalog_rules.index').'"')
-        ->toContain('href="'.route('admin.settings.users.index').'"')
-        ->toContain('href="'.route('admin.settings.roles.index').'"')
+        ->toContain('href="'.route('admin.msp_studio.team').'"')
+        ->toContain('href="'.route('admin.msp_studio.roles').'"')
         ->toContain('href="'.route('shop.home.index').'"')
         ->toContain('action="'.route('admin.session.destroy').'"');
 });

@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Doar echipa vede aceste note.',
         'add-note' => 'Adaugă notă',
     ],
+
+    'team' => [
+        'full-page' => 'Pagina completă: editare, ștergere, parole',
+        'saved' => 'Salvat.',
+        'not-yourself' => 'Aici nu îți poți schimba rolul și nici nu te poți opri.',
+        'last-owner' => 'Cel puțin o persoană activă trebuie să păstreze accesul complet.',
+        'title' => 'Echipă',
+        'subtitle' => 'Cine se poate autentifica în admin și ce poate face fiecare.',
+        'roles-link' => 'Roluri și permisiuni',
+        'members' => 'Membrii echipei (:count)',
+        'you' => 'Tu',
+        'role' => 'Rol',
+        'active' => 'Activ',
+        'save' => 'Salvează',
+        'resend' => 'Retrimite e-mailul pentru parolă',
+        'off' => 'Oprit',
+        'add' => 'Adaugă un membru',
+        'add-hint' => 'Primește un e-mail ca să-și seteze singur parola. Tu nu vezi și nu trimiți niciodată o parolă.',
+        'name' => 'Nume',
+        'email' => 'E-mail',
+        'send' => 'Trimite invitația',
+        'invited' => 'Invitație trimisă la :email.',
+        'invite-failed' => 'Membrul a fost adăugat, dar e-mailul către :email nu a plecat. Retrimite-l din listă.',
+    ],
+
+    'roles' => [
+        'title' => 'Roluri',
+        'subtitle' => 'Alege un rol, apoi activează ce pot face persoanele cu acel rol.',
+        'people' => 'Persoane: :count',
+        'all' => 'Acest rol poate face orice. Nu se poate schimba aici.',
+        'name' => 'Numele rolului',
+        'description' => 'Descriere scurtă',
+        'partly' => 'Activ parțial: doar o parte e permisă.',
+        'technical' => 'Arată numele tehnice',
+        'outside' => 'Alte :count permisiuni rămân la fel.',
+        'save' => 'Salvează rolul',
+        'read-only' => 'Poți vedea acest rol, dar nu îl poți schimba.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Comenzi și plăți',
+                'text' => 'Vezi comenzi, verifică plăți și avansează comenzi.',
+            ],
+            'shipping' => [
+                'title' => 'Ambalare și J&T',
+                'text' => 'Ambalează comenzi, creează expedieri J&T și tipărește etichete.',
+            ],
+            'returns' => [
+                'title' => 'Retururi',
+                'text' => 'Vezi și gestionează cererile de retur.',
+            ],
+            'sales-figures' => [
+                'title' => 'Cifre de vânzări',
+                'text' => 'Vezi raportul de vânzări.',
+            ],
+            'order-changes' => [
+                'title' => 'Creare și anulare comenzi',
+                'text' => 'Ca să schimbi o comandă, anuleaz-o și plaseaz-o din nou.',
+            ],
+            'refunds' => [
+                'title' => 'Rambursări',
+                'text' => 'Dă banii înapoi clienților.',
+            ],
+            'promotions' => [
+                'title' => 'Vouchere și prețuri reduse',
+                'text' => 'Creează, activează și editează vouchere și prețuri reduse.',
+            ],
+            'finance' => [
+                'title' => 'Venituri și taxe',
+                'text' => 'Vezi venituri, rambursări și rapoarte de clienți și produse.',
+            ],
+            'products' => [
+                'title' => 'Produse',
+                'text' => 'Adaugă și editează produse, prețuri, stoc, poze și etichete.',
+            ],
+            'customers' => [
+                'title' => 'Clienți',
+                'text' => 'Vezi și editează clienți, adrese, note și recenzii.',
+            ],
+            'store' => [
+                'title' => 'Setările magazinului',
+                'text' => 'Setări, temă, pagini și categorii.',
+            ],
+            'team' => [
+                'title' => 'Echipă și roluri',
+                'text' => 'Adaugă membri și schimbă ce poate face fiecare rol.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMIN',
+        'tagline' => 'Comenzi, produse și clienți, într-un singur loc liniștit.',
+        'title' => 'Autentificare',
+        'subtitle' => 'Folosește e-mailul și parola contului de echipă.',
+        'show' => 'Arată',
+        'remember' => 'Ține-mă minte pe acest dispozitiv',
+        'note' => 'Autentifică-te doar pe dispozitive de încredere.',
+    ],
 ];

@@ -51,8 +51,8 @@ class StudioMenu
         ],
         'settings' => [
             'store-settings' => [['admin.seller_workspace.settings', 'settings.workspace'], ['admin.configuration.index', 'configuration']],
-            'team' => [['admin.settings.users.index', 'settings.users']],
-            'roles' => [['admin.settings.roles.index', 'settings.roles']],
+            'team' => [['admin.msp_studio.team', 'settings.users'], ['admin.settings.users.index', 'settings.users']],
+            'roles' => [['admin.msp_studio.roles', 'settings.roles'], ['admin.settings.roles.index', 'settings.roles']],
         ],
     ];
 

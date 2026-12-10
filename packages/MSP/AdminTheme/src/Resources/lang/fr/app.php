@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Seule l\'équipe voit ces notes.',
         'add-note' => 'Ajouter une note',
     ],
+
+    'team' => [
+        'full-page' => 'Page complète : modifier, supprimer, mots de passe',
+        'saved' => 'Enregistré.',
+        'not-yourself' => 'Vous ne pouvez pas changer votre propre rôle ni vous désactiver ici.',
+        'last-owner' => 'Au moins une personne active doit garder l\'accès complet.',
+        'title' => 'Équipe',
+        'subtitle' => 'Qui peut se connecter à l\'administration et ce que chacun peut faire.',
+        'roles-link' => 'Rôles et droits',
+        'members' => 'Membres de l\'équipe (:count)',
+        'you' => 'Vous',
+        'role' => 'Rôle',
+        'active' => 'Actif',
+        'save' => 'Enregistrer',
+        'resend' => 'Renvoyer l\'e-mail de mot de passe',
+        'off' => 'Désactivé',
+        'add' => 'Ajouter un membre',
+        'add-hint' => 'Il reçoit un e-mail pour choisir son mot de passe. Vous ne voyez ni n\'envoyez jamais de mot de passe.',
+        'name' => 'Nom',
+        'email' => 'E-mail',
+        'send' => 'Envoyer l\'invitation',
+        'invited' => 'Invitation envoyée à :email.',
+        'invite-failed' => 'Le membre a été ajouté, mais l\'e-mail à :email n\'a pas pu partir. Renvoyez-le depuis la liste.',
+    ],
+
+    'roles' => [
+        'title' => 'Rôles',
+        'subtitle' => 'Choisissez un rôle, puis activez ce que ses membres peuvent faire.',
+        'people' => 'Personnes : :count',
+        'all' => 'Ce rôle peut tout faire. Il ne se modifie pas ici.',
+        'name' => 'Nom du rôle',
+        'description' => 'Description courte',
+        'partly' => 'Activé en partie : une partie seulement est permise.',
+        'technical' => 'Afficher les noms techniques',
+        'outside' => ':count autres droits restent inchangés.',
+        'save' => 'Enregistrer le rôle',
+        'read-only' => 'Vous pouvez voir ce rôle mais pas le modifier.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Commandes et paiements',
+                'text' => 'Voir les commandes, vérifier les paiements et faire avancer les commandes.',
+            ],
+            'shipping' => [
+                'title' => 'Emballage et J&T',
+                'text' => 'Emballer, créer les envois J&T et imprimer les étiquettes.',
+            ],
+            'returns' => [
+                'title' => 'Retours',
+                'text' => 'Voir et traiter les demandes de retour.',
+            ],
+            'sales-figures' => [
+                'title' => 'Chiffres de vente',
+                'text' => 'Voir le rapport des ventes.',
+            ],
+            'order-changes' => [
+                'title' => 'Créer et annuler des commandes',
+                'text' => 'Pour modifier une commande, annulez-la et repassez-la.',
+            ],
+            'refunds' => [
+                'title' => 'Remboursements',
+                'text' => 'Rendre de l\'argent aux clients.',
+            ],
+            'promotions' => [
+                'title' => 'Bons et prix soldés',
+                'text' => 'Créer, activer et modifier bons et prix soldés.',
+            ],
+            'finance' => [
+                'title' => 'Revenus et frais',
+                'text' => 'Voir revenus, remboursements et rapports clients et produits.',
+            ],
+            'products' => [
+                'title' => 'Produits',
+                'text' => 'Ajouter et modifier produits, prix, stock, photos et tags.',
+            ],
+            'customers' => [
+                'title' => 'Clients',
+                'text' => 'Voir et modifier clients, adresses, notes et avis.',
+            ],
+            'store' => [
+                'title' => 'Réglages de la boutique',
+                'text' => 'Réglages, thème, pages et catégories.',
+            ],
+            'team' => [
+                'title' => 'Équipe et rôles',
+                'text' => 'Ajouter des membres et changer ce que chaque rôle peut faire.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMIN',
+        'tagline' => 'Commandes, produits et clients, au même endroit, au calme.',
+        'title' => 'Connexion',
+        'subtitle' => 'Utilisez l\'e-mail et le mot de passe de votre compte d\'équipe.',
+        'show' => 'Afficher',
+        'remember' => 'Se souvenir de moi sur cet appareil',
+        'note' => 'Connectez-vous uniquement sur des appareils de confiance.',
+    ],
 ];

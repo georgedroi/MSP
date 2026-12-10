@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Solo el equipo ve estas notas.',
         'add-note' => 'Añadir nota',
     ],
+
+    'team' => [
+        'full-page' => 'Página completa: editar, eliminar, contraseñas',
+        'saved' => 'Guardado.',
+        'not-yourself' => 'Aquí no puedes cambiar tu propio rol ni desactivarte.',
+        'last-owner' => 'Al menos una persona activa debe conservar el acceso total.',
+        'title' => 'Equipo',
+        'subtitle' => 'Quién puede entrar en la administración y qué puede hacer cada persona.',
+        'roles-link' => 'Roles y permisos',
+        'members' => 'Miembros del equipo (:count)',
+        'you' => 'Tú',
+        'role' => 'Rol',
+        'active' => 'Activo',
+        'save' => 'Guardar',
+        'resend' => 'Reenviar el correo de contraseña',
+        'off' => 'Desactivado',
+        'add' => 'Añadir un miembro',
+        'add-hint' => 'Recibirá un correo para poner su propia contraseña. Tú nunca la ves ni la envías.',
+        'name' => 'Nombre',
+        'email' => 'Correo',
+        'send' => 'Enviar invitación',
+        'invited' => 'Invitación enviada a :email.',
+        'invite-failed' => 'Se añadió el miembro, pero no se pudo enviar el correo a :email. Reenvíalo desde la lista.',
+    ],
+
+    'roles' => [
+        'title' => 'Roles',
+        'subtitle' => 'Elige un rol y activa lo que pueden hacer las personas que lo tienen.',
+        'people' => 'Personas: :count',
+        'all' => 'Este rol puede hacerlo todo. No se puede cambiar aquí.',
+        'name' => 'Nombre del rol',
+        'description' => 'Descripción breve',
+        'partly' => 'Activado en parte: solo se permite una parte.',
+        'technical' => 'Mostrar nombres técnicos',
+        'outside' => 'Otros :count permisos se quedan igual.',
+        'save' => 'Guardar rol',
+        'read-only' => 'Puedes ver este rol pero no cambiarlo.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Pedidos y pagos',
+                'text' => 'Ver pedidos, verificar pagos y hacer avanzar pedidos.',
+            ],
+            'shipping' => [
+                'title' => 'Embalaje y J&T',
+                'text' => 'Embalar pedidos, crear envíos J&T e imprimir etiquetas.',
+            ],
+            'returns' => [
+                'title' => 'Devoluciones',
+                'text' => 'Ver y gestionar solicitudes de devolución.',
+            ],
+            'sales-figures' => [
+                'title' => 'Cifras de ventas',
+                'text' => 'Ver el informe de ventas.',
+            ],
+            'order-changes' => [
+                'title' => 'Crear y cancelar pedidos',
+                'text' => 'Para cambiar un pedido, cancélalo y hazlo de nuevo.',
+            ],
+            'refunds' => [
+                'title' => 'Reembolsos',
+                'text' => 'Devolver dinero a los clientes.',
+            ],
+            'promotions' => [
+                'title' => 'Cupones y precios rebajados',
+                'text' => 'Crear, activar y editar cupones y precios rebajados.',
+            ],
+            'finance' => [
+                'title' => 'Ingresos y comisiones',
+                'text' => 'Ver ingresos, reembolsos e informes de clientes y productos.',
+            ],
+            'products' => [
+                'title' => 'Productos',
+                'text' => 'Añadir y editar productos, precios, stock, fotos y etiquetas.',
+            ],
+            'customers' => [
+                'title' => 'Clientes',
+                'text' => 'Ver y editar clientes, direcciones, notas y reseñas.',
+            ],
+            'store' => [
+                'title' => 'Ajustes de la tienda',
+                'text' => 'Ajustes de la tienda, tema, páginas y categorías.',
+            ],
+            'team' => [
+                'title' => 'Equipo y roles',
+                'text' => 'Añadir miembros y cambiar lo que puede hacer cada rol.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMINISTRACIÓN',
+        'tagline' => 'Pedidos, productos y clientes, en un solo lugar tranquilo.',
+        'title' => 'Iniciar sesión',
+        'subtitle' => 'Usa el correo y la contraseña de tu cuenta de equipo.',
+        'show' => 'Mostrar',
+        'remember' => 'Recordarme en este dispositivo',
+        'note' => 'Inicia sesión solo en dispositivos de confianza.',
+    ],
 ];

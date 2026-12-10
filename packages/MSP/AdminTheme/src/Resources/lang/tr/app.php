@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Bu notları yalnızca ekip görür.',
         'add-note' => 'Not ekle',
     ],
+
+    'team' => [
+        'full-page' => 'Tam sayfa: düzenle, sil, şifreler',
+        'saved' => 'Kaydedildi.',
+        'not-yourself' => 'Burada kendi rolünüzü değiştiremez veya kendinizi kapatamazsınız.',
+        'last-owner' => 'En az bir aktif kişi tam erişimi korumalıdır.',
+        'title' => 'Ekip',
+        'subtitle' => 'Yönetime kimin girebileceği ve her kişinin neler yapabileceği.',
+        'roles-link' => 'Roller ve izinler',
+        'members' => 'Ekip üyeleri (:count)',
+        'you' => 'Siz',
+        'role' => 'Rol',
+        'active' => 'Aktif',
+        'save' => 'Kaydet',
+        'resend' => 'Şifre e-postasını yeniden gönder',
+        'off' => 'Kapalı',
+        'add' => 'Ekip üyesi ekle',
+        'add-hint' => 'Kendi şifresini belirlemesi için e-posta alır. Siz şifreyi asla görmez ve göndermezsiniz.',
+        'name' => 'Ad',
+        'email' => 'E-posta',
+        'send' => 'Davet gönder',
+        'invited' => 'Davet :email adresine gönderildi.',
+        'invite-failed' => 'Üye eklendi ama :email adresine e-posta gönderilemedi. Listeden yeniden gönderin.',
+    ],
+
+    'roles' => [
+        'title' => 'Roller',
+        'subtitle' => 'Bir rol seçin, sonra bu roldeki kişilerin yapabileceklerini açın.',
+        'people' => 'Kişi: :count',
+        'all' => 'Bu rol her şeyi yapabilir. Burada değiştirilemez.',
+        'name' => 'Rol adı',
+        'description' => 'Kısa açıklama',
+        'partly' => 'Kısmen açık: yalnızca bir kısmına izin var.',
+        'technical' => 'Teknik adları göster',
+        'outside' => 'Diğer :count izin olduğu gibi kalır.',
+        'save' => 'Rolü kaydet',
+        'read-only' => 'Bu rolü görebilirsiniz ama değiştiremezsiniz.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Siparişler ve ödemeler',
+                'text' => 'Siparişleri görme, ödemeleri doğrulama ve siparişleri ilerletme.',
+            ],
+            'shipping' => [
+                'title' => 'Paketleme ve J&T',
+                'text' => 'Siparişleri paketleme, J&T gönderisi oluşturma ve etiket basma.',
+            ],
+            'returns' => [
+                'title' => 'İadeler',
+                'text' => 'İade taleplerini görme ve yönetme.',
+            ],
+            'sales-figures' => [
+                'title' => 'Satış rakamları',
+                'text' => 'Satış raporunu görme.',
+            ],
+            'order-changes' => [
+                'title' => 'Sipariş oluşturma ve iptal',
+                'text' => 'Siparişi değiştirmek için iptal edip yeniden verin.',
+            ],
+            'refunds' => [
+                'title' => 'Para iadeleri',
+                'text' => 'Müşterilere para iade etme.',
+            ],
+            'promotions' => [
+                'title' => 'Kuponlar ve indirimli fiyatlar',
+                'text' => 'Kupon ve indirimli fiyat oluşturma, açma ve düzenleme.',
+            ],
+            'finance' => [
+                'title' => 'Gelir ve ücretler',
+                'text' => 'Gelir, iadeler ile müşteri ve ürün raporlarını görme.',
+            ],
+            'products' => [
+                'title' => 'Ürünler',
+                'text' => 'Ürün, fiyat, stok, fotoğraf ve etiket ekleme ve düzenleme.',
+            ],
+            'customers' => [
+                'title' => 'Müşteriler',
+                'text' => 'Müşteri, adres, not ve yorumları görme ve düzenleme.',
+            ],
+            'store' => [
+                'title' => 'Mağaza ayarları',
+                'text' => 'Mağaza ayarları, tema, sayfalar ve kategoriler.',
+            ],
+            'team' => [
+                'title' => 'Ekip ve roller',
+                'text' => 'Üye ekleme ve her rolün yapabileceklerini değiştirme.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'YÖNETİM',
+        'tagline' => 'Siparişler, ürünler ve müşteriler tek ve sakin bir yerde.',
+        'title' => 'Giriş yap',
+        'subtitle' => 'Ekip hesabınızın e-postasını ve şifresini kullanın.',
+        'show' => 'Göster',
+        'remember' => 'Bu cihazda beni hatırla',
+        'note' => 'Yalnızca güvendiğiniz cihazlarda giriş yapın.',
+    ],
 ];

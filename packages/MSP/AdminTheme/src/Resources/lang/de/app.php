@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Nur das Team sieht diese Notizen.',
         'add-note' => 'Notiz hinzufügen',
     ],
+
+    'team' => [
+        'full-page' => 'Volle Seite: bearbeiten, löschen, Passwörter',
+        'saved' => 'Gespeichert.',
+        'not-yourself' => 'Du kannst hier nicht deine eigene Rolle ändern oder dich ausschalten.',
+        'last-owner' => 'Mindestens eine aktive Person muss vollen Zugriff behalten.',
+        'title' => 'Team',
+        'subtitle' => 'Wer sich im Admin anmelden darf und was jede Person tun kann.',
+        'roles-link' => 'Rollen und Rechte',
+        'members' => 'Teammitglieder (:count)',
+        'you' => 'Du',
+        'role' => 'Rolle',
+        'active' => 'Aktiv',
+        'save' => 'Speichern',
+        'resend' => 'Passwort-E-Mail erneut senden',
+        'off' => 'Aus',
+        'add' => 'Teammitglied hinzufügen',
+        'add-hint' => 'Die Person bekommt eine E-Mail und legt ihr Passwort selbst fest. Du siehst oder sendest nie ein Passwort.',
+        'name' => 'Name',
+        'email' => 'E-Mail',
+        'send' => 'Einladung senden',
+        'invited' => 'Einladung an :email gesendet.',
+        'invite-failed' => 'Das Mitglied wurde angelegt, aber die E-Mail an :email ging nicht raus. Sende sie in der Liste erneut.',
+    ],
+
+    'roles' => [
+        'title' => 'Rollen',
+        'subtitle' => 'Wähle eine Rolle und schalte ein, was Personen mit ihr tun dürfen.',
+        'people' => 'Personen: :count',
+        'all' => 'Diese Rolle darf alles. Sie lässt sich hier nicht ändern.',
+        'name' => 'Rollenname',
+        'description' => 'Kurzbeschreibung',
+        'partly' => 'Teilweise an: einiges davon ist erlaubt.',
+        'technical' => 'Technische Namen zeigen',
+        'outside' => ':count weitere Rechte bleiben unverändert.',
+        'save' => 'Rolle speichern',
+        'read-only' => 'Du kannst diese Rolle sehen, aber nicht ändern.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Bestellungen und Zahlungen',
+                'text' => 'Bestellungen sehen, Zahlungen prüfen und Bestellungen weiterbringen.',
+            ],
+            'shipping' => [
+                'title' => 'Packen und J&T',
+                'text' => 'Bestellungen packen, J&T-Sendungen anlegen und Etiketten drucken.',
+            ],
+            'returns' => [
+                'title' => 'Retouren',
+                'text' => 'Retourenanfragen sehen und bearbeiten.',
+            ],
+            'sales-figures' => [
+                'title' => 'Verkaufszahlen',
+                'text' => 'Den Verkaufsbericht sehen.',
+            ],
+            'order-changes' => [
+                'title' => 'Bestellungen anlegen und stornieren',
+                'text' => 'Eine Bestellung ändern: stornieren und neu aufgeben.',
+            ],
+            'refunds' => [
+                'title' => 'Erstattungen',
+                'text' => 'Kunden Geld zurückgeben.',
+            ],
+            'promotions' => [
+                'title' => 'Gutscheine und Sonderpreise',
+                'text' => 'Gutscheine und Sonderpreise anlegen, einschalten und bearbeiten.',
+            ],
+            'finance' => [
+                'title' => 'Einnahmen und Gebühren',
+                'text' => 'Einnahmen, Erstattungen sowie Kunden- und Produktberichte sehen.',
+            ],
+            'products' => [
+                'title' => 'Produkte',
+                'text' => 'Produkte, Preise, Bestand, Fotos und Tags anlegen und bearbeiten.',
+            ],
+            'customers' => [
+                'title' => 'Kunden',
+                'text' => 'Kunden, Adressen, Notizen und Bewertungen sehen und bearbeiten.',
+            ],
+            'store' => [
+                'title' => 'Shop-Einstellungen',
+                'text' => 'Shop-Einstellungen, Theme, Seiten und Kategorien.',
+            ],
+            'team' => [
+                'title' => 'Team und Rollen',
+                'text' => 'Mitglieder hinzufügen und ändern, was jede Rolle darf.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMIN',
+        'tagline' => 'Bestellungen, Produkte und Kunden an einem ruhigen Ort.',
+        'title' => 'Anmelden',
+        'subtitle' => 'Nutze E-Mail und Passwort deines Teamkontos.',
+        'show' => 'Zeigen',
+        'remember' => 'Auf diesem Gerät angemeldet bleiben',
+        'note' => 'Melde dich nur auf vertrauenswürdigen Geräten an.',
+    ],
 ];

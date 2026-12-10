@@ -6,6 +6,8 @@ use MSP\AdminTheme\Http\Controllers\OrderLabelController;
 use MSP\AdminTheme\Http\Controllers\PaymentQueueController;
 use MSP\AdminTheme\Http\Controllers\ProductQuickEditController;
 use MSP\AdminTheme\Http\Controllers\PromotionSwitchController;
+use MSP\AdminTheme\Http\Controllers\RoleSwitchController;
+use MSP\AdminTheme\Http\Controllers\TeamController;
 use Webkul\Core\Http\Middleware\NoCacheMiddleware;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
 
@@ -23,4 +25,14 @@ Route::middleware(['web', PreventRequestsDuringMaintenance::class, 'admin', NoCa
         Route::put('products/{id}/stock', [ProductQuickEditController::class, 'stock'])->whereNumber('id')->name('admin.msp_studio.products.stock');
 
         Route::put('promotions/{id}/status', [PromotionSwitchController::class, 'update'])->whereNumber('id')->name('admin.msp_studio.promotions.status');
+
+        Route::get('roles', [RoleSwitchController::class, 'index'])->name('admin.msp_studio.roles');
+
+        Route::get('team', [TeamController::class, 'index'])->name('admin.msp_studio.team');
+
+        Route::post('team', [TeamController::class, 'store'])->name('admin.msp_studio.team.store');
+
+        Route::put('team/{id}', [TeamController::class, 'update'])->whereNumber('id')->name('admin.msp_studio.team.update');
+
+        Route::post('team/{id}/invite', [TeamController::class, 'invite'])->whereNumber('id')->name('admin.msp_studio.team.invite');
     });

@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Només el personal veu aquestes notes.',
         'add-note' => 'Afegeix nota',
     ],
+
+    'team' => [
+        'full-page' => 'Pàgina completa: editar, eliminar, contrasenyes',
+        'saved' => 'Desat.',
+        'not-yourself' => 'Aquí no pots canviar el teu rol ni desactivar-te.',
+        'last-owner' => 'Almenys una persona activa ha de mantenir l\'accés complet.',
+        'title' => 'Equip',
+        'subtitle' => 'Qui pot entrar a l\'administració i què pot fer cadascú.',
+        'roles-link' => 'Rols i permisos',
+        'members' => 'Membres de l\'equip (:count)',
+        'you' => 'Tu',
+        'role' => 'Rol',
+        'active' => 'Actiu',
+        'save' => 'Desa',
+        'resend' => 'Torna a enviar el correu de contrasenya',
+        'off' => 'Desactivat',
+        'add' => 'Afegeix un membre',
+        'add-hint' => 'Rebrà un correu per posar la seva contrasenya. Tu no la veus ni l\'envies mai.',
+        'name' => 'Nom',
+        'email' => 'Correu',
+        'send' => 'Envia la invitació',
+        'invited' => 'Invitació enviada a :email.',
+        'invite-failed' => 'S\'ha afegit el membre, però no s\'ha pogut enviar el correu a :email. Torna-ho a enviar des de la llista.',
+    ],
+
+    'roles' => [
+        'title' => 'Rols',
+        'subtitle' => 'Tria un rol i activa el que poden fer les persones que el tenen.',
+        'people' => 'Persones: :count',
+        'all' => 'Aquest rol ho pot fer tot. No es pot canviar aquí.',
+        'name' => 'Nom del rol',
+        'description' => 'Descripció breu',
+        'partly' => 'Activat en part: només se\'n permet una part.',
+        'technical' => 'Mostra els noms tècnics',
+        'outside' => 'Altres :count permisos es queden igual.',
+        'save' => 'Desa el rol',
+        'read-only' => 'Pots veure aquest rol però no canviar-lo.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Comandes i pagaments',
+                'text' => 'Veure comandes, verificar pagaments i fer avançar comandes.',
+            ],
+            'shipping' => [
+                'title' => 'Embalatge i J&T',
+                'text' => 'Embalar comandes, crear enviaments J&T i imprimir etiquetes.',
+            ],
+            'returns' => [
+                'title' => 'Devolucions',
+                'text' => 'Veure i gestionar sol·licituds de devolució.',
+            ],
+            'sales-figures' => [
+                'title' => 'Xifres de vendes',
+                'text' => 'Veure l\'informe de vendes.',
+            ],
+            'order-changes' => [
+                'title' => 'Crear i cancel·lar comandes',
+                'text' => 'Per canviar una comanda, cancel·la-la i torna-la a fer.',
+            ],
+            'refunds' => [
+                'title' => 'Reemborsaments',
+                'text' => 'Retornar diners als clients.',
+            ],
+            'promotions' => [
+                'title' => 'Vals i preus rebaixats',
+                'text' => 'Crear, activar i editar vals i preus rebaixats.',
+            ],
+            'finance' => [
+                'title' => 'Ingressos i comissions',
+                'text' => 'Veure ingressos, reemborsaments i informes de clients i productes.',
+            ],
+            'products' => [
+                'title' => 'Productes',
+                'text' => 'Afegir i editar productes, preus, estoc, fotos i etiquetes.',
+            ],
+            'customers' => [
+                'title' => 'Clients',
+                'text' => 'Veure i editar clients, adreces, notes i ressenyes.',
+            ],
+            'store' => [
+                'title' => 'Configuració de la botiga',
+                'text' => 'Configuració, tema, pàgines i categories.',
+            ],
+            'team' => [
+                'title' => 'Equip i rols',
+                'text' => 'Afegir membres i canviar què pot fer cada rol.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMINISTRACIÓ',
+        'tagline' => 'Comandes, productes i clients, en un sol lloc tranquil.',
+        'title' => 'Inicia la sessió',
+        'subtitle' => 'Fes servir el correu i la contrasenya del teu compte d\'equip.',
+        'show' => 'Mostra',
+        'remember' => 'Recorda\'m en aquest dispositiu',
+        'note' => 'Inicia la sessió només en dispositius de confiança.',
+    ],
 ];

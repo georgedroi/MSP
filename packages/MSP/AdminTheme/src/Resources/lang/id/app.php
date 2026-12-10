@@ -509,4 +509,102 @@ return [
         'notes-hint' => 'Hanya staf yang melihat catatan ini.',
         'add-note' => 'Tambah catatan',
     ],
+
+    'team' => [
+        'full-page' => 'Halaman lengkap: ubah, hapus, kata sandi',
+        'saved' => 'Tersimpan.',
+        'not-yourself' => 'Anda tidak bisa mengubah peran sendiri atau menonaktifkan diri di sini.',
+        'last-owner' => 'Minimal satu orang aktif harus tetap punya akses penuh.',
+        'title' => 'Tim',
+        'subtitle' => 'Siapa yang bisa masuk ke admin dan apa yang bisa dilakukan tiap orang.',
+        'roles-link' => 'Peran dan izin',
+        'members' => 'Anggota tim (:count)',
+        'you' => 'Anda',
+        'role' => 'Peran',
+        'active' => 'Aktif',
+        'save' => 'Simpan',
+        'resend' => 'Kirim ulang email kata sandi',
+        'off' => 'Nonaktif',
+        'add' => 'Tambah anggota tim',
+        'add-hint' => 'Mereka menerima email untuk membuat kata sandi sendiri. Anda tidak pernah melihat atau mengirim kata sandi.',
+        'name' => 'Nama',
+        'email' => 'Email',
+        'send' => 'Kirim undangan',
+        'invited' => 'Undangan terkirim ke :email.',
+        'invite-failed' => 'Anggota ditambahkan, tetapi email ke :email gagal terkirim. Kirim ulang dari daftar.',
+    ],
+
+    'roles' => [
+        'title' => 'Peran',
+        'subtitle' => 'Pilih peran, lalu nyalakan apa saja yang boleh dilakukan pemiliknya.',
+        'people' => 'Orang: :count',
+        'all' => 'Peran ini boleh melakukan semuanya. Tidak bisa diubah di sini.',
+        'name' => 'Nama peran',
+        'description' => 'Deskripsi singkat',
+        'partly' => 'Sebagian aktif: hanya sebagian yang diizinkan.',
+        'technical' => 'Tampilkan nama teknis',
+        'outside' => ':count izin lain tetap seperti semula.',
+        'save' => 'Simpan peran',
+        'read-only' => 'Anda bisa melihat peran ini tetapi tidak bisa mengubahnya.',
+        'switches' => [
+            'orders' => [
+                'title' => 'Pesanan dan pembayaran',
+                'text' => 'Lihat pesanan, cek pembayaran, dan majukan pesanan.',
+            ],
+            'shipping' => [
+                'title' => 'Pengemasan dan J&T',
+                'text' => 'Kemas pesanan, buat kiriman J&T, dan cetak label.',
+            ],
+            'returns' => [
+                'title' => 'Retur',
+                'text' => 'Lihat dan tangani permintaan retur.',
+            ],
+            'sales-figures' => [
+                'title' => 'Angka penjualan',
+                'text' => 'Lihat laporan penjualan.',
+            ],
+            'order-changes' => [
+                'title' => 'Buat dan batalkan pesanan',
+                'text' => 'Untuk mengubah pesanan, batalkan lalu pesan ulang.',
+            ],
+            'refunds' => [
+                'title' => 'Pengembalian dana',
+                'text' => 'Kembalikan uang ke pelanggan.',
+            ],
+            'promotions' => [
+                'title' => 'Voucher dan harga diskon',
+                'text' => 'Buat, nyalakan, dan ubah voucher serta harga diskon.',
+            ],
+            'finance' => [
+                'title' => 'Pendapatan dan biaya',
+                'text' => 'Lihat pendapatan, pengembalian dana, serta laporan pelanggan dan produk.',
+            ],
+            'products' => [
+                'title' => 'Produk',
+                'text' => 'Tambah dan ubah produk, harga, stok, foto, dan tag.',
+            ],
+            'customers' => [
+                'title' => 'Pelanggan',
+                'text' => 'Lihat dan ubah pelanggan, alamat, catatan, dan ulasan.',
+            ],
+            'store' => [
+                'title' => 'Pengaturan toko',
+                'text' => 'Pengaturan toko, tema, halaman, dan kategori.',
+            ],
+            'team' => [
+                'title' => 'Tim dan peran',
+                'text' => 'Tambah anggota dan ubah apa yang bisa dilakukan tiap peran.',
+            ],
+        ],
+    ],
+
+    'login' => [
+        'admin' => 'ADMIN',
+        'tagline' => 'Pesanan, produk, dan pelanggan di satu tempat yang tenang.',
+        'title' => 'Masuk',
+        'subtitle' => 'Gunakan email dan kata sandi akun tim Anda.',
+        'show' => 'Tampilkan',
+        'remember' => 'Ingat saya di perangkat ini',
+        'note' => 'Masuk hanya di perangkat yang Anda percaya.',
+    ],
 ];
