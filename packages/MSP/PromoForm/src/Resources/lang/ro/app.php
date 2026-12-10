@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'Pornește de la un voucher gata făcut',
+        'ship' => [
+            'title' => 'Livrare gratuită',
+            'sub' => 'Cod FREESHIP',
+        ],
+        'percent' => [
+            'title' => '10% reducere',
+            'sub' => 'Cod SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM20 reducere peste RM150',
+            'sub' => 'Cod TAKE20',
+        ],
+        'bxgy' => [
+            'title' => '1 + 1 gratis',
+            'sub' => 'Automat, fără cod',
+        ],
+        'blank' => [
+            'title' => 'Gol',
+            'sub' => 'Pornește de la zero',
+        ],
+    ],
 ];

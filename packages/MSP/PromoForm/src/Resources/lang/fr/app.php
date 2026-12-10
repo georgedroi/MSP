@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'Partir d\'un bon tout prêt',
+        'ship' => [
+            'title' => 'Livraison gratuite',
+            'sub' => 'Code FREESHIP',
+        ],
+        'percent' => [
+            'title' => '10 % de réduction',
+            'sub' => 'Code SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM20 de moins dès RM150',
+            'sub' => 'Code TAKE20',
+        ],
+        'bxgy' => [
+            'title' => '1 acheté, 1 offert',
+            'sub' => 'Automatique, sans code',
+        ],
+        'blank' => [
+            'title' => 'Vide',
+            'sub' => 'Commencer à vide',
+        ],
+    ],
 ];

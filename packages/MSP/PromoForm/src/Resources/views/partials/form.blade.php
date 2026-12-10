@@ -1,6 +1,8 @@
 @php
     $mspState = \MSP\PromoForm\Support\FormState::make($mspRule);
 
+    $mspPicked = \MSP\PromoForm\Support\FormState::template($mspRule) ?? (request()->query('template') === null && ! $mspRule ? 'blank' : null);
+
     $mspCurrency = core()->getBaseCurrency()?->symbol ?: core()->getBaseCurrencyCode();
 
     $mspGroups = app('Webkul\Customer\Repositories\CustomerGroupRepository')->all()
@@ -59,6 +61,20 @@
                     </button>
                 </div>
             </div>
+
+            @unless ($mspRule)
+                <nav class="mspf-templates" aria-label="@lang('msp-promo-form::app.templates.label')">
+                    <p>@lang('msp-promo-form::app.templates.label')</p>
+                    <div>
+                        @foreach (array_merge(array_keys(\MSP\PromoForm\Support\FormState::TEMPLATES), ['blank']) as $mspTemplate)
+                            <a href="{{ route('admin.marketing.promotions.cart_rules.create', $mspTemplate === 'blank' ? [] : ['template' => $mspTemplate]) }}" @class(['is-on' => ($mspPicked ?? null) === $mspTemplate]) data-template="{{ $mspTemplate }}">
+                                <b>@lang('msp-promo-form::app.templates.'.$mspTemplate.'.title')</b>
+                                <small>@lang('msp-promo-form::app.templates.'.$mspTemplate.'.sub')</small>
+                            </a>
+                        @endforeach
+                    </div>
+                </nav>
+            @endunless
 
             <div class="mspf-alert" v-if="showErrors && errorList.length" ref="alert">
                 <strong>@{{ errorList.length === 1 ? t.alert.one : t.alert.many }}</strong>

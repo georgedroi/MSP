@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'Parti da un buono pronto',
+        'ship' => [
+            'title' => 'Spedizione gratuita',
+            'sub' => 'Codice FREESHIP',
+        ],
+        'percent' => [
+            'title' => '10% di sconto',
+            'sub' => 'Codice SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM20 in meno sopra RM150',
+            'sub' => 'Codice TAKE20',
+        ],
+        'bxgy' => [
+            'title' => 'Prendi 2 paghi 1',
+            'sub' => 'Automatico, senza codice',
+        ],
+        'blank' => [
+            'title' => 'Vuoto',
+            'sub' => 'Parti da zero',
+        ],
+    ],
 ];

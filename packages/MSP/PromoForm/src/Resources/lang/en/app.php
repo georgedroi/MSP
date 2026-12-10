@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'Start from a ready-made voucher',
+        'ship' => [
+            'title' => 'Free shipping',
+            'sub' => 'Code FREESHIP',
+        ],
+        'percent' => [
+            'title' => '10% off',
+            'sub' => 'Code SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM20 off over RM150',
+            'sub' => 'Code TAKE20',
+        ],
+        'bxgy' => [
+            'title' => 'Buy 1 get 1',
+            'sub' => 'Automatic, no code',
+        ],
+        'blank' => [
+            'title' => 'Blank',
+            'sub' => 'Start empty',
+        ],
+    ],
 ];

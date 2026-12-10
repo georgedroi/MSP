@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'Begin met een kant-en-klare voucher',
+        'ship' => [
+            'title' => 'Gratis verzending',
+            'sub' => 'Code FREESHIP',
+        ],
+        'percent' => [
+            'title' => '10% korting',
+            'sub' => 'Code SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM20 korting vanaf RM150',
+            'sub' => 'Code TAKE20',
+        ],
+        'bxgy' => [
+            'title' => '1 + 1 gratis',
+            'sub' => 'Automatisch, geen code',
+        ],
+        'blank' => [
+            'title' => 'Leeg',
+            'sub' => 'Leeg beginnen',
+        ],
+    ],
 ];

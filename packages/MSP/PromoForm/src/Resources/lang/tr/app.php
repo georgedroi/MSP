@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'Hazır bir kuponla başla',
+        'ship' => [
+            'title' => 'Ücretsiz kargo',
+            'sub' => 'Kod FREESHIP',
+        ],
+        'percent' => [
+            'title' => '%10 indirim',
+            'sub' => 'Kod SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM150 üzerine RM20 indirim',
+            'sub' => 'Kod TAKE20',
+        ],
+        'bxgy' => [
+            'title' => '1 alana 1 bedava',
+            'sub' => 'Otomatik, kodsuz',
+        ],
+        'blank' => [
+            'title' => 'Boş',
+            'sub' => 'Boş başla',
+        ],
+    ],
 ];

@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'ابدأ من قسيمة جاهزة',
+        'ship' => [
+            'title' => 'شحن مجاني',
+            'sub' => 'الرمز FREESHIP',
+        ],
+        'percent' => [
+            'title' => 'خصم 10%',
+            'sub' => 'الرمز SAVE10',
+        ],
+        'order' => [
+            'title' => 'خصم RM20 فوق RM150',
+            'sub' => 'الرمز TAKE20',
+        ],
+        'bxgy' => [
+            'title' => 'اشترِ 1 واحصل على 1',
+            'sub' => 'تلقائي، بلا رمز',
+        ],
+        'blank' => [
+            'title' => 'فارغ',
+            'sub' => 'ابدأ فارغًا',
+        ],
+    ],
 ];
