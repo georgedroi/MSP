@@ -133,14 +133,14 @@
 .msp-footer-brand .msp-wordmark-sub{margin-top:4px}
 .msp-footer-about{max-width:360px;margin:22px 0 0;color:var(--m-muted);font-size:14px}
 .msp-footer-column{flex:1 1 160px;min-width:0}
-.msp-footer-payments{flex-basis:200px}
+.msp-footer-payments{flex:1 0 270px}
 .msp-footer-heading{margin:0 0 14px;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
 .msp-footer-column ul{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none;font-size:14px}
 .msp-footer-column .msp-chip-list{flex-direction:row}
-.msp-footer-column .msp-pay-logos{flex-direction:row;flex-wrap:wrap;gap:10px}
-.msp-pay-logo{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:64px;height:56px;padding:8px 12px;border-radius:8px;background:#fff;color:#1c1a17;font-size:13px;font-weight:600;line-height:1.2}
-.msp-pay-logo img{display:block;width:auto;height:40px}
-.msp-pay-logo-text img{height:28px}
+.msp-footer-column .msp-pay-logos{flex-direction:row;flex-wrap:nowrap;gap:8px}
+.msp-pay-logo{box-sizing:border-box;display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;gap:6px;min-width:56px;height:52px;padding:7px 10px;border-radius:8px;background:#fff;color:#1c1a17;font-size:12.5px;font-weight:600;line-height:1.2;white-space:nowrap}
+.msp-pay-logo img{display:block;width:auto;height:38px}
+.msp-pay-logo-text img{height:24px}
 .msp-footer-column a{color:var(--m-muted);text-decoration:none}
 .msp-footer-column a:hover{color:var(--m-gold)}
 .msp-footer-bottom{box-sizing:border-box;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;max-width:var(--m-width);margin:0 auto;padding:20px var(--m-pad) 32px;border-top:1px solid #1f1d1a;color:var(--m-faint);font-size:12px}
