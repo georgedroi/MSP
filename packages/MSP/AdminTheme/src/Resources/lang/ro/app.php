@@ -110,4 +110,78 @@ return [
         'all-orders' => 'Toate comenzile',
         'no-orders' => 'Încă nu sunt comenzi.',
     ],
+
+    'orders' => [
+        'title' => 'Comenzi',
+        'subtitle' => 'Lucrează de la stânga la dreapta: verifică plata, expediază, gata.',
+        'tabs-label' => 'Starea comenzii',
+
+        'tabs' => [
+            'to_verify' => 'Verifică plata',
+            'to_ship' => 'De expediat',
+            'shipping' => 'Expediate',
+            'delivered' => 'Livrate',
+            'returns' => 'Retururi',
+            'awaiting_payment' => 'Neplătite',
+            'failed_delivery' => 'Livrare eșuată',
+            'all' => 'Toate',
+        ],
+
+        'search-label' => 'Caută comenzi',
+        'search-placeholder' => 'Nr. comandă, nume, telefon sau AWB',
+        'payment-label' => 'Metodă de plată',
+        'payment-all' => 'Toate metodele de plată',
+        'period-label' => 'Dată',
+
+        'periods' => [
+            'all' => 'Tot timpul',
+            'today' => 'Azi',
+            '7d' => 'Ultimele 7 zile',
+            '30d' => 'Ultimele 30 de zile',
+        ],
+
+        'filter' => 'Filtrează',
+        'clear-filters' => 'Șterge filtrele',
+
+        'columns' => [
+            'order' => 'Comandă',
+            'customer' => 'Client',
+            'total' => 'Total',
+            'payment' => 'Plată',
+            'status' => 'Stare',
+            'action' => 'Acțiune',
+        ],
+
+        'select-all' => 'Selectează toate comenzile de pe pagină',
+        'select-order' => 'Selectează comanda :order',
+        'items' => ':count produse',
+        'selected' => ':count selectate',
+        'generate' => 'Generează AWB J&T',
+        'generate-confirm' => 'Generezi AWB J&T pentru comenzile selectate? Fiecare AWB se taxează din contul curierului.',
+        'print' => 'Tipărește etichete simple',
+        'clear' => 'Șterge',
+
+        'actions' => [
+            'verify' => 'Verifică',
+            'ship' => 'Expediază',
+            'review' => 'Analizează',
+            'view' => 'Vezi',
+        ],
+
+        'showing' => ':from–:to din :total',
+        'empty' => 'Nicio comandă potrivită.',
+        'previous' => 'Pagina anterioară',
+        'next' => 'Pagina următoare',
+
+        'labels' => [
+            'title' => 'Etichete simple (:count)',
+            'print' => 'Tipărește',
+            'to' => 'Livrare către',
+            'from' => 'De la',
+            'phone' => 'Telefon',
+            'order' => 'Comandă',
+            'contents' => 'Conținut',
+            'no-address' => 'Această comandă nu are adresă de livrare.',
+        ],
+    ],
 ];

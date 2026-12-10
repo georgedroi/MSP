@@ -67,6 +67,44 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
+     * Order list periods: key and the number of days before today the period starts.
+     */
+    public const PERIODS = ['today' => 0, '7d' => 6, '30d' => 29];
+
+    /**
+     * Narrow the order list by search text (order number, customer name, phone or AWB), payment method and period.
+     */
+    public function constrainFilters(Builder|EloquentBuilder $query, ?string $search, ?string $payment = null, ?string $period = null): Builder|EloquentBuilder
+    {
+        if ($search !== null && $search !== '') {
+            $term = '%'.addcslashes($search, '\\%_').'%';
+
+            $query->where(fn ($query) => $query
+                ->where('orders.increment_id', 'like', $term)
+                ->orWhere('orders.customer_first_name', 'like', $term)
+                ->orWhere('orders.customer_last_name', 'like', $term)
+                ->orWhereExists(fn ($query) => $query->selectRaw('1')->from('addresses')
+                    ->whereColumn('addresses.order_id', 'orders.id')
+                    ->where('addresses.phone', 'like', $term))
+                ->orWhereExists(fn ($query) => $query->selectRaw('1')->from('shipments')
+                    ->whereColumn('shipments.order_id', 'orders.id')
+                    ->where('shipments.track_number', 'like', $term)));
+        }
+
+        if ($payment !== null && $payment !== '') {
+            $query->whereExists(fn ($query) => $query->selectRaw('1')->from('order_payment')
+                ->whereColumn('order_payment.order_id', 'orders.id')
+                ->where('order_payment.method', $payment));
+        }
+
+        if ($period !== null && array_key_exists($period, self::PERIODS)) {
+            $query->where('orders.created_at', '>=', now()->startOfDay()->subDays(self::PERIODS[$period]));
+        }
+
+        return $query;
+    }
+
+    /**
      * Count each queue using the same constraints as its destination page.
      */
     public function queueCounts(): array

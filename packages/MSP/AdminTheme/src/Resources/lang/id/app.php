@@ -110,4 +110,78 @@ return [
         'all-orders' => 'Semua pesanan',
         'no-orders' => 'Belum ada pesanan.',
     ],
+
+    'orders' => [
+        'title' => 'Pesanan',
+        'subtitle' => 'Kerjakan dari kiri ke kanan: verifikasi pembayaran, kirim, selesai.',
+        'tabs-label' => 'Status pesanan',
+
+        'tabs' => [
+            'to_verify' => 'Verifikasi pembayaran',
+            'to_ship' => 'Siap kirim',
+            'shipping' => 'Dikirim',
+            'delivered' => 'Terkirim',
+            'returns' => 'Retur',
+            'awaiting_payment' => 'Belum dibayar',
+            'failed_delivery' => 'Gagal kirim',
+            'all' => 'Semua',
+        ],
+
+        'search-label' => 'Cari pesanan',
+        'search-placeholder' => 'No. pesanan, nama, telepon, atau AWB',
+        'payment-label' => 'Metode pembayaran',
+        'payment-all' => 'Semua metode pembayaran',
+        'period-label' => 'Tanggal',
+
+        'periods' => [
+            'all' => 'Semua waktu',
+            'today' => 'Hari ini',
+            '7d' => '7 hari terakhir',
+            '30d' => '30 hari terakhir',
+        ],
+
+        'filter' => 'Saring',
+        'clear-filters' => 'Hapus saringan',
+
+        'columns' => [
+            'order' => 'Pesanan',
+            'customer' => 'Pelanggan',
+            'total' => 'Total',
+            'payment' => 'Pembayaran',
+            'status' => 'Status',
+            'action' => 'Aksi',
+        ],
+
+        'select-all' => 'Pilih semua pesanan di halaman ini',
+        'select-order' => 'Pilih pesanan :order',
+        'items' => ':count barang',
+        'selected' => ':count dipilih',
+        'generate' => 'Buat AWB J&T',
+        'generate-confirm' => 'Buat AWB J&T untuk pesanan yang dipilih? Setiap AWB ditagihkan ke akun kurir.',
+        'print' => 'Cetak label polos',
+        'clear' => 'Hapus',
+
+        'actions' => [
+            'verify' => 'Verifikasi',
+            'ship' => 'Kirim',
+            'review' => 'Tinjau',
+            'view' => 'Lihat',
+        ],
+
+        'showing' => 'Menampilkan :from–:to dari :total',
+        'empty' => 'Tidak ada pesanan yang cocok.',
+        'previous' => 'Halaman sebelumnya',
+        'next' => 'Halaman berikutnya',
+
+        'labels' => [
+            'title' => 'Label polos (:count)',
+            'print' => 'Cetak',
+            'to' => 'Kirim ke',
+            'from' => 'Dari',
+            'phone' => 'Telepon',
+            'order' => 'Pesanan',
+            'contents' => 'Isi',
+            'no-address' => 'Pesanan ini tidak punya alamat kirim.',
+        ],
+    ],
 ];

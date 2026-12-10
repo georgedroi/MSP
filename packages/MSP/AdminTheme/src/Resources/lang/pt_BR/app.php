@@ -110,4 +110,78 @@ return [
         'all-orders' => 'Todos os pedidos',
         'no-orders' => 'Nenhum pedido ainda.',
     ],
+
+    'orders' => [
+        'title' => 'Pedidos',
+        'subtitle' => 'Trabalhe da esquerda para a direita: verificar pagamento, enviar, pronto.',
+        'tabs-label' => 'Status do pedido',
+
+        'tabs' => [
+            'to_verify' => 'Verificar pagamento',
+            'to_ship' => 'A enviar',
+            'shipping' => 'Enviados',
+            'delivered' => 'Entregues',
+            'returns' => 'Devoluções',
+            'awaiting_payment' => 'Não pagos',
+            'failed_delivery' => 'Falha na entrega',
+            'all' => 'Todos',
+        ],
+
+        'search-label' => 'Buscar pedidos',
+        'search-placeholder' => 'Nº do pedido, nome, telefone ou AWB',
+        'payment-label' => 'Forma de pagamento',
+        'payment-all' => 'Todas as formas de pagamento',
+        'period-label' => 'Data',
+
+        'periods' => [
+            'all' => 'Todo o período',
+            'today' => 'Hoje',
+            '7d' => 'Últimos 7 dias',
+            '30d' => 'Últimos 30 dias',
+        ],
+
+        'filter' => 'Filtrar',
+        'clear-filters' => 'Limpar filtros',
+
+        'columns' => [
+            'order' => 'Pedido',
+            'customer' => 'Cliente',
+            'total' => 'Total',
+            'payment' => 'Pagamento',
+            'status' => 'Status',
+            'action' => 'Ação',
+        ],
+
+        'select-all' => 'Selecionar todos os pedidos desta página',
+        'select-order' => 'Selecionar pedido :order',
+        'items' => ':count itens',
+        'selected' => ':count selecionados',
+        'generate' => 'Gerar AWB da J&T',
+        'generate-confirm' => 'Gerar AWBs da J&T para os pedidos selecionados? Cada AWB é cobrado na conta da transportadora.',
+        'print' => 'Imprimir etiquetas simples',
+        'clear' => 'Limpar',
+
+        'actions' => [
+            'verify' => 'Verificar',
+            'ship' => 'Enviar',
+            'review' => 'Analisar',
+            'view' => 'Ver',
+        ],
+
+        'showing' => 'Mostrando :from–:to de :total',
+        'empty' => 'Nenhum pedido encontrado.',
+        'previous' => 'Página anterior',
+        'next' => 'Próxima página',
+
+        'labels' => [
+            'title' => 'Etiquetas simples (:count)',
+            'print' => 'Imprimir',
+            'to' => 'Enviar para',
+            'from' => 'De',
+            'phone' => 'Telefone',
+            'order' => 'Pedido',
+            'contents' => 'Conteúdo',
+            'no-address' => 'Este pedido não tem endereço de entrega.',
+        ],
+    ],
 ];

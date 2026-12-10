@@ -110,4 +110,78 @@ return [
         'all-orders' => 'All orders',
         'no-orders' => 'No orders yet.',
     ],
+
+    'orders' => [
+        'title' => 'Orders',
+        'subtitle' => 'Work left to right: verify payment, ship, done.',
+        'tabs-label' => 'Order status',
+
+        'tabs' => [
+            'to_verify' => 'Verify payment',
+            'to_ship' => 'To ship',
+            'shipping' => 'Shipped',
+            'delivered' => 'Delivered',
+            'returns' => 'Returns',
+            'awaiting_payment' => 'Unpaid',
+            'failed_delivery' => 'Failed delivery',
+            'all' => 'All',
+        ],
+
+        'search-label' => 'Search orders',
+        'search-placeholder' => 'Order no., name, phone or AWB',
+        'payment-label' => 'Payment method',
+        'payment-all' => 'All payment methods',
+        'period-label' => 'Date',
+
+        'periods' => [
+            'all' => 'All time',
+            'today' => 'Today',
+            '7d' => 'Last 7 days',
+            '30d' => 'Last 30 days',
+        ],
+
+        'filter' => 'Filter',
+        'clear-filters' => 'Clear filters',
+
+        'columns' => [
+            'order' => 'Order',
+            'customer' => 'Customer',
+            'total' => 'Total',
+            'payment' => 'Payment',
+            'status' => 'Status',
+            'action' => 'Action',
+        ],
+
+        'select-all' => 'Select all orders on this page',
+        'select-order' => 'Select order :order',
+        'items' => ':count item|:count items',
+        'selected' => ':count selected',
+        'generate' => 'Generate J&T AWB',
+        'generate-confirm' => 'Generate J&T AWBs for the selected orders? Each AWB is charged to the courier account.',
+        'print' => 'Print plain labels',
+        'clear' => 'Clear',
+
+        'actions' => [
+            'verify' => 'Verify',
+            'ship' => 'Ship',
+            'review' => 'Review',
+            'view' => 'View',
+        ],
+
+        'showing' => 'Showing :from–:to of :total',
+        'empty' => 'No orders match.',
+        'previous' => 'Previous page',
+        'next' => 'Next page',
+
+        'labels' => [
+            'title' => 'Plain labels (:count)',
+            'print' => 'Print',
+            'to' => 'Ship to',
+            'from' => 'From',
+            'phone' => 'Phone',
+            'order' => 'Order',
+            'contents' => 'Contents',
+            'no-address' => 'No shipping address on this order.',
+        ],
+    ],
 ];

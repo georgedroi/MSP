@@ -195,6 +195,8 @@ class SellerWorkspaceController extends Controller
             'queue' => ['nullable', 'string', 'in:'.implode(',', array_keys(OrderQueueRepository::QUEUES))],
             'workflow' => ['nullable', 'string', 'in:'.implode(',', array_merge(...array_values(OrderQueueRepository::WORKFLOW_TASKS)))],
             'search' => ['nullable', 'string', 'max:255'],
+            'payment' => ['nullable', 'string', 'max:100', 'in:'.implode(',', array_keys($this->paymentMethodTitles()))],
+            'period' => ['nullable', 'string', 'in:'.implode(',', array_keys(OrderQueueRepository::PERIODS))],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
@@ -202,8 +204,11 @@ class SellerWorkspaceController extends Controller
             'queue' => $data['queue'] ?? null,
             'workflow' => $data['workflow'] ?? null,
             'search' => $data['search'] ?? null,
+            'payment' => $data['payment'] ?? null,
+            'period' => $data['period'] ?? null,
+            'paymentMethods' => $this->paymentMethodTitles(),
             'stages' => $this->orderQueueRepository->workflowCounts(),
-            'rows' => $this->orderList($data['queue'] ?? null, $data['search'] ?? null, self::PER_PAGE, $data['workflow'] ?? null),
+            'rows' => $this->orderList($data['queue'] ?? null, $data['search'] ?? null, self::PER_PAGE, $data['workflow'] ?? null, $data['payment'] ?? null, $data['period'] ?? null),
         ]);
     }
 
@@ -562,11 +567,11 @@ class SellerWorkspaceController extends Controller
     /**
      * Page through orders, optionally by queue, task list stage and order number or customer name.
      */
-    protected function orderList(?string $queue, ?string $search, int $perPage, ?string $workflow = null)
+    protected function orderList(?string $queue, ?string $search, int $perPage, ?string $workflow = null, ?string $payment = null, ?string $period = null)
     {
         $rows = $this->orderQueueRepository->resetScope()
-            ->with(['payment', 'shipments'])
-            ->scopeQuery(function ($query) use ($queue, $search, $workflow) {
+            ->with(['payment', 'shipments', 'addresses'])
+            ->scopeQuery(function ($query) use ($queue, $search, $workflow, $payment, $period) {
                 if ($queue) {
                     $this->orderQueueRepository->constrainQueue($query, $queue);
                 }
@@ -575,14 +580,7 @@ class SellerWorkspaceController extends Controller
                     $this->orderQueueRepository->constrainWorkflow($query, $workflow);
                 }
 
-                if ($search !== null && $search !== '') {
-                    $term = '%'.addcslashes($search, '\\%_').'%';
-
-                    $query->where(fn ($query) => $query
-                        ->where('orders.increment_id', 'like', $term)
-                        ->orWhere('orders.customer_first_name', 'like', $term)
-                        ->orWhere('orders.customer_last_name', 'like', $term));
-                }
+                $this->orderQueueRepository->constrainFilters($query, $search, $payment, $period);
 
                 return $query->orderByDesc('orders.id');
             })
@@ -592,6 +590,19 @@ class SellerWorkspaceController extends Controller
         $rows->getCollection()->each(fn ($order) => $order->setAttribute('workspace_status', $this->orderStatusKey($order)));
 
         return $rows;
+    }
+
+    /**
+     * The store's manual payment methods by code, with the title customers see, for the order list filter.
+     *
+     * @return array<string, string>
+     */
+    protected function paymentMethodTitles(): array
+    {
+        return collect(config('payment_methods', []))
+            ->filter(fn (array $method, string $code) => PaymentPolicy::allows($code))
+            ->map(fn (array $method, string $code) => (string) (core()->getConfigData('sales.payment_methods.'.$code.'.title') ?: trans($method['title'] ?? $code)))
+            ->all();
     }
 
     /**

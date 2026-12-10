@@ -110,4 +110,78 @@ return [
         'all-orders' => '全部订单',
         'no-orders' => '还没有订单。',
     ],
+
+    'orders' => [
+        'title' => '订单',
+        'subtitle' => '从左到右处理：核对付款、发货、完成。',
+        'tabs-label' => '订单状态',
+
+        'tabs' => [
+            'to_verify' => '核对付款',
+            'to_ship' => '待发货',
+            'shipping' => '已发货',
+            'delivered' => '已送达',
+            'returns' => '退货',
+            'awaiting_payment' => '未付款',
+            'failed_delivery' => '派送失败',
+            'all' => '全部',
+        ],
+
+        'search-label' => '搜索订单',
+        'search-placeholder' => '订单号、姓名、电话或运单号',
+        'payment-label' => '付款方式',
+        'payment-all' => '全部付款方式',
+        'period-label' => '日期',
+
+        'periods' => [
+            'all' => '全部时间',
+            'today' => '今天',
+            '7d' => '最近 7 天',
+            '30d' => '最近 30 天',
+        ],
+
+        'filter' => '筛选',
+        'clear-filters' => '清除筛选',
+
+        'columns' => [
+            'order' => '订单',
+            'customer' => '顾客',
+            'total' => '金额',
+            'payment' => '付款',
+            'status' => '状态',
+            'action' => '操作',
+        ],
+
+        'select-all' => '选择本页全部订单',
+        'select-order' => '选择订单 :order',
+        'items' => ':count 件',
+        'selected' => ':count 张已选',
+        'generate' => '生成 J&T 运单',
+        'generate-confirm' => '为所选订单生成 J&T 运单？每张运单都会从快递账户扣费。',
+        'print' => '打印普通面单',
+        'clear' => '取消选择',
+
+        'actions' => [
+            'verify' => '核对',
+            'ship' => '发货',
+            'review' => '处理',
+            'view' => '查看',
+        ],
+
+        'showing' => '第 :from–:to 张，共 :total 张',
+        'empty' => '没有符合条件的订单。',
+        'previous' => '上一页',
+        'next' => '下一页',
+
+        'labels' => [
+            'title' => '普通面单（:count）',
+            'print' => '打印',
+            'to' => '收件人',
+            'from' => '寄件人',
+            'phone' => '电话',
+            'order' => '订单',
+            'contents' => '内容',
+            'no-address' => '这张订单没有收货地址。',
+        ],
+    ],
 ];

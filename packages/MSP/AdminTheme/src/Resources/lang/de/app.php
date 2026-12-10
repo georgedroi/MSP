@@ -110,4 +110,78 @@ return [
         'all-orders' => 'Alle Bestellungen',
         'no-orders' => 'Noch keine Bestellungen.',
     ],
+
+    'orders' => [
+        'title' => 'Bestellungen',
+        'subtitle' => 'Von links nach rechts: Zahlung prüfen, versenden, fertig.',
+        'tabs-label' => 'Bestellstatus',
+
+        'tabs' => [
+            'to_verify' => 'Zahlung prüfen',
+            'to_ship' => 'Zu versenden',
+            'shipping' => 'Versendet',
+            'delivered' => 'Zugestellt',
+            'returns' => 'Rücksendungen',
+            'awaiting_payment' => 'Unbezahlt',
+            'failed_delivery' => 'Zustellung fehlgeschlagen',
+            'all' => 'Alle',
+        ],
+
+        'search-label' => 'Bestellungen suchen',
+        'search-placeholder' => 'Bestellnr., Name, Telefon oder AWB',
+        'payment-label' => 'Zahlungsart',
+        'payment-all' => 'Alle Zahlungsarten',
+        'period-label' => 'Datum',
+
+        'periods' => [
+            'all' => 'Gesamter Zeitraum',
+            'today' => 'Heute',
+            '7d' => 'Letzte 7 Tage',
+            '30d' => 'Letzte 30 Tage',
+        ],
+
+        'filter' => 'Filtern',
+        'clear-filters' => 'Filter löschen',
+
+        'columns' => [
+            'order' => 'Bestellung',
+            'customer' => 'Kunde',
+            'total' => 'Summe',
+            'payment' => 'Zahlung',
+            'status' => 'Status',
+            'action' => 'Aktion',
+        ],
+
+        'select-all' => 'Alle Bestellungen auf dieser Seite auswählen',
+        'select-order' => 'Bestellung :order auswählen',
+        'items' => ':count Artikel',
+        'selected' => ':count ausgewählt',
+        'generate' => 'J&T-AWB erstellen',
+        'generate-confirm' => 'J&T-AWBs für die ausgewählten Bestellungen erstellen? Jeder AWB wird dem Kurierkonto belastet.',
+        'print' => 'Einfache Etiketten drucken',
+        'clear' => 'Aufheben',
+
+        'actions' => [
+            'verify' => 'Prüfen',
+            'ship' => 'Versenden',
+            'review' => 'Prüfen',
+            'view' => 'Ansehen',
+        ],
+
+        'showing' => ':from–:to von :total',
+        'empty' => 'Keine passenden Bestellungen.',
+        'previous' => 'Vorherige Seite',
+        'next' => 'Nächste Seite',
+
+        'labels' => [
+            'title' => 'Einfache Etiketten (:count)',
+            'print' => 'Drucken',
+            'to' => 'Empfänger',
+            'from' => 'Absender',
+            'phone' => 'Telefon',
+            'order' => 'Bestellung',
+            'contents' => 'Inhalt',
+            'no-address' => 'Diese Bestellung hat keine Lieferadresse.',
+        ],
+    ],
 ];

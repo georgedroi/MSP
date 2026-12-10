@@ -110,4 +110,78 @@ return [
         'all-orders' => 'Tüm siparişler',
         'no-orders' => 'Henüz sipariş yok.',
     ],
+
+    'orders' => [
+        'title' => 'Siparişler',
+        'subtitle' => 'Soldan sağa çalış: ödemeyi doğrula, gönder, bitti.',
+        'tabs-label' => 'Sipariş durumu',
+
+        'tabs' => [
+            'to_verify' => 'Ödemeyi doğrula',
+            'to_ship' => 'Gönderilecek',
+            'shipping' => 'Gönderildi',
+            'delivered' => 'Teslim edildi',
+            'returns' => 'İadeler',
+            'awaiting_payment' => 'Ödenmedi',
+            'failed_delivery' => 'Teslimat başarısız',
+            'all' => 'Tümü',
+        ],
+
+        'search-label' => 'Sipariş ara',
+        'search-placeholder' => 'Sipariş no., ad, telefon veya AWB',
+        'payment-label' => 'Ödeme yöntemi',
+        'payment-all' => 'Tüm ödeme yöntemleri',
+        'period-label' => 'Tarih',
+
+        'periods' => [
+            'all' => 'Tüm zamanlar',
+            'today' => 'Bugün',
+            '7d' => 'Son 7 gün',
+            '30d' => 'Son 30 gün',
+        ],
+
+        'filter' => 'Filtrele',
+        'clear-filters' => 'Filtreleri temizle',
+
+        'columns' => [
+            'order' => 'Sipariş',
+            'customer' => 'Müşteri',
+            'total' => 'Toplam',
+            'payment' => 'Ödeme',
+            'status' => 'Durum',
+            'action' => 'İşlem',
+        ],
+
+        'select-all' => 'Bu sayfadaki tüm siparişleri seç',
+        'select-order' => ':order siparişini seç',
+        'items' => ':count ürün',
+        'selected' => ':count seçildi',
+        'generate' => 'J&T AWB oluştur',
+        'generate-confirm' => 'Seçilen siparişler için J&T AWB oluşturulsun mu? Her AWB kargo hesabından ücretlendirilir.',
+        'print' => 'Sade etiket yazdır',
+        'clear' => 'Temizle',
+
+        'actions' => [
+            'verify' => 'Doğrula',
+            'ship' => 'Gönder',
+            'review' => 'İncele',
+            'view' => 'Görüntüle',
+        ],
+
+        'showing' => ':total içinden :from–:to',
+        'empty' => 'Eşleşen sipariş yok.',
+        'previous' => 'Önceki sayfa',
+        'next' => 'Sonraki sayfa',
+
+        'labels' => [
+            'title' => 'Sade etiketler (:count)',
+            'print' => 'Yazdır',
+            'to' => 'Alıcı',
+            'from' => 'Gönderen',
+            'phone' => 'Telefon',
+            'order' => 'Sipariş',
+            'contents' => 'İçerik',
+            'no-address' => 'Bu siparişin teslimat adresi yok.',
+        ],
+    ],
 ];

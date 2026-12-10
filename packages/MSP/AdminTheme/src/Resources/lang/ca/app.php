@@ -110,4 +110,78 @@ return [
         'all-orders' => 'Totes les comandes',
         'no-orders' => 'Encara no hi ha comandes.',
     ],
+
+    'orders' => [
+        'title' => 'Comandes',
+        'subtitle' => 'Treballa d\'esquerra a dreta: verifica el pagament, envia, fet.',
+        'tabs-label' => 'Estat de la comanda',
+
+        'tabs' => [
+            'to_verify' => 'Verificar pagament',
+            'to_ship' => 'Per enviar',
+            'shipping' => 'Enviades',
+            'delivered' => 'Lliurades',
+            'returns' => 'Devolucions',
+            'awaiting_payment' => 'No pagades',
+            'failed_delivery' => 'Lliurament fallit',
+            'all' => 'Totes',
+        ],
+
+        'search-label' => 'Cerca comandes',
+        'search-placeholder' => 'Núm. de comanda, nom, telèfon o AWB',
+        'payment-label' => 'Mètode de pagament',
+        'payment-all' => 'Tots els mètodes de pagament',
+        'period-label' => 'Data',
+
+        'periods' => [
+            'all' => 'Tot el temps',
+            'today' => 'Avui',
+            '7d' => 'Últims 7 dies',
+            '30d' => 'Últims 30 dies',
+        ],
+
+        'filter' => 'Filtra',
+        'clear-filters' => 'Esborra els filtres',
+
+        'columns' => [
+            'order' => 'Comanda',
+            'customer' => 'Client',
+            'total' => 'Total',
+            'payment' => 'Pagament',
+            'status' => 'Estat',
+            'action' => 'Acció',
+        ],
+
+        'select-all' => 'Selecciona totes les comandes d\'aquesta pàgina',
+        'select-order' => 'Selecciona la comanda :order',
+        'items' => ':count articles',
+        'selected' => ':count seleccionades',
+        'generate' => 'Genera l\'AWB de J&T',
+        'generate-confirm' => 'Generar AWB de J&T per a les comandes seleccionades? Cada AWB es cobra al compte del transportista.',
+        'print' => 'Imprimeix etiquetes simples',
+        'clear' => 'Esborra',
+
+        'actions' => [
+            'verify' => 'Verifica',
+            'ship' => 'Envia',
+            'review' => 'Revisa',
+            'view' => 'Mostra',
+        ],
+
+        'showing' => 'Mostrant :from–:to de :total',
+        'empty' => 'Cap comanda coincideix.',
+        'previous' => 'Pàgina anterior',
+        'next' => 'Pàgina següent',
+
+        'labels' => [
+            'title' => 'Etiquetes simples (:count)',
+            'print' => 'Imprimeix',
+            'to' => 'Enviar a',
+            'from' => 'De',
+            'phone' => 'Telèfon',
+            'order' => 'Comanda',
+            'contents' => 'Contingut',
+            'no-address' => 'Aquesta comanda no té adreça d\'enviament.',
+        ],
+    ],
 ];

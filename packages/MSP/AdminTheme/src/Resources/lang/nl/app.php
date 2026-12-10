@@ -110,4 +110,78 @@ return [
         'all-orders' => 'Alle bestellingen',
         'no-orders' => 'Nog geen bestellingen.',
     ],
+
+    'orders' => [
+        'title' => 'Bestellingen',
+        'subtitle' => 'Werk van links naar rechts: betaling controleren, verzenden, klaar.',
+        'tabs-label' => 'Bestelstatus',
+
+        'tabs' => [
+            'to_verify' => 'Betaling controleren',
+            'to_ship' => 'Te verzenden',
+            'shipping' => 'Verzonden',
+            'delivered' => 'Bezorgd',
+            'returns' => 'Retouren',
+            'awaiting_payment' => 'Onbetaald',
+            'failed_delivery' => 'Bezorging mislukt',
+            'all' => 'Alle',
+        ],
+
+        'search-label' => 'Bestellingen zoeken',
+        'search-placeholder' => 'Bestelnr., naam, telefoon of AWB',
+        'payment-label' => 'Betaalmethode',
+        'payment-all' => 'Alle betaalmethoden',
+        'period-label' => 'Datum',
+
+        'periods' => [
+            'all' => 'Alle tijd',
+            'today' => 'Vandaag',
+            '7d' => 'Laatste 7 dagen',
+            '30d' => 'Laatste 30 dagen',
+        ],
+
+        'filter' => 'Filteren',
+        'clear-filters' => 'Filters wissen',
+
+        'columns' => [
+            'order' => 'Bestelling',
+            'customer' => 'Klant',
+            'total' => 'Totaal',
+            'payment' => 'Betaling',
+            'status' => 'Status',
+            'action' => 'Actie',
+        ],
+
+        'select-all' => 'Alle bestellingen op deze pagina selecteren',
+        'select-order' => 'Bestelling :order selecteren',
+        'items' => ':count artikelen',
+        'selected' => ':count geselecteerd',
+        'generate' => 'J&T-AWB aanmaken',
+        'generate-confirm' => 'J&T-AWB\'s aanmaken voor de geselecteerde bestellingen? Elke AWB wordt op het koeriersaccount gerekend.',
+        'print' => 'Eenvoudige labels afdrukken',
+        'clear' => 'Wissen',
+
+        'actions' => [
+            'verify' => 'Controleren',
+            'ship' => 'Verzenden',
+            'review' => 'Bekijken',
+            'view' => 'Bekijken',
+        ],
+
+        'showing' => ':from–:to van :total',
+        'empty' => 'Geen bestellingen gevonden.',
+        'previous' => 'Vorige pagina',
+        'next' => 'Volgende pagina',
+
+        'labels' => [
+            'title' => 'Eenvoudige labels (:count)',
+            'print' => 'Afdrukken',
+            'to' => 'Verzenden naar',
+            'from' => 'Van',
+            'phone' => 'Telefoon',
+            'order' => 'Bestelling',
+            'contents' => 'Inhoud',
+            'no-address' => 'Deze bestelling heeft geen verzendadres.',
+        ],
+    ],
 ];

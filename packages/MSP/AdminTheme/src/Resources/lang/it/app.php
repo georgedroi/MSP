@@ -110,4 +110,78 @@ return [
         'all-orders' => 'Tutti gli ordini',
         'no-orders' => 'Ancora nessun ordine.',
     ],
+
+    'orders' => [
+        'title' => 'Ordini',
+        'subtitle' => 'Lavora da sinistra a destra: verifica il pagamento, spedisci, fatto.',
+        'tabs-label' => 'Stato ordine',
+
+        'tabs' => [
+            'to_verify' => 'Verifica pagamento',
+            'to_ship' => 'Da spedire',
+            'shipping' => 'Spediti',
+            'delivered' => 'Consegnati',
+            'returns' => 'Resi',
+            'awaiting_payment' => 'Non pagati',
+            'failed_delivery' => 'Consegna fallita',
+            'all' => 'Tutti',
+        ],
+
+        'search-label' => 'Cerca ordini',
+        'search-placeholder' => 'N. ordine, nome, telefono o AWB',
+        'payment-label' => 'Metodo di pagamento',
+        'payment-all' => 'Tutti i metodi di pagamento',
+        'period-label' => 'Data',
+
+        'periods' => [
+            'all' => 'Sempre',
+            'today' => 'Oggi',
+            '7d' => 'Ultimi 7 giorni',
+            '30d' => 'Ultimi 30 giorni',
+        ],
+
+        'filter' => 'Filtra',
+        'clear-filters' => 'Cancella filtri',
+
+        'columns' => [
+            'order' => 'Ordine',
+            'customer' => 'Cliente',
+            'total' => 'Totale',
+            'payment' => 'Pagamento',
+            'status' => 'Stato',
+            'action' => 'Azione',
+        ],
+
+        'select-all' => 'Seleziona tutti gli ordini della pagina',
+        'select-order' => 'Seleziona l\'ordine :order',
+        'items' => ':count articoli',
+        'selected' => ':count selezionati',
+        'generate' => 'Genera AWB J&T',
+        'generate-confirm' => 'Generare gli AWB J&T per gli ordini selezionati? Ogni AWB viene addebitato sull\'account del corriere.',
+        'print' => 'Stampa etichette semplici',
+        'clear' => 'Annulla',
+
+        'actions' => [
+            'verify' => 'Verifica',
+            'ship' => 'Spedisci',
+            'review' => 'Esamina',
+            'view' => 'Vedi',
+        ],
+
+        'showing' => ':from–:to di :total',
+        'empty' => 'Nessun ordine corrisponde.',
+        'previous' => 'Pagina precedente',
+        'next' => 'Pagina successiva',
+
+        'labels' => [
+            'title' => 'Etichette semplici (:count)',
+            'print' => 'Stampa',
+            'to' => 'Spedire a',
+            'from' => 'Da',
+            'phone' => 'Telefono',
+            'order' => 'Ordine',
+            'contents' => 'Contenuto',
+            'no-address' => 'Questo ordine non ha un indirizzo di spedizione.',
+        ],
+    ],
 ];

@@ -110,4 +110,78 @@ return [
         'all-orders' => 'כל ההזמנות',
         'no-orders' => 'אין עדיין הזמנות.',
     ],
+
+    'orders' => [
+        'title' => 'הזמנות',
+        'subtitle' => 'עובדים משמאל לימין: אימות תשלום, משלוח, סיום.',
+        'tabs-label' => 'סטטוס הזמנה',
+
+        'tabs' => [
+            'to_verify' => 'אימות תשלום',
+            'to_ship' => 'למשלוח',
+            'shipping' => 'נשלחו',
+            'delivered' => 'נמסרו',
+            'returns' => 'החזרות',
+            'awaiting_payment' => 'לא שולמו',
+            'failed_delivery' => 'מסירה נכשלה',
+            'all' => 'הכול',
+        ],
+
+        'search-label' => 'חיפוש הזמנות',
+        'search-placeholder' => 'מס\' הזמנה, שם, טלפון או מספר משלוח',
+        'payment-label' => 'אמצעי תשלום',
+        'payment-all' => 'כל אמצעי התשלום',
+        'period-label' => 'תאריך',
+
+        'periods' => [
+            'all' => 'כל הזמן',
+            'today' => 'היום',
+            '7d' => '7 ימים אחרונים',
+            '30d' => '30 ימים אחרונים',
+        ],
+
+        'filter' => 'סינון',
+        'clear-filters' => 'ניקוי סינון',
+
+        'columns' => [
+            'order' => 'הזמנה',
+            'customer' => 'לקוח',
+            'total' => 'סה"כ',
+            'payment' => 'תשלום',
+            'status' => 'סטטוס',
+            'action' => 'פעולה',
+        ],
+
+        'select-all' => 'בחירת כל ההזמנות בעמוד',
+        'select-order' => 'בחירת הזמנה :order',
+        'items' => ':count פריטים',
+        'selected' => ':count נבחרו',
+        'generate' => 'יצירת מספר משלוח J&T',
+        'generate-confirm' => 'ליצור מספרי משלוח J&T להזמנות שנבחרו? כל משלוח מחויב בחשבון השליחויות.',
+        'print' => 'הדפסת תוויות פשוטות',
+        'clear' => 'ניקוי',
+
+        'actions' => [
+            'verify' => 'אימות',
+            'ship' => 'משלוח',
+            'review' => 'בדיקה',
+            'view' => 'צפייה',
+        ],
+
+        'showing' => ':from–:to מתוך :total',
+        'empty' => 'אין הזמנות תואמות.',
+        'previous' => 'עמוד קודם',
+        'next' => 'עמוד הבא',
+
+        'labels' => [
+            'title' => 'תוויות פשוטות (:count)',
+            'print' => 'הדפסה',
+            'to' => 'משלוח אל',
+            'from' => 'מאת',
+            'phone' => 'טלפון',
+            'order' => 'הזמנה',
+            'contents' => 'תכולה',
+            'no-address' => 'אין כתובת משלוח להזמנה זו.',
+        ],
+    ],
 ];

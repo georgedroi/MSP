@@ -110,4 +110,78 @@ return [
         'all-orders' => 'सभी ऑर्डर',
         'no-orders' => 'अभी कोई ऑर्डर नहीं।',
     ],
+
+    'orders' => [
+        'title' => 'ऑर्डर',
+        'subtitle' => 'बाएं से दाएं काम करें: भुगतान जांचें, भेजें, पूरा।',
+        'tabs-label' => 'ऑर्डर स्थिति',
+
+        'tabs' => [
+            'to_verify' => 'भुगतान जांचें',
+            'to_ship' => 'भेजना है',
+            'shipping' => 'भेजे गए',
+            'delivered' => 'पहुंच गए',
+            'returns' => 'रिटर्न',
+            'awaiting_payment' => 'बिना भुगतान',
+            'failed_delivery' => 'डिलीवरी विफल',
+            'all' => 'सभी',
+        ],
+
+        'search-label' => 'ऑर्डर खोजें',
+        'search-placeholder' => 'ऑर्डर नं., नाम, फ़ोन या AWB',
+        'payment-label' => 'भुगतान का तरीका',
+        'payment-all' => 'सभी भुगतान तरीके',
+        'period-label' => 'तारीख',
+
+        'periods' => [
+            'all' => 'सारा समय',
+            'today' => 'आज',
+            '7d' => 'पिछले 7 दिन',
+            '30d' => 'पिछले 30 दिन',
+        ],
+
+        'filter' => 'फ़िल्टर',
+        'clear-filters' => 'फ़िल्टर हटाएं',
+
+        'columns' => [
+            'order' => 'ऑर्डर',
+            'customer' => 'ग्राहक',
+            'total' => 'कुल',
+            'payment' => 'भुगतान',
+            'status' => 'स्थिति',
+            'action' => 'कार्रवाई',
+        ],
+
+        'select-all' => 'इस पेज के सभी ऑर्डर चुनें',
+        'select-order' => 'ऑर्डर :order चुनें',
+        'items' => ':count आइटम',
+        'selected' => ':count चुने गए',
+        'generate' => 'J&T AWB बनाएं',
+        'generate-confirm' => 'चुने गए ऑर्डर के लिए J&T AWB बनाएं? हर AWB कूरियर खाते से कटेगा।',
+        'print' => 'सादे लेबल प्रिंट करें',
+        'clear' => 'हटाएं',
+
+        'actions' => [
+            'verify' => 'जांचें',
+            'ship' => 'भेजें',
+            'review' => 'देखें',
+            'view' => 'देखें',
+        ],
+
+        'showing' => ':total में से :from–:to',
+        'empty' => 'कोई ऑर्डर मेल नहीं खाता।',
+        'previous' => 'पिछला पेज',
+        'next' => 'अगला पेज',
+
+        'labels' => [
+            'title' => 'सादे लेबल (:count)',
+            'print' => 'प्रिंट',
+            'to' => 'भेजें',
+            'from' => 'से',
+            'phone' => 'फ़ोन',
+            'order' => 'ऑर्डर',
+            'contents' => 'सामग्री',
+            'no-address' => 'इस ऑर्डर में शिपिंग पता नहीं है।',
+        ],
+    ],
 ];

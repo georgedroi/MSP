@@ -110,4 +110,78 @@ return [
         'all-orders' => 'Toutes les commandes',
         'no-orders' => 'Aucune commande pour l\'instant.',
     ],
+
+    'orders' => [
+        'title' => 'Commandes',
+        'subtitle' => 'Travaillez de gauche à droite : vérifier le paiement, expédier, terminé.',
+        'tabs-label' => 'Statut de commande',
+
+        'tabs' => [
+            'to_verify' => 'Vérifier le paiement',
+            'to_ship' => 'À expédier',
+            'shipping' => 'Expédiées',
+            'delivered' => 'Livrées',
+            'returns' => 'Retours',
+            'awaiting_payment' => 'Impayées',
+            'failed_delivery' => 'Échec de livraison',
+            'all' => 'Toutes',
+        ],
+
+        'search-label' => 'Rechercher des commandes',
+        'search-placeholder' => 'N° de commande, nom, téléphone ou AWB',
+        'payment-label' => 'Moyen de paiement',
+        'payment-all' => 'Tous les moyens de paiement',
+        'period-label' => 'Date',
+
+        'periods' => [
+            'all' => 'Toute la période',
+            'today' => 'Aujourd\'hui',
+            '7d' => '7 derniers jours',
+            '30d' => '30 derniers jours',
+        ],
+
+        'filter' => 'Filtrer',
+        'clear-filters' => 'Effacer les filtres',
+
+        'columns' => [
+            'order' => 'Commande',
+            'customer' => 'Client',
+            'total' => 'Total',
+            'payment' => 'Paiement',
+            'status' => 'Statut',
+            'action' => 'Action',
+        ],
+
+        'select-all' => 'Sélectionner toutes les commandes de cette page',
+        'select-order' => 'Sélectionner la commande :order',
+        'items' => ':count articles',
+        'selected' => ':count sélectionnées',
+        'generate' => 'Générer l\'AWB J&T',
+        'generate-confirm' => 'Générer les AWB J&T des commandes sélectionnées ? Chaque AWB est facturé au compte transporteur.',
+        'print' => 'Imprimer des étiquettes simples',
+        'clear' => 'Effacer',
+
+        'actions' => [
+            'verify' => 'Vérifier',
+            'ship' => 'Expédier',
+            'review' => 'Examiner',
+            'view' => 'Voir',
+        ],
+
+        'showing' => ':from–:to sur :total',
+        'empty' => 'Aucune commande ne correspond.',
+        'previous' => 'Page précédente',
+        'next' => 'Page suivante',
+
+        'labels' => [
+            'title' => 'Étiquettes simples (:count)',
+            'print' => 'Imprimer',
+            'to' => 'Livrer à',
+            'from' => 'De',
+            'phone' => 'Téléphone',
+            'order' => 'Commande',
+            'contents' => 'Contenu',
+            'no-address' => 'Cette commande n\'a pas d\'adresse de livraison.',
+        ],
+    ],
 ];
