@@ -99,11 +99,12 @@ it('shows a restricted role only the menu items it may open', function () {
     $items = collect(iterator_to_array(mspStudioXpath($html)->query('//details[@data-msw-menu-group]')))
         ->map(fn (DOMElement $item) => $item->getAttribute('data-msw-menu-group'))->all();
 
-    expect($items)->toBe(['today', 'orders', 'finance'])
+    expect($items)->toBe(['today', 'orders'])
         ->and($html)->toContain('Orders &amp; packing')
         ->not->toContain('href="'.route('admin.seller_workspace.products').'"')
         ->not->toContain('href="'.route('admin.settings.users.index').'"')
-        ->not->toContain('href="'.route('admin.seller_workspace.tng_payments').'"');
+        ->not->toContain('href="'.route('admin.seller_workspace.tng_payments').'"')
+        ->not->toContain('href="'.route('admin.seller_workspace.fees').'"');
 
     get(route('admin.settings.users.index'))->assertUnauthorized();
 });

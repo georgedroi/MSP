@@ -46,7 +46,7 @@ class StudioMenu
         'finance' => [
             'income' => [['admin.seller_workspace.income', 'sales.invoices.workspace'], ['admin.sales.invoices.index', 'sales.invoices']],
             'refunds' => [['admin.seller_workspace.refunds', 'sales.refunds.workspace'], ['admin.sales.refunds.index', 'sales.refunds']],
-            'fees' => [['admin.seller_workspace.fees', 'sales.workspace']],
+            'fees' => [['admin.seller_workspace.fees', 'sales.invoices.workspace']],
         ],
         'settings' => [
             'store-settings' => [['admin.seller_workspace.settings', 'settings.workspace'], ['admin.configuration.index', 'configuration']],

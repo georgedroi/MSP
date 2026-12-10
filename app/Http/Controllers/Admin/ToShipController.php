@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exceptions\ShipmentRefusedException;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\RequireUpdateOwner;
 use App\Repositories\OrderQueueRepository;
 use App\Support\AdminMenu;
 use App\Support\ToShipQueue;
@@ -56,6 +57,7 @@ class ToShipController extends Controller
             'overviewUrl' => $this->adminMenu->overviewUrl(),
             'queues' => $this->orderQueueRepository->queueCounts(),
             'admin' => auth()->guard('admin')->user(),
+            'isOwner' => RequireUpdateOwner::allows(auth()->guard('admin')->user()),
         ]);
     }
 

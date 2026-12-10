@@ -9,7 +9,6 @@ return [
             'admin.seller_workspace.home',
             'admin.seller_workspace.orders',
             'admin.seller_workspace.shipping',
-            'admin.seller_workspace.fees',
             'admin.seller_center.index',
         ],
         'sort' => 8,
@@ -44,7 +43,10 @@ return [
     ], [
         'key' => 'sales.invoices.workspace',
         'name' => 'admin::seller-workspace.pages.income',
-        'route' => 'admin.seller_workspace.income',
+        'route' => [
+            'admin.seller_workspace.income',
+            'admin.seller_workspace.fees',
+        ],
         'sort' => 8,
     ], [
         'key' => 'sales.refunds.workspace',
