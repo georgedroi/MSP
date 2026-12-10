@@ -4,8 +4,13 @@ namespace Webkul\Sales\Transformers;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Facades\DB;
+use Webkul\Attribute\Repositories\AttributeRepository;
+use Webkul\Product\Repositories\ProductAttributeValueRepository;
+use Webkul\RMA\Repositories\RMARuleRepository;
 
+/**
+ * Snapshot of an MSP cart item as an order item, including its children and RMA return window.
+ */
 class OrderItemResource extends JsonResource
 {
     /**
@@ -18,7 +23,7 @@ class OrderItemResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  Request
+     * @param  Request  $request
      * @return array
      */
     public function toArray($request)
@@ -31,7 +36,7 @@ class OrderItemResource extends JsonResource
             'name' => $this->name,
             'weight' => $this->weight,
             'total_weight' => $this->total_weight,
-            'qty_ordered' => $this->parent_id ? ($this->quantity ?? 1) * $this->parent->quantity : ($this->quantity ?? 1),
+            'qty_ordered' => $this->parent_id ? ($this->quantity ?: 1) * $this->parent->quantity : ($this->quantity ?? 1),
             'price' => $this->price,
             'price_incl_tax' => $this->price_incl_tax,
             'base_price' => $this->base_price,
@@ -58,9 +63,9 @@ class OrderItemResource extends JsonResource
      *
      * Snapshots the effective return window so that future changes to RMA
      * rules or global configuration do not affect already placed orders.
-     *
-     * Returns null if the product does not have allow_rma explicitly enabled
-     * or its type is not in the allowed product types for RMA.
+     * Returns null unless the product has allow_rma explicitly enabled and
+     * its type is in the allowed product types for RMA. A product-specific
+     * active RMA rule wins over the configured default number of days.
      */
     protected function resolveRmaReturnPeriod(): ?int
     {
@@ -74,48 +79,42 @@ class OrderItemResource extends JsonResource
             return $config ? array_map('trim', explode(',', $config)) : [];
         });
 
-        /**
-         * If allowed product types is configured, only products with types in the allowed list are eligible for RMA.
-         */
         if (empty($allowedProductTypes) || ! in_array($this->type, $allowedProductTypes)) {
             return null;
         }
 
-        $allowRmaAttrId = once(fn () => DB::table('attributes')->where('code', 'allow_rma')->value('id'));
+        $allowRmaAttrId = once(fn () => app(AttributeRepository::class)->findOneByField('code', 'allow_rma')?->id);
 
-        $rmaRuleAttrId = once(fn () => DB::table('attributes')->where('code', 'rma_rule_id')->value('id'));
+        $rmaRuleAttrId = once(fn () => app(AttributeRepository::class)->findOneByField('code', 'rma_rule_id')?->id);
 
-        /**
-         * If the product does not have the necessary RMA attributes, it is not eligible for RMA. This also avoids
-         * potential errors when trying to fetch attribute values later.
-         */
         if (! $allowRmaAttrId || ! $rmaRuleAttrId) {
             return null;
         }
 
-        $allowRma = DB::table('product_attribute_values')
-            ->where('product_id', $this->product_id)
-            ->where('attribute_id', $allowRmaAttrId)
-            ->value('boolean_value');
+        $attributeValues = app(ProductAttributeValueRepository::class);
 
-        /**
-         * RMA is only applicable when allow_rma is explicitly set to 1.
-         */
+        $allowRma = $attributeValues->findOneWhere([
+            'product_id' => $this->product_id,
+            'attribute_id' => $allowRmaAttrId,
+        ])?->boolean_value;
+
         if ($allowRma != 1) {
             return null;
         }
 
-        /**
-         * Check for a product-specific active RMA rule.
-         */
-        $returnPeriod = DB::table('product_attribute_values')
-            ->where('product_id', $this->product_id)
-            ->where('attribute_id', $rmaRuleAttrId)
-            ->join('rma_rules', function ($join) {
-                $join->on('product_attribute_values.integer_value', '=', 'rma_rules.id')
-                    ->where('rma_rules.status', 1);
-            })
-            ->value('rma_rules.return_period');
+        $returnPeriod = null;
+
+        foreach ($attributeValues->findWhere(['product_id' => $this->product_id, 'attribute_id' => $rmaRuleAttrId]) as $ruleValue) {
+            $rule = $ruleValue->integer_value
+                ? app(RMARuleRepository::class)->findOneWhere(['id' => $ruleValue->integer_value, 'status' => 1])
+                : null;
+
+            if ($rule) {
+                $returnPeriod = $rule->return_period;
+
+                break;
+            }
+        }
 
         return (int) ($returnPeriod ?? core()->getConfigData('sales.rma.setting.default_allow_days'));
     }
