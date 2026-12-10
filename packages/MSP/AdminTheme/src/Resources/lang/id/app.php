@@ -42,4 +42,72 @@ return [
             'roles' => 'Peran',
         ],
     ],
+
+    'today' => [
+        'greeting' => [
+            'morning' => 'Selamat pagi. Ini yang perlu kamu tangani hari ini.',
+            'afternoon' => 'Selamat siang. Ini yang perlu kamu tangani hari ini.',
+            'evening' => 'Selamat malam. Ini yang perlu kamu tangani hari ini.',
+        ],
+
+        'add-product' => '+ Tambah produk',
+        'new-voucher' => '+ Voucher baru',
+        'attention' => 'Perlu perhatianmu',
+        'all-clear' => 'Semua beres',
+
+        'tasks' => [
+            'verify' => [
+                'label' => 'Verifikasi pembayaran',
+                'sub' => 'DuitNow · TnG · transfer bank',
+                'action' => 'Cek pembayaran',
+            ],
+            'ship' => [
+                'label' => 'Siap dikirim',
+                'sub' => 'Sudah dibayar, menunggu AWB J&T',
+                'action' => 'Kirim sekarang',
+            ],
+            'stock' => [
+                'label' => 'Stok menipis',
+                'sub' => 'Di batas peringatan atau di bawahnya',
+                'action' => 'Isi stok',
+            ],
+            'returns' => [
+                'label' => 'Permintaan retur',
+                'sub' => 'Menunggu keputusanmu',
+                'action' => 'Tinjau',
+            ],
+            'reviews' => [
+                'label' => 'Ulasan untuk disetujui',
+                'sub' => 'Belum tampil di toko',
+                'action' => 'Setujui',
+            ],
+        ],
+
+        'sales' => 'Penjualan',
+        'period' => 'Periode',
+
+        'ranges' => [
+            'today' => 'Hari ini',
+            '7d' => '7 hari',
+            '30d' => '30 hari',
+        ],
+
+        'range-words' => [
+            'today' => 'hari ini',
+            '7d' => 'dalam 7 hari',
+            '30d' => 'dalam 30 hari',
+        ],
+
+        'figures' => [
+            'sales' => 'Penjualan :period',
+            'orders' => 'Pesanan dibayar',
+            'average' => 'Rata-rata pesanan',
+            'customers' => 'Pelanggan baru',
+        ],
+
+        'paid-only' => 'Hanya menghitung pesanan yang dibayar. Yang belum dibayar ada di Verifikasi pembayaran.',
+        'latest' => 'Pesanan terbaru',
+        'all-orders' => 'Semua pesanan',
+        'no-orders' => 'Belum ada pesanan.',
+    ],
 ];

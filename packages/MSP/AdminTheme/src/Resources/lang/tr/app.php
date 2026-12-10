@@ -42,4 +42,72 @@ return [
             'roles' => 'Roller',
         ],
     ],
+
+    'today' => [
+        'greeting' => [
+            'morning' => 'Günaydın. Bugün seni bekleyenler.',
+            'afternoon' => 'İyi günler. Bugün seni bekleyenler.',
+            'evening' => 'İyi akşamlar. Bugün seni bekleyenler.',
+        ],
+
+        'add-product' => '+ Ürün ekle',
+        'new-voucher' => '+ Yeni kupon',
+        'attention' => 'İlgini bekliyor',
+        'all-clear' => 'Her şey tamam',
+
+        'tasks' => [
+            'verify' => [
+                'label' => 'Ödemeleri doğrula',
+                'sub' => 'DuitNow · TnG · banka havalesi',
+                'action' => 'Ödemeleri kontrol et',
+            ],
+            'ship' => [
+                'label' => 'Gönderime hazır',
+                'sub' => 'Ödendi, J&T AWB bekleniyor',
+                'action' => 'Şimdi gönder',
+            ],
+            'stock' => [
+                'label' => 'Az stok',
+                'sub' => 'Uyarı seviyesinde veya altında',
+                'action' => 'Stok ekle',
+            ],
+            'returns' => [
+                'label' => 'İade talepleri',
+                'sub' => 'Kararını bekliyor',
+                'action' => 'İncele',
+            ],
+            'reviews' => [
+                'label' => 'Onaylanacak yorumlar',
+                'sub' => 'Henüz mağazada görünmüyor',
+                'action' => 'Onayla',
+            ],
+        ],
+
+        'sales' => 'Satışlar',
+        'period' => 'Dönem',
+
+        'ranges' => [
+            'today' => 'Bugün',
+            '7d' => '7 gün',
+            '30d' => '30 gün',
+        ],
+
+        'range-words' => [
+            'today' => 'bugün',
+            '7d' => '7 günde',
+            '30d' => '30 günde',
+        ],
+
+        'figures' => [
+            'sales' => 'Satışlar :period',
+            'orders' => 'Ödenmiş siparişler',
+            'average' => 'Ortalama sipariş',
+            'customers' => 'Yeni müşteriler',
+        ],
+
+        'paid-only' => 'Yalnızca ödenmiş siparişler sayılır. Ödenmemişler Ödemeleri doğrula altında.',
+        'latest' => 'Son siparişler',
+        'all-orders' => 'Tüm siparişler',
+        'no-orders' => 'Henüz sipariş yok.',
+    ],
 ];

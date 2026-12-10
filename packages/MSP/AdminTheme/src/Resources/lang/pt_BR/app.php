@@ -42,4 +42,72 @@ return [
             'roles' => 'Funções',
         ],
     ],
+
+    'today' => [
+        'greeting' => [
+            'morning' => 'Bom dia. Veja o que precisa de você hoje.',
+            'afternoon' => 'Boa tarde. Veja o que precisa de você hoje.',
+            'evening' => 'Boa noite. Veja o que precisa de você hoje.',
+        ],
+
+        'add-product' => '+ Adicionar produto',
+        'new-voucher' => '+ Novo cupom',
+        'attention' => 'Precisa da sua atenção',
+        'all-clear' => 'Tudo em dia',
+
+        'tasks' => [
+            'verify' => [
+                'label' => 'Verificar pagamentos',
+                'sub' => 'DuitNow · TnG · transferência bancária',
+                'action' => 'Conferir pagamentos',
+            ],
+            'ship' => [
+                'label' => 'Pronto para enviar',
+                'sub' => 'Pago, aguardando AWB da J&T',
+                'action' => 'Enviar agora',
+            ],
+            'stock' => [
+                'label' => 'Estoque baixo',
+                'sub' => 'No nível de alerta ou abaixo',
+                'action' => 'Repor',
+            ],
+            'returns' => [
+                'label' => 'Pedidos de devolução',
+                'sub' => 'Aguardando sua decisão',
+                'action' => 'Analisar',
+            ],
+            'reviews' => [
+                'label' => 'Avaliações para aprovar',
+                'sub' => 'Ainda não aparecem na loja',
+                'action' => 'Aprovar',
+            ],
+        ],
+
+        'sales' => 'Vendas',
+        'period' => 'Período',
+
+        'ranges' => [
+            'today' => 'Hoje',
+            '7d' => '7 dias',
+            '30d' => '30 dias',
+        ],
+
+        'range-words' => [
+            'today' => 'hoje',
+            '7d' => 'em 7 dias',
+            '30d' => 'em 30 dias',
+        ],
+
+        'figures' => [
+            'sales' => 'Vendas :period',
+            'orders' => 'Pedidos pagos',
+            'average' => 'Pedido médio',
+            'customers' => 'Novos clientes',
+        ],
+
+        'paid-only' => 'Conta apenas pedidos pagos. Os não pagos estão em Verificar pagamentos.',
+        'latest' => 'Últimos pedidos',
+        'all-orders' => 'Todos os pedidos',
+        'no-orders' => 'Nenhum pedido ainda.',
+    ],
 ];

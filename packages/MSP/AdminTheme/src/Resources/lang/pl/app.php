@@ -42,4 +42,72 @@ return [
             'roles' => 'Role',
         ],
     ],
+
+    'today' => [
+        'greeting' => [
+            'morning' => 'Dzień dobry. Oto co czeka na Ciebie dziś.',
+            'afternoon' => 'Dzień dobry. Oto co czeka na Ciebie dziś.',
+            'evening' => 'Dobry wieczór. Oto co czeka na Ciebie dziś.',
+        ],
+
+        'add-product' => '+ Dodaj produkt',
+        'new-voucher' => '+ Nowy kupon',
+        'attention' => 'Wymaga Twojej uwagi',
+        'all-clear' => 'Wszystko załatwione',
+
+        'tasks' => [
+            'verify' => [
+                'label' => 'Weryfikuj płatności',
+                'sub' => 'DuitNow · TnG · przelew bankowy',
+                'action' => 'Sprawdź płatności',
+            ],
+            'ship' => [
+                'label' => 'Gotowe do wysyłki',
+                'sub' => 'Opłacone, czeka na AWB J&T',
+                'action' => 'Wyślij teraz',
+            ],
+            'stock' => [
+                'label' => 'Niski stan',
+                'sub' => 'Na progu alertu lub poniżej',
+                'action' => 'Uzupełnij',
+            ],
+            'returns' => [
+                'label' => 'Prośby o zwrot',
+                'sub' => 'Czekają na Twoją decyzję',
+                'action' => 'Przejrzyj',
+            ],
+            'reviews' => [
+                'label' => 'Opinie do zatwierdzenia',
+                'sub' => 'Jeszcze niewidoczne w sklepie',
+                'action' => 'Zatwierdź',
+            ],
+        ],
+
+        'sales' => 'Sprzedaż',
+        'period' => 'Okres',
+
+        'ranges' => [
+            'today' => 'Dziś',
+            '7d' => '7 dni',
+            '30d' => '30 dni',
+        ],
+
+        'range-words' => [
+            'today' => 'dziś',
+            '7d' => 'w 7 dni',
+            '30d' => 'w 30 dni',
+        ],
+
+        'figures' => [
+            'sales' => 'Sprzedaż :period',
+            'orders' => 'Opłacone zamówienia',
+            'average' => 'Średnie zamówienie',
+            'customers' => 'Nowi klienci',
+        ],
+
+        'paid-only' => 'Liczone są tylko opłacone zamówienia. Nieopłacone są w Weryfikuj płatności.',
+        'latest' => 'Najnowsze zamówienia',
+        'all-orders' => 'Wszystkie zamówienia',
+        'no-orders' => 'Brak zamówień.',
+    ],
 ];

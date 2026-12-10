@@ -2,7 +2,9 @@
 
 namespace MSP\AdminTheme\Providers;
 
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use MSP\AdminTheme\Http\ViewComposers\TodayComposer;
 
 /**
  * Loads the MSP studio admin theme. With MSP_ADMIN_THEME=studio its views are put in front of the MSP admin
@@ -35,11 +37,13 @@ class AdminThemeServiceProvider extends ServiceProvider
     }
 
     /**
-     * Put the studio views in front of the MSP admin views.
+     * Put the studio views in front of the MSP admin views and give the Today page its data.
      */
     public static function useStudioViews(): void
     {
         app('view')->getFinder()->prependNamespace('manpleasure-admin', __DIR__.'/../Resources/views/overrides');
+
+        View::composer('manpleasure-admin::seller-workspace.pages.overview', TodayComposer::class);
     }
 
     /**

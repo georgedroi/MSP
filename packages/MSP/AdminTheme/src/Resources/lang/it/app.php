@@ -42,4 +42,72 @@ return [
             'roles' => 'Ruoli',
         ],
     ],
+
+    'today' => [
+        'greeting' => [
+            'morning' => 'Buongiorno. Ecco cosa ti aspetta oggi.',
+            'afternoon' => 'Buon pomeriggio. Ecco cosa ti aspetta oggi.',
+            'evening' => 'Buonasera. Ecco cosa ti aspetta oggi.',
+        ],
+
+        'add-product' => '+ Aggiungi prodotto',
+        'new-voucher' => '+ Nuovo buono',
+        'attention' => 'Richiede la tua attenzione',
+        'all-clear' => 'Tutto in ordine',
+
+        'tasks' => [
+            'verify' => [
+                'label' => 'Verifica pagamenti',
+                'sub' => 'DuitNow · TnG · bonifico bancario',
+                'action' => 'Controlla pagamenti',
+            ],
+            'ship' => [
+                'label' => 'Pronti da spedire',
+                'sub' => 'Pagati, in attesa dell\'AWB J&T',
+                'action' => 'Spedisci ora',
+            ],
+            'stock' => [
+                'label' => 'Scorte basse',
+                'sub' => 'Alla soglia di avviso o sotto',
+                'action' => 'Riordina',
+            ],
+            'returns' => [
+                'label' => 'Richieste di reso',
+                'sub' => 'In attesa della tua decisione',
+                'action' => 'Esamina',
+            ],
+            'reviews' => [
+                'label' => 'Recensioni da approvare',
+                'sub' => 'Non ancora visibili nel negozio',
+                'action' => 'Approva',
+            ],
+        ],
+
+        'sales' => 'Vendite',
+        'period' => 'Periodo',
+
+        'ranges' => [
+            'today' => 'Oggi',
+            '7d' => '7 giorni',
+            '30d' => '30 giorni',
+        ],
+
+        'range-words' => [
+            'today' => 'oggi',
+            '7d' => 'in 7 giorni',
+            '30d' => 'in 30 giorni',
+        ],
+
+        'figures' => [
+            'sales' => 'Vendite :period',
+            'orders' => 'Ordini pagati',
+            'average' => 'Ordine medio',
+            'customers' => 'Nuovi clienti',
+        ],
+
+        'paid-only' => 'Conta solo gli ordini pagati. Quelli non pagati sono in Verifica pagamenti.',
+        'latest' => 'Ultimi ordini',
+        'all-orders' => 'Tutti gli ordini',
+        'no-orders' => 'Ancora nessun ordine.',
+    ],
 ];

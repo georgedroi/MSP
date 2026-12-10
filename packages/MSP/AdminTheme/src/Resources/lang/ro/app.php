@@ -42,4 +42,72 @@ return [
             'roles' => 'Roluri',
         ],
     ],
+
+    'today' => [
+        'greeting' => [
+            'morning' => 'Bună dimineața. Iată ce te așteaptă azi.',
+            'afternoon' => 'Bună ziua. Iată ce te așteaptă azi.',
+            'evening' => 'Bună seara. Iată ce te așteaptă azi.',
+        ],
+
+        'add-product' => '+ Adaugă produs',
+        'new-voucher' => '+ Voucher nou',
+        'attention' => 'Necesită atenția ta',
+        'all-clear' => 'Totul e la zi',
+
+        'tasks' => [
+            'verify' => [
+                'label' => 'Verifică plățile',
+                'sub' => 'DuitNow · TnG · transfer bancar',
+                'action' => 'Verifică plățile',
+            ],
+            'ship' => [
+                'label' => 'Gata de expediere',
+                'sub' => 'Plătit, așteaptă AWB J&T',
+                'action' => 'Expediază acum',
+            ],
+            'stock' => [
+                'label' => 'Stoc redus',
+                'sub' => 'La pragul de alertă sau sub',
+                'action' => 'Reaprovizionează',
+            ],
+            'returns' => [
+                'label' => 'Cereri de retur',
+                'sub' => 'Așteaptă decizia ta',
+                'action' => 'Analizează',
+            ],
+            'reviews' => [
+                'label' => 'Recenzii de aprobat',
+                'sub' => 'Încă nu apar în magazin',
+                'action' => 'Aprobă',
+            ],
+        ],
+
+        'sales' => 'Vânzări',
+        'period' => 'Perioadă',
+
+        'ranges' => [
+            'today' => 'Azi',
+            '7d' => '7 zile',
+            '30d' => '30 de zile',
+        ],
+
+        'range-words' => [
+            'today' => 'azi',
+            '7d' => 'în 7 zile',
+            '30d' => 'în 30 de zile',
+        ],
+
+        'figures' => [
+            'sales' => 'Vânzări :period',
+            'orders' => 'Comenzi plătite',
+            'average' => 'Comandă medie',
+            'customers' => 'Clienți noi',
+        ],
+
+        'paid-only' => 'Se numără doar comenzile plătite. Cele neplătite sunt la Verifică plățile.',
+        'latest' => 'Ultimele comenzi',
+        'all-orders' => 'Toate comenzile',
+        'no-orders' => 'Încă nu sunt comenzi.',
+    ],
 ];
