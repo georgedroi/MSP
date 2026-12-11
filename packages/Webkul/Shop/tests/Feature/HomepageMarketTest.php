@@ -141,7 +141,7 @@ it('shows the main menu down the side with each category sub-menu folded', funct
 
     expect($html)->toContain('<ul class="mp-side-menu">')
         ->toContain('<span class="mp-side-label">'.trans('manpleasure.home').'</span>')
-        ->toContain('<span class="mp-side-label">'.trans('manpleasure.blog').'</span>')
+        ->not->toContain('<span class="mp-side-label">'.trans('manpleasure.blog').'</span>')
         ->toContain(e(trans('manpleasure.market.toggle-menu', ['name' => 'Night Kit'])))
         ->toMatch('/<ul class="mp-side-submenu" id="mp-side-menu-\d+"\s+hidden\s*>\s*<li>\s*<a href="[^"]*"[^>]*>Night Kit Minis<\/a>/')
         ->not->toContain('mp-side-menu-spacer')

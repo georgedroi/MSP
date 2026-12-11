@@ -10,7 +10,7 @@ use Webkul\Core\Models\Channel;
 /**
  * The storefront's main menu written as plain text, one item per line: "Label | /link" for a link,
  * "Label #12" for a category (which brings its sub-categories with it) and "(hidden)" to keep an item
- * without showing it. An empty text means the automatic menu: Home, the top categories, then Blog.
+ * without showing it. An empty text means the automatic menu: Home, then the top categories.
  */
 class NavigationMenu
 {
@@ -97,7 +97,7 @@ class NavigationMenu
 
     /**
      * The menu as nested links for a vertical list, with categories matched against the given visible tree.
-     * Categories missing from the tree are left out; the automatic menu is Home, the top categories, then Blog.
+     * Categories missing from the tree are left out; the automatic menu is Home, then the top categories.
      *
      * @return array<int, array{name: string, url: string, children: array}>
      */
@@ -127,7 +127,6 @@ class NavigationMenu
         if ($items === null) {
             return collect([['name' => trans('manpleasure.home'), 'url' => route('shop.home.index'), 'image' => null, 'children' => []]])
                 ->merge(collect($tree)->map(fn (array $category) => $node($category)))
-                ->push(['name' => trans('manpleasure.blog'), 'url' => route('manpleasure.blog.index'), 'image' => null, 'children' => []])
                 ->values()
                 ->all();
         }
@@ -361,7 +360,7 @@ class NavigationMenu
     }
 
     /**
-     * The automatic menu written as text: Home, the visible top categories, then Blog.
+     * The automatic menu written as text: Home, then the visible top categories.
      */
     protected function automaticText(Channel $channel, string $locale): string
     {
@@ -369,7 +368,6 @@ class NavigationMenu
 
         return collect([trans('manpleasure.home').' | /'])
             ->merge($categories->map(fn ($category) => ($category->translate($locale)?->name ?? $category->name).' #'.$category->id))
-            ->push(trans('manpleasure.blog').' | '.(parse_url(route('manpleasure.blog.index'), PHP_URL_PATH) ?: '/blog'))
             ->implode("\n");
     }
 }
