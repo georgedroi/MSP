@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Products',
-        'subtitle' => 'Change price and stock right in the list. Changes save by themselves.',
+        'subtitle' => 'Change price, discount and stock right in the list.',
         'add' => 'Add product',
         'chips-label' => 'Product filter',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'In store',
         ],
         'no-category' => 'No category',
-        'price-for' => 'Price of :name',
+        'edit-price' => 'Change price and discount of :name',
         'stock-for' => 'Stock of :name',
         'switch-for' => 'Show :name in the store',
-        'sale' => 'Sale :price',
+        'deal' => [
+            'on' => ':percent% off',
+            'until' => ':percent% off until :to',
+            'soon' => 'Discount :price from :from',
+            'ended' => 'Discount ended :to',
+        ],
         'variants' => 'Per option',
         'low' => 'Low',
         'out' => 'Out',

@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Ürünler',
-        'subtitle' => 'Fiyat ve stoğu doğrudan listede değiştirin. Kendiliğinden kaydedilir.',
+        'subtitle' => 'Fiyatı, indirimi ve stoku doğrudan listede değiştirin.',
         'add' => 'Ürün ekle',
         'chips-label' => 'Ürün filtresi',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'Mağazada',
         ],
         'no-category' => 'Kategori yok',
-        'price-for' => ':name fiyatı',
+        'edit-price' => ':name fiyatını ve indirimini değiştir',
         'stock-for' => ':name stoğu',
         'switch-for' => ':name mağazada gösterilsin',
-        'sale' => 'İndirim :price',
+        'deal' => [
+            'on' => '%:percent indirim',
+            'until' => ':to tarihine kadar %:percent indirim',
+            'soon' => 'İndirimli fiyat :price, :from tarihinden itibaren',
+            'ended' => 'İndirim :to tarihinde sona erdi',
+        ],
         'variants' => 'Seçeneğe göre',
         'low' => 'Az',
         'out' => 'Yok',

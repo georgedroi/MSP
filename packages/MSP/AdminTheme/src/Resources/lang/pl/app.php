@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Produkty',
-        'subtitle' => 'Zmieniaj cenę i stan bezpośrednio na liście. Zapis jest automatyczny.',
+        'subtitle' => 'Zmieniaj cenę, rabat i stan magazynowy bezpośrednio na liście.',
         'add' => 'Dodaj produkt',
         'chips-label' => 'Filtr produktów',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'W sklepie',
         ],
         'no-category' => 'Bez kategorii',
-        'price-for' => 'Cena :name',
+        'edit-price' => 'Zmień cenę i rabat: :name',
         'stock-for' => 'Stan :name',
         'switch-for' => 'Pokaż :name w sklepie',
-        'sale' => 'Promocja :price',
+        'deal' => [
+            'on' => ':percent% rabatu',
+            'until' => ':percent% rabatu do :to',
+            'soon' => 'Rabat :price od :from',
+            'ended' => 'Rabat zakończony :to',
+        ],
         'variants' => 'Według opcji',
         'low' => 'Niski',
         'out' => 'Brak',

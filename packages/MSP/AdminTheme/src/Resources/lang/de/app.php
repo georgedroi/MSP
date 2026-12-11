@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Produkte',
-        'subtitle' => 'Preis und Bestand direkt in der Liste ändern. Wird automatisch gespeichert.',
+        'subtitle' => 'Preis, Rabatt und Bestand direkt in der Liste ändern.',
         'add' => 'Produkt hinzufügen',
         'chips-label' => 'Produktfilter',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'Im Shop',
         ],
         'no-category' => 'Keine Kategorie',
-        'price-for' => 'Preis von :name',
+        'edit-price' => 'Preis und Rabatt von :name ändern',
         'stock-for' => 'Bestand von :name',
         'switch-for' => ':name im Shop zeigen',
-        'sale' => 'Angebot :price',
+        'deal' => [
+            'on' => ':percent% Rabatt',
+            'until' => ':percent% Rabatt bis :to',
+            'soon' => 'Rabatt :price ab :from',
+            'ended' => 'Rabatt endete am :to',
+        ],
         'variants' => 'Je Variante',
         'low' => 'Wenig',
         'out' => 'Aus',

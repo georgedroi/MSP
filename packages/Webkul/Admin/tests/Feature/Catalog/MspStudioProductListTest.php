@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\ProductCurrency;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
@@ -111,8 +112,6 @@ it('saves a price typed in the list, logs it and refuses one at or under the sal
     $product = mspProductsMake();
     $url = route('admin.msp_studio.products.price', $product->id);
 
-    expect(get(route('admin.seller_workspace.products', ['search' => $product->sku]))->getContent())->toContain('data-url="'.$url.'"');
-
     putJson($url, ['price' => '25.50'])->assertOk()->assertJson(['value' => '25.50']);
 
     expect((float) app(ProductRepository::class)->find($product->id)->price)->toBe(25.5);
@@ -127,6 +126,43 @@ it('saves a price typed in the list, logs it and refuses one at or under the sal
     putJson($url, ['price' => '19.00'])->assertUnprocessable();
 
     expect((float) app(ProductRepository::class)->find($product->id)->price)->toBe(25.5);
+});
+
+it('opens the shared price window and shows a discount on now struck through, one to come and one over without it', function () {
+    mspProductsStudio();
+    $this->loginAsAdmin();
+
+    $product = mspProductsMake();
+    $money = app(ProductCurrency::class);
+    $listed = fn () => get(route('admin.seller_workspace.products', ['search' => $product->sku]))->assertOk()->getContent();
+
+    putJson(route('admin.catalog.product_pricing.update', $product->id), [
+        'price' => '349.00',
+        'special_price' => '279.20',
+        'special_price_from' => now()->subDay()->toDateString(),
+        'special_price_to' => now()->addDays(5)->toDateString(),
+    ])->assertOk();
+
+    expect($listed())
+        ->toContain('data-msw-open="msw-price-'.$product->id.'"')
+        ->toContain('id="msw-price-'.$product->id.'"')
+        ->toContain('action="'.route('admin.catalog.product_pricing.update', $product->id).'"')
+        ->toContain('<strong class="is-deal">'.$money->format(279.2).'</strong>')
+        ->toContain('<s class="msp-pl-was">'.$money->format(349.0).'</s>')
+        ->toContain('data-msp-deal="on">'.e(trans('msp-admin-theme::app.products.deal.until', ['percent' => 20, 'to' => now()->addDays(5)->translatedFormat('j M Y')])).'<');
+
+    ProductFlat::query()->where('product_id', $product->id)->update(['special_price_from' => now()->addDays(3)->toDateString()]);
+
+    expect($listed())
+        ->toContain('data-msp-deal="soon"')
+        ->toContain('<strong class="">'.$money->format(349.0).'</strong>')
+        ->not->toContain('<s class="msp-pl-was">');
+
+    ProductFlat::query()->where('product_id', $product->id)->update(['special_price_from' => now()->subDays(10)->toDateString(), 'special_price_to' => now()->subDays(2)->toDateString()]);
+
+    expect($listed())
+        ->toContain('data-msp-deal="ended"')
+        ->not->toContain('<s class="msp-pl-was">');
 });
 
 it('saves stock typed in the list and shows it as low', function () {
@@ -153,7 +189,8 @@ it('gives inline edits only to roles that may make them and refuses the rest', f
     $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
 
     expect(get(route('admin.seller_workspace.products', ['search' => $product->sku]))->assertOk()->getContent())
-        ->not->toContain('data-msp-quick="price"')
+        ->not->toContain('data-msw-open="msw-price-')
+        ->not->toContain('id="msw-price-')
         ->not->toContain('data-msp-quick="stock"')
         ->not->toContain('role="switch"');
 

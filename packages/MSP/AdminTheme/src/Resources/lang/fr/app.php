@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Produits',
-        'subtitle' => 'Modifiez prix et stock directement dans la liste. L\'enregistrement est automatique.',
+        'subtitle' => 'Modifiez le prix, la remise et le stock directement dans la liste.',
         'add' => 'Ajouter un produit',
         'chips-label' => 'Filtre produits',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'En boutique',
         ],
         'no-category' => 'Sans catégorie',
-        'price-for' => 'Prix de :name',
+        'edit-price' => 'Modifier le prix et la remise de :name',
         'stock-for' => 'Stock de :name',
         'switch-for' => 'Afficher :name en boutique',
-        'sale' => 'Promo :price',
+        'deal' => [
+            'on' => ':percent% de remise',
+            'until' => ':percent% de remise jusqu\'au :to',
+            'soon' => 'Remise :price à partir du :from',
+            'ended' => 'Remise terminée le :to',
+        ],
         'variants' => 'Par option',
         'low' => 'Faible',
         'out' => 'Rupture',

@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Producten',
-        'subtitle' => 'Wijzig prijs en voorraad direct in de lijst. Wordt vanzelf opgeslagen.',
+        'subtitle' => 'Wijzig prijs, korting en voorraad direct in de lijst.',
         'add' => 'Product toevoegen',
         'chips-label' => 'Productfilter',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'In de winkel',
         ],
         'no-category' => 'Geen categorie',
-        'price-for' => 'Prijs van :name',
+        'edit-price' => 'Prijs en korting van :name wijzigen',
         'stock-for' => 'Voorraad van :name',
         'switch-for' => ':name in de winkel tonen',
-        'sale' => 'Actie :price',
+        'deal' => [
+            'on' => ':percent% korting',
+            'until' => ':percent% korting tot :to',
+            'soon' => 'Korting :price vanaf :from',
+            'ended' => 'Korting beëindigd op :to',
+        ],
         'variants' => 'Per optie',
         'low' => 'Weinig',
         'out' => 'Op',

@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Produse',
-        'subtitle' => 'Schimbă prețul și stocul direct în listă. Se salvează singur.',
+        'subtitle' => 'Schimbă prețul, reducerea și stocul direct în listă.',
         'add' => 'Adaugă produs',
         'chips-label' => 'Filtru produse',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'În magazin',
         ],
         'no-category' => 'Fără categorie',
-        'price-for' => 'Prețul pentru :name',
+        'edit-price' => 'Schimbă prețul și reducerea pentru :name',
         'stock-for' => 'Stocul pentru :name',
         'switch-for' => 'Arată :name în magazin',
-        'sale' => 'Ofertă :price',
+        'deal' => [
+            'on' => 'Reducere :percent%',
+            'until' => 'Reducere :percent% până la :to',
+            'soon' => 'Reducere :price de la :from',
+            'ended' => 'Reducere încheiată pe :to',
+        ],
         'variants' => 'Pe opțiune',
         'low' => 'Mic',
         'out' => 'Epuizat',

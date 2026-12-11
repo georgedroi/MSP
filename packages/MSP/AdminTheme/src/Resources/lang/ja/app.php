@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => '商品',
-        'subtitle' => '価格と在庫を一覧で直接変更できます。自動で保存されます。',
+        'subtitle' => '一覧で価格・割引・在庫を直接変更できます。',
         'add' => '商品を追加',
         'chips-label' => '商品の絞り込み',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => '販売中',
         ],
         'no-category' => 'カテゴリーなし',
-        'price-for' => ':name の価格',
+        'edit-price' => ':name の価格と割引を変更',
         'stock-for' => ':name の在庫',
         'switch-for' => ':name をストアに表示',
-        'sale' => 'セール :price',
+        'deal' => [
+            'on' => ':percent%オフ',
+            'until' => ':to まで :percent%オフ',
+            'soon' => ':from から割引価格 :price',
+            'ended' => '割引は :to に終了',
+        ],
         'variants' => 'オプション別',
         'low' => '少',
         'out' => '切れ',

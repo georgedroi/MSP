@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Produtos',
-        'subtitle' => 'Mude preço e estoque direto na lista. Salva sozinho.',
+        'subtitle' => 'Altere preço, desconto e estoque direto na lista.',
         'add' => 'Adicionar produto',
         'chips-label' => 'Filtro de produtos',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'Na loja',
         ],
         'no-category' => 'Sem categoria',
-        'price-for' => 'Preço de :name',
+        'edit-price' => 'Alterar preço e desconto de :name',
         'stock-for' => 'Estoque de :name',
         'switch-for' => 'Mostrar :name na loja',
-        'sale' => 'Promoção :price',
+        'deal' => [
+            'on' => ':percent% de desconto',
+            'until' => ':percent% de desconto até :to',
+            'soon' => 'Desconto :price a partir de :from',
+            'ended' => 'Desconto encerrado em :to',
+        ],
         'variants' => 'Por opção',
         'low' => 'Baixo',
         'out' => 'Esgotado',

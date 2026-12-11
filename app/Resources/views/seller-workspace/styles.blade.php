@@ -230,6 +230,10 @@
     .msw-modal-close, .msw-date-close { position: absolute; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; color: #595f6d; cursor: pointer; }
     .msw-modal-close { top: 12px; right: 12px; width: 20px; height: 20px; }
     .msw-modal-body { padding: 16px 24px 12px; }
+    .msw-history { padding: 0 24px 8px; font-size: 13px; }
+    .msw-history ol { max-height: 180px; margin: 6px 0 0; padding: 0; overflow-y: auto; list-style: none; }
+    .msw-history li { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 0; border-top: 1px solid #eee; color: #333; }
+    .msw-history time { flex: none; min-width: 130px; color: #888; }
     .msw-modal-table { width: 100%; border: 1px solid #eee; border-radius: 16px; border-spacing: 0; border-collapse: separate; table-layout: fixed; font-size: 14px; }
     .msw-modal-table > thead > tr > th { padding: 16px; border-bottom: 1px solid #eee; background: var(--msw-accent-soft); font-weight: 700; line-height: 21px; text-align: start; color: rgba(0, 0, 0, .65); }
     .msw-modal-table > thead > tr > th:first-child { border-top-left-radius: 16px; }
