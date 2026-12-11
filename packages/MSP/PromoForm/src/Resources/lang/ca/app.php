@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'Comença des d\'un val ja fet',
+        'ship' => [
+            'title' => 'Enviament gratuït',
+            'sub' => 'Codi FREESHIP',
+        ],
+        'percent' => [
+            'title' => '10% de descompte',
+            'sub' => 'Codi SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM20 menys a partir de RM150',
+            'sub' => 'Codi TAKE20',
+        ],
+        'bxgy' => [
+            'title' => '2x1',
+            'sub' => 'Automàtic, sense codi',
+        ],
+        'blank' => [
+            'title' => 'En blanc',
+            'sub' => 'Comença buit',
+        ],
+    ],
 ];

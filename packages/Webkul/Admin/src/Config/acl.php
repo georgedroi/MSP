@@ -498,6 +498,7 @@ return [
         'route' => [
             'admin.customers.customers.index',
             'admin.customers.customers.view',
+            'admin.msp_studio.customers.edit',
             'admin.customers.customers.search',
             'admin.customers.customers.cart.items',
             'admin.customers.customers.compare.items',
@@ -677,6 +678,7 @@ return [
             'admin.marketing.promotions.cart_rules.coupons.store',
             'admin.marketing.promotions.cart_rules.coupons.delete',
             'admin.marketing.promotions.cart_rules.coupons.mass_delete',
+            'admin.msp_studio.promotions.status',
         ],
         'sort' => 2,
     ], [
@@ -1135,17 +1137,19 @@ return [
     ], [
         'key' => 'settings.users',
         'name' => 'admin::app.acl.users',
-        'route' => 'admin.settings.users.index',
+        'route' => ['admin.settings.users.index', 'admin.msp_studio.team'],
         'sort' => 6,
     ], [
         'key' => 'settings.users.create',
         'name' => 'admin::app.acl.create',
-        'route' => 'admin.settings.users.store',
+        'route' => ['admin.settings.users.store', 'admin.msp_studio.team.store'],
         'sort' => 1,
     ], [
         'key' => 'settings.users.edit',
         'name' => 'admin::app.acl.edit',
         'route' => [
+            'admin.msp_studio.team.invite',
+            'admin.msp_studio.team.update',
             'admin.settings.users.edit',
             'admin.settings.users.update',
         ],
@@ -1158,7 +1162,7 @@ return [
     ], [
         'key' => 'settings.roles',
         'name' => 'admin::app.acl.roles',
-        'route' => 'admin.settings.roles.index',
+        'route' => ['admin.settings.roles.index', 'admin.msp_studio.roles'],
         'sort' => 7,
     ], [
         'key' => 'settings.roles.create',

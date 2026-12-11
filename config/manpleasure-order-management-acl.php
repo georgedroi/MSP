@@ -10,6 +10,8 @@ return [
             'admin.sales.orders.awb.upload',
             'admin.sales.orders.awb.print',
             'admin.sales.orders.awb.image',
+            'admin.msp_studio.orders.labels',
+            'admin.msp_studio.payments',
             'admin.sales.receipts.approve',
             'admin.sales.receipts.reject',
             'admin.sales.receipts.view',

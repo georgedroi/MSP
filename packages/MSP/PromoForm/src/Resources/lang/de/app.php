@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'Mit einem fertigen Gutschein beginnen',
+        'ship' => [
+            'title' => 'Kostenloser Versand',
+            'sub' => 'Code FREESHIP',
+        ],
+        'percent' => [
+            'title' => '10 % Rabatt',
+            'sub' => 'Code SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM20 Rabatt ab RM150',
+            'sub' => 'Code TAKE20',
+        ],
+        'bxgy' => [
+            'title' => 'Kaufe 1, erhalte 1',
+            'sub' => 'Automatisch, ohne Code',
+        ],
+        'blank' => [
+            'title' => 'Leer',
+            'sub' => 'Leer beginnen',
+        ],
+    ],
 ];

@@ -1,0 +1,18 @@
+{
+    "name": "msp/admin-theme",
+    "description": "MSP admin: the studio back-office theme (task-grouped menu and daily-work screens), switched with MSP_ADMIN_THEME.",
+    "type": "library",
+    "license": "proprietary",
+    "autoload": {
+        "psr-4": {
+            "MSP\\AdminTheme\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "MSP\\AdminTheme\\Providers\\AdminThemeServiceProvider"
+            ]
+        }
+    }
+}

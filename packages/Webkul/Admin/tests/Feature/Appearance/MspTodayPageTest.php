@@ -1,0 +1,124 @@
+<?php
+
+use Illuminate\Support\Facades\Cache;
+use MSP\AdminTheme\Database\Seeders\MspStaffRolesSeeder;
+use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
+use Webkul\RMA\Enums\DefaultRMAStatusEnum;
+use Webkul\RMA\Repositories\RMARepository;
+use Webkul\Sales\Models\Order;
+use Webkul\User\Models\Admin;
+use Webkul\User\Models\Role;
+
+use function Pest\Laravel\get;
+
+/**
+ * Switches the studio admin theme on for this test.
+ */
+function mspTodayStudio(): void
+{
+    config(['msp-admin-theme.theme' => 'studio']);
+
+    AdminThemeServiceProvider::useStudioViews();
+
+    Cache::forget('msp-admin-theme.orders-badge');
+}
+
+/**
+ * An order with the given status, workflow stage, invoiced total and age in days.
+ */
+function mspTodayOrder(string $status, ?string $workflow, float $invoiced, int $daysAgo = 0): Order
+{
+    $order = Order::factory()->create(['status' => $status]);
+
+    $order->forceFill([
+        'workflow_status' => $workflow,
+        'base_grand_total_invoiced' => $invoiced,
+        'created_at' => now()->subDays($daysAgo),
+    ])->save();
+
+    return $order;
+}
+
+/**
+ * Parses the Today page and returns an XPath over it.
+ */
+function mspTodayXpath(string $html): DOMXPath
+{
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+
+    return new DOMXPath($document);
+}
+
+/**
+ * The trimmed text of the first node the query finds.
+ */
+function mspTodayText(DOMXPath $xpath, string $query): string
+{
+    return trim((string) $xpath->query($query)->item(0)?->textContent);
+}
+
+it('keeps the classic overview while the studio theme is off', function () {
+    $this->loginAsAdmin();
+
+    $html = get(route('admin.dashboard.index'))->assertOk()->getContent();
+
+    expect($html)->not->toContain('class="msp-today"')
+        ->toContain(trans('admin::seller-workspace.titles.overview'));
+});
+
+it('shows the attention cards with real counts, paid-only sales and the latest orders', function () {
+    mspTodayStudio();
+    $this->loginAsAdmin();
+
+    mspTodayOrder(Order::STATUS_PENDING, 'awaiting_verification', 0);
+    mspTodayOrder(Order::STATUS_PENDING, 'awaiting_verification', 0);
+    $paid = mspTodayOrder(Order::STATUS_PROCESSING, 'confirmed', 100);
+    mspTodayOrder(Order::STATUS_PROCESSING, 'handed_to_courier', 50);
+    mspTodayOrder(Order::STATUS_CANCELED, null, 999);
+    mspTodayOrder(Order::STATUS_COMPLETED, 'delivered', 70, 10);
+
+    app(RMARepository::class)->create(['order_id' => $paid->id, 'rma_status_id' => DefaultRMAStatusEnum::PENDING->value]);
+
+    $xpath = mspTodayXpath(get(route('admin.dashboard.index'))->assertOk()->getContent());
+    $tasks = collect(iterator_to_array($xpath->query('//a[@data-task]')))
+        ->mapWithKeys(fn (DOMElement $task) => [$task->getAttribute('data-task') => trim($xpath->query('.//span[contains(@class, "msp-today-task-count")]', $task)->item(0)->textContent)])
+        ->all();
+
+    expect($tasks)->toBe(['verify' => '2', 'ship' => '1', 'stock' => $tasks['stock'], 'returns' => '1', 'reviews' => '0'])
+        ->and(mspTodayText($xpath, '//strong[@data-figure="sales"]'))->toBe(core()->formatBasePrice(150))
+        ->and(mspTodayText($xpath, '//strong[@data-figure="orders"]'))->toBe('2')
+        ->and(mspTodayText($xpath, '//strong[@data-figure="average"]'))->toBe(core()->formatBasePrice(75))
+        ->and($xpath->query('//a[@data-order="'.$paid->increment_id.'"]')->length)->toBe(1)
+        ->and($xpath->query('//a[@data-task="verify"][contains(@class, "is-urgent")]')->length)->toBe(1)
+        ->and($xpath->query('//a[@data-task="reviews"][contains(@class, "is-urgent")]')->length)->toBe(0);
+
+    $month = mspTodayXpath(get(route('admin.dashboard.index', ['range' => '30d']))->assertOk()->getContent());
+
+    expect(mspTodayText($month, '//strong[@data-figure="sales"]'))->toBe(core()->formatBasePrice(220))
+        ->and(mspTodayText($month, '//strong[@data-figure="orders"]'))->toBe('3')
+        ->and($month->query('//nav[contains(@class, "msp-today-ranges")]//a[@aria-current="true"]')->item(0)->textContent)->toBe(trans('msp-admin-theme::app.today.ranges.30d'));
+
+    $odd = mspTodayXpath(get(route('admin.dashboard.index', ['range' => 'forever']))->assertOk()->getContent());
+
+    expect(mspTodayText($odd, '//strong[@data-figure="sales"]'))->toBe(core()->formatBasePrice(150));
+});
+
+it('shows each role only the cards and buttons it may use', function (string $role, array $cards, bool $addProduct, bool $newVoucher) {
+    mspTodayStudio();
+    app(MspStaffRolesSeeder::class)->run();
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => Role::query()->where('name', $role)->value('id')]));
+
+    $html = get(route('admin.seller_workspace.overview'))->assertOk()->getContent();
+    $xpath = mspTodayXpath($html);
+    $shown = collect(iterator_to_array($xpath->query('//a[@data-task]')))->map(fn (DOMElement $task) => $task->getAttribute('data-task'))->all();
+
+    expect($shown)->toBe($cards)
+        ->and(str_contains($html, 'href="'.route('admin.seller_workspace.add_product').'"'))->toBe($addProduct)
+        ->and(str_contains($html, 'href="'.route('admin.marketing.promotions.cart_rules.create').'"'))->toBe($newVoucher)
+        ->and($xpath->query('//strong[@data-figure="sales"]')->length)->toBe(1);
+})->with([
+    ['Orders & packing', ['verify', 'ship', 'returns'], false, false],
+    ['Manager', ['verify', 'ship', 'returns'], false, true],
+    ['Super Admin', ['verify', 'ship', 'stock', 'returns', 'reviews'], true, true],
+]);

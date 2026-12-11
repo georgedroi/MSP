@@ -78,12 +78,17 @@ class TngPaymentController extends Controller
         $data = $request->validate([
             'expected_status' => ['required', 'string', Rule::in(TngPaymentAmountRepository::OPEN_STAGES)],
             'amount' => ['required', 'string', 'regex:/^\d{1,9}\.\d{2}$/'],
+            'return_order' => ['nullable', 'boolean'],
+            'return_payments' => ['nullable', 'boolean'],
         ]);
+
+        $returnOrder = ($data['return_order'] ?? false) ? $orderId : null;
+        $returnPayments = (bool) ($data['return_payments'] ?? false);
 
         $reserved = $this->tngPaymentAmountRepository->forOrder($orderId);
 
         if (! $reserved || $reserved->amount !== $data['amount']) {
-            return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-confirmed'));
+            return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-confirmed'), $returnOrder, $returnPayments);
         }
 
         $admin = auth()->guard('admin')->user();
@@ -93,7 +98,7 @@ class TngPaymentController extends Controller
         ]);
 
         if (! $this->paymentReceiptRepository->confirmMatchedPayment($orderId, $data['expected_status'], $note)) {
-            return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-confirmed'));
+            return $this->back('tng-error', trans('admin::seller-workspace.tng-payments.not-confirmed'), $returnOrder, $returnPayments);
         }
 
         $this->tngPaymentNotificationRepository->markConfirmed($orderId, $admin?->id);
@@ -101,7 +106,7 @@ class TngPaymentController extends Controller
         return $this->back('tng-status', trans('admin::seller-workspace.tng-payments.confirmed', [
             'order' => $reserved->order?->increment_id,
             'amount' => 'RM'.$reserved->amount,
-        ]));
+        ]), $returnOrder, $returnPayments);
     }
 
     /**
@@ -160,10 +165,17 @@ class TngPaymentController extends Controller
     }
 
     /**
-     * Back to the TnG payments page with a message.
+     * Back to the TnG payments page with a message, to the order page the payment was confirmed from, or to the payment
+     * queue.
      */
-    protected function back(string $key, string $message): RedirectResponse
+    protected function back(string $key, string $message, ?int $orderId = null, bool $payments = false): RedirectResponse
     {
-        return redirect()->route('admin.seller_workspace.tng_payments')->with($key, $message);
+        $redirect = match (true) {
+            $payments => redirect()->route('admin.msp_studio.payments'),
+            (bool) $orderId => redirect()->route('admin.sales.orders.view', $orderId),
+            default => redirect()->route('admin.seller_workspace.tng_payments'),
+        };
+
+        return $redirect->with($key, $message);
     }
 }

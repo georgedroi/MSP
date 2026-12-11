@@ -422,7 +422,9 @@ it('connects an EasyParcel account through its sign-in page, keeps the tokens en
     useEasyParcel(null);
     fakeEasyParcel();
 
-    $this->loginAsAdmin();
+    $admin = $this->loginAsAdmin();
+
+    config(['manpleasure-updates.owner_ids' => [(int) $admin->id]]);
 
     get(route('admin.seller_workspace.to_ship'))
         ->assertOk()
@@ -693,4 +695,24 @@ it('refuses a sandbox EasyParcel account on the live store and calls nothing', f
     Http::assertNothingSent();
 
     expect(Shipment::query()->where('order_id', $order->id)->exists())->toBeFalse();
+});
+
+it('lets only the store owner connect or disconnect EasyParcel, even among full admins', function () {
+    useEasyParcel(null);
+    fakeEasyParcel();
+
+    $this->loginAsAdmin();
+
+    config(['manpleasure-updates.owner_ids' => []]);
+
+    get(route('admin.seller_workspace.to_ship'))
+        ->assertOk()
+        ->assertSeeText(trans('admin::seller-workspace.to-ship.ep-owner-only'))
+        ->assertDontSee('action="'.route('admin.seller_workspace.easyparcel.connect').'"', false);
+
+    post(route('admin.seller_workspace.easyparcel.connect'), ['environment' => 'sandbox'])->assertForbidden();
+    get(route('admin.seller_workspace.easyparcel.callback', ['code' => 'abc', 'state' => 'x']))->assertForbidden();
+    post(route('admin.seller_workspace.easyparcel.disconnect'))->assertForbidden();
+
+    Http::assertNothingSent();
 });

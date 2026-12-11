@@ -9,6 +9,7 @@
 </nav>
 <h1>{{ trans(isset($editing) ? 'admin::seller-workspace.add.edit-title' : 'admin::seller-workspace.titles.add-product') }}</h1>
 <p class="msw-pf-intro">{{ trans('admin::seller-workspace.form.intro') }}</p>
+@includeIf('manpleasure-admin::seller-workspace.product-form.studio-top')
 
 <div class="msw-pf" data-msw-add data-msw-form="new">
     <div class="msw-pf-main">
@@ -243,6 +244,7 @@
                 <p class="msw-pf-note" id="msw-preview-state"></p>
             </div>
         </section>
+        @includeIf('manpleasure-admin::seller-workspace.product-form.studio-side')
     </aside>
 </div>
 
@@ -250,6 +252,7 @@
     <p class="msw-pf-bar-status" id="msw-pf-status" role="status" aria-live="polite"></p>
     <div class="msw-pf-bar-buttons">
         <button type="button" class="msw-button" id="msw-draft">{{ trans('admin::seller-workspace.add.draft') }}</button>
+        @includeIf('manpleasure-admin::seller-workspace.product-form.studio-bar')
         <button type="button" class="msw-button msw-primary" id="msw-submit">{{ isset($editing) ? trans('admin::seller-workspace.form.save') : trans('admin::seller-workspace.form.publish') }}</button>
     </div>
 </div>
@@ -290,6 +293,7 @@
     'currency' => app(\App\Support\ProductCurrency::class)->symbol(),
     'csrf' => csrf_token(),
     'product' => $editing ?? null,
+    'copy' => isset($editing) ? null : ($copy ?? null),
     'urls' => [
         'store' => isset($editing) ? route('admin.catalog.product_entry.update', $editing['id']) : $entry['urls']['store'],
         'sku' => $entry['urls']['sku'],

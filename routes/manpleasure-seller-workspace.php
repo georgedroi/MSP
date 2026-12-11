@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\SellerWorkspaceController;
 use App\Http\Controllers\Admin\TngPaymentController;
 use App\Http\Controllers\Admin\ToShipController;
 use App\Http\Controllers\TngForwarderController;
+use App\Http\Middleware\RequireUpdateOwner;
 use Illuminate\Support\Facades\Route;
 use Webkul\Core\Http\Middleware\NoCacheMiddleware;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -50,7 +51,7 @@ Route::middleware([
         Route::delete('forwarder', 'revokeForwarder')->name('admin.seller_workspace.tng_payments.forwarder.revoke');
     });
 
-    Route::controller(EasyParcelConnectionController::class)->prefix(config('app.admin_url').'/easyparcel')->group(function () {
+    Route::controller(EasyParcelConnectionController::class)->prefix(config('app.admin_url').'/easyparcel')->middleware(RequireUpdateOwner::class)->group(function () {
         Route::post('connect', 'connect')->name('admin.seller_workspace.easyparcel.connect');
         Route::get('callback', 'callback')->name('admin.seller_workspace.easyparcel.callback');
         Route::post('disconnect', 'disconnect')->name('admin.seller_workspace.easyparcel.disconnect');

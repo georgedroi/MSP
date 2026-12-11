@@ -59,6 +59,13 @@
     .mspf-head h1 { font-size: 20px; font-weight: 700; color: var(--mspf-ink); margin: 0; letter-spacing: -.01em; }
     .mspf-head-sub { margin: 2px 0 0; font-size: 12px; color: var(--mspf-muted); }
     .mspf-head-actions { display: flex; align-items: center; gap: 18px; }
+    .mspf-templates { margin-bottom: 16px; }
+    .mspf-templates p { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--mspf-muted); }
+    .mspf-templates div { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .mspf-templates a { display: flex; flex: none; flex-direction: column; gap: 2px; min-width: 150px; padding: 10px 14px; border: 1px solid var(--mspf-line); border-radius: 10px; background: #fff; color: var(--mspf-ink); text-decoration: none; }
+    .mspf-templates a.is-on { border-color: var(--mspf-ink); box-shadow: inset 0 0 0 1px var(--mspf-ink); }
+    .mspf-templates b { font-size: 13px; }
+    .mspf-templates small { font-size: 11px; color: var(--mspf-muted); }
     .mspf-link { font-size: 12px; color: var(--mspf-muted); text-decoration: underline; text-underline-offset: 3px; }
     .mspf-link:hover { color: var(--mspf-ink); }
     .mspf-btn-text { font-size: 14px; font-weight: 600; color: var(--mspf-soft-text); text-decoration: none; }

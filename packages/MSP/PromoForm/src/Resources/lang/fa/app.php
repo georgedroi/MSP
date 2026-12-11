@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'شروع از یک کوپن آماده',
+        'ship' => [
+            'title' => 'ارسال رایگان',
+            'sub' => 'کد FREESHIP',
+        ],
+        'percent' => [
+            'title' => '۱۰٪ تخفیف',
+            'sub' => 'کد SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM20 تخفیف بالای RM150',
+            'sub' => 'کد TAKE20',
+        ],
+        'bxgy' => [
+            'title' => 'یکی بخر، یکی رایگان',
+            'sub' => 'خودکار، بدون کد',
+        ],
+        'blank' => [
+            'title' => 'خالی',
+            'sub' => 'شروع خالی',
+        ],
+    ],
 ];

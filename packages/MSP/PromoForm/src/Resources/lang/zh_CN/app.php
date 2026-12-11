@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => '从现成的优惠券开始',
+        'ship' => [
+            'title' => '免运费',
+            'sub' => '优惠码 FREESHIP',
+        ],
+        'percent' => [
+            'title' => '九折',
+            'sub' => '优惠码 SAVE10',
+        ],
+        'order' => [
+            'title' => '满 RM150 减 RM20',
+            'sub' => '优惠码 TAKE20',
+        ],
+        'bxgy' => [
+            'title' => '买一送一',
+            'sub' => '自动生效，无需优惠码',
+        ],
+        'blank' => [
+            'title' => '空白',
+            'sub' => '从空白开始',
+        ],
+    ],
 ];

@@ -178,4 +178,28 @@ return [
     ],
 
     'loading' => 'Loading…',
+
+    'templates' => [
+        'label' => 'להתחיל משובר מוכן',
+        'ship' => [
+            'title' => 'משלוח חינם',
+            'sub' => 'קוד FREESHIP',
+        ],
+        'percent' => [
+            'title' => '10% הנחה',
+            'sub' => 'קוד SAVE10',
+        ],
+        'order' => [
+            'title' => 'RM20 הנחה מעל RM150',
+            'sub' => 'קוד TAKE20',
+        ],
+        'bxgy' => [
+            'title' => '1+1',
+            'sub' => 'אוטומטי, בלי קוד',
+        ],
+        'blank' => [
+            'title' => 'ריק',
+            'sub' => 'להתחיל ריק',
+        ],
+    ],
 ];

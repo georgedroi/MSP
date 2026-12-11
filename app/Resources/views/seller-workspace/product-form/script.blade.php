@@ -1387,7 +1387,7 @@
             }
         }
 
-        async function save(draft) {
+        async function save(draft, next = null) {
             if (state.busy) {
                 return;
             }
@@ -1423,7 +1423,7 @@
 
                 if (response.ok) {
                     state.leaving = true;
-                    window.location.assign(entry.urls.done[draft ? 'draft' : status]);
+                    window.location.assign(next ?? entry.urls.done[draft ? 'draft' : status]);
 
                     return;
                 }
@@ -1679,8 +1679,8 @@
             state.pendingCategory = null;
         });
 
-        if (entry.product) {
-            loadProduct(entry.product);
+        if (entry.product || entry.copy) {
+            loadProduct(entry.product ?? entry.copy);
         }
 
         renderPhotos();
@@ -1714,6 +1714,7 @@
         }, true));
         byId('msw-draft').addEventListener('click', () => save(true));
         byId('msw-submit').addEventListener('click', () => save(false));
+        document.querySelectorAll('[data-msw-save-next]').forEach((button) => button.addEventListener('click', () => save(false, button.dataset.mswSaveNext)));
         window.addEventListener('beforeunload', (event) => {
             if (state.dirty && ! state.leaving) {
                 event.preventDefault();

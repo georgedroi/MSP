@@ -6,6 +6,8 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Webkul\Product\Repositories\ProductFlatRepository;
 
 class ProductStockRepository extends ProductFlatRepository
@@ -29,6 +31,14 @@ class ProductStockRepository extends ProductFlatRepository
         'draft' => ['status' => 0, 'state' => ProductLifecycleRepository::DRAFT],
         'obsolete' => ['status' => 0, 'state' => ProductLifecycleRepository::OBSOLETE],
         'all' => ['status' => null, 'state' => null],
+    ];
+
+    /**
+     * Extra list filters that have no tab on the classic page: Hidden lists every switched-off product, whatever its
+     * lifecycle state.
+     */
+    public const EXTRA_TABS = [
+        'hidden' => ['status' => 0, 'state' => null],
     ];
 
     /**
@@ -72,9 +82,10 @@ class ProductStockRepository extends ProductFlatRepository
     }
 
     /**
-     * Page through products by status, lifecycle state, name or SKU search, out or low stock filter and raised stock alerts.
+     * Page through products by status, lifecycle state, name or SKU search, out or low stock filter, raised stock alerts
+     * and category, the category including its subcategories.
      */
-    public function paginateList(?int $status, ?string $search, ?string $stock, int $perPage, bool $alerted = false, ?string $state = null): LengthAwarePaginator
+    public function paginateList(?int $status, ?string $search, ?string $stock, int $perPage, bool $alerted = false, ?string $state = null, ?int $category = null): LengthAwarePaginator
     {
         $query = $this->model->newQuery()
             ->select('product_flat.*')
@@ -98,6 +109,10 @@ class ProductStockRepository extends ProductFlatRepository
             $this->constrainAlerted($query);
         }
 
+        if ($category !== null) {
+            $this->constrainCategory($query, $category);
+        }
+
         if ($search !== null && $search !== '') {
             $term = '%'.addcslashes($search, '\\%_').'%';
 
@@ -105,6 +120,28 @@ class ProductStockRepository extends ProductFlatRepository
         }
 
         return $query->paginate($perPage)->withQueryString();
+    }
+
+    /**
+     * The names of the categories each product is in, for the product list.
+     *
+     * @param  array<int, int>  $productIds
+     * @return Collection<int, string>
+     */
+    public function categoryNames(array $productIds): Collection
+    {
+        if (! $productIds) {
+            return collect();
+        }
+
+        return DB::table('product_categories')
+            ->join('category_translations', fn ($join) => $join->on('category_translations.category_id', '=', 'product_categories.category_id')
+                ->where('category_translations.locale', app()->getLocale()))
+            ->whereIn('product_categories.product_id', $productIds)
+            ->orderBy('category_translations.name')
+            ->get(['product_categories.product_id', 'category_translations.name'])
+            ->groupBy('product_id')
+            ->map(fn ($rows) => $rows->pluck('name')->implode(', '));
     }
 
     /**
@@ -155,6 +192,20 @@ class ProductStockRepository extends ProductFlatRepository
         }
 
         return $query->where(fn ($query) => $query->whereNull('product_flat.quantity')->orWhere('product_flat.quantity', '<=', 0));
+    }
+
+    /**
+     * Keep only products in a category or any of its subcategories.
+     */
+    protected function constrainCategory(Builder|EloquentBuilder $query, int $categoryId): Builder|EloquentBuilder
+    {
+        return $query->whereExists(fn ($sub) => $sub->selectRaw('1')
+            ->from('product_categories')
+            ->join('categories', 'categories.id', '=', 'product_categories.category_id')
+            ->join('categories as parent', fn ($join) => $join->where('parent.id', $categoryId))
+            ->whereColumn('product_categories.product_id', 'product_flat.product_id')
+            ->whereColumn('categories._lft', '>=', 'parent._lft')
+            ->whereColumn('categories._rgt', '<=', 'parent._rgt'));
     }
 
     /**
