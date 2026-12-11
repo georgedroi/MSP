@@ -20,9 +20,11 @@
         {{ trans('msp-admin-theme::app.order.title', ['order' => $o->increment_id]) }}
     </x-slot>
 
-    @include('msp-admin-theme::order-styles')
+    @pushOnce('styles')
+        @include('msp-admin-theme::order-styles')
+    @endPushOnce
 
-    <div class="msp-op" data-stage="{{ $studio['stage'] }}" data-step="{{ $studio['step'] }}">
+    <div class="msp-op" v-pre data-stage="{{ $studio['stage'] }}" data-step="{{ $studio['step'] }}">
         <div class="msp-op-top">
             <a class="msp-op-back" href="{{ route('admin.seller_workspace.orders', $queueQuery) }}">← {{ trans('msp-admin-theme::app.orders.title') }}@if ($list['queue']) · {{ trans('msp-admin-theme::app.orders.tabs.'.$list['queue']) }}@endif</a>
             <span class="msp-op-spacer"></span>
@@ -158,7 +160,7 @@
                                             @csrf
                                             <input type="hidden" name="return_order" value="{{ $o->id }}">
                                             <label for="msp-op-awb">{{ trans('msp-admin-theme::app.order.ship.awb') }}</label>
-                                            <input id="msp-op-awb" name="awb[{{ $o->id }}]" maxlength="40" pattern="[A-Za-z0-9-]+" required autocomplete="off">
+                                            <input id="msp-op-awb" name="awb[{{ $o->id }}]" maxlength="40" pattern="[A-Za-z0-9\-]+" required autocomplete="off">
                                             @if ($can['generate'])
                                                 <button class="msp-orders-btn is-light">{{ trans('msp-admin-theme::app.order.ship.save-awb') }}</button>
                                             @endif
@@ -304,32 +306,44 @@
     @pushOnce('scripts')
         <script>
             (function () {
-                const pack = document.querySelector('[data-msp-pack]');
-                const note = document.querySelector('[data-msp-pack-note]');
-                const button = document.querySelector('[data-msp-pack-button]');
+                const refresh = () => {
+                    const pack = document.querySelector('[data-msp-pack]');
+                    const note = document.querySelector('[data-msp-pack-note]');
+                    const button = document.querySelector('[data-msp-pack-button]');
 
-                if (pack && note) {
-                    const refresh = () => {
-                        const boxes = Array.from(pack.querySelectorAll('[data-msp-packed]'));
-                        const done = boxes.filter((box) => box.checked).length;
+                    if (! pack || ! note) {
+                        return;
+                    }
 
-                        boxes.forEach((box) => box.closest('li').classList.toggle('is-packed', box.checked));
-                        note.textContent = done === boxes.length ? note.dataset.done : note.dataset.template.replace('__DONE__', done).replace('__TOTAL__', boxes.length);
+                    const boxes = Array.from(pack.querySelectorAll('[data-msp-packed]'));
+                    const done = boxes.filter((box) => box.checked).length;
 
-                        if (button) {
-                            button.disabled = done !== boxes.length;
-                        }
-                    };
+                    boxes.forEach((box) => box.closest('li').classList.toggle('is-packed', box.checked));
+                    note.textContent = done === boxes.length ? note.dataset.done : note.dataset.template.replace('__DONE__', done).replace('__TOTAL__', boxes.length);
 
-                    pack.addEventListener('change', refresh);
-                    refresh();
-                }
+                    if (button) {
+                        button.disabled = done !== boxes.length;
+                    }
+                };
 
-                document.querySelectorAll('[data-msp-copy]').forEach((copy) => copy.addEventListener('click', () => {
-                    navigator.clipboard?.writeText(copy.dataset.mspCopy).then(() => {
-                        copy.textContent = copy.dataset.copied;
-                    });
-                }));
+                document.addEventListener('change', (event) => {
+                    if (event.target.closest('[data-msp-pack]')) {
+                        refresh();
+                    }
+                });
+
+                document.addEventListener('click', (event) => {
+                    const copy = event.target.closest('[data-msp-copy]');
+
+                    if (copy) {
+                        navigator.clipboard?.writeText(copy.dataset.mspCopy).then(() => {
+                            copy.textContent = copy.dataset.copied;
+                        });
+                    }
+                });
+
+                refresh();
+                window.addEventListener('load', refresh);
             })();
         </script>
     @endPushOnce

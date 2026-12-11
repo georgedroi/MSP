@@ -244,3 +244,16 @@ it('gives the packing role the steps but tells it refunds and cancelling need a 
     expect(get(route('admin.sales.orders.view', $order->id))->assertOk()->getContent())
         ->toContain(trans('msp-admin-theme::app.order.more.manager-help'));
 });
+
+it('puts its styles outside the admin Vue app and keeps the AWB pattern valid in current browsers', function () {
+    mspPageStudio();
+    $this->loginAsAdmin();
+
+    $order = mspPageOrder('packing');
+    $html = get(route('admin.sales.orders.view', $order->id))->assertOk()->getContent();
+
+    expect(strpos($html, '.msp-op-card {'))->toBeLessThan(strpos($html, 'id="app"'))
+        ->and($html)->toContain('class="msp-op" v-pre')
+        ->and($html)->toContain('pattern="[A-Za-z0-9\-]+"')
+        ->and($html)->not->toContain('pattern="[A-Za-z0-9-]+"');
+});

@@ -31,6 +31,7 @@
     .msp-op-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 12px; }
     .msp-op-field, .msp-op-more form, .msp-op-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .msp-op-field label, .msp-op-more label, .msp-op-status label { width: 100%; color: var(--msp-soft-text); font-size: 13px; }
+    .msp-op .msw-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .msp-op input:not([type="checkbox"]):not([type="file"]):not([type="hidden"]), .msp-op select, .msp-op textarea { flex: 1 1 200px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--msp-line); border-radius: 10px; background: var(--msp-head); color: var(--msp-ink); font: inherit; }
     .msp-op textarea { width: 100%; }
     .msp-op-more summary { min-height: 44px; padding: 10px 0; color: var(--msp-gold-text); font-size: 14px; font-weight: 600; cursor: pointer; }
