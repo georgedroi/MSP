@@ -62,6 +62,22 @@ it('shows the msp header and footer and no side rail on a channel running the ms
         ->not->toContain('class="mp-footer');
 });
 
+it('keeps the msp header and the checkout header on screen while the page scrolls', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $html = get(route('shop.home.index'))->assertOk()->getContent();
+
+    $mainCss = file_get_contents(public_path('themes/shop/msp/msp.css'));
+
+    $checkoutCss = file_get_contents(public_path('themes/shop/manpleasure/msp-checkout.css'));
+
+    expect($html)->toContain("setProperty('--msp-header-h'")
+        ->and($mainCss)->toContain('.msp-header{position:sticky;top:0;z-index:30;')
+        ->and($mainCss)->toContain('html{scroll-padding-top:var(--msp-header-h,0px)}')
+        ->and($checkoutCss)->toContain('.msp-co-header{position:sticky;top:0;z-index:30;')
+        ->and($checkoutCss)->toContain('.msp-co-side{flex:1 1 340px;min-width:0;position:sticky;top:calc(var(--msp-header-h,76px) + 24px)}');
+});
+
 it('keeps the current header and footer on a channel running the manpleasure theme', function () {
     core()->getCurrentChannel()->theme = 'manpleasure';
 

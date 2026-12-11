@@ -135,6 +135,22 @@
         {!! view_render_event('bagisto.shop.layout.body.after') !!}
         <x-shop::layouts.webmcp />
 
+        <script>
+            (() => {
+                const measure = () => {
+                    const header = document.querySelector('.msp-header, .msp-co-header');
+
+                    document.documentElement.style.setProperty('--msp-header-h', header ? header.offsetHeight + 'px' : '0px');
+                };
+
+                measure();
+
+                window.addEventListener('load', measure);
+
+                window.addEventListener('resize', measure);
+            })();
+        </script>
+
         @stack('scripts')
 
         {!! view_render_event('bagisto.shop.layout.vue-app-mount.before') !!}

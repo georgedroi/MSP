@@ -95,7 +95,8 @@
 .msp-announce-link{color:var(--m-gold);font-weight:500;text-decoration:none}
 .msp-announce-link:hover{color:var(--m-gold-hover);text-decoration:underline}
 
-.msp-header{border-bottom:1px solid var(--m-line);background:var(--m-bg);color:var(--m-text)}
+html{scroll-padding-top:var(--msp-header-h,0px)}
+.msp-header{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--m-line);background:var(--m-bg);color:var(--m-text)}
 .msp-header-row{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px;max-width:var(--m-width);margin:0 auto;padding:20px var(--m-pad)}
 
 .msp-wordmark{display:flex;flex-direction:column;flex:none;color:var(--m-text);line-height:1;text-decoration:none}

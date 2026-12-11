@@ -18,7 +18,7 @@
 .mp-main:has(.msp-co){background:var(--msp-bg)!important}
 .mp-store .msp-co-header,.mp-store .mp-main:has(.msp-co){margin-inline:calc((min(var(--store-width),100cqw) - 100cqw) / 2)}
 
-.msp-co-header{background:var(--msp-header);border-bottom:1px solid var(--msp-border);font-family:var(--msp-body)}
+.msp-co-header{position:sticky;top:0;z-index:30;background:var(--msp-header);border-bottom:1px solid var(--msp-border);font-family:var(--msp-body)}
 .msp-co-header-inner{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1240px;min-height:76px;margin:0 auto;padding:12px 24px}
 .msp-co-logo{display:inline-flex;flex-direction:column;align-items:center;color:var(--msp-text);text-decoration:none;line-height:1}
 .msp-co-logo-name{font-size:22px;font-weight:500;letter-spacing:2px;white-space:nowrap}
@@ -57,7 +57,7 @@ a.msp-co-step:focus-visible{outline:2px solid var(--msp-pink);outline-offset:4px
 .msp-co-main{flex:999 1 560px;min-width:0;display:grid;gap:20px}
 .msp-co-main>div{display:grid;gap:20px;min-width:0}
 .msp-co-main>div[style*="display: none"]{display:none!important}
-.msp-co-side{flex:1 1 340px;min-width:0;position:sticky;top:24px}
+.msp-co-side{flex:1 1 340px;min-width:0;position:sticky;top:calc(var(--msp-header-h,76px) + 24px)}
 
 .msp-co-card{margin:0;padding:24px;min-width:0;background:var(--msp-surface);border:1px solid var(--msp-border);border-radius:12px}
 fieldset.msp-co-card{min-inline-size:0}
