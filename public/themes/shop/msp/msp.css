@@ -365,6 +365,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-pdp-gallery .mp-gallery-thumbnails [class*="icon-arrow"]{color:var(--m-muted)}
 .msp-pdp-gallery .mp-gallery-main{display:block;flex:1;min-width:0;max-width:none!important;max-height:none!important;overflow:hidden;border:1px solid var(--m-line);border-radius:0;background:var(--m-surface)}
 .msp-pdp-gallery .mp-gallery-main img,.msp-pdp-gallery .mp-gallery-main video{display:block;width:100%;min-width:0!important;max-width:none;height:auto;max-height:none;object-fit:contain;border-radius:0!important}
+.msp-pdp-gallery .mp-gallery-mobile img,.msp-pdp-gallery .mp-gallery-mobile .shimmer{aspect-ratio:4/5!important;height:auto}
 .msp-pdp-gallery .mp-gallery-mobile img{border-radius:0!important;object-fit:contain!important}
 
 .msp-theme :is(.msp-card,.msp-summary,.msp-discreet,.msp-cart-alert,.msp-added-bar,.msp-co-card,.msp-co-billing,.msp-co-option,.msp-co-pay-details,.msp-co-summary){border-radius:2px}
