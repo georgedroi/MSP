@@ -15,7 +15,7 @@ Server paths used below: `/var/www/mansecretpleasure` (`current`, `releases/`, `
 
 | # | Who | Step | Time |
 |---|---|---|---|
-| 0.1 | Claude, local | Package from a clean clone whose `main` is the release commit: `bash scripts/deploy/package-release.sh D:/msp-releases/msp-2026.12.11.1/msp-2026.12.11.1.tar.gz`, then record the SHA256 | done ahead (see section 6) |
+| 0.1 | Claude, local | Packaged from a clean clone whose `main` is the release commit (see section 6) | done |
 | 0.2 | deploy user | Upload the archive to `~/incoming/` on the server | 2 min |
 | 0.3 | deploy user | `bash scripts/deploy/stage-release.sh ~/incoming/msp-2026.12.11.1.tar.gz msp-2026.12.11.1 <sha256>`: checks the hash, links shared `.env` and storage, runs `composer install --no-dev --prefer-dist --no-scripts --optimize-autoloader` and `composer check-platform-reqs`, builds Shop assets | 5–8 min |
 | 0.4 | deploy user | `cd /var/www/mansecretpleasure/releases/msp-2026.12.11.1 && php8.3 artisan migrate:status \| grep -c Pending` must print `0` | 1 min |
@@ -79,6 +79,17 @@ Live orders by hour (Malaysia time, count only): 04:00 ×2, 07:00 ×1, 13:00 ×1
 2. Remove the older release only when the new one has run for a few days; keep `msp-2026.12.10.5` as the rollback target.
 3. Add a row to the progress log in `PROJECT_CONTEXT.md`.
 
-## 6. Release facts (filled when packaged)
+## 6. Release facts
 
-See the release row in `PROJECT_CONTEXT.md` for the archive path, size and SHA256.
+| Item | Value |
+|---|---|
+| Release id | `msp-2026.12.11.1` |
+| Branch | `release/msp-2026-12` |
+| Code commit (in `release.json`) | `cdc6460576b435e5a77b62f75e01cc7e8a069726` |
+| Release metadata commit (packaged `HEAD`) | `045f6aaa17` |
+| Archive | `D:\msp-releases\msp-2026.12.11.1\msp-2026.12.11.1.tar.gz` |
+| Size | 58,672,138 bytes, 5,859 entries |
+| SHA256 | `ebb89a655aae93f924ed799aa7d5f5ca8e949a19e448431c2599d10b050d080c` |
+| Rollback target | `msp-2026.12.10.5` (live now) |
+
+Staging command with these values: `bash scripts/deploy/stage-release.sh ~/incoming/msp-2026.12.11.1.tar.gz msp-2026.12.11.1 ebb89a655aae93f924ed799aa7d5f5ca8e949a19e448431c2599d10b050d080c`
