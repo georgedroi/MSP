@@ -62,6 +62,13 @@ it('shows the msp header and footer and no side rail on a channel running the ms
         ->not->toContain('class="mp-footer');
 });
 
+it('shows the phone product gallery in the same 4:5 shape as the product cards', function () {
+    $css = file_get_contents(public_path('themes/shop/msp/msp.css'));
+
+    expect($css)->toContain('.msp-pdp-gallery .mp-gallery-mobile img,.msp-pdp-gallery .mp-gallery-mobile .shimmer{aspect-ratio:4/5!important;height:auto}')
+        ->and($css)->toContain('.msp-card-media{position:relative;aspect-ratio:4/5;');
+});
+
 it('keeps the msp header and the checkout header on screen while the page scrolls', function () {
     core()->getCurrentChannel()->theme = 'msp';
 
