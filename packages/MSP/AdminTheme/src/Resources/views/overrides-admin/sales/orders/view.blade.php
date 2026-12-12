@@ -183,6 +183,9 @@
                                 <p>{{ trans('msp-admin-theme::app.order.shipped.awb') }} <strong data-awb>{{ $studio['shipment']->track_number }}</strong> · {{ $studio['shipment']->carrier_title }}</p>
                             @endif
                             <div class="msp-op-actions">
+                                @if ($can['workflow'] && $studio['awbUrl'])
+                                    @php $primary = ['href' => $studio['awbUrl'], 'label' => trans('msp-admin-theme::app.order.shipped.print'), 'hint' => 'print'] @endphp
+                                @endif
                                 @if ($can['workflow'])
                                     <a class="msp-orders-btn is-light" href="{{ route('admin.msp_studio.orders.labels', ['ids' => [$o->id]]) }}" target="_blank" rel="noopener">{{ trans('msp-admin-theme::app.order.shipped.reprint') }}</a>
                                     @if ($o->workflow_awb_path)
@@ -294,7 +297,9 @@
         <div class="msp-op-bar">
             <span class="msp-op-bar-hint">{{ trans('msp-admin-theme::app.order.hints.'.($primary['hint'] ?? $studio['step'])) }}</span>
             <span class="msp-op-spacer"></span>
-            @if ($primary)
+            @if (! empty($primary['href']))
+                <a class="msp-orders-btn is-gold" data-primary href="{{ $primary['href'] }}" target="_blank" rel="noopener">{{ $primary['label'] }}</a>
+            @elseif ($primary)
                 <button type="submit" form="{{ $primary['form'] }}" class="msp-orders-btn is-gold" data-primary @if (! empty($primary['pack'])) data-msp-pack-button disabled @endif @if (! empty($primary['confirm'])) onclick="return confirm(this.dataset.confirm)" data-confirm="{{ $primary['confirm'] }}" @endif>{{ $primary['label'] }}</button>
             @endif
             @if ($list['next'])

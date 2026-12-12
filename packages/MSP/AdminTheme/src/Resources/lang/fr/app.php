@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => 'Expédiée',
             'awb' => 'AWB',
+            'print' => 'Imprimer la LTA',
             'reprint' => 'Imprimer l\'étiquette simple',
             'send-tracking' => 'Envoyer le suivi sur WhatsApp',
             'update' => 'Suivi de livraison',
@@ -285,6 +286,7 @@ return [
             'verify' => 'Étape 1 sur 3 · vérifier le paiement',
             'pack' => 'Étape 2 sur 3 · emballer les articles',
             'ship' => 'Étape 3 sur 3 · expédier',
+            'print' => 'Expédié · imprimez la LTA et collez-la sur le colis',
             'shipped' => 'Expédiée · en attente de livraison',
             'delivered' => 'Cette commande est terminée',
             'other' => 'Voir tous les détails',

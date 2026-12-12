@@ -69,7 +69,8 @@ class TngPaymentController extends Controller
     }
 
     /**
-     * Confirm the payment of one order whose exact amount the owner found in the TnG app.
+     * Confirm the payment of one order whose exact amount the owner found in the TnG app, then open the order to pack it
+     * and create its AWB. A refused confirm goes back where it came from.
      */
     public function confirm(Request $request, int $orderId): RedirectResponse
     {
@@ -106,7 +107,7 @@ class TngPaymentController extends Controller
         return $this->back('tng-status', trans('admin::seller-workspace.tng-payments.confirmed', [
             'order' => $reserved->order?->increment_id,
             'amount' => 'RM'.$reserved->amount,
-        ]), $returnOrder, $returnPayments);
+        ]), $orderId);
     }
 
     /**

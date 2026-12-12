@@ -1,5 +1,6 @@
 <?php
 
+use App\Repositories\EasyParcelBookingRepository;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
@@ -206,9 +207,35 @@ it('packs with a tick per item, then ships with a typed AWB back on the order pa
 
     $xpath = mspPageXpath($order->fresh());
 
+    $print = $xpath->query('//a[@data-primary]')->item(0);
+
     expect($order->fresh()->workflow_status)->toBe('handed_to_courier')
         ->and($xpath->query('//section[@data-next="shipped"]')->length)->toBe(1)
-        ->and(trim($xpath->query('//strong[@data-awb]')->item(0)->textContent))->toBe('JT630099');
+        ->and(trim($xpath->query('//strong[@data-awb]')->item(0)->textContent))->toBe('JT630099')
+        ->and(trim($print->textContent))->toBe(trans('msp-admin-theme::app.order.shipped.print'))
+        ->and($print->getAttribute('href'))->toBe(route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]))
+        ->and($print->getAttribute('target'))->toBe('_blank');
+
+    app(EasyParcelBookingRepository::class)->create(['order_id' => $order->id, 'mode' => 'demo', 'status' => 'shipped', 'awb' => 'JT630099', 'label_url' => 'https://connect.easyparcel.my/awb/JT630099.pdf']);
+
+    expect(mspPageXpath($order->fresh())->query('//a[@data-primary]')->item(0)->getAttribute('href'))->toBe('https://connect.easyparcel.my/awb/JT630099.pdf');
+});
+
+it('sends a confirmed payment straight on to packing, then to printing the AWB once shipped', function () {
+    mspPageStudio();
+    $this->loginAsAdmin();
+
+    $order = mspPageOrder('awaiting_payment', 'tngewallet');
+
+    Event::dispatch('checkout.order.save.after', $order);
+
+    $amount = mspPageXpath($order->fresh())->query('//form[@id="msp-op-primary"]//input[@name="amount"]')->item(0)->getAttribute('value');
+
+    post(route('admin.seller_workspace.tng_payments.confirm', $order->id), ['expected_status' => 'awaiting_payment', 'amount' => $amount, 'return_payments' => 1])
+        ->assertRedirect(route('admin.sales.orders.view', $order->id));
+
+    expect(mspPageXpath($order->fresh())->query('//section[@data-next="pack"]')->length)->toBe(1)
+        ->and(mspPageXpath($order->fresh())->query('//a[@data-primary]')->length)->toBe(0);
 });
 
 it('steps through the same list with previous, next and Next order', function () {

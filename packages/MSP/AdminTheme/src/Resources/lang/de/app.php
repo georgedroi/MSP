@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => 'Versendet',
             'awb' => 'AWB',
+            'print' => 'AWB drucken',
             'reprint' => 'Einfaches Etikett drucken',
             'send-tracking' => 'Sendungsverfolgung per WhatsApp senden',
             'update' => 'Zustellstatus',
@@ -285,6 +286,7 @@ return [
             'verify' => 'Schritt 1 von 3 · Zahlung prüfen',
             'pack' => 'Schritt 2 von 3 · Artikel verpacken',
             'ship' => 'Schritt 3 von 3 · versenden',
+            'print' => 'Versandt · AWB drucken und auf das Paket kleben',
             'shipped' => 'Versendet · wartet auf Zustellung',
             'delivered' => 'Diese Bestellung ist erledigt',
             'other' => 'Alle Details ansehen',

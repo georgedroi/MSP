@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => '已发货',
             'awb' => '运单号',
+            'print' => '打印运单',
             'reprint' => '打印普通面单',
             'send-tracking' => '在 WhatsApp 发送追踪号',
             'update' => '派送进度',
@@ -285,6 +286,7 @@ return [
             'verify' => '第 1 步，共 3 步 · 核对付款',
             'pack' => '第 2 步，共 3 步 · 打包商品',
             'ship' => '第 3 步，共 3 步 · 发货',
+            'print' => '已发货 · 打印运单并贴在包裹上',
             'shipped' => '已发货 · 等待送达',
             'delivered' => '这张订单已全部完成',
             'other' => '查看完整详情',
