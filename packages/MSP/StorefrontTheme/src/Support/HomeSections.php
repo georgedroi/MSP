@@ -114,6 +114,43 @@ class HomeSections
     }
 
     /**
+     * Swap one WhatsApp number for another wherever a saved MSP section has it written in, such as the
+     * WhatsApp banner's button and the footer's support link, in live and draft options.
+     */
+    public function replaceWhatsAppNumber(string $from, string $to): void
+    {
+        $sections = $this->sectionRepository->findWhere(['theme_code' => self::THEME]);
+
+        foreach ($sections as $section) {
+            foreach ($section->translations as $translation) {
+                $changed = false;
+
+                foreach (['options', 'draft_options'] as $column) {
+                    $options = $translation->{$column};
+
+                    if (! is_array($options)) {
+                        continue;
+                    }
+
+                    array_walk_recursive($options, function (&$value) use ($from, $to, &$changed) {
+                        if (is_string($value) && str_contains($value, $from)) {
+                            $value = str_replace($from, $to, $value);
+
+                            $changed = true;
+                        }
+                    });
+
+                    $translation->{$column} = $options;
+                }
+
+                if ($changed) {
+                    $translation->save();
+                }
+            }
+        }
+    }
+
+    /**
      * Apply the given change to the html of every MSP hero section, in its live and draft options.
      */
     protected function editHeroes(callable $change): void

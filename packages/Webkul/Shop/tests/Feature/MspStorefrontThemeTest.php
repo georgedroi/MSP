@@ -200,6 +200,27 @@ it('takes the payment note and the plain-box badge off a saved hero and can put 
     expect($translation->fresh()->options['html'])->toBe($original);
 });
 
+it('moves the WhatsApp links written into the saved sections to the new number and can move them back', function () {
+    config(['manpleasure-contact.whatsapp' => '601130731060']);
+
+    app(HomeSections::class)->install();
+
+    $saved = fn () => app(SectionRepository::class)->findWhere(['theme_code' => HomeSections::THEME])
+        ->flatMap(fn ($section) => $section->translations)
+        ->map(fn ($translation) => json_encode([$translation->options, $translation->draft_options], JSON_UNESCAPED_SLASHES))
+        ->implode("\n");
+
+    expect($saved())->toContain('wa.me/601130731060');
+
+    app(HomeSections::class)->replaceWhatsAppNumber('601130731060', '601161899002');
+
+    expect($saved())->not->toContain('601130731060')->toContain('wa.me/601161899002');
+
+    app(HomeSections::class)->replaceWhatsAppNumber('601161899002', '601130731060');
+
+    expect($saved())->not->toContain('601161899002')->toContain('wa.me/601130731060');
+});
+
 it('removes only the msp sections when the theme sections are rolled back', function () {
     app(HomeSections::class)->install();
 
