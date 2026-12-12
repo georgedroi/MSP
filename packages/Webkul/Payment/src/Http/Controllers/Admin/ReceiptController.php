@@ -8,6 +8,10 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
 
+/**
+ * Lets admins approve, reject and open the payment receipts customers upload. An approval made from the payment queue
+ * can go straight on to the order page, where the order is packed and its AWB created and printed.
+ */
 class ReceiptController extends Controller
 {
     /**
@@ -18,17 +22,23 @@ class ReceiptController extends Controller
     ) {}
 
     /**
-     * Approve payment receipt.
+     * Approve payment receipt. With `pack_next` the admin goes on to the order page to pack and ship it; otherwise back.
      */
-    public function approve(int $receiptId): RedirectResponse
+    public function approve(Request $request, int $receiptId): RedirectResponse
     {
         abort_unless(bouncer()->hasPermission('sales.orders.workflow'), 403);
+
+        $request->validate(['pack_next' => ['nullable', 'boolean']]);
+
+        $packNext = $request->boolean('pack_next');
+
+        $receipt = $this->paymentReceiptRepository->findOrFail($receiptId);
 
         abort_unless($this->paymentReceiptRepository->approveReceipt($receiptId), 422, trans('admin::order-status.receipt-already-processed'));
 
         session()->flash('success', trans('payment::app.receipt-approved-success'));
 
-        return redirect()->back();
+        return $packNext ? redirect()->route('admin.sales.orders.view', $receipt->order_id) : redirect()->back();
     }
 
     /**

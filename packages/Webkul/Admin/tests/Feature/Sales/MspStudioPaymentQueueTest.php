@@ -126,6 +126,22 @@ it('approves a slip from the queue and comes back to the next order', function (
     expect($html)->not->toContain('data-queue-order="'.$order->id.'"');
 });
 
+it('goes on to the order page to pack it after a slip is approved from the queue', function () {
+    mspQueueStudio();
+    $this->loginAsAdmin();
+
+    [$order, $receipt] = mspQueueOrder();
+
+    expect(get(route('admin.msp_studio.payments', ['order' => $order->id]))->assertOk()->getContent())
+        ->toContain('<input type="hidden" name="pack_next" value="1">');
+
+    $this->from(route('admin.msp_studio.payments', ['order' => $order->id]))
+        ->post(route('admin.sales.receipts.approve', $receipt->id), ['pack_next' => 1])
+        ->assertRedirect(route('admin.sales.orders.view', $order->id));
+
+    expect($order->fresh()->workflow_status)->toBe('confirmed');
+});
+
 it('rejects a slip with the chosen reason as the note', function () {
     mspQueueStudio();
     $this->loginAsAdmin();

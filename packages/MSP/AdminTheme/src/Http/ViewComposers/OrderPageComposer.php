@@ -2,6 +2,7 @@
 
 namespace MSP\AdminTheme\Http\ViewComposers;
 
+use App\Repositories\EasyParcelBookingRepository;
 use App\Repositories\OrderQueueRepository;
 use App\Repositories\TngPaymentAmountRepository;
 use App\Support\OrderWorkflow;
@@ -46,7 +47,8 @@ class OrderPageComposer
         protected OrderQueueRepository $orderQueueRepository,
         protected PaymentReceiptRepository $paymentReceiptRepository,
         protected TngPaymentAmountRepository $tngPaymentAmountRepository,
-        protected ToShipQueue $toShipQueue
+        protected ToShipQueue $toShipQueue,
+        protected EasyParcelBookingRepository $easyParcelBookingRepository
     ) {}
 
     /**
@@ -83,6 +85,7 @@ class OrderPageComposer
                 : null,
             'weight' => round((float) $order->items->sum(fn ($item) => (float) $item->weight * (float) $item->qty_ordered), 2),
             'shipment' => $order->shipments->sortByDesc('id')->first(),
+            'awbUrl' => $step === 'shipped' ? $this->awbUrl($order) : null,
             'customerOrders' => $this->customerOrders($order),
             'comments' => $order->comments->sortByDesc('id')->take(5)->values(),
             'whatsapp' => [
@@ -100,6 +103,18 @@ class OrderPageComposer
                 'manage' => bouncer()->hasPermission('sales.orders.cancel') || bouncer()->hasPermission('sales.refunds.create'),
             ],
         ]);
+    }
+
+    /**
+     * Where to print the shipped order's AWB: the courier's own label from EasyParcel, the AWB picture an admin uploaded,
+     * or else the store's plain shipping label.
+     */
+    protected function awbUrl($order): string
+    {
+        return $this->easyParcelBookingRepository->forOrder($order->id)?->label_url
+            ?: ($order->workflow_awb_path
+                ? route('admin.sales.orders.awb.print', $order->id)
+                : route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]));
     }
 
     /**

@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => 'Shipped',
             'awb' => 'AWB',
+            'print' => 'Print AWB',
             'reprint' => 'Print plain label',
             'send-tracking' => 'Send tracking on WhatsApp',
             'update' => 'Delivery update',
@@ -285,6 +286,7 @@ return [
             'verify' => 'Step 1 of 3 · check the payment',
             'pack' => 'Step 2 of 3 · pack the items',
             'ship' => 'Step 3 of 3 · ship it',
+            'print' => 'Shipped · print the AWB and stick it on the parcel',
             'shipped' => 'Shipped · waiting for delivery',
             'delivered' => 'All done for this order',
             'other' => 'See full details',

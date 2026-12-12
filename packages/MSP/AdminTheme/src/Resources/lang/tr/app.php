@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => 'Gönderildi',
             'awb' => 'AWB',
+            'print' => 'AWB yazdır',
             'reprint' => 'Sade etiket yazdır',
             'send-tracking' => 'Takip bilgisini WhatsApp\'tan gönder',
             'update' => 'Teslimat güncellemesi',
@@ -285,6 +286,7 @@ return [
             'verify' => 'Adım 1/3 · ödemeyi kontrol et',
             'pack' => 'Adım 2/3 · ürünleri paketle',
             'ship' => 'Adım 3/3 · gönder',
+            'print' => 'Gönderildi · AWB\'yi yazdırıp pakete yapıştırın',
             'shipped' => 'Gönderildi · teslimat bekleniyor',
             'delivered' => 'Bu sipariş tamamlandı',
             'other' => 'Tüm ayrıntıları gör',

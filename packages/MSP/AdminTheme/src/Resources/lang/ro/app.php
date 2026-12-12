@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => 'Expediată',
             'awb' => 'AWB',
+            'print' => 'Tipărește AWB',
             'reprint' => 'Tipărește eticheta simplă',
             'send-tracking' => 'Trimite urmărirea pe WhatsApp',
             'update' => 'Actualizare livrare',
@@ -285,6 +286,7 @@ return [
             'verify' => 'Pasul 1 din 3 · verifică plata',
             'pack' => 'Pasul 2 din 3 · ambalează produsele',
             'ship' => 'Pasul 3 din 3 · expediază',
+            'print' => 'Expediat · tipărește AWB-ul și lipește-l pe colet',
             'shipped' => 'Expediată · așteaptă livrarea',
             'delivered' => 'Comanda este gata',
             'other' => 'Vezi toate detaliile',

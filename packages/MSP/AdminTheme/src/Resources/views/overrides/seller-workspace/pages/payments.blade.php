@@ -86,6 +86,7 @@
                     @if ($receipt && $receipt->status === 'pending')
                         <form method="post" action="{{ route('admin.sales.receipts.approve', $receipt->id) }}">
                             @csrf
+                            <input type="hidden" name="pack_next" value="1">
                             <button type="submit" class="msp-orders-btn is-gold" data-approve>✓ {{ trans('msp-admin-theme::app.payments.found') }}</button>
                         </form>
                     @elseif ($isTng && $pq['tngAmount'] && $pq['can']['tng'])

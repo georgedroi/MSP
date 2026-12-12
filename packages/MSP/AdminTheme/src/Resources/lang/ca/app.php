@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => 'Enviada',
             'awb' => 'AWB',
+            'print' => 'Imprimeix l\'AWB',
             'reprint' => 'Imprimeix l\'etiqueta simple',
             'send-tracking' => 'Envia el seguiment per WhatsApp',
             'update' => 'Actualització del lliurament',
@@ -285,6 +286,7 @@ return [
             'verify' => 'Pas 1 de 3 · comprova el pagament',
             'pack' => 'Pas 2 de 3 · empaqueta els articles',
             'ship' => 'Pas 3 de 3 · envia-la',
+            'print' => 'Enviat · imprimeix l\'AWB i enganxa-la al paquet',
             'shipped' => 'Enviada · esperant el lliurament',
             'delivered' => 'Aquesta comanda està llesta',
             'other' => 'Vegeu els detalls complets',

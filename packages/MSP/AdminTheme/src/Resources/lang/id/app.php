@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => 'Dikirim',
             'awb' => 'AWB',
+            'print' => 'Cetak AWB',
             'reprint' => 'Cetak label polos',
             'send-tracking' => 'Kirim pelacakan lewat WhatsApp',
             'update' => 'Update pengiriman',
@@ -285,6 +286,7 @@ return [
             'verify' => 'Langkah 1 dari 3 · cek pembayaran',
             'pack' => 'Langkah 2 dari 3 · kemas barang',
             'ship' => 'Langkah 3 dari 3 · kirim',
+            'print' => 'Dikirim · cetak AWB dan tempelkan di paket',
             'shipped' => 'Dikirim · menunggu diterima',
             'delivered' => 'Pesanan ini selesai',
             'other' => 'Lihat detail lengkap',

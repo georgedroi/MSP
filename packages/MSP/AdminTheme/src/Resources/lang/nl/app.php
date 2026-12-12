@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => 'Verzonden',
             'awb' => 'AWB',
+            'print' => 'AWB afdrukken',
             'reprint' => 'Eenvoudig label afdrukken',
             'send-tracking' => 'Track & trace via WhatsApp sturen',
             'update' => 'Bezorgupdate',
@@ -285,6 +286,7 @@ return [
             'verify' => 'Stap 1 van 3 · betaling controleren',
             'pack' => 'Stap 2 van 3 · artikelen inpakken',
             'ship' => 'Stap 3 van 3 · verzenden',
+            'print' => 'Verzonden · druk de AWB af en plak die op het pakket',
             'shipped' => 'Verzonden · wacht op bezorging',
             'delivered' => 'Deze bestelling is klaar',
             'other' => 'Alle details bekijken',

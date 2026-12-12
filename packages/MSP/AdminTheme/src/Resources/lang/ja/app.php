@@ -240,6 +240,7 @@ return [
         'shipped' => [
             'title' => '発送済み',
             'awb' => '送り状番号',
+            'print' => 'AWBを印刷',
             'reprint' => 'シンプルなラベルを印刷',
             'send-tracking' => 'WhatsApp で追跡番号を送る',
             'update' => '配達状況の更新',
@@ -285,6 +286,7 @@ return [
             'verify' => '3 ステップ中 1 · 支払いを確認',
             'pack' => '3 ステップ中 2 · 商品を梱包',
             'ship' => '3 ステップ中 3 · 発送',
+            'print' => '発送済み · AWBを印刷して荷物に貼ってください',
             'shipped' => '発送済み · 配達待ち',
             'delivered' => 'この注文は完了です',
             'other' => '詳細を見る',

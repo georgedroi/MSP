@@ -174,7 +174,7 @@ it('lists the TnG orders waiting for payment and finds the one with the amount r
     get(route('admin.seller_workspace.tng_payments', ['amount' => 'abc']))->assertRedirect();
 });
 
-it('confirms a matched payment: approves the pending receipt, invoices the order and notes who matched it', function () {
+it('confirms a matched payment: approves the pending receipt, invoices the order, notes who matched it and opens it to pack', function () {
     $amount = placeTngOrder(10);
     $order = $amount->order;
 
@@ -184,7 +184,7 @@ it('confirms a matched payment: approves the pending receipt, invoices the order
     $this->loginAsAdmin();
 
     post(route('admin.seller_workspace.tng_payments.confirm', $order->id), ['expected_status' => 'awaiting_verification', 'amount' => '10.00'])
-        ->assertRedirect(route('admin.seller_workspace.tng_payments'))
+        ->assertRedirect(route('admin.sales.orders.view', $order->id))
         ->assertSessionHas('tng-status');
 
     expect($order->fresh()->workflow_status)->toBe('confirmed')
