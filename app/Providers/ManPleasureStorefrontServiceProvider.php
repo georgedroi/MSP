@@ -4,24 +4,28 @@ namespace App\Providers;
 
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\Shop\PhoneVerificationController;
+use App\Http\Controllers\Shop\WatermarkedImageCacheController;
 use App\Listeners\AssignTngPaymentAmount;
 use App\Listeners\SaveCheckoutEmail;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
+use Webkul\ImageCache\Http\Controllers\ImageCacheController;
 use Webkul\Theme\ViewRenderEventManager;
 
 class ManPleasureStorefrontServiceProvider extends ServiceProvider
 {
     /**
-     * Register storefront configuration fields.
+     * Register storefront configuration fields and the image cache that watermarks product photos.
      */
     public function register(): void
     {
         $this->mergeConfigFrom(config_path('manpleasure-storefront-system.php'), 'core');
 
         $this->mergeConfigFrom(config_path('manpleasure-customer-system.php'), 'core');
+
+        $this->app->bind(ImageCacheController::class, WatermarkedImageCacheController::class);
     }
 
     /**
