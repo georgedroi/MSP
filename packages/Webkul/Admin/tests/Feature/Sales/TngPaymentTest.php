@@ -5,8 +5,10 @@ use App\Models\TngPaymentNotification;
 use App\Repositories\TngForwarderRepository;
 use App\Repositories\TngPaymentAmountRepository;
 use App\Repositories\TngPaymentNotificationRepository;
+use App\Support\OrderWorkflow;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
+use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
 use Webkul\Customer\Models\Customer;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
@@ -268,29 +270,29 @@ it('refuses a phone notification without the current key and never names the ord
     placeTngOrder(10);
     $second = placeTngOrder(10);
 
-    postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.01'])->assertUnauthorized();
-    postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.01'], ['Authorization' => 'Bearer tng_wrong'])->assertUnauthorized();
+    postJson(route('tng.payment_notifications.store'), ['text' => 'Ka-ching! You just got paid RM10.01 received for CLICKBIZ ENTERPRISE.'])->assertUnauthorized();
+    postJson(route('tng.payment_notifications.store'), ['text' => 'Ka-ching! You just got paid RM10.01 received for CLICKBIZ ENTERPRISE.'], ['Authorization' => 'Bearer tng_wrong'])->assertUnauthorized();
 
     $key = app(TngForwarderRepository::class)->issue(null);
     $headers = ['Authorization' => 'Bearer '.$key];
 
     post(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet'], $headers)->assertStatus(422);
 
-    $reply = postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'You have received RM10.01 from AIMAN', 'posted_at' => '1765000000000'], $headers)
+    $reply = postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM10.01 received for CLICKBIZ ENTERPRISE.', 'posted_at' => '1765000000000'], $headers)
         ->assertCreated()
         ->assertJson(['matched' => true, 'amount' => '10.01']);
 
     expect($reply->getContent())->not->toContain((string) $second->order->increment_id);
 
-    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'You have received RM10.01 from AIMAN', 'posted_at' => '1765000000000'], $headers)->assertOk();
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM10.01 received for CLICKBIZ ENTERPRISE.', 'posted_at' => '1765000000000'], $headers)->assertOk();
 
     expect(TngPaymentNotification::query()->count())->toBe(1)
         ->and(TngPaymentNotification::query()->first()->order_id)->toBe($second->order_id);
 
     $newKey = app(TngForwarderRepository::class)->issue(null);
 
-    postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.00'], $headers)->assertUnauthorized();
-    postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.00'], ['X-Forwarder-Key' => $newKey])->assertCreated();
+    postJson(route('tng.payment_notifications.store'), ['text' => 'Ka-ching! You just got paid RM10.00 received for CLICKBIZ ENTERPRISE.'], $headers)->assertUnauthorized();
+    postJson(route('tng.payment_notifications.store'), ['text' => 'Ka-ching! You just got paid RM10.00 received for CLICKBIZ ENTERPRISE.'], ['X-Forwarder-Key' => $newKey])->assertCreated();
 });
 
 it('puts the order a phone notification matched at the top for a one-tap confirm and lists the rest to check by hand', function () {
@@ -318,7 +320,7 @@ it('puts the order a phone notification matched at the top for a one-tap confirm
     expect(strpos($html, route('admin.sales.orders.view', $first->order_id).'"'))
         ->toBeLessThan(strpos($html, route('admin.sales.orders.view', $second->order_id).'"'));
 
-    post(route('admin.seller_workspace.tng_payments.confirm', $first->order_id), ['expected_status' => 'awaiting_payment', 'amount' => '10.00'])
+    post(route('admin.seller_workspace.tng_payments.confirm', $first->order_id), ['expected_status' => 'awaiting_verification', 'amount' => '10.00'])
         ->assertSessionHas('tng-status');
 
     post(route('admin.seller_workspace.tng_payments.dismiss', $unknown->id))->assertSessionHas('tng-status');
@@ -361,4 +363,68 @@ it('lets only the store owner create or turn off the phone key, and shows the ke
     expect(app(TngForwarderRepository::class)->current())->toBeNull();
 
     postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.00'], ['Authorization' => 'Bearer '.$key])->assertUnauthorized();
+});
+
+it('keeps only payments received for the store payee and ignores every other phone notification', function () {
+    $order = placeTngOrder(10);
+    $headers = ['Authorization' => 'Bearer '.app(TngForwarderRepository::class)->issue(null)];
+
+    foreach ([
+        ['TNG eWallet', 'DuitNow Transfer is successful! You have successfully transferred RM100.00 to ALI.'],
+        ['TNG eWallet', 'Ka-ching! You just got paid RM10.00 received for OTHER SHOP.'],
+        ['TNG eWallet', 'Your eWallet balance is low. Reload now for CLICKBIZ ENTERPRISE.'],
+    ] as [$title, $text]) {
+        postJson(route('tng.payment_notifications.store'), ['title' => $title, 'text' => $text], $headers)
+            ->assertOk()
+            ->assertExactJson(['ignored' => true]);
+    }
+
+    expect(TngPaymentNotification::query()->count())->toBe(0)
+        ->and(OrderWorkflow::current($order->order->fresh()))->toBe('awaiting_payment');
+
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM'.$order->amount.' received for clickbiz   enterprise.'], $headers)
+        ->assertCreated()
+        ->assertJson(['matched' => true]);
+
+    config(['manpleasure-tng.payee' => '']);
+
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'You have received RM55.55 from AIMAN'], $headers)->assertCreated();
+
+    expect(TngPaymentNotification::query()->count())->toBe(2);
+});
+
+it('moves the order a phone payment matched into payment verification, where one tap confirms it', function () {
+    config(['msp-admin-theme.theme' => 'studio']);
+    AdminThemeServiceProvider::useStudioViews();
+
+    $matched = placeTngOrder(10);
+    $other = placeTngOrder(10);
+    $headers = ['Authorization' => 'Bearer '.app(TngForwarderRepository::class)->issue(null)];
+    $text = 'Ka-ching! You just got paid RM'.$matched->amount.' received for CLICKBIZ ENTERPRISE.';
+
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => $text], $headers)->assertCreated();
+
+    $order = $matched->order->fresh();
+
+    expect(OrderWorkflow::current($order))->toBe('awaiting_verification')
+        ->and(OrderWorkflow::current($other->order->fresh()))->toBe('awaiting_payment')
+        ->and(OrderComment::query()->where('order_id', $order->id)->pluck('comment')->all())->toContain(trans('admin::seller-workspace.tng-payments.phone-note', ['amount' => 'RM'.$matched->amount]));
+
+    $this->loginAsAdmin();
+
+    get(route('admin.msp_studio.payments'))
+        ->assertOk()
+        ->assertSee('#'.$order->increment_id)
+        ->assertSeeText($text)
+        ->assertDontSee('#'.$other->order->increment_id.'</a>', false);
+
+    post(route('admin.seller_workspace.tng_payments.confirm', $order->id), ['expected_status' => 'awaiting_verification', 'amount' => $matched->amount, 'return_payments' => 1])
+        ->assertSessionHas('tng-status');
+
+    expect(OrderWorkflow::paymentVerified($order->fresh()))->toBeTrue()
+        ->and(Invoice::query()->where('order_id', $order->id)->count())->toBe(1);
+
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => $text, 'posted_at' => 'again'], $headers)->assertCreated();
+
+    expect(OrderWorkflow::paymentVerified($order->fresh()))->toBeTrue();
 });

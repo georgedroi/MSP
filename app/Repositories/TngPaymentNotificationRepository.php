@@ -4,14 +4,19 @@ namespace App\Repositories;
 
 use App\Models\TngForwarder;
 use App\Models\TngPaymentNotification;
+use App\Support\OrderWorkflow;
 use Illuminate\Container\Container;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Webkul\Core\Eloquent\Repository;
+use Webkul\Sales\Repositories\OrderCommentRepository;
+use Webkul\Sales\Repositories\OrderRepository;
 
 /**
- * Touch 'n Go notifications forwarded by the owner's phone. Each is read for one "RM" amount and matched to the one
- * waiting TnG order with that exact amount, so the owner confirms the payment in one tap instead of searching for it.
+ * Touch 'n Go notifications forwarded by the owner's phone. Only payments received for the store's TnG payee are kept;
+ * each is read for one "RM" amount and matched to the one waiting TnG order with that exact amount. A matched order
+ * moves to payment verification, where the owner confirms it in one tap instead of searching for it.
  */
 class TngPaymentNotificationRepository extends Repository
 {
@@ -26,10 +31,17 @@ class TngPaymentNotificationRepository extends Repository
     public const UNMATCHED_LIMIT = 20;
 
     /**
+     * Stages a matched order leaves for payment verification.
+     */
+    public const UNVERIFIED_STAGES = ['awaiting_payment', 'payment_clarification'];
+
+    /**
      * Create a new repository instance.
      */
     public function __construct(
         protected TngPaymentAmountRepository $tngPaymentAmountRepository,
+        protected OrderRepository $orderRepository,
+        protected OrderCommentRepository $orderCommentRepository,
         Container $container
     ) {
         parent::__construct($container);
@@ -44,8 +56,31 @@ class TngPaymentNotificationRepository extends Repository
     }
 
     /**
+     * Whether a forwarded notification is a payment received for the store: it names the configured TnG payee and
+     * has one "RM" amount. Without a configured payee every notification with an amount counts.
+     */
+    public function isStorePayment(?string $title, string $text): bool
+    {
+        $content = trim($title.' '.$text);
+
+        if ($this->readAmount($content) === null) {
+            return false;
+        }
+
+        $payee = trim((string) config('manpleasure-tng.payee'));
+
+        if ($payee === '') {
+            return true;
+        }
+
+        $normalize = fn (string $value) => mb_strtolower((string) preg_replace('/\s+/u', ' ', $value));
+
+        return str_contains($normalize($content), $normalize($payee));
+    }
+
+    /**
      * Store a forwarded notification once and match it to a waiting order by its amount. A repeat of the same
-     * notification returns the one stored before.
+     * notification returns the one stored before. A matched order still awaiting payment moves to payment verification.
      */
     public function record(TngForwarder $forwarder, ?string $title, string $text, ?string $postedAt): TngPaymentNotification
     {
@@ -58,19 +93,50 @@ class TngPaymentNotificationRepository extends Repository
         $amount = $this->readAmount(trim($title.' '.$text));
         $orders = $amount === null ? collect() : $this->tngPaymentAmountRepository->waiting($amount);
 
+        $orderId = $orders->count() === 1 ? (int) $orders->first()->order_id : null;
+
         try {
-            return $this->model->newQuery()->create([
-                'forwarder_id' => $forwarder->id,
-                'title' => $title,
-                'text' => $text,
-                'amount' => $amount,
-                'order_id' => $orders->count() === 1 ? $orders->first()->order_id : null,
-                'status' => $orders->count() === 1 ? TngPaymentNotification::STATUS_MATCHED : TngPaymentNotification::STATUS_UNMATCHED,
-                'fingerprint' => $fingerprint,
-            ]);
+            return DB::transaction(function () use ($forwarder, $title, $text, $amount, $orderId, $fingerprint) {
+                $notification = $this->model->newQuery()->create([
+                    'forwarder_id' => $forwarder->id,
+                    'title' => $title,
+                    'text' => $text,
+                    'amount' => $amount,
+                    'order_id' => $orderId,
+                    'status' => $orderId !== null ? TngPaymentNotification::STATUS_MATCHED : TngPaymentNotification::STATUS_UNMATCHED,
+                    'fingerprint' => $fingerprint,
+                ]);
+
+                if ($orderId !== null) {
+                    $this->moveToVerification($orderId, $amount);
+                }
+
+                return $notification;
+            });
         } catch (UniqueConstraintViolationException) {
             return $this->model->newQuery()->where('fingerprint', $fingerprint)->firstOrFail();
         }
+    }
+
+    /**
+     * Put an order the phone reported as paid into payment verification, with a note on the order, when it is still
+     * awaiting payment or a clarification. An order already further on is left as it is.
+     */
+    protected function moveToVerification(int $orderId, string $amount): void
+    {
+        $order = $this->orderRepository->scopeQuery(fn ($query) => $query->lockForUpdate())->with('payment')->findOrFail($orderId);
+
+        if (! OrderWorkflow::supports($order) || ! in_array(OrderWorkflow::current($order), self::UNVERIFIED_STAGES, true)) {
+            return;
+        }
+
+        $this->orderRepository->update(['workflow_status' => 'awaiting_verification'], $orderId);
+
+        $this->orderCommentRepository->create([
+            'order_id' => $orderId,
+            'comment' => trans('admin::seller-workspace.tng-payments.phone-note', ['amount' => 'RM'.$amount]),
+            'customer_notified' => false,
+        ]);
     }
 
     /**

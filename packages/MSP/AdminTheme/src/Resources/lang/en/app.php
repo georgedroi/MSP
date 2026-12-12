@@ -468,6 +468,7 @@ return [
         'slip-alt' => 'Payment slip for order :order',
         'open-slip' => 'Open the slip',
         'tng-note' => 'Touch \'n Go has no slip: look for this exact amount in your TnG app.',
+        'tng-reported' => 'Your phone reported this payment :time',
         'no-slip' => 'No slip yet. Check your account for the amount, or remind the customer.',
         'found' => 'Found it · move to To ship',
         'problem' => 'Problem with this payment…',

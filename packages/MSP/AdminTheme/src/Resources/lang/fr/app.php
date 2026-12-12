@@ -468,6 +468,7 @@ return [
         'slip-alt' => 'Justificatif de la commande :order',
         'open-slip' => 'Ouvrir le justificatif',
         'tng-note' => 'Touch \'n Go n\'a pas de justificatif : cherchez ce montant exact dans l\'app TnG.',
+        'tng-reported' => 'Votre téléphone a signalé ce paiement :time',
         'no-slip' => 'Pas encore de justificatif. Vérifiez le montant sur le compte ou relancez le client.',
         'found' => 'Trouvé · passer à À expédier',
         'problem' => 'Problème avec ce paiement…',

@@ -468,6 +468,7 @@ return [
         'slip-alt' => ':order siparişinin dekontu',
         'open-slip' => 'Dekontu aç',
         'tng-note' => 'Touch \'n Go\'da dekont yok: TnG uygulamasında bu tam tutarı arayın.',
+        'tng-reported' => 'Telefonunuz bu ödemeyi :time bildirdi',
         'no-slip' => 'Henüz dekont yok. Tutarı hesapta kontrol edin ya da müşteriye hatırlatın.',
         'found' => 'Bulundu · Gönderilecek\'e taşı',
         'problem' => 'Bu ödemede sorun var…',

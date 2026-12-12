@@ -10,8 +10,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * Receives the Touch 'n Go notifications the owner's phone forwards. A notification only suggests which waiting order
- * was paid; the owner still confirms it on the TnG payments page. The reply never names the order.
+ * Receives the Touch 'n Go notifications the owner's phone forwards. Only payments received for the store's payee are
+ * kept; anything else is answered as ignored and not stored. A kept notification suggests which waiting order was paid
+ * and puts it in payment verification; the owner still confirms it. The reply never names the order.
  */
 class TngForwarderController extends Controller
 {
@@ -24,7 +25,7 @@ class TngForwarderController extends Controller
     ) {}
 
     /**
-     * Store one forwarded notification and match it to a waiting order by its amount.
+     * Store one forwarded store payment and match it to a waiting order by its amount; ignore any other notification.
      */
     public function store(Request $request): JsonResponse
     {
@@ -47,6 +48,10 @@ class TngForwarderController extends Controller
         $data = $validator->validated();
 
         $this->tngForwarderRepository->touchUsed($forwarder);
+
+        if (! $this->tngPaymentNotificationRepository->isStorePayment($data['title'] ?? null, $data['text'])) {
+            return response()->json(['ignored' => true]);
+        }
 
         $notification = $this->tngPaymentNotificationRepository->record($forwarder, $data['title'] ?? null, $data['text'], $data['posted_at'] ?? null);
 

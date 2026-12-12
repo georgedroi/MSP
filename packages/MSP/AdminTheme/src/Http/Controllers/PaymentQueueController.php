@@ -4,6 +4,7 @@ namespace MSP\AdminTheme\Http\Controllers;
 
 use App\Repositories\OrderQueueRepository;
 use App\Repositories\TngPaymentAmountRepository;
+use App\Repositories\TngPaymentNotificationRepository;
 use App\Support\AdminMenu;
 use App\Support\OrderWorkflow;
 use App\Support\WhatsAppMessage;
@@ -33,6 +34,7 @@ class PaymentQueueController extends Controller
         protected OrderRepository $orderRepository,
         protected PaymentReceiptRepository $paymentReceiptRepository,
         protected TngPaymentAmountRepository $tngPaymentAmountRepository,
+        protected TngPaymentNotificationRepository $tngPaymentNotificationRepository,
         protected AdminMenu $adminMenu
     ) {}
 
@@ -66,6 +68,7 @@ class PaymentQueueController extends Controller
                 'skip' => $orders->count() > 1 ? $orders[($index + 1) % $orders->count()]->id : null,
                 'receipt' => $current ? $this->paymentReceiptRepository->resetScope()->scopeQuery(fn ($query) => $query->where('order_id', $current->id)->orderByDesc('id'))->first() : null,
                 'tngAmount' => $current && $current->payment?->method === 'tngewallet' ? $this->tngPaymentAmountRepository->forOrder($current->id)?->amount : null,
+                'tngReport' => $current && $current->payment?->method === 'tngewallet' ? $this->tngPaymentNotificationRepository->matchedFor([$current->id])->first() : null,
                 'phone' => $current ? WhatsAppMessage::phoneFor($current) : null,
                 'remind' => $current ? WhatsAppMessage::linkFor($current, WhatsAppMessage::RECEIVED) : null,
                 'methods' => collect(config('payment_methods'))->mapWithKeys(fn ($method, $code) => [$code => core()->getConfigData('sales.payment_methods.'.$code.'.title') ?: ($method['title'] ?? $code)])->all(),
