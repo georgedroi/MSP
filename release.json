@@ -1,8 +1,8 @@
 {
-  "schema": 1,
-  "updater_protocol": 1,
-  "project": "mansecretpleasure",
-  "release_id": "msp-2026.12.12.4",
-  "version": "2026.12.12.4",
-  "commit": "3e01a2a2e924d5eb1a820661c9340937b7a8bb0e"
+    "schema": 1,
+    "updater_protocol": 1,
+    "project": "mansecretpleasure",
+    "release_id": "msp-2026.12.12.5",
+    "version": "2026.12.12.5",
+    "commit": "98755c242a1f84e75519b892076d4047f7f977bc"
 }
