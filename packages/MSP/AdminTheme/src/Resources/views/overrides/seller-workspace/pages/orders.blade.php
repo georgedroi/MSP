@@ -109,6 +109,7 @@
                                 $label = \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::LABELS[$stage] ?? null;
                                 $address = $order->addresses->firstWhere('address_type', \Webkul\Sales\Models\OrderAddress::ADDRESS_TYPE_SHIPPING);
                                 $url = $studioOrders['canView'] ? route('admin.sales.orders.view', [$order->id] + ($queue ? ['queue' => $queue] : [])) : null;
+                                $actionUrl = $studioOrders['tngVerify'][$order->id] ?? $url;
                             @endphp
                             <tr data-order="{{ $order->increment_id }}">
                                 @if ($bulk)
@@ -132,8 +133,8 @@
                                     @elseif ($action === 'mark-shipped')
                                         <button type="submit" class="msp-orders-btn is-dark" form="msp-ship-{{ $order->id }}" data-action="mark-shipped">{{ trans('msp-admin-theme::app.orders.actions.mark-shipped') }}</button>
                                         @php $handovers[] = $order @endphp
-                                    @elseif ($url)
-                                        <a @class(['msp-orders-btn', 'is-dark' => $action !== 'view', 'is-light' => $action === 'view']) href="{{ $url }}" data-action="{{ $action }}">{{ trans('msp-admin-theme::app.orders.actions.'.$action) }}</a>
+                                    @elseif ($actionUrl)
+                                        <a @class(['msp-orders-btn', 'is-dark' => $action !== 'view', 'is-light' => $action === 'view']) href="{{ $actionUrl }}" data-action="{{ $action }}">{{ trans('msp-admin-theme::app.orders.actions.'.$action) }}</a>
                                     @endif
                                 </td>
                             </tr>

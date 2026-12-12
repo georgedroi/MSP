@@ -2,12 +2,14 @@
 
 namespace MSP\AdminTheme\Http\ViewComposers;
 
+use App\Repositories\TngPaymentAmountRepository;
 use App\Support\ToShipQueue;
+use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\View\View;
 
 /**
- * Adds the studio order list's data to the workspace Orders view: the status tabs in working order and which bulk
- * actions the signed-in admin may use.
+ * Adds the studio order list's data to the workspace Orders view: the status tabs in working order, which bulk actions
+ * the signed-in admin may use, and where Verify goes for a Touch 'n Go order: the TnG payments page at its exact amount.
  */
 class OrdersComposer
 {
@@ -57,7 +59,10 @@ class OrdersComposer
     /**
      * Create the composer.
      */
-    public function __construct(protected ToShipQueue $toShipQueue) {}
+    public function __construct(
+        protected ToShipQueue $toShipQueue,
+        protected TngPaymentAmountRepository $tngPaymentAmountRepository
+    ) {}
 
     /**
      * Give the view its studio data.
@@ -69,6 +74,33 @@ class OrdersComposer
             'canGenerate' => bouncer()->hasPermission('sales.to_ship') && $this->toShipQueue->generator() !== null,
             'canPrint' => bouncer()->hasPermission('sales.orders.workflow'),
             'canView' => bouncer()->hasPermission('sales.orders.view'),
+            'tngVerify' => $this->tngVerify($view->getData()['rows'] ?? []),
         ]);
+    }
+
+    /**
+     * The TnG payments page link, filtered to the order's exact amount, for each listed TnG order waiting for its payment
+     * to be checked, when the admin may confirm TnG payments.
+     *
+     * @return array<int, string>
+     */
+    protected function tngVerify(iterable $rows): array
+    {
+        if (! bouncer()->hasPermission('sales.tng_payments')) {
+            return [];
+        }
+
+        $ids = collect($rows instanceof AbstractPaginator ? $rows->items() : $rows)
+            ->filter(fn ($order) => $order->payment?->method === 'tngewallet' && (self::ACTIONS[$order->workspace_status] ?? null) === 'verify')
+            ->pluck('id')
+            ->all();
+
+        if (! $ids) {
+            return [];
+        }
+
+        return $this->tngPaymentAmountRepository->findWhereIn('order_id', $ids)
+            ->mapWithKeys(fn ($reserved) => [$reserved->order_id => route('admin.seller_workspace.tng_payments', ['amount' => $reserved->amount])])
+            ->all();
     }
 }
