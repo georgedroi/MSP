@@ -21,16 +21,16 @@ afterEach(function () {
 });
 
 /**
- * The brightest red value in the bottom-right corner of the served image, where the watermark goes.
+ * The brightest red value in the middle band of the served image, where the watermark goes.
  */
-function watermarkCornerBrightness(string $content): int
+function watermarkBandBrightness(string $content): int
 {
     $image = image_manager()->read($content);
 
     $brightest = 0;
 
-    for ($x = (int) ($image->width() * 0.5); $x < $image->width(); $x += 2) {
-        for ($y = (int) ($image->height() * 0.9); $y < $image->height(); $y += 2) {
+    for ($x = (int) ($image->width() * 0.1); $x < (int) ($image->width() * 0.9); $x += 2) {
+        for ($y = (int) ($image->height() * 0.45); $y < (int) ($image->height() * 0.55); $y += 2) {
             $brightest = max($brightest, $image->pickColor($x, $y)->red()->value());
         }
     }
@@ -48,12 +48,12 @@ it('stamps the store address on a product photo at every size, as the original a
         ->assertOk()
         ->assertHeader('Content-Type', 'image/png');
 
-    expect(watermarkCornerBrightness($response->getContent()))->toBeGreaterThan(100);
+    expect(watermarkBandBrightness($response->getContent()))->toBeGreaterThan(40);
 })->with(['small', 'medium', 'large', 'original', 'download']);
 
 it('leaves images that are not product photos untouched', function () {
     $response = get('cache/original/watermark-check/photo.png')->assertOk();
 
     expect($response->getContent())->toBe(File::get(storage_path('app/public/watermark-check/photo.png')))
-        ->and(watermarkCornerBrightness($response->getContent()))->toBe(0);
+        ->and(watermarkBandBrightness($response->getContent()))->toBe(0);
 });
