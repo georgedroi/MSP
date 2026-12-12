@@ -774,7 +774,7 @@ return [
         ],
         'select-all' => 'Select all orders',
         'select-order' => 'Select order #:order',
-        'shipped' => ':count order marked shipped.|:count orders marked shipped.',
+        'shipped' => ':count sipariş için AWB hazır. Kurye teslim aldığında gönderildi olarak işaretleyin.|:count sipariş için AWB hazır. Kurye teslim aldığında gönderildi olarak işaretleyin.',
         'not-shipped' => 'These orders were not shipped:',
         'nothing-entered' => 'Type at least one AWB number first.',
         'history-note' => 'J&T AWB :awb, saved on the To ship page',

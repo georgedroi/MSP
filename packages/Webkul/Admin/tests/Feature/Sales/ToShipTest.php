@@ -243,7 +243,7 @@ it('ships an order with the typed AWB, deducts stock and moves it to handed over
     expect($shipment->track_number)->toBe('JT0001234567')
         ->and($shipment->carrier_title)->toBe('J&T Express')
         ->and((int) $shipment->total_qty)->toBe(1)
-        ->and($order->fresh()->workflow_status)->toBe('handed_to_courier')
+        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship')
         ->and((int) $order->fresh()->items->first()->qty_shipped)->toBe(1)
         ->and((int) ProductInventory::query()->where('product_id', $productId)->sum('qty'))->toBe(4)
         ->and($order->comments()->latest('id')->first()->comment)->toContain('JT0001234567');
@@ -502,7 +502,7 @@ it('books the cheapest J&T pickup through EasyParcel, ships the order and lists 
     $booking = EasyParcelBooking::query()->where('order_id', $order->id)->sole();
 
     expect($shipment->track_number)->toBe('630012345678')
-        ->and($order->fresh()->workflow_status)->toBe('handed_to_courier')
+        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship')
         ->and($booking->status)->toBe(EasyParcelBooking::SHIPPED)
         ->and($booking->mode)->toBe('sandbox')
         ->and($booking->ep_order_no)->toBe('EI-2612-AB12C')

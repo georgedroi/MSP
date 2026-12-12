@@ -163,7 +163,10 @@ return [
         'clear' => 'Aufheben',
 
         'actions' => [
+            'remind' => 'Erinnern',
             'verify' => 'Prüfen',
+            'pack' => 'Packen',
+            'mark-shipped' => 'Als versandt markieren',
             'ship' => 'Versenden',
             'review' => 'Prüfen',
             'view' => 'Ansehen',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Keine passenden Bestellungen.',
         'previous' => 'Vorherige Seite',
         'next' => 'Nächste Seite',
+
+        'status' => [
+            'awaiting-payment' => 'Wartet auf Zahlung',
+            'awaiting-verification' => 'Wartet auf Zahlungsprüfung',
+            'awaiting-packing' => 'Wartet aufs Packen',
+            'to-ship' => 'Zu versenden',
+        ],
+
+        'packing' => [
+            'title' => 'Packliste (:count)',
+            'packed' => 'Gepackt',
+            'item' => 'Artikel',
+            'qty' => 'Menge',
+            'total' => 'Artikel gesamt',
+            'keep' => 'Nur für den Packer. Diese Liste nicht ins Paket legen.',
+        ],
 
         'labels' => [
             'title' => 'Einfache Etiketten (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Hake jeden Artikel ab, sobald er im Karton ist. Neutraler Karton, kein Preisbeleg.',
             'count' => ':done von :total Artikeln verpackt.',
             'all' => 'Alle Artikel verpackt.',
+            'print-list' => 'Packliste drucken',
             'continue' => 'Verpackt · weiter',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'AWB stattdessen aus der Kurier-App eingeben',
             'awb' => 'AWB-Nummer',
             'save-awb' => 'AWB speichern & versenden',
+        ],
+        'handover' => [
+            'title' => 'Zu versenden',
+            'help' => 'AWB aufs Paket kleben. Als versandt markieren, wenn der Kurier es abholt.',
+            'mark' => 'Als versandt markieren',
         ],
         'shipped' => [
             'title' => 'Versendet',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Schritt 1 von 3 · Zahlung prüfen',
             'pack' => 'Schritt 2 von 3 · Artikel verpacken',
             'ship' => 'Schritt 3 von 3 · versenden',
+            'handover' => 'Schritt 3 von 3 · an den Kurier übergeben',
             'print' => 'Versandt · AWB drucken und auf das Paket kleben',
             'shipped' => 'Versendet · wartet auf Zustellung',
             'delivered' => 'Diese Bestellung ist erledigt',

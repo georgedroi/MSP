@@ -163,7 +163,10 @@ return [
         'clear' => 'Effacer',
 
         'actions' => [
+            'remind' => 'Relancer',
             'verify' => 'Vérifier',
+            'pack' => 'Emballer',
+            'mark-shipped' => 'Marquer expédié',
             'ship' => 'Expédier',
             'review' => 'Examiner',
             'view' => 'Voir',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Aucune commande ne correspond.',
         'previous' => 'Page précédente',
         'next' => 'Page suivante',
+
+        'status' => [
+            'awaiting-payment' => 'En attente de paiement',
+            'awaiting-verification' => 'En attente de vérification du paiement',
+            'awaiting-packing' => 'En attente d\'emballage',
+            'to-ship' => 'À expédier',
+        ],
+
+        'packing' => [
+            'title' => 'Liste de colisage (:count)',
+            'packed' => 'Emballé',
+            'item' => 'Article',
+            'qty' => 'Qté',
+            'total' => 'Total des articles',
+            'keep' => 'Pour l\'emballeur uniquement. Ne mettez pas cette liste dans le colis.',
+        ],
 
         'labels' => [
             'title' => 'Étiquettes simples (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Cochez chaque article en le mettant dans le carton. Carton neutre, sans prix à l\'intérieur.',
             'count' => ':done sur :total articles emballés.',
             'all' => 'Tous les articles sont emballés.',
+            'print-list' => 'Imprimer la liste de colisage',
             'continue' => 'Emballée · continuer',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Saisir plutôt l\'AWB de l\'appli du transporteur',
             'awb' => 'Numéro d\'AWB',
             'save-awb' => 'Enregistrer l\'AWB et expédier',
+        ],
+        'handover' => [
+            'title' => 'À expédier',
+            'help' => 'Collez la LTA sur le colis. Appuyez sur Marquer expédié quand le transporteur le récupère.',
+            'mark' => 'Marquer expédié',
         ],
         'shipped' => [
             'title' => 'Expédiée',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Étape 1 sur 3 · vérifier le paiement',
             'pack' => 'Étape 2 sur 3 · emballer les articles',
             'ship' => 'Étape 3 sur 3 · expédier',
+            'handover' => 'Étape 3 sur 3 · remettez-le au transporteur',
             'print' => 'Expédié · imprimez la LTA et collez-la sur le colis',
             'shipped' => 'Expédiée · en attente de livraison',
             'delivered' => 'Cette commande est terminée',

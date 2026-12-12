@@ -18,6 +18,8 @@ Route::middleware(['web', PreventRequestsDuringMaintenance::class, 'admin', NoCa
 
         Route::get('orders/labels', [OrderLabelController::class, 'index'])->name('admin.msp_studio.orders.labels');
 
+        Route::get('orders/packing-list', [OrderLabelController::class, 'packingList'])->name('admin.msp_studio.orders.packing_list');
+
         Route::get('payments', [PaymentQueueController::class, 'index'])->name('admin.msp_studio.payments');
 
         Route::put('products/{id}/price', [ProductQuickEditController::class, 'price'])->whereNumber('id')->name('admin.msp_studio.products.price');

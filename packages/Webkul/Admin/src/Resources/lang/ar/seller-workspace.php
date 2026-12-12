@@ -774,7 +774,7 @@ return [
         ],
         'select-all' => 'Select all orders',
         'select-order' => 'Select order #:order',
-        'shipped' => ':count order marked shipped.|:count orders marked shipped.',
+        'shipped' => 'بوليصة الشحن جاهزة لطلب واحد (:count). علّمه كمشحون عندما يستلمه المندوب.|بوليصة الشحن جاهزة لـ :count طلبات. علّمها كمشحونة عندما يستلمها المندوب.',
         'not-shipped' => 'These orders were not shipped:',
         'nothing-entered' => 'Type at least one AWB number first.',
         'history-note' => 'J&T AWB :awb, saved on the To ship page',

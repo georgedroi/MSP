@@ -163,7 +163,10 @@ return [
         'clear' => 'Șterge',
 
         'actions' => [
+            'remind' => 'Amintește',
             'verify' => 'Verifică',
+            'pack' => 'Împachetează',
+            'mark-shipped' => 'Marchează ca expediat',
             'ship' => 'Expediază',
             'review' => 'Analizează',
             'view' => 'Vezi',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Nicio comandă potrivită.',
         'previous' => 'Pagina anterioară',
         'next' => 'Pagina următoare',
+
+        'status' => [
+            'awaiting-payment' => 'Așteaptă plata',
+            'awaiting-verification' => 'Așteaptă verificarea plății',
+            'awaiting-packing' => 'Așteaptă împachetarea',
+            'to-ship' => 'De expediat',
+        ],
+
+        'packing' => [
+            'title' => 'Listă de împachetare (:count)',
+            'packed' => 'Împachetat',
+            'item' => 'Produs',
+            'qty' => 'Cant.',
+            'total' => 'Total produse',
+            'keep' => 'Doar pentru cel care împachetează. Nu pune lista în colet.',
+        ],
 
         'labels' => [
             'title' => 'Etichete simple (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Bifează fiecare produs când intră în cutie. Cutie simplă, fără preț înăuntru.',
             'count' => ':done din :total produse ambalate.',
             'all' => 'Toate produsele ambalate.',
+            'print-list' => 'Tipărește lista de împachetare',
             'continue' => 'Ambalată · continuă',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Scrie AWB-ul din aplicația curierului',
             'awb' => 'Număr AWB',
             'save-awb' => 'Salvează AWB și expediază',
+        ],
+        'handover' => [
+            'title' => 'De expediat',
+            'help' => 'Lipește AWB-ul pe colet. Apasă Marchează ca expediat când curierul îl ridică.',
+            'mark' => 'Marchează ca expediat',
         ],
         'shipped' => [
             'title' => 'Expediată',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Pasul 1 din 3 · verifică plata',
             'pack' => 'Pasul 2 din 3 · ambalează produsele',
             'ship' => 'Pasul 3 din 3 · expediază',
+            'handover' => 'Pasul 3 din 3 · predă-l curierului',
             'print' => 'Expediat · tipărește AWB-ul și lipește-l pe colet',
             'shipped' => 'Expediată · așteaptă livrarea',
             'delivered' => 'Comanda este gata',

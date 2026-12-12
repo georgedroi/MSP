@@ -163,7 +163,10 @@ return [
         'clear' => 'Quitar',
 
         'actions' => [
+            'remind' => 'Recordar',
             'verify' => 'Verificar',
+            'pack' => 'Empacar',
+            'mark-shipped' => 'Marcar como enviado',
             'ship' => 'Enviar',
             'review' => 'Revisar',
             'view' => 'Ver',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Ningún pedido coincide.',
         'previous' => 'Página anterior',
         'next' => 'Página siguiente',
+
+        'status' => [
+            'awaiting-payment' => 'Pendiente de pago',
+            'awaiting-verification' => 'Pendiente de verificar el pago',
+            'awaiting-packing' => 'Pendiente de empacar',
+            'to-ship' => 'Por enviar',
+        ],
+
+        'packing' => [
+            'title' => 'Lista de empaque (:count)',
+            'packed' => 'Empacado',
+            'item' => 'Artículo',
+            'qty' => 'Cant.',
+            'total' => 'Total de artículos',
+            'keep' => 'Solo para quien empaca. No pongas esta lista en el paquete.',
+        ],
 
         'labels' => [
             'title' => 'Etiquetas simples (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Marca cada artículo al meterlo en la caja. Caja neutra, sin precios dentro.',
             'count' => ':done de :total artículos empaquetados.',
             'all' => 'Todos los artículos empaquetados.',
+            'print-list' => 'Imprimir lista de empaque',
             'continue' => 'Empaquetado · continuar',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Escribe el AWB de la app del transportista',
             'awb' => 'Número de AWB',
             'save-awb' => 'Guardar AWB y enviar',
+        ],
+        'handover' => [
+            'title' => 'Por enviar',
+            'help' => 'Pega la AWB en el paquete. Pulsa Marcar como enviado cuando el mensajero lo recoja.',
+            'mark' => 'Marcar como enviado',
         ],
         'shipped' => [
             'title' => 'Enviado',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Paso 1 de 3 · revisa el pago',
             'pack' => 'Paso 2 de 3 · empaqueta los artículos',
             'ship' => 'Paso 3 de 3 · envíalo',
+            'handover' => 'Paso 3 de 3 · entrégalo al mensajero',
             'print' => 'Enviado · imprime la AWB y pégala en el paquete',
             'shipped' => 'Enviado · esperando la entrega',
             'delivered' => 'Este pedido está terminado',

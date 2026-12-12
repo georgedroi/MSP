@@ -163,7 +163,10 @@ return [
         'clear' => 'Clear',
 
         'actions' => [
+            'remind' => 'Remind',
             'verify' => 'Verify',
+            'pack' => 'Pack',
+            'mark-shipped' => 'Mark shipped',
             'ship' => 'Ship',
             'review' => 'Review',
             'view' => 'View',
@@ -173,6 +176,22 @@ return [
         'empty' => 'No orders match.',
         'previous' => 'Previous page',
         'next' => 'Next page',
+
+        'status' => [
+            'awaiting-payment' => 'Awaiting payment',
+            'awaiting-verification' => 'Awaiting payment verification',
+            'awaiting-packing' => 'Awaiting packing',
+            'to-ship' => 'To ship',
+        ],
+
+        'packing' => [
+            'title' => 'Packing list (:count)',
+            'packed' => 'Packed',
+            'item' => 'Item',
+            'qty' => 'Qty',
+            'total' => 'Total items',
+            'keep' => 'For the packer only. Do not put this list in the parcel.',
+        ],
 
         'labels' => [
             'title' => 'Plain labels (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Tick each item as it goes in the box. Plain box, no price slip inside.',
             'count' => ':done of :total items packed.',
             'all' => 'All items packed.',
+            'print-list' => 'Print packing list',
             'continue' => 'Packed · continue',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Type the AWB from the courier app instead',
             'awb' => 'AWB number',
             'save-awb' => 'Save AWB & ship',
+        ],
+        'handover' => [
+            'title' => 'To ship',
+            'help' => 'Stick the AWB on the parcel. Press Mark shipped when the courier collects it.',
+            'mark' => 'Mark shipped',
         ],
         'shipped' => [
             'title' => 'Shipped',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Step 1 of 3 · check the payment',
             'pack' => 'Step 2 of 3 · pack the items',
             'ship' => 'Step 3 of 3 · ship it',
+            'handover' => 'Step 3 of 3 · hand it to the courier',
             'print' => 'Shipped · print the AWB and stick it on the parcel',
             'shipped' => 'Shipped · waiting for delivery',
             'delivered' => 'All done for this order',

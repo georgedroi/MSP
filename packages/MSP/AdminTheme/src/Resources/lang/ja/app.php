@@ -163,7 +163,10 @@ return [
         'clear' => '解除',
 
         'actions' => [
+            'remind' => '催促',
             'verify' => '確認',
+            'pack' => '梱包',
+            'mark-shipped' => '発送済みにする',
             'ship' => '発送',
             'review' => '対応',
             'view' => '表示',
@@ -173,6 +176,22 @@ return [
         'empty' => '該当する注文はありません。',
         'previous' => '前のページ',
         'next' => '次のページ',
+
+        'status' => [
+            'awaiting-payment' => '支払い待ち',
+            'awaiting-verification' => '支払い確認待ち',
+            'awaiting-packing' => '梱包待ち',
+            'to-ship' => '発送待ち',
+        ],
+
+        'packing' => [
+            'title' => '梱包リスト (:count)',
+            'packed' => '梱包済み',
+            'item' => '商品',
+            'qty' => '数量',
+            'total' => '合計点数',
+            'keep' => '梱包担当者用です。このリストは荷物に入れないでください。',
+        ],
 
         'labels' => [
             'title' => 'シンプルなラベル（:count）',
@@ -224,6 +243,7 @@ return [
             'help' => '箱に入れるたびにチェック。無地の箱で、価格表は入れません。',
             'count' => ':total 点中 :done 点を梱包済み。',
             'all' => 'すべて梱包しました。',
+            'print-list' => '梱包リストを印刷',
             'continue' => '梱包済み · 次へ',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => '配送業者アプリの送り状番号を入力する',
             'awb' => '送り状番号',
             'save-awb' => '送り状番号を保存して発送',
+        ],
+        'handover' => [
+            'title' => '発送待ち',
+            'help' => '荷物にAWBを貼ってください。配送業者が集荷したら「発送済みにする」を押してください。',
+            'mark' => '発送済みにする',
         ],
         'shipped' => [
             'title' => '発送済み',
@@ -286,6 +311,7 @@ return [
             'verify' => '3 ステップ中 1 · 支払いを確認',
             'pack' => '3 ステップ中 2 · 商品を梱包',
             'ship' => '3 ステップ中 3 · 発送',
+            'handover' => 'ステップ 3/3 · 配送業者に渡す',
             'print' => '発送済み · AWBを印刷して荷物に貼ってください',
             'shipped' => '発送済み · 配達待ち',
             'delivered' => 'この注文は完了です',

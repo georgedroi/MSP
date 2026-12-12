@@ -774,7 +774,7 @@ return [
         ],
         'select-all' => 'Select all orders',
         'select-order' => 'Select order #:order',
-        'shipped' => ':count order marked shipped.|:count orders marked shipped.',
+        'shipped' => 'بارنامه برای :count سفارش آماده است. وقتی پیک آن را برد، ثبت ارسال کنید.|بارنامه برای :count سفارش آماده است. وقتی پیک آن‌ها را برد، ثبت ارسال کنید.',
         'not-shipped' => 'These orders were not shipped:',
         'nothing-entered' => 'Type at least one AWB number first.',
         'history-note' => 'J&T AWB :awb, saved on the To ship page',

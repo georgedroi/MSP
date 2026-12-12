@@ -125,6 +125,11 @@
                             </ul>
                             <p class="msp-op-muted" data-msp-pack-note data-template="{{ trans('msp-admin-theme::app.order.pack.count', ['done' => '__DONE__', 'total' => '__TOTAL__']) }}" data-done="{{ trans('msp-admin-theme::app.order.pack.all') }}"></p>
                             @if ($can['workflow'])
+                                <div class="msp-op-actions">
+                                    <a class="msp-orders-btn is-light" href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$o->id]]) }}" target="_blank" rel="noopener" data-packing-list>{{ trans('msp-admin-theme::app.order.pack.print-list') }}</a>
+                                </div>
+                            @endif
+                            @if ($can['workflow'])
                                 @php $primary = ['form' => 'msp-op-primary', 'label' => trans('msp-admin-theme::app.order.pack.continue'), 'hint' => 'pack', 'pack' => true] @endphp
                                 <form id="msp-op-primary" method="post" action="{{ route('admin.sales.orders.workflow.update', $o->id) }}">
                                     @csrf
@@ -174,6 +179,26 @@
                                     <a class="msp-orders-btn is-light" href="{{ route('admin.msp_studio.orders.labels', ['ids' => [$o->id]]) }}" target="_blank" rel="noopener">{{ trans('msp-admin-theme::app.orders.print') }}</a>
                                 @endif
                             </div>
+                            @break
+
+                        @case ('handover')
+                            <h2>3 · {{ trans('msp-admin-theme::app.order.handover.title') }}</h2>
+                            @if ($studio['shipment'])
+                                <p>{{ trans('msp-admin-theme::app.order.shipped.awb') }} <strong data-awb>{{ $studio['shipment']->track_number }}</strong> · {{ $studio['shipment']->carrier_title }}</p>
+                            @endif
+                            <p class="msp-op-muted">{{ trans('msp-admin-theme::app.order.handover.help') }}</p>
+                            @if ($can['workflow'])
+                                <div class="msp-op-actions">
+                                    <a class="msp-orders-btn is-dark" href="{{ $studio['awbUrl'] }}" target="_blank" rel="noopener" data-print-awb>{{ trans('msp-admin-theme::app.order.shipped.print') }}</a>
+                                    <a class="msp-orders-btn is-light" href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$o->id]]) }}" target="_blank" rel="noopener" data-packing-list>{{ trans('msp-admin-theme::app.order.pack.print-list') }}</a>
+                                </div>
+                                @php $primary = ['form' => 'msp-op-primary', 'label' => trans('msp-admin-theme::app.order.handover.mark'), 'hint' => 'handover'] @endphp
+                                <form id="msp-op-primary" method="post" action="{{ route('admin.sales.orders.workflow.update', $o->id) }}">
+                                    @csrf
+                                    <input type="hidden" name="workflow_status" value="handed_to_courier">
+                                    <input type="hidden" name="expected_status" value="{{ $studio['stage'] }}">
+                                </form>
+                            @endif
                             @break
 
                         @case ('shipped')

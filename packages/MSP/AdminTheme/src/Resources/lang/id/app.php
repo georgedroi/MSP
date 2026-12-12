@@ -163,7 +163,10 @@ return [
         'clear' => 'Hapus',
 
         'actions' => [
+            'remind' => 'Ingatkan',
             'verify' => 'Verifikasi',
+            'pack' => 'Kemas',
+            'mark-shipped' => 'Tandai dikirim',
             'ship' => 'Kirim',
             'review' => 'Tinjau',
             'view' => 'Lihat',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Tidak ada pesanan yang cocok.',
         'previous' => 'Halaman sebelumnya',
         'next' => 'Halaman berikutnya',
+
+        'status' => [
+            'awaiting-payment' => 'Menunggu pembayaran',
+            'awaiting-verification' => 'Menunggu verifikasi pembayaran',
+            'awaiting-packing' => 'Menunggu dikemas',
+            'to-ship' => 'Siap dikirim',
+        ],
+
+        'packing' => [
+            'title' => 'Daftar kemas (:count)',
+            'packed' => 'Dikemas',
+            'item' => 'Barang',
+            'qty' => 'Jml',
+            'total' => 'Total barang',
+            'keep' => 'Hanya untuk pengemas. Jangan masukkan daftar ini ke paket.',
+        ],
 
         'labels' => [
             'title' => 'Label polos (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Centang tiap barang saat masuk kotak. Kotak polos, tanpa slip harga di dalam.',
             'count' => ':done dari :total barang dikemas.',
             'all' => 'Semua barang dikemas.',
+            'print-list' => 'Cetak daftar kemas',
             'continue' => 'Sudah dikemas · lanjut',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Ketik AWB dari aplikasi kurir saja',
             'awb' => 'Nomor AWB',
             'save-awb' => 'Simpan AWB & kirim',
+        ],
+        'handover' => [
+            'title' => 'Siap dikirim',
+            'help' => 'Tempel AWB di paket. Tekan Tandai dikirim saat kurir mengambilnya.',
+            'mark' => 'Tandai dikirim',
         ],
         'shipped' => [
             'title' => 'Dikirim',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Langkah 1 dari 3 · cek pembayaran',
             'pack' => 'Langkah 2 dari 3 · kemas barang',
             'ship' => 'Langkah 3 dari 3 · kirim',
+            'handover' => 'Langkah 3 dari 3 · serahkan ke kurir',
             'print' => 'Dikirim · cetak AWB dan tempelkan di paket',
             'shipped' => 'Dikirim · menunggu diterima',
             'delivered' => 'Pesanan ini selesai',
