@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'WhatsApp-bewijs-QR',
-    'whatsapp-qr-help' => 'Scan om WhatsApp met uw bestelnummer te openen, voeg het bewijs toe en verstuur het. Gebruik op deze telefoon de knop.',
+    'whatsapp-number' => 'Stuur je bon via WhatsApp',
+    'whatsapp-number-help' => 'Stuur dit nummer een bericht met je bestelnummer :order en voeg een foto of screenshot van de bon toe.',
     'whatsapp-register' => 'WhatsApp-bewijs registreren',
     'whatsapp-register-help' => 'Sla het bewijs uit WhatsApp op en upload het ter controle. Dit bevestigt de betaling niet.',
     'whatsapp-registered' => 'Bewijs geregistreerd. Betaling wacht op controle.',

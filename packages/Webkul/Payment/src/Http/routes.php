@@ -9,10 +9,10 @@ use Webkul\Payment\Http\Controllers\WebhookController;
 
 Route::group(['middleware' => ['web']], function () {
     Route::get('payment/orders/{id}/receipt', [CustomerReceiptController::class, 'showSigned'])
-        ->middleware(['signed', 'throttle:30,1'])->name('payment.orders.receipt.show');
+        ->middleware(['shop', 'signed', 'throttle:30,1'])->name('payment.orders.receipt.show');
 
     Route::post('payment/orders/{id}/receipt', [CustomerReceiptController::class, 'uploadSigned'])
-        ->middleware(['signed', 'throttle:10,1'])->name('payment.orders.receipt.upload');
+        ->middleware(['shop', 'signed', 'throttle:10,1'])->name('payment.orders.receipt.upload');
 
     Route::post('payment/webhook/{provider?}', [WebhookController::class, 'handle'])
         ->withoutMiddleware([ValidateCsrfToken::class])

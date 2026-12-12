@@ -20,5 +20,6 @@
     </div>
     @include('manpleasure-admin::admin-menu-script')
     @include('manpleasure-admin::seller-workspace.script')
+    @includeWhen(in_array($page, ['overview', 'orders'], true), 'manpleasure-admin::seller-workspace.order-pulse')
 </body>
 </html>

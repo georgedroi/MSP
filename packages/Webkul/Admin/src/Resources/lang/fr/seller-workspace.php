@@ -812,4 +812,10 @@ return [
             'ep-awb-orphan' => 'Order #:order: EasyParcel AWB :awb is paid but the shipment was not saved (:reason). Fix the problem and press Generate again; it will not be charged twice.',
         ],
     ],
+
+    'pulse' => [
+        'new-orders' => ':count nouvelle commande|:count nouvelles commandes',
+        'to-verify' => ':count paiement à vérifier|:count paiements à vérifier',
+        'show' => 'Afficher',
+    ],
 ];

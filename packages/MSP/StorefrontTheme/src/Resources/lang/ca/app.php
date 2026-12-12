@@ -71,8 +71,6 @@ return [
         'in-collection' => 'In this collection',
         'other-collections' => 'Other collections',
         'collections' => 'Collections',
-        'discreet-title' => 'Always discreet',
-        'discreet-text' => 'Plain parcel, no product names on the label.',
         'count' => ':count products',
         'count-one' => '1 product',
         'showing' => 'Showing :shown of :total',

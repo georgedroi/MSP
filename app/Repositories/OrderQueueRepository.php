@@ -121,6 +121,22 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
+     * The id of the newest order, or 0 when there is none.
+     */
+    public function latestOrderId(): int
+    {
+        return (int) $this->model->newQuery()->max('orders.id');
+    }
+
+    /**
+     * Count the orders placed after the order with the given id.
+     */
+    public function countNewerThan(int $orderId): int
+    {
+        return $this->model->newQuery()->where('orders.id', '>', $orderId)->count();
+    }
+
+    /**
      * The queue an order is worked from, chosen by its workflow stage.
      */
     public function queueFor(string $stage): ?string

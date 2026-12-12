@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'QR bukti WhatsApp',
-    'whatsapp-qr-help' => 'Pindai untuk membuka WhatsApp dengan nomor pesanan, lalu lampirkan dan kirim bukti. Pada ponsel ini, gunakan tombol di bawah.',
+    'whatsapp-number' => 'Kirim bukti bayar lewat WhatsApp',
+    'whatsapp-number-help' => 'Kirim pesan ke nomor ini dengan nomor pesanan :order dan lampirkan foto atau tangkapan layar bukti bayar.',
     'whatsapp-register' => 'Catat bukti WhatsApp',
     'whatsapp-register-help' => 'Simpan gambar bukti dari WhatsApp dan unggah untuk verifikasi. Ini belum mengonfirmasi pembayaran.',
     'whatsapp-registered' => 'Bukti dicatat. Menunggu verifikasi pembayaran.',

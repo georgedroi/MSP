@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use SimpleSoftwareIO\QrCode\Generator;
 use Webkul\Sales\Contracts\Order;
 
 /**
@@ -95,19 +94,22 @@ class WhatsAppMessage
     }
 
     /**
-     * Render the handoff as a local QR image using the installed QR encoder.
+     * The store's WhatsApp number written for people to read and dial, such as +60 11-6189 9002, or null
+     * when no valid number is configured.
      */
-    public static function proofQrFor(Order $order): ?string
+    public static function displayNumber(): ?string
     {
-        $link = static::proofLinkFor($order);
+        $phone = config('manpleasure-contact.whatsapp');
 
-        if (! $link) {
+        if (! is_string($phone) || ! preg_match('/\A[1-9][0-9]{8,14}\z/', $phone)) {
             return null;
         }
 
-        $svg = (new Generator)->format('svg')->size(240)->margin(4)->errorCorrection('M')->generate($link);
+        if (preg_match('/\A60(\d{2})(\d{3,4})(\d{4})\z/', $phone, $parts)) {
+            return '+60 '.$parts[1].'-'.$parts[2].' '.$parts[3];
+        }
 
-        return 'data:image/svg+xml;base64,'.base64_encode((string) $svg);
+        return '+'.$phone;
     }
 
     /**

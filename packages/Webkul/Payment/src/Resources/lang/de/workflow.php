@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'WhatsApp-Beleg-QR',
-    'whatsapp-qr-help' => 'Scannen Sie für WhatsApp mit Bestellnummer und senden Sie den Beleg als Anhang. Auf diesem Telefon nutzen Sie die Schaltfläche.',
+    'whatsapp-number' => 'Beleg per WhatsApp senden',
+    'whatsapp-number-help' => 'Schreiben Sie dieser Nummer mit Ihrer Bestellnummer :order und hängen Sie ein Foto oder einen Screenshot des Belegs an.',
     'whatsapp-register' => 'WhatsApp-Beleg erfassen',
     'whatsapp-register-help' => 'Speichern Sie das Belegbild aus WhatsApp und laden Sie es zur Prüfung hoch. Dies bestätigt keine Zahlung.',
     'whatsapp-registered' => 'Beleg erfasst. Zahlungsprüfung ausstehend.',

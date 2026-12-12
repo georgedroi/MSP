@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'WhatsApp রসিদের QR',
-    'whatsapp-qr-help' => 'অর্ডার নম্বরসহ WhatsApp খুলতে স্ক্যান করুন, তারপর রসিদ সংযুক্ত করে পাঠান। একই ফোনে নিচের বোতাম ব্যবহার করুন।',
+    'whatsapp-number' => 'WhatsApp-এ আপনার রসিদ পাঠান',
+    'whatsapp-number-help' => 'আপনার অর্ডার নম্বর :order সহ এই নম্বরে মেসেজ করুন এবং রসিদের ছবি বা স্ক্রিনশট সংযুক্ত করুন।',
     'whatsapp-register' => 'WhatsApp রসিদ নথিভুক্ত করুন',
     'whatsapp-register-help' => 'WhatsApp থেকে রসিদের ছবি সংরক্ষণ করে যাচাইয়ের জন্য এখানে আপলোড করুন। এতে পেমেন্ট নিশ্চিত হয় না।',
     'whatsapp-registered' => 'রসিদ নথিভুক্ত হয়েছে। পেমেন্ট যাচাই বাকি।',

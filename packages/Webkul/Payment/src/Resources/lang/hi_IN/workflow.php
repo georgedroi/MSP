@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'WhatsApp रसीद QR',
-    'whatsapp-qr-help' => 'ऑर्डर नंबर के साथ WhatsApp खोलने के लिए स्कैन करें, फिर रसीद जोड़कर भेजें। इसी फोन पर नीचे का बटन दबाएँ।',
+    'whatsapp-number' => 'अपनी रसीद WhatsApp पर भेजें',
+    'whatsapp-number-help' => 'अपने ऑर्डर नंबर :order के साथ इस नंबर पर मैसेज करें और रसीद की फ़ोटो या स्क्रीनशॉट जोड़ें।',
     'whatsapp-register' => 'WhatsApp रसीद दर्ज करें',
     'whatsapp-register-help' => 'WhatsApp से रसीद की तस्वीर सहेजें और जाँच के लिए अपलोड करें। इससे भुगतान की पुष्टि नहीं होती।',
     'whatsapp-registered' => 'रसीद दर्ज हुई। भुगतान की जाँच बाकी है।',

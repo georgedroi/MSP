@@ -272,8 +272,6 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-link-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;font-size:14px}
 .msp-link-list a{display:inline-block;padding:2px 0;color:var(--m-muted)}
 .msp-link-list a:hover{color:var(--m-gold)}
-.msp-discreet-note{padding:18px;border:1px solid var(--m-line);background:var(--m-surface);color:var(--m-muted);font-size:13px}
-.msp-discreet-note p{margin:0 0 6px;color:var(--m-text);font-weight:600}
 .msp-catalog-results{flex:999 1 560px;min-width:0}
 .msp-catalog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:32px 24px}
 .msp-catalog-empty{padding:72px 24px;border:1px solid var(--m-line);color:var(--m-muted);text-align:center}
@@ -525,7 +523,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
     .msp-catalog-tools{width:100%;justify-content:space-between}
     .msp-catalog-body{gap:28px;padding-top:24px}
     .msp-catalog-aside{flex-basis:100%;max-width:none;gap:20px}
-    .msp-others,.msp-discreet-note{display:none}
+    .msp-others{display:none}
     .msp-link-list{flex-direction:row;flex-wrap:wrap;gap:8px}
     .msp-link-list a{padding:8px 14px;border:1px solid var(--m-line);border-radius:999px}
     .msp-catalog-grid{grid-template-columns:1fr 1fr;gap:28px 14px}

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\EasyParcelConnectionController;
+use App\Http\Controllers\Admin\OrderPulseController;
 use App\Http\Controllers\Admin\ProductTagController;
 use App\Http\Controllers\Admin\SellerWorkspaceController;
 use App\Http\Controllers\Admin\TngPaymentController;
@@ -18,6 +19,8 @@ Route::middleware([
     NoCacheMiddleware::class,
 ])->group(function () {
     Route::get(config('app.admin_url').'/workspace', [SellerWorkspaceController::class, 'overview'])->name('admin.seller_workspace.home');
+
+    Route::get(config('app.admin_url').'/workspace/pulse', [OrderPulseController::class, 'show'])->name('admin.seller_workspace.pulse');
 
     Route::controller(SellerWorkspaceController::class)->prefix(config('app.admin_url'))->group(function () {
         Route::get('overview', 'overview')->name('admin.seller_workspace.overview');
