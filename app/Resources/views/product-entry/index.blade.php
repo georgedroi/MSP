@@ -736,7 +736,7 @@
 
                             const image = { id: Date.now() + '-' + Math.random(), file, url: URL.createObjectURL(file) };
 
-                            if (file.size > 5 * 1048576) {
+                            if (file.size > 1048576) {
                                 warnings.push(file.name + ': ' + @js(trans('admin::product-entry.image-size')));
                             }
 
@@ -745,12 +745,12 @@
                             probe.onload = () => {
                                 const ratio = probe.naturalWidth / probe.naturalHeight;
 
-                                if (Math.min(probe.naturalWidth, probe.naturalHeight) < 800) {
+                                if (probe.naturalWidth < 1200 || probe.naturalHeight < 1500) {
                                     this.imageWarnings.push(file.name + ': ' + @js(trans('admin::product-entry.image-small')));
                                 }
 
-                                if (ratio < 0.85 || ratio > 1.18) {
-                                    this.imageWarnings.push(file.name + ': ' + @js(trans('admin::product-entry.image-square')));
+                                if (ratio < 0.78 || ratio > 0.82) {
+                                    this.imageWarnings.push(file.name + ': ' + @js(trans('admin::product-entry.image-ratio')));
                                 }
                             };
 
