@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Produk',
-        'subtitle' => 'Ubah harga dan stok langsung di daftar. Tersimpan otomatis.',
+        'subtitle' => 'Ubah harga, diskon, dan stok langsung di daftar.',
         'add' => 'Tambah produk',
         'chips-label' => 'Filter produk',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'Di toko',
         ],
         'no-category' => 'Tanpa kategori',
-        'price-for' => 'Harga :name',
+        'edit-price' => 'Ubah harga dan diskon :name',
         'stock-for' => 'Stok :name',
         'switch-for' => 'Tampilkan :name di toko',
-        'sale' => 'Promo :price',
+        'deal' => [
+            'on' => 'Diskon :percent%',
+            'until' => 'Diskon :percent% sampai :to',
+            'soon' => 'Diskon :price mulai :from',
+            'ended' => 'Diskon berakhir :to',
+        ],
         'variants' => 'Per pilihan',
         'low' => 'Menipis',
         'out' => 'Habis',

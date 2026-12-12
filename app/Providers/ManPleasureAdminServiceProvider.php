@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Requests\ManualPaymentConfigurationRequest;
+use App\Listeners\RecordProductPriceHistory;
 use App\Support\OrderWorkflow;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -48,6 +49,8 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
     {
         $this->app->bind(ConfigurationForm::class, ManualPaymentConfigurationRequest::class);
 
+        $this->app->singleton(RecordProductPriceHistory::class);
+
         $this->mergeConfigFrom(config_path('manpleasure-update-menu.php'), 'menu.admin');
         $this->mergeConfigFrom(config_path('manpleasure-update-acl.php'), 'acl');
         $this->mergeConfigFrom(config_path('manpleasure-product-entry-menu.php'), 'menu.admin');
@@ -70,6 +73,10 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(base_path('routes/manpleasure-navigation-menu.php'));
 
         $this->registerAuthenticationRateLimiters();
+
+        Event::listen('catalog.product.update.before', [RecordProductPriceHistory::class, 'before']);
+        Event::listen('catalog.product.update.after', [RecordProductPriceHistory::class, 'after']);
+        Event::listen('catalog.product.create.after', [RecordProductPriceHistory::class, 'created']);
 
         Event::listen('bagisto.admin.catalog.product.edit.form.after', function (ViewRenderEventManager $manager): void {
             $manager->addTemplate('manpleasure-admin::product-editor-actions');

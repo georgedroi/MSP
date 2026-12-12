@@ -6,6 +6,7 @@
     $keep = array_filter(['search' => $search, 'category' => $category ?? null]);
     $low = \App\Repositories\ProductStockRepository::LOW_STOCK_LIMIT;
     $editable = \MSP\AdminTheme\Http\Controllers\ProductQuickEditController::EDITABLE_TYPES;
+    $money = app(\App\Support\ProductCurrency::class);
 @endphp
 
 <div class="msp-orders msp-pl" data-msp-products data-token="{{ csrf_token() }}" data-saving="{{ trans('msp-admin-theme::app.products.saving') }}" data-failed="{{ trans('msp-admin-theme::app.products.failed') }}" data-low="{{ trans('msp-admin-theme::app.products.low') }}" data-out="{{ trans('msp-admin-theme::app.products.out') }}" data-low-limit="{{ $low }}">
@@ -71,6 +72,8 @@
                             $qty = (int) $product->quantity;
                             $tracked = $own && $product->manage_stock !== 0 && $product->manage_stock !== '0';
                             $flag = $tracked ? ($qty <= 0 ? 'out' : ($qty <= $low ? 'low' : null)) : null;
+                            $deal = $studioProducts['deals'][$id] ?? null;
+                            $onDeal = $deal && $deal['state'] === 'on';
                         @endphp
                         <tr data-product="{{ $id }}">
                             <td class="msp-pl-c-name">
@@ -78,19 +81,18 @@
                                 <small>{{ $studioProducts['rowCategories'][$id] ?? trans('msp-admin-theme::app.products.no-category') }} · {{ trans('msp-admin-theme::app.order.sku', ['sku' => $product->sku]) }}</small>
                             </td>
                             <td class="msp-pl-c-price">
-                                @if ($own && $can['price'])
-                                    <label class="msp-pl-cell">
-                                        <span class="msw-hidden">{{ trans('msp-admin-theme::app.products.price-for', ['name' => $product->name]) }}</span>
-                                        <span class="msp-pl-unit">RM</span>
-                                        <input type="number" inputmode="decimal" min="0.01" step="0.01" value="{{ number_format((float) $product->price, 2, '.', '') }}" data-msp-quick="price" data-url="{{ route('admin.msp_studio.products.price', $id) }}" required>
-                                    </label>
-                                @else
-                                    {{ app(\App\Support\ProductCurrency::class)->format((float) $product->price) }}
+                                <span class="msp-pl-price">
+                                    <strong @class(['is-deal' => $onDeal])>{{ $money->format($onDeal ? $deal['special'] : (float) $product->price) }}</strong>
+                                    @if ($own && $can['price'])
+                                        <button type="button" class="msp-pl-pen" data-msw-open="msw-price-{{ $id }}" aria-label="{{ trans('msp-admin-theme::app.products.edit-price', ['name' => $product->name]) }}" title="{{ trans('msp-admin-theme::app.products.edit-price', ['name' => $product->name]) }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'pencil'])</button>
+                                    @endif
+                                </span>
+                                @if ($onDeal)
+                                    <s class="msp-pl-was">{{ $money->format((float) $product->price) }}</s>
                                 @endif
-                                @if ((float) $product->special_price > 0)
-                                    <small>{{ trans('msp-admin-theme::app.products.sale', ['price' => app(\App\Support\ProductCurrency::class)->format((float) $product->special_price)]) }}</small>
+                                @if ($deal)
+                                    <small @class(['msp-pl-deal', 'is-on' => $onDeal]) data-msp-deal="{{ $deal['state'] }}">{{ trans('msp-admin-theme::app.products.deal.'.($onDeal && $deal['to'] ? 'until' : $deal['state']), ['percent' => $deal['percent'], 'price' => $money->format($deal['special']), 'from' => $deal['from'], 'to' => $deal['to']]) }}</small>
                                 @endif
-                                <small class="msp-pl-note" data-msp-note role="status"></small>
                             </td>
                             <td class="msp-pl-c-stock">
                                 <span class="msp-pl-stock">
@@ -140,6 +142,13 @@
             </span>
         </div>
     </section>
+
+    @if ($can['price'])
+        @foreach ($rows as $product)
+            @continue(! in_array($product->type, $editable, true))
+            @include('manpleasure-admin::seller-workspace.product-price-dialog')
+        @endforeach
+    @endif
 </div>
 
 <script>

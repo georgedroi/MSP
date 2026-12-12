@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'পণ্য',
-        'subtitle' => 'তালিকাতেই দাম ও স্টক বদলান। পরিবর্তন নিজে থেকেই সংরক্ষিত হয়।',
+        'subtitle' => 'তালিকাতেই দাম, ছাড় ও স্টক বদলান।',
         'add' => 'পণ্য যোগ করুন',
         'chips-label' => 'পণ্য ফিল্টার',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'স্টোরে',
         ],
         'no-category' => 'ক্যাটাগরি নেই',
-        'price-for' => ':name-এর দাম',
+        'edit-price' => ':name-এর দাম ও ছাড় বদলান',
         'stock-for' => ':name-এর স্টক',
         'switch-for' => ':name স্টোরে দেখান',
-        'sale' => 'সেল :price',
+        'deal' => [
+            'on' => ':percent% ছাড়',
+            'until' => ':to পর্যন্ত :percent% ছাড়',
+            'soon' => ':from থেকে ছাড়ের দাম :price',
+            'ended' => 'ছাড় :to তারিখে শেষ হয়েছে',
+        ],
         'variants' => 'অপশন অনুযায়ী',
         'low' => 'কম',
         'out' => 'শেষ',

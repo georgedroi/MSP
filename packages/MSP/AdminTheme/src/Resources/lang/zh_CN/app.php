@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => '商品',
-        'subtitle' => '在列表里直接改价格和库存，改完自动保存。',
+        'subtitle' => '直接在列表中修改价格、折扣和库存。',
         'add' => '添加商品',
         'chips-label' => '商品筛选',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => '上架',
         ],
         'no-category' => '未分类',
-        'price-for' => ':name 的价格',
+        'edit-price' => '修改 :name 的价格和折扣',
         'stock-for' => ':name 的库存',
         'switch-for' => '在商店显示 :name',
-        'sale' => '特价 :price',
+        'deal' => [
+            'on' => '优惠 :percent%',
+            'until' => '优惠 :percent%，至 :to',
+            'soon' => '折扣价 :price，:from 开始',
+            'ended' => '折扣已于 :to 结束',
+        ],
         'variants' => '按规格',
         'low' => '不足',
         'out' => '缺货',

@@ -200,6 +200,36 @@
         pop.dataset.mswConfirmed = form.elements.special_price_from.value || form.elements.special_price_to.value
             ? 'set'
             : (data.special_price ? 'long' : '');
+
+        mswFillHistory(form.querySelector('[data-msw-history]'), data.history || []);
+    }
+
+    function mswFillHistory(holder, history) {
+        if (! holder) {
+            return;
+        }
+
+        const list = holder.querySelector('ol');
+
+        list.replaceChildren();
+
+        history.forEach((change) => {
+            const item = document.createElement('li');
+            const when = document.createElement('time');
+            const text = document.createElement('span');
+
+            when.textContent = change.when;
+            text.textContent = [change.text, change.by ? holder.dataset.mswBy.replace(':name', change.by) : '', change.note || ''].filter(Boolean).join(' · ');
+            item.append(when, text);
+            list.append(item);
+        });
+
+        if (! history.length) {
+            const item = document.createElement('li');
+
+            item.textContent = holder.dataset.mswEmpty;
+            list.append(item);
+        }
     }
 
     async function mswOpenEditor(dialog) {

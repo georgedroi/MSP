@@ -10,6 +10,15 @@
     .msp-pl-cell input { width: 96px; min-height: 40px; padding: 0 10px; border: 1px solid var(--msp-line); border-radius: 8px; background: var(--msp-head); color: var(--msp-ink); font: inherit; font-weight: 600; text-align: right; }
     .msp-pl-c-stock .msp-pl-cell input { width: 72px; }
     .msp-pl-cell input:focus { border-color: var(--msp-gold); outline: 0; background: #fff; }
+    .msp-pl-price { display: inline-flex; align-items: center; gap: 2px; }
+    .msp-pl-price strong { color: var(--msp-ink); font-size: 15px; font-weight: 700; }
+    .msp-pl-price strong.is-deal { color: var(--msp-wine); }
+    .msp-pl-pen { display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--msp-muted); cursor: pointer; }
+    .msp-pl-pen:hover { background: var(--msp-head); color: var(--msp-ink); }
+    .msp-pl-pen:focus-visible { outline: 2px solid var(--msp-gold); outline-offset: 2px; }
+    .msp-pl-pen svg { width: 16px; height: 16px; }
+    .msp-pl-was { display: block; color: var(--msp-muted); font-size: 12px; }
+    .msp-pl-table td small.msp-pl-deal.is-on { color: var(--msp-gold-text); font-weight: 600; }
     .msp-pl-stock { display: inline-flex; align-items: center; gap: 8px; }
     .msp-pl [hidden] { display: none; }
     .msp-pl-note { min-height: 14px; color: var(--msp-muted); }

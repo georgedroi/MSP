@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'المنتجات',
-        'subtitle' => 'غيّر السعر والمخزون مباشرة في القائمة. تُحفظ التغييرات تلقائيًا.',
+        'subtitle' => 'غيّر السعر والخصم والمخزون مباشرة في القائمة.',
         'add' => 'إضافة منتج',
         'chips-label' => 'تصفية المنتجات',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'في المتجر',
         ],
         'no-category' => 'بلا فئة',
-        'price-for' => 'سعر :name',
+        'edit-price' => 'تغيير سعر وخصم :name',
         'stock-for' => 'مخزون :name',
         'switch-for' => 'إظهار :name في المتجر',
-        'sale' => 'تخفيض :price',
+        'deal' => [
+            'on' => 'خصم :percent%',
+            'until' => 'خصم :percent% حتى :to',
+            'soon' => 'خصم بسعر :price من :from',
+            'ended' => 'انتهى الخصم في :to',
+        ],
         'variants' => 'حسب الخيار',
         'low' => 'منخفض',
         'out' => 'نفد',

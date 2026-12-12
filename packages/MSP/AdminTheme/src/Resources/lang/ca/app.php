@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Productes',
-        'subtitle' => 'Canvia el preu i l\'estoc a la llista. Es desa sol.',
+        'subtitle' => 'Canvia el preu, el descompte i l\'estoc directament a la llista.',
         'add' => 'Afegeix producte',
         'chips-label' => 'Filtre de productes',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'A la botiga',
         ],
         'no-category' => 'Sense categoria',
-        'price-for' => 'Preu de :name',
+        'edit-price' => 'Canvia el preu i el descompte de :name',
         'stock-for' => 'Estoc de :name',
         'switch-for' => 'Mostra :name a la botiga',
-        'sale' => 'Oferta :price',
+        'deal' => [
+            'on' => ':percent% de descompte',
+            'until' => ':percent% de descompte fins al :to',
+            'soon' => 'Descompte :price des del :from',
+            'ended' => 'Descompte acabat el :to',
+        ],
         'variants' => 'Per opció',
         'low' => 'Poc',
         'out' => 'Esgotat',

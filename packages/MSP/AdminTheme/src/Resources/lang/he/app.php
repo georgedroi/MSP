@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'מוצרים',
-        'subtitle' => 'שנו מחיר ומלאי ישירות ברשימה. נשמר אוטומטית.',
+        'subtitle' => 'שנו מחיר, הנחה ומלאי ישירות ברשימה.',
         'add' => 'הוספת מוצר',
         'chips-label' => 'סינון מוצרים',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'בחנות',
         ],
         'no-category' => 'ללא קטגוריה',
-        'price-for' => 'המחיר של :name',
+        'edit-price' => 'שינוי המחיר וההנחה של :name',
         'stock-for' => 'המלאי של :name',
         'switch-for' => 'הצגת :name בחנות',
-        'sale' => 'מבצע :price',
+        'deal' => [
+            'on' => ':percent% הנחה',
+            'until' => ':percent% הנחה עד :to',
+            'soon' => 'הנחה :price החל מ-:from',
+            'ended' => 'ההנחה הסתיימה ב-:to',
+        ],
         'variants' => 'לפי אפשרות',
         'low' => 'נמוך',
         'out' => 'אזל',

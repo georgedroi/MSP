@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'Prodotti',
-        'subtitle' => 'Cambia prezzo e scorte direttamente nell\'elenco. Si salva da solo.',
+        'subtitle' => 'Cambia prezzo, sconto e scorte direttamente nell\'elenco.',
         'add' => 'Aggiungi prodotto',
         'chips-label' => 'Filtro prodotti',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'In negozio',
         ],
         'no-category' => 'Nessuna categoria',
-        'price-for' => 'Prezzo di :name',
+        'edit-price' => 'Cambia prezzo e sconto di :name',
         'stock-for' => 'Scorte di :name',
         'switch-for' => 'Mostra :name in negozio',
-        'sale' => 'Offerta :price',
+        'deal' => [
+            'on' => 'Sconto del :percent%',
+            'until' => 'Sconto del :percent% fino al :to',
+            'soon' => 'Sconto :price dal :from',
+            'ended' => 'Sconto terminato il :to',
+        ],
         'variants' => 'Per opzione',
         'low' => 'Basse',
         'out' => 'Esaurito',

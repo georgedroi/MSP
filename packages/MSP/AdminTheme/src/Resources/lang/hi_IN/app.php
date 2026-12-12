@@ -294,7 +294,7 @@ return [
 
     'products' => [
         'title' => 'उत्पाद',
-        'subtitle' => 'सूची में ही कीमत और स्टॉक बदलें। बदलाव अपने आप सहेजे जाते हैं।',
+        'subtitle' => 'सूची में ही कीमत, छूट और स्टॉक बदलें।',
         'add' => 'उत्पाद जोड़ें',
         'chips-label' => 'उत्पाद फ़िल्टर',
         'chips' => [
@@ -315,10 +315,15 @@ return [
             'status' => 'स्टोर में',
         ],
         'no-category' => 'कोई श्रेणी नहीं',
-        'price-for' => ':name की कीमत',
+        'edit-price' => ':name की कीमत और छूट बदलें',
         'stock-for' => ':name का स्टॉक',
         'switch-for' => ':name को स्टोर में दिखाएं',
-        'sale' => 'सेल :price',
+        'deal' => [
+            'on' => ':percent% छूट',
+            'until' => ':to तक :percent% छूट',
+            'soon' => ':from से छूट कीमत :price',
+            'ended' => 'छूट :to को समाप्त हुई',
+        ],
         'variants' => 'विकल्प के अनुसार',
         'low' => 'कम',
         'out' => 'खत्म',
