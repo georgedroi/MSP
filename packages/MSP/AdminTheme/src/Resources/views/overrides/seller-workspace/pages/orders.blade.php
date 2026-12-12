@@ -63,7 +63,7 @@
             @endif
         </form>
 
-        <form id="msp-orders-bulk" method="post" action="{{ route('admin.seller_workspace.to_ship.generate') }}" data-msp-bulk data-labels-url="{{ route('admin.msp_studio.orders.labels') }}">
+        <form id="msp-orders-bulk" method="post" action="{{ route('admin.seller_workspace.to_ship.generate') }}" data-msp-bulk data-labels-url="{{ route('admin.msp_studio.orders.labels') }}" data-packing-url="{{ route('admin.msp_studio.orders.packing_list') }}">
             @csrf
             @if ($bulk)
                 <div class="msp-orders-bulkbar" data-msp-bulkbar hidden>
@@ -73,6 +73,7 @@
                         <button type="submit" class="msp-orders-btn is-gold" onclick="return confirm(this.dataset.confirm)" data-confirm="{{ trans('msp-admin-theme::app.orders.generate-confirm') }}">{{ trans('msp-admin-theme::app.orders.generate') }}</button>
                     @endif
                     @if ($studioOrders['canPrint'])
+                        <button type="button" class="msp-orders-btn is-light" data-msp-print-packing>{{ trans('msp-admin-theme::app.order.pack.print-list') }}</button>
                         <button type="button" class="msp-orders-btn is-light" data-msp-print>{{ trans('msp-admin-theme::app.orders.print') }}</button>
                     @endif
                     <button type="button" class="msp-orders-btn is-ghost" data-msp-clear>{{ trans('msp-admin-theme::app.orders.clear') }}</button>
@@ -99,6 +100,13 @@
                             @php
                                 $stage = $order->workspace_status;
                                 $action = $queue === 'returns' ? 'review' : (\MSP\AdminTheme\Http\ViewComposers\OrdersComposer::ACTIONS[$stage] ?? 'view');
+                                $remind = $action === 'remind' ? \App\Support\WhatsAppMessage::linkFor($order, \App\Support\WhatsAppMessage::RECEIVED) : null;
+                                $action = match (true) {
+                                    $action === 'remind' && ! $remind => 'view',
+                                    $action === 'mark-shipped' && ($order->shipments->isEmpty() || ! $studioOrders['canPrint']) => 'pack',
+                                    default => $action,
+                                };
+                                $label = \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::LABELS[$stage] ?? null;
                                 $address = $order->addresses->firstWhere('address_type', \Webkul\Sales\Models\OrderAddress::ADDRESS_TYPE_SHIPPING);
                                 $url = $studioOrders['canView'] ? route('admin.sales.orders.view', [$order->id] + ($queue ? ['queue' => $queue] : [])) : null;
                             @endphp
@@ -117,9 +125,14 @@
                                 <td class="msp-orders-c-customer">{{ trim($order->customer_first_name.' '.$order->customer_last_name) }}<small>{{ $address?->city }}</small></td>
                                 <td class="msp-orders-total msp-orders-c-total">{{ core()->formatBasePrice($order->base_grand_total) }}</td>
                                 <td class="msp-orders-c-payment">{{ $order->payment?->method_title ?: ($paymentMethods[$order->payment?->method] ?? $order->payment?->method) }}</td>
-                                <td class="msp-orders-c-status"><span class="msp-orders-pill is-{{ \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES[$stage] ?? 'neutral' }}">{{ trans('admin::order-status.'.$stage) }}</span></td>
+                                <td class="msp-orders-c-status"><span class="msp-orders-pill is-{{ \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES[$stage] ?? 'neutral' }}" data-stage="{{ $stage }}">{{ $label ? trans('msp-admin-theme::app.orders.status.'.$label) : trans('admin::order-status.'.$stage) }}</span></td>
                                 <td class="msp-orders-action">
-                                    @if ($url)
+                                    @if ($action === 'remind')
+                                        <a class="msp-orders-btn is-dark" href="{{ $remind }}" target="_blank" rel="noopener noreferrer" data-action="remind">{{ trans('msp-admin-theme::app.orders.actions.remind') }}</a>
+                                    @elseif ($action === 'mark-shipped')
+                                        <button type="submit" class="msp-orders-btn is-dark" form="msp-ship-{{ $order->id }}" data-action="mark-shipped">{{ trans('msp-admin-theme::app.orders.actions.mark-shipped') }}</button>
+                                        @php $handovers[] = $order @endphp
+                                    @elseif ($url)
                                         <a @class(['msp-orders-btn', 'is-dark' => $action !== 'view', 'is-light' => $action === 'view']) href="{{ $url }}" data-action="{{ $action }}">{{ trans('msp-admin-theme::app.orders.actions.'.$action) }}</a>
                                     @endif
                                 </td>
@@ -131,6 +144,15 @@
                 </table>
             </div>
         </form>
+
+        @foreach ($handovers ?? [] as $order)
+            <form id="msp-ship-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.workflow.update', $order->id) }}" hidden>
+                @csrf
+                <input type="hidden" name="workflow_status" value="handed_to_courier">
+                <input type="hidden" name="expected_status" value="{{ $order->workspace_status }}">
+                <input type="hidden" name="return_list" value="1">
+            </form>
+        @endforeach
 
         <div class="msp-orders-foot">
             <span>{{ trans('msp-admin-theme::app.orders.showing', ['from' => $rows->firstItem() ?? 0, 'to' => $rows->lastItem() ?? 0, 'total' => $rows->total()]) }}</span>
@@ -186,6 +208,12 @@
             const query = chosen().map((box) => 'ids[]=' + encodeURIComponent(box.value)).join('&');
 
             window.open(form.dataset.labelsUrl + '?' + query, '_blank', 'noopener');
+        });
+
+        bar.querySelector('[data-msp-print-packing]')?.addEventListener('click', () => {
+            const query = chosen().map((box) => 'ids[]=' + encodeURIComponent(box.value)).join('&');
+
+            window.open(form.dataset.packingUrl + '?' + query, '_blank', 'noopener');
         });
 
         refresh();

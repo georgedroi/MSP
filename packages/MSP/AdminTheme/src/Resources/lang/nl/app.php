@@ -163,7 +163,10 @@ return [
         'clear' => 'Wissen',
 
         'actions' => [
+            'remind' => 'Herinneren',
             'verify' => 'Controleren',
+            'pack' => 'Inpakken',
+            'mark-shipped' => 'Markeer als verzonden',
             'ship' => 'Verzenden',
             'review' => 'Bekijken',
             'view' => 'Bekijken',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Geen bestellingen gevonden.',
         'previous' => 'Vorige pagina',
         'next' => 'Volgende pagina',
+
+        'status' => [
+            'awaiting-payment' => 'Wacht op betaling',
+            'awaiting-verification' => 'Wacht op betalingscontrole',
+            'awaiting-packing' => 'Wacht op inpakken',
+            'to-ship' => 'Te verzenden',
+        ],
+
+        'packing' => [
+            'title' => 'Paklijst (:count)',
+            'packed' => 'Ingepakt',
+            'item' => 'Artikel',
+            'qty' => 'Aantal',
+            'total' => 'Totaal artikelen',
+            'keep' => 'Alleen voor de inpakker. Stop deze lijst niet in het pakket.',
+        ],
 
         'labels' => [
             'title' => 'Eenvoudige labels (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Vink elk artikel aan zodra het in de doos zit. Neutrale doos, geen prijsbon erin.',
             'count' => ':done van :total artikelen ingepakt.',
             'all' => 'Alle artikelen ingepakt.',
+            'print-list' => 'Paklijst afdrukken',
             'continue' => 'Ingepakt · verder',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Typ in plaats daarvan de AWB uit de koeriersapp',
             'awb' => 'AWB-nummer',
             'save-awb' => 'AWB opslaan & verzenden',
+        ],
+        'handover' => [
+            'title' => 'Te verzenden',
+            'help' => 'Plak de AWB op het pakket. Druk op Markeer als verzonden wanneer de koerier het ophaalt.',
+            'mark' => 'Markeer als verzonden',
         ],
         'shipped' => [
             'title' => 'Verzonden',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Stap 1 van 3 · betaling controleren',
             'pack' => 'Stap 2 van 3 · artikelen inpakken',
             'ship' => 'Stap 3 van 3 · verzenden',
+            'handover' => 'Stap 3 van 3 · geef het aan de koerier',
             'print' => 'Verzonden · druk de AWB af en plak die op het pakket',
             'shipped' => 'Verzonden · wacht op bezorging',
             'delivered' => 'Deze bestelling is klaar',

@@ -774,7 +774,7 @@ return [
         ],
         'select-all' => 'Select all orders',
         'select-order' => 'Select order #:order',
-        'shipped' => ':count order marked shipped.|:count orders marked shipped.',
+        'shipped' => 'LTA prête pour :count commande. Marquez-la expédiée quand le transporteur la récupère.|LTA prête pour :count commandes. Marquez-les expédiées quand le transporteur les récupère.',
         'not-shipped' => 'These orders were not shipped:',
         'nothing-entered' => 'Type at least one AWB number first.',
         'history-note' => 'J&T AWB :awb, saved on the To ship page',

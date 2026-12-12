@@ -163,7 +163,10 @@ return [
         'clear' => 'Temizle',
 
         'actions' => [
+            'remind' => 'Hatırlat',
             'verify' => 'Doğrula',
+            'pack' => 'Paketle',
+            'mark-shipped' => 'Gönderildi olarak işaretle',
             'ship' => 'Gönder',
             'review' => 'İncele',
             'view' => 'Görüntüle',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Eşleşen sipariş yok.',
         'previous' => 'Önceki sayfa',
         'next' => 'Sonraki sayfa',
+
+        'status' => [
+            'awaiting-payment' => 'Ödeme bekleniyor',
+            'awaiting-verification' => 'Ödeme doğrulaması bekleniyor',
+            'awaiting-packing' => 'Paketleme bekleniyor',
+            'to-ship' => 'Gönderilecek',
+        ],
+
+        'packing' => [
+            'title' => 'Paketleme listesi (:count)',
+            'packed' => 'Paketlendi',
+            'item' => 'Ürün',
+            'qty' => 'Adet',
+            'total' => 'Toplam ürün',
+            'keep' => 'Yalnızca paketleyen için. Bu listeyi pakete koymayın.',
+        ],
 
         'labels' => [
             'title' => 'Sade etiketler (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Her ürünü kutuya koyarken işaretleyin. Sade kutu, içinde fiyat fişi yok.',
             'count' => ':total üründen :done paketlendi.',
             'all' => 'Tüm ürünler paketlendi.',
+            'print-list' => 'Paketleme listesini yazdır',
             'continue' => 'Paketlendi · devam',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Bunun yerine kargo uygulamasındaki AWB\'yi yazın',
             'awb' => 'AWB numarası',
             'save-awb' => 'AWB\'yi kaydet ve gönder',
+        ],
+        'handover' => [
+            'title' => 'Gönderilecek',
+            'help' => 'AWB\'yi pakete yapıştırın. Kurye teslim aldığında Gönderildi olarak işaretle\'ye basın.',
+            'mark' => 'Gönderildi olarak işaretle',
         ],
         'shipped' => [
             'title' => 'Gönderildi',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Adım 1/3 · ödemeyi kontrol et',
             'pack' => 'Adım 2/3 · ürünleri paketle',
             'ship' => 'Adım 3/3 · gönder',
+            'handover' => 'Adım 3/3 · kuryeye teslim edin',
             'print' => 'Gönderildi · AWB\'yi yazdırıp pakete yapıştırın',
             'shipped' => 'Gönderildi · teslimat bekleniyor',
             'delivered' => 'Bu sipariş tamamlandı',

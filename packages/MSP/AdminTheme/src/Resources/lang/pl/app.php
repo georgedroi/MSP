@@ -163,7 +163,10 @@ return [
         'clear' => 'Wyczyść',
 
         'actions' => [
+            'remind' => 'Przypomnij',
             'verify' => 'Weryfikuj',
+            'pack' => 'Spakuj',
+            'mark-shipped' => 'Oznacz jako wysłane',
             'ship' => 'Wyślij',
             'review' => 'Sprawdź',
             'view' => 'Zobacz',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Brak pasujących zamówień.',
         'previous' => 'Poprzednia strona',
         'next' => 'Następna strona',
+
+        'status' => [
+            'awaiting-payment' => 'Oczekuje na płatność',
+            'awaiting-verification' => 'Oczekuje na weryfikację płatności',
+            'awaiting-packing' => 'Oczekuje na spakowanie',
+            'to-ship' => 'Do wysłania',
+        ],
+
+        'packing' => [
+            'title' => 'Lista pakowania (:count)',
+            'packed' => 'Spakowane',
+            'item' => 'Produkt',
+            'qty' => 'Ilość',
+            'total' => 'Razem sztuk',
+            'keep' => 'Tylko dla pakującego. Nie wkładaj tej listy do paczki.',
+        ],
 
         'labels' => [
             'title' => 'Proste etykiety (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Zaznacz każdy produkt, gdy trafi do pudełka. Zwykłe pudełko, bez ceny w środku.',
             'count' => 'Spakowano :done z :total.',
             'all' => 'Wszystko spakowane.',
+            'print-list' => 'Drukuj listę pakowania',
             'continue' => 'Spakowane · dalej',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Wpisz AWB z aplikacji kuriera',
             'awb' => 'Numer AWB',
             'save-awb' => 'Zapisz AWB i wyślij',
+        ],
+        'handover' => [
+            'title' => 'Do wysłania',
+            'help' => 'Naklej AWB na paczkę. Naciśnij Oznacz jako wysłane, gdy kurier ją odbierze.',
+            'mark' => 'Oznacz jako wysłane',
         ],
         'shipped' => [
             'title' => 'Wysłane',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Krok 1 z 3 · sprawdź płatność',
             'pack' => 'Krok 2 z 3 · spakuj produkty',
             'ship' => 'Krok 3 z 3 · wyślij',
+            'handover' => 'Krok 3 z 3 · przekaż kurierowi',
             'print' => 'Wysłano · wydrukuj AWB i naklej na paczkę',
             'shipped' => 'Wysłane · czeka na dostawę',
             'delivered' => 'To zamówienie jest gotowe',

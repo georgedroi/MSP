@@ -12,6 +12,7 @@ use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
 use function Pest\Laravel\get;
+use function Pest\Laravel\post;
 
 /**
  * Switches the studio admin theme on for this test.
@@ -89,9 +90,50 @@ it('shows the status tabs in working order with counts and one action per row', 
     expect($tabs)->toBe(['to_verify', 'to_ship', 'shipping', 'delivered', 'returns', 'awaiting_payment', 'failed_delivery', 'all'])
         ->and(trim($xpath->query('//a[@data-tab="to_verify"]/span')->item(0)->textContent))->toBe('1')
         ->and($xpath->query('//tr[@data-order="'.$verify->increment_id.'"]//a[@data-action="verify"]')->length)->toBe(1)
-        ->and($xpath->query('//tr[@data-order="'.$ship->increment_id.'"]//a[@data-action="ship"]')->length)->toBe(1)
+        ->and($xpath->query('//tr[@data-order="'.$ship->increment_id.'"]//a[@data-action="pack"]')->length)->toBe(1)
         ->and($html)->toContain('Kuala Lumpur')
         ->toContain('Tngewallet');
+});
+
+it('names each step and offers its one action: remind, verify, pack, then mark shipped', function () {
+    mspListStudio();
+    $this->loginAsAdmin();
+
+    $unpaid = mspListOrder(Order::STATUS_PENDING, 'awaiting_payment', 'banktransfer', '0121111111');
+    $paid = mspListOrder(Order::STATUS_PENDING, 'awaiting_verification', 'tngewallet', '0122222222');
+    $verified = mspListOrder(Order::STATUS_PROCESSING, 'confirmed', 'banktransfer', '0123333333');
+    $packed = mspListOrder(Order::STATUS_PROCESSING, 'ready_to_ship', 'banktransfer', '0124444444');
+    $noAwb = mspListOrder(Order::STATUS_PROCESSING, 'ready_to_ship', 'banktransfer', '0125555555');
+
+    Shipment::factory()->create(['order_id' => $packed->id])->forceFill(['track_number' => 'JT630055', 'carrier_title' => 'J&T Express'])->save();
+
+    $document = new DOMDocument;
+    @$document->loadHTML(get(route('admin.seller_workspace.orders'))->assertOk()->getContent());
+    $xpath = new DOMXPath($document);
+    $row = fn (Order $order, string $path) => $xpath->query('//tr[@data-order="'.$order->increment_id.'"]'.$path);
+
+    expect(trim($row($unpaid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-payment'))
+        ->and($row($unpaid, '//a[@data-action="remind"]')->item(0)->getAttribute('href'))->toStartWith('https://wa.me/60121111111?text=')
+        ->and($row($unpaid, '//a[@data-action="remind"]')->item(0)->getAttribute('target'))->toBe('_blank')
+        ->and(trim($row($paid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-verification'))
+        ->and($row($paid, '//a[@data-action="verify"]')->length)->toBe(1)
+        ->and(trim($row($verified, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-packing'))
+        ->and(trim($row($verified, '//a[@data-action="pack"]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.pack'))
+        ->and(trim($row($packed, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.to-ship'))
+        ->and($row($packed, '//button[@data-action="mark-shipped"]')->item(0)->getAttribute('form'))->toBe('msp-ship-'.$packed->id)
+        ->and($xpath->query('//form[@id="msp-ship-'.$packed->id.'"]//input[@name="workflow_status"][@value="handed_to_courier"]')->length)->toBe(1)
+        ->and($xpath->query('//form[@id="msp-ship-'.$packed->id.'"]/ancestor::form')->length)->toBe(0)
+        ->and($row($noAwb, '//a[@data-action="pack"]')->length)->toBe(1)
+        ->and($row($noAwb, '//button[@data-action="mark-shipped"]')->length)->toBe(0);
+
+    $this->from(route('admin.seller_workspace.orders', ['queue' => 'to_ship']))
+        ->post(route('admin.sales.orders.workflow.update', $packed->id), ['workflow_status' => 'handed_to_courier', 'expected_status' => 'ready_to_ship', 'return_list' => 1])
+        ->assertRedirect(route('admin.seller_workspace.orders', ['queue' => 'to_ship']));
+
+    expect($packed->fresh()->workflow_status)->toBe('handed_to_courier');
+
+    post(route('admin.sales.orders.workflow.update', $noAwb->id), ['workflow_status' => 'handed_to_courier', 'expected_status' => 'ready_to_ship', 'return_list' => 1])
+        ->assertStatus(422);
 });
 
 it('finds orders by phone and AWB and filters by payment method and date', function () {
@@ -136,6 +178,26 @@ it('prints neutral plain labels for the ticked orders, without product names', f
     get(route('admin.msp_studio.orders.labels', ['ids' => range(1, 51)]))->assertSessionHasErrors('ids');
 });
 
+it('prints a packing list per order with each item, SKU and quantity to tick off', function () {
+    mspListStudio();
+    $this->loginAsAdmin();
+
+    $order = mspListOrder(Order::STATUS_PROCESSING, 'confirmed', 'banktransfer', '0123334444', 'Ipoh');
+
+    OrderItem::factory()->create(['order_id' => $order->id, 'name' => 'Grooming Kit', 'sku' => 'MSP-GK-01', 'qty_ordered' => 2]);
+
+    $html = get(route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]))->assertOk()->getContent();
+
+    expect($html)->toContain('data-order="'.$order->increment_id.'"')
+        ->toContain('Grooming Kit')
+        ->toContain('data-sku="MSP-GK-01"')
+        ->toContain('× 2')
+        ->toContain('Ipoh')
+        ->toContain(trans('msp-admin-theme::app.orders.packing.keep'));
+
+    get(route('admin.msp_studio.orders.packing_list'))->assertSessionHasErrors('ids');
+});
+
 it('gives the bulk bar only to roles that may use it and refuses labels to the rest', function () {
     mspListStudio();
     app(MspStaffRolesSeeder::class)->run();
@@ -149,6 +211,7 @@ it('gives the bulk bar only to roles that may use it and refuses labels to the r
         ->assertSee('name="order_ids[]"', false);
 
     get(route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]))->assertOk();
+    get(route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]))->assertOk();
 
     $viewer = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['sales', 'sales.workspace']]);
 
@@ -159,4 +222,5 @@ it('gives the bulk bar only to roles that may use it and refuses labels to the r
         ->assertDontSee('name="order_ids[]"', false);
 
     get(route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]))->assertUnauthorized();
+    get(route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]))->assertUnauthorized();
 });

@@ -22,7 +22,7 @@ use Webkul\Sales\Repositories\ShipmentRepository;
  * The To ship page's orders: paid orders still waiting to be shipped, oldest first, and the J&T shipment that ships
  * one with its AWB number, typed by hand or generated through EasyParcel or the J&T API. Shipping creates a normal
  * Bagisto shipment, so stock is deducted and the customer gets the shipping e-mail with the tracking number, and
- * moves a manual-payment order on to Handed over to courier.
+ * moves a manual-payment order on to Packed — ready to ship, where Mark shipped hands it to the courier.
  */
 class ToShipQueue
 {
@@ -30,6 +30,11 @@ class ToShipQueue
      * Workflow stages of a paid order that has not been handed to the courier yet.
      */
     public const STAGES = ['confirmed', 'packing', 'ready_to_ship'];
+
+    /**
+     * The stage an order moves to once it has its AWB: packed and waiting for the courier.
+     */
+    public const AWB_STAGE = 'ready_to_ship';
 
     /**
      * Seconds an EasyParcel submission is left to finish before Generate may send it again.
@@ -83,13 +88,14 @@ class ToShipQueue
     }
 
     /**
-     * One page of the orders waiting to be shipped, oldest first.
+     * One page of the orders still waiting for an AWB, oldest first.
      */
     public function orders(int $perPage): LengthAwarePaginator
     {
         return $this->orderQueueRepository->resetScope()
             ->with(['items', 'addresses', 'payment'])
             ->scopeQuery(fn ($query) => $this->orderQueueRepository->constrainQueue($query, 'to_ship')
+                ->whereDoesntHave('shipments')
                 ->orderBy('orders.created_at')
                 ->orderBy('orders.id'))
             ->paginate($perPage)
@@ -97,7 +103,8 @@ class ToShipQueue
     }
 
     /**
-     * Ship an order with the J&T AWB typed by hand and give back its order number.
+     * Give an order its AWB, typed by hand or issued by J&T or EasyParcel, and give back its order number. The order then
+     * waits in To ship until the courier collects it and an admin presses Mark shipped.
      */
     public function shipWithAwb(int $orderId, string $awb, string $noteKey = 'history-note'): string
     {
@@ -123,13 +130,13 @@ class ToShipQueue
             if (OrderWorkflow::supports($order)) {
                 $from = OrderWorkflow::current($order);
 
-                $this->orderQueueRepository->update(['workflow_status' => 'handed_to_courier'], $order->id);
+                $this->orderQueueRepository->update(['workflow_status' => self::AWB_STAGE], $order->id);
 
                 $this->orderCommentRepository->create([
                     'order_id' => $order->id,
                     'comment' => trans('admin::order-status.history-entry', [
                         'from' => trans('admin::order-status.'.$from),
-                        'to' => trans('admin::order-status.handed_to_courier'),
+                        'to' => trans('admin::order-status.'.self::AWB_STAGE),
                     ]).' — '.trans('admin::seller-workspace.to-ship.'.$noteKey, ['awb' => $awb]),
                     'customer_notified' => false,
                 ]);

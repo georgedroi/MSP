@@ -13,7 +13,7 @@ use Webkul\Payment\Repositories\PaymentReceiptRepository;
 use Webkul\Sales\Models\OrderAddress;
 
 /**
- * Gives the studio order page its data: where the order is in Verify payment → Pack → Ship → Delivered, the one next
+ * Gives the studio order page its data: where the order is in Verify payment → Pack → To ship → Delivered, the one next
  * step and the buttons the signed-in admin may use for it, and the previous and next orders in the same list.
  */
 class OrderPageComposer
@@ -32,7 +32,7 @@ class OrderPageComposer
         'payment_clarification' => ['verify', 1],
         'confirmed' => ['pack', 2],
         'packing' => ['ship', 3],
-        'ready_to_ship' => ['ship', 3],
+        'ready_to_ship' => ['handover', 3],
         'handed_to_courier' => ['shipped', 4],
         'in_transit' => ['shipped', 4],
         'out_for_delivery' => ['shipped', 4],
@@ -64,6 +64,10 @@ class OrderPageComposer
 
         [$step, $reached] = self::STAGES[$stage] ?? ['other', 0];
 
+        if ($step === 'handover' && $order->shipments->isEmpty()) {
+            $step = 'ship';
+        }
+
         $queue = request('queue');
         $queue = is_string($queue) && array_key_exists($queue, OrderQueueRepository::QUEUES) ? $queue : $this->orderQueueRepository->queueFor($stage);
 
@@ -85,7 +89,7 @@ class OrderPageComposer
                 : null,
             'weight' => round((float) $order->items->sum(fn ($item) => (float) $item->weight * (float) $item->qty_ordered), 2),
             'shipment' => $order->shipments->sortByDesc('id')->first(),
-            'awbUrl' => $step === 'shipped' ? $this->awbUrl($order) : null,
+            'awbUrl' => in_array($step, ['handover', 'shipped'], true) ? $this->awbUrl($order) : null,
             'customerOrders' => $this->customerOrders($order),
             'comments' => $order->comments->sortByDesc('id')->take(5)->values(),
             'whatsapp' => [
@@ -106,7 +110,7 @@ class OrderPageComposer
     }
 
     /**
-     * Where to print the shipped order's AWB: the courier's own label from EasyParcel, the AWB picture an admin uploaded,
+     * Where to print the AWB of an order that has one: the courier's own label from EasyParcel, the AWB picture an admin uploaded,
      * or else the store's plain shipping label.
      */
     protected function awbUrl($order): string

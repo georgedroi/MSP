@@ -163,7 +163,10 @@ return [
         'clear' => 'Esborra',
 
         'actions' => [
+            'remind' => 'Recorda',
             'verify' => 'Verifica',
+            'pack' => 'Empaqueta',
+            'mark-shipped' => 'Marca com a enviat',
             'ship' => 'Envia',
             'review' => 'Revisa',
             'view' => 'Mostra',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Cap comanda coincideix.',
         'previous' => 'Pàgina anterior',
         'next' => 'Pàgina següent',
+
+        'status' => [
+            'awaiting-payment' => 'Pendent de pagament',
+            'awaiting-verification' => 'Pendent de verificar el pagament',
+            'awaiting-packing' => 'Pendent d\'empaquetar',
+            'to-ship' => 'Per enviar',
+        ],
+
+        'packing' => [
+            'title' => 'Llista d\'empaquetatge (:count)',
+            'packed' => 'Empaquetat',
+            'item' => 'Article',
+            'qty' => 'Quant.',
+            'total' => 'Total d\'articles',
+            'keep' => 'Només per a qui empaqueta. No posis aquesta llista al paquet.',
+        ],
 
         'labels' => [
             'title' => 'Etiquetes simples (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Marca cada article quan entri a la caixa. Caixa neutra, sense preus a dins.',
             'count' => ':done de :total articles empaquetats.',
             'all' => 'Tots els articles empaquetats.',
+            'print-list' => 'Imprimeix la llista d\'empaquetatge',
             'continue' => 'Empaquetada · continua',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Escriu l\'AWB de l\'app del transportista',
             'awb' => 'Número d\'AWB',
             'save-awb' => 'Desa l\'AWB i envia',
+        ],
+        'handover' => [
+            'title' => 'Per enviar',
+            'help' => 'Enganxa l\'AWB al paquet. Prem Marca com a enviat quan el missatger el reculli.',
+            'mark' => 'Marca com a enviat',
         ],
         'shipped' => [
             'title' => 'Enviada',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Pas 1 de 3 · comprova el pagament',
             'pack' => 'Pas 2 de 3 · empaqueta els articles',
             'ship' => 'Pas 3 de 3 · envia-la',
+            'handover' => 'Pas 3 de 3 · lliura\'l al missatger',
             'print' => 'Enviat · imprimeix l\'AWB i enganxa-la al paquet',
             'shipped' => 'Enviada · esperant el lliurament',
             'delivered' => 'Aquesta comanda està llesta',

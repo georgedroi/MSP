@@ -163,7 +163,10 @@ return [
         'clear' => '取消选择',
 
         'actions' => [
+            'remind' => '提醒',
             'verify' => '核对',
+            'pack' => '打包',
+            'mark-shipped' => '标记已发货',
             'ship' => '发货',
             'review' => '处理',
             'view' => '查看',
@@ -173,6 +176,22 @@ return [
         'empty' => '没有符合条件的订单。',
         'previous' => '上一页',
         'next' => '下一页',
+
+        'status' => [
+            'awaiting-payment' => '待付款',
+            'awaiting-verification' => '待核实付款',
+            'awaiting-packing' => '待打包',
+            'to-ship' => '待发货',
+        ],
+
+        'packing' => [
+            'title' => '装箱单 (:count)',
+            'packed' => '已打包',
+            'item' => '商品',
+            'qty' => '数量',
+            'total' => '商品总数',
+            'keep' => '仅供打包人员使用，请勿放入包裹。',
+        ],
 
         'labels' => [
             'title' => '普通面单（:count）',
@@ -224,6 +243,7 @@ return [
             'help' => '每放一件进箱子就勾一件。用素色箱子，箱内不放价格单。',
             'count' => '已打包 :done / :total 件。',
             'all' => '全部商品已打包。',
+            'print-list' => '打印装箱单',
             'continue' => '已打包 · 继续',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => '改为手动输入快递 App 里的运单号',
             'awb' => '运单号',
             'save-awb' => '保存运单号并发货',
+        ],
+        'handover' => [
+            'title' => '待发货',
+            'help' => '把运单贴在包裹上。快递取件后按“标记已发货”。',
+            'mark' => '标记已发货',
         ],
         'shipped' => [
             'title' => '已发货',
@@ -286,6 +311,7 @@ return [
             'verify' => '第 1 步，共 3 步 · 核对付款',
             'pack' => '第 2 步，共 3 步 · 打包商品',
             'ship' => '第 3 步，共 3 步 · 发货',
+            'handover' => '第 3 步，共 3 步 · 交给快递',
             'print' => '已发货 · 打印运单并贴在包裹上',
             'shipped' => '已发货 · 等待送达',
             'delivered' => '这张订单已全部完成',

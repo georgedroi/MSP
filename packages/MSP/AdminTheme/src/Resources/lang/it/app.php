@@ -163,7 +163,10 @@ return [
         'clear' => 'Annulla',
 
         'actions' => [
+            'remind' => 'Ricorda',
             'verify' => 'Verifica',
+            'pack' => 'Imballa',
+            'mark-shipped' => 'Segna come spedito',
             'ship' => 'Spedisci',
             'review' => 'Esamina',
             'view' => 'Vedi',
@@ -173,6 +176,22 @@ return [
         'empty' => 'Nessun ordine corrisponde.',
         'previous' => 'Pagina precedente',
         'next' => 'Pagina successiva',
+
+        'status' => [
+            'awaiting-payment' => 'In attesa di pagamento',
+            'awaiting-verification' => 'In attesa di verifica del pagamento',
+            'awaiting-packing' => 'In attesa di imballaggio',
+            'to-ship' => 'Da spedire',
+        ],
+
+        'packing' => [
+            'title' => 'Distinta di imballaggio (:count)',
+            'packed' => 'Imballato',
+            'item' => 'Articolo',
+            'qty' => 'Q.tà',
+            'total' => 'Totale articoli',
+            'keep' => 'Solo per chi imballa. Non mettere questa lista nel pacco.',
+        ],
 
         'labels' => [
             'title' => 'Etichette semplici (:count)',
@@ -224,6 +243,7 @@ return [
             'help' => 'Spunta ogni articolo quando entra nella scatola. Scatola neutra, nessun prezzo dentro.',
             'count' => ':done di :total articoli imballati.',
             'all' => 'Tutti gli articoli imballati.',
+            'print-list' => 'Stampa distinta di imballaggio',
             'continue' => 'Imballato · continua',
         ],
         'ship' => [
@@ -236,6 +256,11 @@ return [
             'manual' => 'Scrivi invece l\'AWB dall\'app del corriere',
             'awb' => 'Numero AWB',
             'save-awb' => 'Salva AWB e spedisci',
+        ],
+        'handover' => [
+            'title' => 'Da spedire',
+            'help' => 'Attacca l\'AWB sul pacco. Premi Segna come spedito quando il corriere lo ritira.',
+            'mark' => 'Segna come spedito',
         ],
         'shipped' => [
             'title' => 'Spedito',
@@ -286,6 +311,7 @@ return [
             'verify' => 'Passo 1 di 3 · controlla il pagamento',
             'pack' => 'Passo 2 di 3 · imballa gli articoli',
             'ship' => 'Passo 3 di 3 · spedisci',
+            'handover' => 'Passo 3 di 3 · consegnalo al corriere',
             'print' => 'Spedito · stampa l\'AWB e attaccala al pacco',
             'shipped' => 'Spedito · in attesa di consegna',
             'delivered' => 'Questo ordine è completato',

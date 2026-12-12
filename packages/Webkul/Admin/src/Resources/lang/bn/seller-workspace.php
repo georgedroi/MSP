@@ -774,7 +774,7 @@ return [
         ],
         'select-all' => 'Select all orders',
         'select-order' => 'Select order #:order',
-        'shipped' => ':count order marked shipped.|:count orders marked shipped.',
+        'shipped' => ':countটি অর্ডারের AWB তৈরি। কুরিয়ার নিলে পাঠানো হয়েছে চিহ্নিত করুন।|:countটি অর্ডারের AWB তৈরি। কুরিয়ার নিলে পাঠানো হয়েছে চিহ্নিত করুন।',
         'not-shipped' => 'These orders were not shipped:',
         'nothing-entered' => 'Type at least one AWB number first.',
         'history-note' => 'J&T AWB :awb, saved on the To ship page',

@@ -44,7 +44,8 @@ class OrderWorkflowController extends Controller
     }
 
     /**
-     * Apply a sequential, locked workflow transition and record its activity.
+     * Apply a sequential, locked workflow transition and record its activity, then show the order, or go back to the
+     * order list when the change was made there.
      */
     public function update(int $orderId): RedirectResponse
     {
@@ -54,6 +55,7 @@ class OrderWorkflowController extends Controller
             'workflow_status' => ['required', 'string', 'in:packing,ready_to_ship,handed_to_courier,in_transit,out_for_delivery,delivered,failed_to_deliver'],
             'note' => ['required_if:workflow_status,failed_to_deliver', 'nullable', 'string', 'max:1000'],
             'expected_status' => ['required', 'string', 'max:100'],
+            'return_list' => ['nullable', 'boolean'],
         ]);
 
         DB::transaction(function () use ($data, $orderId) {
@@ -92,7 +94,7 @@ class OrderWorkflowController extends Controller
 
         session()->flash('success', trans('admin::order-status.updated'));
 
-        return redirect()->route('admin.sales.orders.view', $orderId);
+        return ($data['return_list'] ?? false) ? redirect()->back() : redirect()->route('admin.sales.orders.view', $orderId);
     }
 
     /**

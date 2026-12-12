@@ -774,7 +774,7 @@ return [
         ],
         'select-all' => 'Select all orders',
         'select-order' => 'Select order #:order',
-        'shipped' => ':count order marked shipped.|:count orders marked shipped.',
+        'shipped' => 'AWB für :count Bestellung bereit. Als versandt markieren, wenn der Kurier sie abholt.|AWB für :count Bestellungen bereit. Als versandt markieren, wenn der Kurier sie abholt.',
         'not-shipped' => 'These orders were not shipped:',
         'nothing-entered' => 'Type at least one AWB number first.',
         'history-note' => 'J&T AWB :awb, saved on the To ship page',
