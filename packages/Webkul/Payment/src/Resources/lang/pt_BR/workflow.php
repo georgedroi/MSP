@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'QR do comprovante WhatsApp',
-    'whatsapp-qr-help' => 'Escaneie para abrir o WhatsApp com o número do pedido, anexe e envie o comprovante. Neste celular, use o botão abaixo.',
+    'whatsapp-number' => 'Envie seu comprovante pelo WhatsApp',
+    'whatsapp-number-help' => 'Envie uma mensagem para este número com o número do pedido :order e anexe uma foto ou captura do comprovante.',
     'whatsapp-register' => 'Registrar comprovante WhatsApp',
     'whatsapp-register-help' => 'Salve a imagem do WhatsApp e envie para verificação. Isso não confirma o pagamento.',
     'whatsapp-registered' => 'Comprovante registrado. Pagamento aguardando verificação.',

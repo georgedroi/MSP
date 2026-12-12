@@ -34,10 +34,4 @@
             </ul>
         </details>
     @endif
-
-    <div class="msp-discreet-note">
-        <p>@lang('msp-storefront::app.catalog.discreet-title')</p>
-
-        @lang('msp-storefront::app.catalog.discreet-text')
-    </div>
 </div>

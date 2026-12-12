@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'QR ricevuta WhatsApp',
-    'whatsapp-qr-help' => 'Scansiona per aprire WhatsApp con il numero d’ordine, poi allega e invia la ricevuta. Su questo telefono usa il pulsante.',
+    'whatsapp-number' => 'Invia la ricevuta su WhatsApp',
+    'whatsapp-number-help' => 'Scrivi a questo numero con il numero d\'ordine :order e allega una foto o uno screenshot della ricevuta.',
     'whatsapp-register' => 'Registra ricevuta WhatsApp',
     'whatsapp-register-help' => 'Salva l’immagine da WhatsApp e caricala per la verifica. Questa operazione non conferma il pagamento.',
     'whatsapp-registered' => 'Ricevuta registrata. Pagamento da verificare.',

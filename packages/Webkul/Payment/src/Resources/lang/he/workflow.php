@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'קוד QR לקבלה ב־WhatsApp',
-    'whatsapp-qr-help' => 'סרקו לפתיחת WhatsApp עם מספר ההזמנה, צרפו קבלה ושלחו. באותו טלפון השתמשו בכפתור למטה.',
+    'whatsapp-number' => 'שלחו את הקבלה בוואטסאפ',
+    'whatsapp-number-help' => 'שלחו הודעה למספר זה עם מספר ההזמנה :order וצרפו תמונה או צילום מסך של הקבלה.',
     'whatsapp-register' => 'רישום קבלת WhatsApp',
     'whatsapp-register-help' => 'שמרו את תמונת הקבלה מ־WhatsApp והעלו לבדיקה. פעולה זו אינה מאשרת תשלום.',
     'whatsapp-registered' => 'הקבלה נרשמה. התשלום ממתין לבדיקה.',

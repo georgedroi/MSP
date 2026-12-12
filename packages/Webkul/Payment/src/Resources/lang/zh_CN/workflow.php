@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'WhatsApp 收据二维码',
-    'whatsapp-qr-help' => '扫描二维码打开带订单编号的 WhatsApp 消息，再附上收据发送。在同一手机上，请使用下方按钮。',
+    'whatsapp-number' => '通过 WhatsApp 发送收据',
+    'whatsapp-number-help' => '请发消息到此号码，注明订单号 :order，并附上收据照片或截图。',
     'whatsapp-register' => '登记 WhatsApp 收据',
     'whatsapp-register-help' => '将 WhatsApp 收到的收据图片保存并上传至此，等待核实。登记不会确认付款。',
     'whatsapp-registered' => 'WhatsApp 收据已登记，付款待核实。',

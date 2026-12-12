@@ -112,7 +112,7 @@ it('checks out a manual payment order and records verified payment and physical 
     }
 
     expect($order->fresh()->invoices)->toHaveCount(1);
-    $this->withSession(['order_id' => $order->id])->get(route('shop.checkout.onepage.success'))->assertOk()->assertDontSee('data-whatsapp-proof-qr', false);
+    $this->withSession(['order_id' => $order->id])->get(route('shop.checkout.onepage.success'))->assertOk()->assertDontSee('data-whatsapp-proof-number', false);
     Mail::assertQueued(InvoicedNotification::class);
     $invoice = $order->fresh()->invoices->first();
     app(InvoiceItemRepository::class)->update(['additional' => ['attributes' => [['attribute_name' => 'QA option', 'option_label' => 'QA private option']]]], $invoice->items->first()->id);

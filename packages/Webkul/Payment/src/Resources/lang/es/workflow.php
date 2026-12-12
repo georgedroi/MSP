@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'QR del recibo por WhatsApp',
-    'whatsapp-qr-help' => 'Escanee para abrir WhatsApp con el número de pedido y adjunte el recibo. En este teléfono, use el botón inferior.',
+    'whatsapp-number' => 'Envía tu recibo por WhatsApp',
+    'whatsapp-number-help' => 'Escribe a este número con tu número de pedido :order y adjunta una foto o captura del recibo.',
     'whatsapp-register' => 'Registrar recibo de WhatsApp',
     'whatsapp-register-help' => 'Guarde la imagen de WhatsApp y súbala para verificarla. Esto no confirma el pago.',
     'whatsapp-registered' => 'Recibo registrado. Pago pendiente de verificación.',

@@ -130,6 +130,8 @@ it('renders the msp home page from its sections, with the product sections as on
     expect($html)
         ->toContain('class="msp-hero"')
         ->toContain('Explore your <em>darker</em> side.')
+        ->not->toContain('msp-hero-note')
+        ->not->toContain('msp-hero-badge')
         ->toContain('class="msp-promises"')
         ->toContain('Discreet packaging')
         ->toContain('class="msp-wrap msp-tiles"')
@@ -164,6 +166,40 @@ it('escapes admin-written headings and only turns words between asterisks into e
         ->toBe('&lt;b&gt;Find <em>your</em> pleasure&lt;/b&gt;');
 });
 
+it('takes the payment note and the plain-box badge off a saved hero and can put them back', function () {
+    app(HomeSections::class)->install();
+
+    $hero = app(SectionRepository::class)->findOneWhere(['theme_code' => HomeSections::THEME, 'name' => 'Hero']);
+
+    $translation = $hero->translations->first();
+
+    $translation->options = ['html' => str_replace(
+        ["</p>\n</div>\n<div class=\"msp-hero-media\">", '600">'],
+        ["</p>\n".HomeSections::HERO_NOTE."\n</div>\n<div class=\"msp-hero-media\">", '600">'."\n".HomeSections::HERO_BADGE],
+        $translation->options['html']
+    ), 'css' => ''];
+
+    $translation->save();
+
+    $original = $translation->fresh()->options['html'];
+
+    expect($original)->toContain('msp-hero-note')->toContain('msp-hero-badge');
+
+    app(HomeSections::class)->removeHeroExtras();
+
+    $removed = $translation->fresh()->options['html'];
+
+    expect($removed)
+        ->not->toContain('msp-hero-note')
+        ->not->toContain('msp-hero-badge')
+        ->toContain('Explore your <em>darker</em> side.')
+        ->toContain('class="msp-hero-actions"');
+
+    app(HomeSections::class)->restoreHeroExtras();
+
+    expect($translation->fresh()->options['html'])->toBe($original);
+});
+
 it('removes only the msp sections when the theme sections are rolled back', function () {
     app(HomeSections::class)->install();
 
@@ -195,6 +231,7 @@ it('renders a category page in the msp style with its number, sub-collections an
         ->toContain('Cock Rings')
         ->toContain(":base='{\"category_id\":{$parent->id}}'")
         ->toContain('class="msp-card-product"')
+        ->not->toContain('class="msp-discreet-note"')
         ->not->toContain('class="mp-catalog');
 });
 

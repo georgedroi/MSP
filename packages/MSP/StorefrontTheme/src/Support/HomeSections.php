@@ -19,6 +19,18 @@ class HomeSections
     public const THEME = 'msp';
 
     /**
+     * The payment note under the hero buttons, removed by the owner on 2026-12-13 and kept so the
+     * removal can be undone.
+     */
+    public const HERO_NOTE = '<p class="msp-hero-note">Plain parcel · Private billing · DuitNow QR, bank transfer or Touch \'n Go</p>';
+
+    /**
+     * The plain-box badge over the hero photo, removed by the owner on 2026-12-13 and kept so the
+     * removal can be undone.
+     */
+    public const HERO_BADGE = '<p class="msp-hero-badge"><strong>Ships in a plain box.</strong><br>No names, no logos, no hints.</p>';
+
+    /**
      * Create a new instance.
      */
     public function __construct(
@@ -68,6 +80,67 @@ class HomeSections
     public function remove(): void
     {
         $this->sectionRepository->deleteWhere(['theme_code' => self::THEME]);
+    }
+
+    /**
+     * Take the payment note and the plain-box badge out of every saved MSP hero, live and draft.
+     */
+    public function removeHeroExtras(): void
+    {
+        $this->editHeroes(fn (string $html) => preg_replace(
+            ['~\R?<p class="msp-hero-note">.*?</p>~s', '~\R?<p class="msp-hero-badge">.*?</p>~s'],
+            '',
+            $html
+        ));
+    }
+
+    /**
+     * Put the payment note back after the hero buttons and the badge back after the hero photo, where
+     * they are missing.
+     */
+    public function restoreHeroExtras(): void
+    {
+        $this->editHeroes(function (string $html) {
+            if (! str_contains($html, 'msp-hero-note')) {
+                $html = preg_replace('~(<p class="msp-hero-actions">.*?</p>)~s', '$1'."\n".self::HERO_NOTE, $html, 1);
+            }
+
+            if (! str_contains($html, 'msp-hero-badge')) {
+                $html = preg_replace('~(<div class="msp-hero-media">\R?<img[^>]*>)~s', '$1'."\n".self::HERO_BADGE, $html, 1);
+            }
+
+            return $html;
+        });
+    }
+
+    /**
+     * Apply the given change to the html of every MSP hero section, in its live and draft options.
+     */
+    protected function editHeroes(callable $change): void
+    {
+        $heroes = $this->sectionRepository->findWhere([
+            'theme_code' => self::THEME,
+            'type' => SectionTypeEnum::STATIC_CONTENT->value,
+            'name' => 'Hero',
+        ]);
+
+        foreach ($heroes as $hero) {
+            foreach ($hero->translations as $translation) {
+                foreach (['options', 'draft_options'] as $column) {
+                    $options = $translation->{$column};
+
+                    if (! is_array($options) || ! is_string($options['html'] ?? null)) {
+                        continue;
+                    }
+
+                    $options['html'] = $change($options['html']);
+
+                    $translation->{$column} = $options;
+                }
+
+                $translation->save();
+            }
+        }
     }
 
     /**
@@ -122,11 +195,9 @@ class HomeSections
 <h1 class="msp-heading msp-hero-title">Explore your <em>darker</em> side.</h1>
 <p class="msp-hero-lead">Premium intimate products for modern men. Discreet. Confident. Always you.</p>
 <p class="msp-hero-actions"><a class="msp-btn" href="/search">Shop now</a> <a class="msp-btn-secondary" href="/search?new=1&amp;sort=created_at-desc">New arrivals</a></p>
-<p class="msp-hero-note">Plain parcel · Private billing · DuitNow QR, bank transfer or Touch 'n Go</p>
 </div>
 <div class="msp-hero-media">
 <img src="{$image}" alt="" width="480" height="600">
-<p class="msp-hero-badge"><strong>Ships in a plain box.</strong><br>No names, no logos, no hints.</p>
 </div>
 </div>
 HTML;

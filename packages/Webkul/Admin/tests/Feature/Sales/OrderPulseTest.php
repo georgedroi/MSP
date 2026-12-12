@@ -1,0 +1,60 @@
+<?php
+
+use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\OrderPayment;
+
+use function Pest\Laravel\get;
+use function Pest\Laravel\getJson;
+
+/**
+ * An order at the given workflow stage, paid by DuitNow.
+ */
+function pulseOrder(string $status, ?string $workflow): Order
+{
+    $order = Order::factory()->create(['status' => $status]);
+
+    $order->forceFill(['workflow_status' => $workflow])->save();
+
+    OrderPayment::factory()->create(['order_id' => $order->id, 'method' => 'duitnowqr_manual', 'method_title' => 'DuitNow QR']);
+
+    return $order;
+}
+
+it('does not tell a signed-out visitor about orders', function () {
+    get(route('admin.seller_workspace.pulse'))->assertRedirect();
+});
+
+it('reports the newest order, how many came in after the one the page saw, and the orders waiting for payment verification', function () {
+    $this->loginAsAdmin();
+
+    $seen = pulseOrder('pending', 'awaiting_payment');
+
+    $paid = pulseOrder('pending', 'awaiting_verification');
+
+    $placed = pulseOrder('pending', 'awaiting_payment');
+
+    $pulse = getJson(route('admin.seller_workspace.pulse', ['since' => $seen->id]))->assertOk()->json();
+
+    expect($pulse['latest'])->toBe($placed->id)
+        ->and($pulse['new_orders'])->toBe(2)
+        ->and($pulse['to_verify'])->toContain($paid->id)
+        ->not->toContain($placed->id)
+        ->not->toContain($seen->id);
+
+    expect(getJson(route('admin.seller_workspace.pulse', ['since' => $placed->id]))->json('new_orders'))->toBe(0)
+        ->and(getJson(route('admin.seller_workspace.pulse'))->json('new_orders'))->toBe(0);
+});
+
+it('refuses a since value that is not an order number', function () {
+    $this->loginAsAdmin();
+
+    getJson(route('admin.seller_workspace.pulse', ['since' => 'abc']))->assertUnprocessable();
+});
+
+it('watches for new orders and payments on the dashboard and the order list only', function () {
+    $this->loginAsAdmin();
+
+    expect(get(route('admin.seller_workspace.overview'))->assertOk()->getContent())->toContain('data-msw-pulse')
+        ->and(get(route('admin.seller_workspace.orders'))->assertOk()->getContent())->toContain('data-msw-pulse')
+        ->and(get(route('admin.seller_workspace.shipping'))->assertOk()->getContent())->not->toContain('data-msw-pulse');
+});

@@ -134,6 +134,23 @@ it('verifies a receipt, invoices once, prints an AWB and progresses through deli
     getJson(route('admin.sales.orders.index', ['workflow' => 'delivered']), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertJsonCount(1, 'records');
 })->with(['duitnowqr_manual', 'banktransfer']);
 
+it('shows the signed receipt upload page in the storefront theme with the WhatsApp number instead of a QR', function () {
+    $order = createDuitNowWorkflowOrder();
+    core()->getCurrentChannel()->theme = 'msp';
+    config(['manpleasure-contact.whatsapp' => '601161899002', 'responsecache.enabled' => false]);
+
+    expect(app('router')->getRoutes()->getByName('payment.orders.receipt.show')->gatherMiddleware())->toContain('shop')
+        ->and(app('router')->getRoutes()->getByName('payment.orders.receipt.upload')->gatherMiddleware())->toContain('shop');
+
+    get(URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDay(), ['id' => $order->id]))
+        ->assertOk()
+        ->assertSee('msp-theme', false)
+        ->assertSee('class="msp-header"', false)
+        ->assertSee('data-whatsapp-proof-number', false)
+        ->assertSee('+60 11-6189 9002')
+        ->assertDontSee('data:image/svg+xml', false);
+});
+
 it('requires signed guest receipt links and supports clarification and replacement receipts', function (string $method) {
     $order = createDuitNowWorkflowOrder();
     $order->payment->update(['method' => $method]);
@@ -386,7 +403,7 @@ it('rolls back receipt approval when invoice creation fails', function (string $
         ->and($order->fresh()->invoices)->toHaveCount(0);
 })->with(['duitnowqr_manual', 'banktransfer']);
 
-it('withholds paid WhatsApp messages until verification and renders an order-specific proof QR', function () {
+it('withholds paid WhatsApp messages until verification and shows the store WhatsApp number for the proof', function () {
     $order = createDuitNowWorkflowOrder();
     core()->getCurrentChannel()->theme = 'manpleasure';
     app(CoreConfigRepository::class)->create(['channel' => core()->getCurrentChannelCode(), 'locale' => 'en', 'sales' => ['payment_methods' => ['duitnowqr_manual' => ['instructions' => 'QA payment details']]]]);
@@ -395,10 +412,12 @@ it('withholds paid WhatsApp messages until verification and renders an order-spe
     expect($link)->toStartWith('https://wa.me/')
         ->and(urldecode($link))->toContain('#'.$order->increment_id)
         ->and(urldecode($link))->not->toContain($order->items->first()->name);
-    $qr = WhatsAppMessage::proofQrFor($order);
-    expect($qr)->toStartWith('data:image/svg+xml;base64,')
-        ->and(base64_decode(substr($qr, strpos($qr, ',') + 1)))->toContain('<svg');
-    $this->withSession(['order_id' => $order->id])->get(route('shop.checkout.onepage.success'))->assertOk()->assertSee('data-whatsapp-proof-qr', false);
+    config(['manpleasure-contact.whatsapp' => '601161899002']);
+    expect(WhatsAppMessage::displayNumber())->toBe('+60 11-6189 9002');
+    $this->withSession(['order_id' => $order->id])->get(route('shop.checkout.onepage.success'))->assertOk()
+        ->assertSee('data-whatsapp-proof-number', false)
+        ->assertSee('+60 11-6189 9002')
+        ->assertDontSee('data:image/svg+xml', false);
 });
 
 it('refuses payment confirmation links for partial or terminal manual orders', function (string $method) {

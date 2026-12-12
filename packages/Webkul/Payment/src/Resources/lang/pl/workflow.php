@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'QR potwierdzenia WhatsApp',
-    'whatsapp-qr-help' => 'Zeskanuj, aby otworzyć WhatsApp z numerem zamówienia, dołącz potwierdzenie i wyślij. Na tym telefonie użyj przycisku.',
+    'whatsapp-number' => 'Wyślij potwierdzenie przez WhatsApp',
+    'whatsapp-number-help' => 'Napisz na ten numer, podając numer zamówienia :order, i dołącz zdjęcie lub zrzut ekranu potwierdzenia.',
     'whatsapp-register' => 'Zapisz potwierdzenie WhatsApp',
     'whatsapp-register-help' => 'Zapisz obraz z WhatsApp i prześlij do weryfikacji. Nie oznacza to potwierdzenia płatności.',
     'whatsapp-registered' => 'Potwierdzenie zapisano. Płatność czeka na weryfikację.',

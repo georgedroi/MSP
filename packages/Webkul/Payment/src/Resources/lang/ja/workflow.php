@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'WhatsApp領収書QR',
-    'whatsapp-qr-help' => '注文番号付きのWhatsAppを開き、領収書を添付して送信してください。同じスマートフォンでは下のボタンを使えます。',
+    'whatsapp-number' => 'WhatsApp で領収書を送信',
+    'whatsapp-number-help' => '注文番号 :order を添えてこの番号にメッセージを送り、領収書の写真またはスクリーンショットを添付してください。',
     'whatsapp-register' => 'WhatsApp領収書を登録',
     'whatsapp-register-help' => 'WhatsAppで受け取った領収書画像を保存し、確認のためにアップロードしてください。登録だけでは入金確認になりません。',
     'whatsapp-registered' => '領収書を登録しました。入金確認待ちです。',

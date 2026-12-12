@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'QR du reçu WhatsApp',
-    'whatsapp-qr-help' => 'Scannez pour ouvrir WhatsApp avec la référence de commande puis joignez le reçu. Sur ce téléphone, utilisez le bouton.',
+    'whatsapp-number' => 'Envoyez votre reçu sur WhatsApp',
+    'whatsapp-number-help' => 'Écrivez à ce numéro avec votre numéro de commande :order et joignez une photo ou une capture du reçu.',
     'whatsapp-register' => 'Enregistrer un reçu WhatsApp',
     'whatsapp-register-help' => 'Enregistrez l’image reçue dans WhatsApp et importez-la pour vérification. Cela ne confirme pas le paiement.',
     'whatsapp-registered' => 'Reçu enregistré. Paiement en attente de vérification.',

@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'رمز إيصال WhatsApp',
-    'whatsapp-qr-help' => 'امسح لفتح WhatsApp بمرجع الطلب ثم أرفق الإيصال وأرسله. على الهاتف نفسه استخدم الزر أدناه.',
+    'whatsapp-number' => 'أرسل إيصالك عبر واتساب',
+    'whatsapp-number-help' => 'راسل هذا الرقم مع رقم طلبك :order وأرفق صورة أو لقطة شاشة للإيصال.',
     'whatsapp-register' => 'تسجيل إيصال WhatsApp',
     'whatsapp-register-help' => 'احفظ صورة الإيصال من WhatsApp وارفعها للتحقق. هذا لا يؤكد الدفع.',
     'whatsapp-registered' => 'تم تسجيل الإيصال. التحقق من الدفع معلق.',

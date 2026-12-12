@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'whatsapp-qr' => 'WhatsApp makbuz QR',
-    'whatsapp-qr-help' => 'Sipariş numarasıyla WhatsApp açmak için tarayın, makbuzu ekleyip gönderin. Bu telefonda aşağıdaki düğmeyi kullanın.',
+    'whatsapp-number' => 'Dekontunuzu WhatsApp ile gönderin',
+    'whatsapp-number-help' => 'Sipariş numaranız :order ile bu numaraya yazın ve dekontun fotoğrafını veya ekran görüntüsünü ekleyin.',
     'whatsapp-register' => 'WhatsApp makbuzunu kaydet',
     'whatsapp-register-help' => 'WhatsApp makbuz görselini kaydedip doğrulama için yükleyin. Bu işlem ödemeyi onaylamaz.',
     'whatsapp-registered' => 'Makbuz kaydedildi. Ödeme doğrulaması bekleniyor.',
