@@ -1,5 +1,6 @@
 <?php
 
+use App\Repositories\TngPaymentAmountRepository;
 use Illuminate\Support\Facades\Cache;
 use MSP\AdminTheme\Database\Seeders\MspStaffRolesSeeder;
 use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
@@ -134,6 +135,23 @@ it('names each step and offers its one action: remind, verify, pack, then mark s
 
     post(route('admin.sales.orders.workflow.update', $noAwb->id), ['workflow_status' => 'handed_to_courier', 'expected_status' => 'ready_to_ship', 'return_list' => 1])
         ->assertStatus(422);
+});
+
+it('sends Verify on a TnG order to the TnG payments page at its exact amount, and other orders to the order page', function () {
+    mspListStudio();
+    $this->loginAsAdmin();
+
+    $tng = mspListOrder(Order::STATUS_PENDING, 'awaiting_verification', 'tngewallet', '0121111111');
+    $bank = mspListOrder(Order::STATUS_PENDING, 'awaiting_verification', 'banktransfer', '0122222222');
+
+    app(TngPaymentAmountRepository::class)->create(['order_id' => $tng->id, 'amount' => '3.60', 'extra_sen' => 0]);
+
+    $document = new DOMDocument;
+    @$document->loadHTML(get(route('admin.seller_workspace.orders'))->assertOk()->getContent());
+    $xpath = new DOMXPath($document);
+
+    expect($xpath->query('//tr[@data-order="'.$tng->increment_id.'"]//a[@data-action="verify"]')->item(0)->getAttribute('href'))->toBe(route('admin.seller_workspace.tng_payments', ['amount' => '3.60']))
+        ->and($xpath->query('//tr[@data-order="'.$bank->increment_id.'"]//a[@data-action="verify"]')->item(0)->getAttribute('href'))->toBe(route('admin.sales.orders.view', $bank->id));
 });
 
 it('finds orders by phone and AWB and filters by payment method and date', function () {
