@@ -9,7 +9,7 @@ use Webkul\ImageCache\Http\Controllers\ImageCacheController;
 
 /**
  * Serves stored images like the core image cache, stamping every product photo, at every size and as
- * the original or a download, with the store's address in its bottom-right corner.
+ * the original or a download, with the store's address lightly across its middle.
  */
 class WatermarkedImageCacheController extends ImageCacheController
 {
@@ -68,19 +68,17 @@ class WatermarkedImageCacheController extends ImageCacheController
         try {
             $image = image_manager()->read($content);
 
-            $size = max(10, (int) round($image->width() * 0.045));
+            $size = max(10, (int) round($image->width() * 0.07));
 
-            $margin = max(4, (int) round($size * 0.6));
+            $shadow = max(1, (int) round($size / 24));
 
-            $shadow = max(1, (int) round($size / 18));
+            $x = (int) round($image->width() / 2);
 
-            $x = $image->width() - $margin;
+            $y = (int) round($image->height() / 2);
 
-            $y = $image->height() - $margin;
+            $image->text(self::TEXT, $x + $shadow, $y + $shadow, $this->font($size, 'rgba(0, 0, 0, 0.12)'));
 
-            $image->text(self::TEXT, $x + $shadow, $y + $shadow, $this->font($size, 'rgba(0, 0, 0, 0.35)'));
-
-            $image->text(self::TEXT, $x, $y, $this->font($size, 'rgba(255, 255, 255, 0.65)'));
+            $image->text(self::TEXT, $x, $y, $this->font($size, 'rgba(255, 255, 255, 0.3)'));
 
             return (string) $image->encodeByMediaType();
         } catch (Throwable $exception) {
@@ -91,7 +89,7 @@ class WatermarkedImageCacheController extends ImageCacheController
     }
 
     /**
-     * The watermark font at the given size and colour, anchored by its bottom-right corner.
+     * The watermark font at the given size and colour, anchored by its centre.
      */
     protected function font(int $size, string $color): callable
     {
@@ -99,8 +97,8 @@ class WatermarkedImageCacheController extends ImageCacheController
             $font->file(public_path('fonts/Hind-Bold.ttf'));
             $font->size($size);
             $font->color($color);
-            $font->align('right');
-            $font->valign('bottom');
+            $font->align('center');
+            $font->valign('middle');
         };
     }
 }
