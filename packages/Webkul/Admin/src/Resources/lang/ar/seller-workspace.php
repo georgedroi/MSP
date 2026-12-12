@@ -690,6 +690,7 @@ return [
         'confirmed' => 'Order #:order confirmed as paid (:amount) and invoiced. It now waits on To ship.',
         'not-confirmed' => 'Nothing was confirmed: the order is no longer waiting for this payment or its amount changed. Reload the page and check again.',
         'history-note' => 'Payment of :amount matched in the TnG app and confirmed on the TnG payments page by :admin',
+        'phone-note' => 'Your phone reported a TnG payment of :amount. The order moved to payment verification; check the amount in the TnG app and confirm it.',
         'no-permission' => 'Confirming payments needs the order workflow permission.',
         'reported' => 'Your phone reported this payment :time',
         'reported-help' => 'Highlighted orders were matched by amount from a notification your phone forwarded. Check the payer\'s name in the notification, then press Confirm paid.',

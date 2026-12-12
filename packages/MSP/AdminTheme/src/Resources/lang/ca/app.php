@@ -463,6 +463,7 @@ return [
         'slip-alt' => 'Comprovant de la comanda :order',
         'open-slip' => 'Obre el comprovant',
         'tng-note' => 'Touch \'n Go no té comprovant: busca aquest import exacte a l\'app TnG.',
+        'tng-reported' => 'El teu telèfon ha informat d\'aquest pagament :time',
         'no-slip' => 'Encara no hi ha comprovant. Mira l\'import al compte o recorda-ho al client.',
         'found' => 'Trobat · passa a Per enviar',
         'problem' => 'Problema amb aquest pagament…',

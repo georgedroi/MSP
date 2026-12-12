@@ -463,6 +463,7 @@ return [
         'slip-alt' => 'Betaalbewijs bij bestelling :order',
         'open-slip' => 'Bewijs openen',
         'tng-note' => 'Touch \'n Go heeft geen bewijs: zoek precies dit bedrag in de TnG-app.',
+        'tng-reported' => 'Je telefoon meldde deze betaling :time',
         'no-slip' => 'Nog geen bewijs. Kijk het bedrag na op de rekening of herinner de klant.',
         'found' => 'Gevonden · naar Te verzenden',
         'problem' => 'Probleem met deze betaling…',

@@ -463,6 +463,7 @@ return [
         'slip-alt' => 'Ricevuta dell\'ordine :order',
         'open-slip' => 'Apri la ricevuta',
         'tng-note' => 'Touch \'n Go non ha ricevuta: cerca questo importo esatto nell\'app TnG.',
+        'tng-reported' => 'Il tuo telefono ha segnalato questo pagamento :time',
         'no-slip' => 'Ancora nessuna ricevuta. Controlla l\'importo sul conto o ricordalo al cliente.',
         'found' => 'Trovato · passa a Da spedire',
         'problem' => 'Problema con questo pagamento…',

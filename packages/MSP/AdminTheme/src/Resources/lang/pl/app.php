@@ -463,6 +463,7 @@ return [
         'slip-alt' => 'Potwierdzenie płatności zamówienia :order',
         'open-slip' => 'Otwórz potwierdzenie',
         'tng-note' => 'Touch \'n Go nie ma potwierdzenia: szukaj tej dokładnej kwoty w aplikacji TnG.',
+        'tng-reported' => 'Twój telefon zgłosił tę płatność :time',
         'no-slip' => 'Brak potwierdzenia. Sprawdź kwotę na koncie lub przypomnij klientowi.',
         'found' => 'Znaleziono · do wysyłki',
         'problem' => 'Problem z tą płatnością…',

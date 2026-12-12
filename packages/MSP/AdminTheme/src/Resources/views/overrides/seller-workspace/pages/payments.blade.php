@@ -74,6 +74,9 @@
                         <p class="msp-pq-note">{{ trans('msp-admin-theme::app.order.verify.slip-status.'.$receipt->status) }}</p>
                     @elseif ($isTng)
                         <p class="msp-pq-note">{{ trans('msp-admin-theme::app.payments.tng-note') }}</p>
+                        @if ($pq['tngReport'])
+                            <p class="msp-pq-note" data-tng-report><strong>{{ trans('msp-admin-theme::app.payments.tng-reported', ['time' => $pq['tngReport']->created_at?->diffForHumans()]) }}</strong><br>{{ trim($pq['tngReport']->title.' '.$pq['tngReport']->text) }}</p>
+                        @endif
                     @else
                         <p class="msp-pq-note">{{ trans('msp-admin-theme::app.payments.no-slip') }}</p>
                     @endif
