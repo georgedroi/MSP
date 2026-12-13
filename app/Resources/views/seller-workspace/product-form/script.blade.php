@@ -871,9 +871,11 @@
             const editor = byId('msw-description');
 
             editor.classList.toggle('is-empty', length === 0 && ! editor.querySelector('img'));
-            byId('msw-description-bar').style.width = Math.min(100, Math.round(length / 0.6)) + '%';
-            byId('msw-description-bar').classList.toggle('is-done', length >= 60);
-            byId('msw-description-progress').textContent = length >= 60 ? text['description-enough'] : say(text['description-more'], { count: 60 - length });
+            const written = length > 0 || Boolean(editor.querySelector('img'));
+
+            byId('msw-description-bar').style.width = written ? '100%' : '0%';
+            byId('msw-description-bar').classList.toggle('is-done', written);
+            byId('msw-description-progress').textContent = written ? text['description-enough'] : text['description-more'];
             byId('msw-short-row').hidden = ! state.shortOpen;
             byId('msw-short-toggle').setAttribute('aria-expanded', String(state.shortOpen));
             byId('msw-short-count').textContent = byId('msw-short').value.length + '/255';
@@ -962,11 +964,11 @@
             const length = descriptionText().length;
             const short = value('msw-short');
 
-            if (length < 60) {
+            if (length === 0 && ! byId('msw-description').querySelector('img')) {
                 errors.description = text.error.description;
             }
 
-            if (short !== '' && (short.length < 20 || short.length > 255)) {
+            if (short.length > 255) {
                 errors.short_description = text.error.short;
             }
 

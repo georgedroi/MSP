@@ -16,7 +16,7 @@ return [
     'change-title' => ':category වෙත මාරු වන්නද?',
     'characters' => 'අකුරු :max න් :count',
     'check-category' => 'ප්‍රවර්ගය සහ නිෂ්පාදන වර්ගය තෝරා ඇත',
-    'check-description' => 'විස්තර ප්‍රමාණවත් තරම් දිගයි',
+    'check-description' => 'විස්තර ලියා ඇත',
     'check-identifiers' => 'නම, SKU සහ වෙබ් ලිපිනය පුරවා ඇත',
     'check-image' => 'අවම වශයෙන් එක් රූපයක්',
     'check-price' => 'මිල, තොගය සහ බර පුරවා ඇත',

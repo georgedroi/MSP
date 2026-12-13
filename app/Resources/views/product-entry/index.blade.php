@@ -579,7 +579,7 @@
                             { label: @js(trans('admin::product-entry.check-category')), done: !! this.selected && filled(this.form.mp_product_type) },
                             { label: @js(trans('admin::product-entry.check-identifiers')), done: filled(this.form.name) && filled(this.form.sku) && filled(this.form.url_key) },
                             { label: @js(trans('admin::product-entry.check-price')), done: filled(this.form.price) && filled(this.form.stock) && filled(this.form.weight) },
-                            { label: @js(trans('admin::product-entry.check-description')), done: this.form.short_description.trim().length >= 20 && this.form.description.trim().length >= 60 },
+                            { label: @js(trans('admin::product-entry.check-description')), done: filled(this.form.short_description) && filled(this.form.description) },
                             { label: @js(trans('admin::product-entry.check-image')), done: this.images.length > 0 },
                         ];
                     },

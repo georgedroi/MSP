@@ -16,7 +16,7 @@ return [
     'change-title' => ':category kategorisine geçilsin mi?',
     'characters' => ':max karakterin :count kadarı',
     'check-category' => 'Kategori ve ürün türü seçildi',
-    'check-description' => 'Açıklamalar yeterince uzun',
+    'check-description' => 'Açıklamalar yazıldı',
     'check-identifiers' => 'Ad, SKU ve web adresi dolduruldu',
     'check-image' => 'En az bir görsel',
     'check-price' => 'Fiyat, stok ve ağırlık dolduruldu',

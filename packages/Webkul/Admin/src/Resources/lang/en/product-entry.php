@@ -16,7 +16,7 @@ return [
     'change-title' => 'Change to :category?',
     'characters' => ':count of :max characters',
     'check-category' => 'Category and product type chosen',
-    'check-description' => 'Descriptions long enough',
+    'check-description' => 'Descriptions written',
     'check-identifiers' => 'Name, SKU and web address filled in',
     'check-image' => 'At least one picture',
     'check-price' => 'Price, stock and weight filled in',
