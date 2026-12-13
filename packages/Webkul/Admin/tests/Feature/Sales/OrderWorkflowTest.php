@@ -137,7 +137,7 @@ it('verifies a receipt, invoices once, prints an AWB and progresses through deli
 it('shows the signed receipt upload page in the storefront theme with the WhatsApp number instead of a QR', function () {
     $order = createDuitNowWorkflowOrder();
     core()->getCurrentChannel()->theme = 'msp';
-    config(['manpleasure-contact.whatsapp' => '601161899002', 'responsecache.enabled' => false]);
+    config(['manpleasure-contact.whatsapp' => '601130731060', 'responsecache.enabled' => false]);
 
     expect(app('router')->getRoutes()->getByName('payment.orders.receipt.show')->gatherMiddleware())->toContain('shop')
         ->and(app('router')->getRoutes()->getByName('payment.orders.receipt.upload')->gatherMiddleware())->toContain('shop');
@@ -147,7 +147,7 @@ it('shows the signed receipt upload page in the storefront theme with the WhatsA
         ->assertSee('msp-theme', false)
         ->assertSee('class="msp-header"', false)
         ->assertSee('data-whatsapp-proof-number', false)
-        ->assertSee('+60 11-6189 9002')
+        ->assertSee('+60 11-3073 1060')
         ->assertDontSee('data:image/svg+xml', false);
 });
 
@@ -412,11 +412,11 @@ it('withholds paid WhatsApp messages until verification and shows the store What
     expect($link)->toStartWith('https://wa.me/')
         ->and(urldecode($link))->toContain('#'.$order->increment_id)
         ->and(urldecode($link))->not->toContain($order->items->first()->name);
-    config(['manpleasure-contact.whatsapp' => '601161899002']);
-    expect(WhatsAppMessage::displayNumber())->toBe('+60 11-6189 9002');
+    config(['manpleasure-contact.whatsapp' => '601130731060']);
+    expect(WhatsAppMessage::displayNumber())->toBe('+60 11-3073 1060');
     $this->withSession(['order_id' => $order->id])->get(route('shop.checkout.onepage.success'))->assertOk()
         ->assertSee('data-whatsapp-proof-number', false)
-        ->assertSee('+60 11-6189 9002')
+        ->assertSee('+60 11-3073 1060')
         ->assertDontSee('data:image/svg+xml', false);
 });
 

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'whatsapp' => '601161899002',
+    'whatsapp' => '601130731060',
 
     'email' => 'mansecretpleasure@gmail.com',
 ];
