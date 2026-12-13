@@ -467,6 +467,26 @@ it('saves a product with a description and a short description of any length', f
         ->and($product->description)->toContain('Smooth.');
 });
 
+it('saves a product without a description or a short description and shows its page', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    $payload = entryPayload();
+    unset($payload['description'], $payload['short_description']);
+
+    submitEntry($payload)->assertOk();
+
+    $product = ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail();
+
+    expect((string) $product->description)->toBe('')
+        ->and((string) $product->short_description)->toBe('');
+
+    auth('admin')->logout();
+
+    get(route('shop.product_or_category.index', $product->url_key))->assertOk();
+});
+
 it('saves a description made only of pictures', function () {
     seedProductEntryCatalog();
 
@@ -791,7 +811,6 @@ it('refuses on the server every MSP form rule the browser also checks', function
     'a sale that ends before it starts' => [fn () => entryPayload(['special_price_from' => '2027-02-10', 'special_price_to' => '2027-02-01']), 'special_price_to'],
     'a negative cost' => [fn () => entryPayload(['cost' => '-1']), 'cost'],
     'no packed weight' => [fn () => entryPayload(['weight' => '']), 'weight'],
-    'no description' => [fn () => entryPayload(['description' => '']), 'description'],
     'a short description over 255' => [fn () => entryPayload(['short_description' => str_repeat('s', 256)]), 'short_description'],
     'three options' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]], ['name' => 'Colour', 'options' => [['label' => 'Black']]], ['name' => 'Scent', 'options' => [['label' => 'None']]]], [['options' => [0, 0, 0], 'price' => '20', 'stock' => '1']]), 'variations'],
     'twenty-one values' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => array_map(fn ($i) => ['label' => 'V'.$i], range(1, 21))]], array_map(fn ($i) => ['options' => [$i], 'price' => '20', 'stock' => '1'], range(0, 20))), 'variations.0.options'],

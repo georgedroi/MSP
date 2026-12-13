@@ -123,7 +123,7 @@
 
             <section class="msw-card msw-add-card">
                 <h2>{{ trans('admin::seller-workspace.add.description-title') }}</h2>
-                <div class="msw-add-label" id="msw-description-label"><b>*</b> {{ trans('admin::seller-workspace.add.description') }}</div>
+                <div class="msw-add-label" id="msw-description-label">{{ trans('admin::seller-workspace.add.description') }}</div>
                 <div class="msw-add-editor">
                     <div class="msw-add-tools" role="toolbar" aria-labelledby="msw-description-label">
                         @foreach (['justifyLeft' => 'align-left', 'justifyCenter' => 'align-center', 'justifyRight' => 'align-right', 'insertUnorderedList' => 'list-bullet', 'insertOrderedList' => 'list-number'] as $command => $tool)

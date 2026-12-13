@@ -20,7 +20,7 @@
         const subcategories = mains.flatMap((main) => main.children);
         const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null, multi: false, saleOn: false, skuTouched: false, variations: [], rows: {}, uid: 0, dragging: null, datesRow: null, visible: true, isNew: false, featured: false, tags: [], shortOpen: false, descriptionRange: null, serverErrors: {}, barMessage: '', leaving: false };
         const CHECKS = ['photo', 'name', 'category', 'price', 'versions', 'weight', 'description', 'sale', 'details', 'store'];
-        const REQUIRED = ['photo', 'name', 'category', 'price', 'weight', 'description'];
+        const REQUIRED = ['photo', 'name', 'category', 'price', 'weight'];
         const MAX_VALUES = 20;
         const MONEY = /^\d+(\.\d{1,2})?$/;
         const SKU = /^[\p{L}\p{M}\p{N}]+(?:-[\p{L}\p{M}\p{N}]+)*$/u;
@@ -961,12 +961,7 @@
 
         function detailErrors() {
             const errors = {};
-            const length = descriptionText().length;
             const short = value('msw-short');
-
-            if (length === 0 && ! byId('msw-description').querySelector('img')) {
-                errors.description = text.error.description;
-            }
 
             if (short.length > 255) {
                 errors.short_description = text.error.short;

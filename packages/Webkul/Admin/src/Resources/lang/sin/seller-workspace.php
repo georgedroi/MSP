@@ -277,7 +277,7 @@ return [
         'outline-how' => 'How to use it:',
         'outline-box' => 'In the box:',
         'tools' => 'Description formatting',
-        'description-more' => 'අවශ්‍යයි',
+        'description-more' => 'විකල්ප',
         'description-enough' => 'අවසන්',
         'short-toggle' => 'Write a separate short description (optional)',
         'short' => 'Short description',
@@ -323,7 +323,6 @@ return [
         'todo' => 'To publish, add: :items',
         'still' => 'Still needed: :items',
         'error' => [
-            'description' => 'නිෂ්පාදනයේ විස්තරයක් ලියන්න.',
             'short' => 'අක්ෂර 255කට සීමා කරන්න, නැතහොත් විස්තරයේ ආරම්භය භාවිත කිරීමට හිස්ව තබන්න.',
             'detail-number' => 'Enter a number of 0 or more.',
             'option-name' => 'Give this option a name.',

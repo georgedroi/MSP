@@ -277,7 +277,7 @@ return [
         'outline-how' => 'How to use it:',
         'outline-box' => 'In the box:',
         'tools' => 'Description formatting',
-        'description-more' => 'مطلوب',
+        'description-more' => 'اختياري',
         'description-enough' => 'تم',
         'short-toggle' => 'Write a separate short description (optional)',
         'short' => 'Short description',
@@ -323,7 +323,6 @@ return [
         'todo' => 'To publish, add: :items',
         'still' => 'Still needed: :items',
         'error' => [
-            'description' => 'اكتب وصفًا للمنتج.',
             'short' => 'لا تتجاوز 255 حرفًا، أو اتركه فارغًا لاستخدام بداية الوصف.',
             'detail-number' => 'Enter a number of 0 or more.',
             'option-name' => 'Give this option a name.',

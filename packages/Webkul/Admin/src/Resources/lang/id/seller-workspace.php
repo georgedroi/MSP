@@ -277,7 +277,7 @@ return [
         'outline-how' => 'How to use it:',
         'outline-box' => 'In the box:',
         'tools' => 'Description formatting',
-        'description-more' => 'Wajib',
+        'description-more' => 'Opsional',
         'description-enough' => 'Selesai',
         'short-toggle' => 'Write a separate short description (optional)',
         'short' => 'Short description',
@@ -323,7 +323,6 @@ return [
         'todo' => 'To publish, add: :items',
         'still' => 'Still needed: :items',
         'error' => [
-            'description' => 'Tulis deskripsi produk.',
             'short' => 'Maksimal 255 karakter, atau kosongkan untuk memakai awal deskripsi.',
             'detail-number' => 'Enter a number of 0 or more.',
             'option-name' => 'Give this option a name.',

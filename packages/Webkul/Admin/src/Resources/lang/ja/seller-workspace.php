@@ -277,7 +277,7 @@ return [
         'outline-how' => 'How to use it:',
         'outline-box' => 'In the box:',
         'tools' => 'Description formatting',
-        'description-more' => '必須',
+        'description-more' => '任意',
         'description-enough' => '完了',
         'short-toggle' => 'Write a separate short description (optional)',
         'short' => 'Short description',
@@ -323,7 +323,6 @@ return [
         'todo' => 'To publish, add: :items',
         'still' => 'Still needed: :items',
         'error' => [
-            'description' => '商品の説明を入力してください。',
             'short' => '255文字以内で入力するか、空欄にすると説明の冒頭が使われます。',
             'detail-number' => 'Enter a number of 0 or more.',
             'option-name' => 'Give this option a name.',

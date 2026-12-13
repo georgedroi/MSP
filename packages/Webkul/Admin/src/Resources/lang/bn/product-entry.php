@@ -16,7 +16,6 @@ return [
     'change-title' => ':category-তে বদলাবেন?',
     'characters' => ':max-এর মধ্যে :count অক্ষর',
     'check-category' => 'ক্যাটাগরি ও পণ্যের ধরন বেছে নেওয়া হয়েছে',
-    'check-description' => 'বিবরণ লেখা হয়েছে',
     'check-identifiers' => 'নাম, SKU ও ওয়েব ঠিকানা পূরণ হয়েছে',
     'check-image' => 'কমপক্ষে একটি ছবি',
     'check-price' => 'দাম, স্টক ও ওজন পূরণ হয়েছে',
