@@ -94,7 +94,7 @@ class WhatsAppMessage
     }
 
     /**
-     * The store's WhatsApp number written for people to read and dial, such as +60 11-6189 9002, or null
+     * The store's WhatsApp number written for people to read and dial, such as +60 11-3073 1060, or null
      * when no valid number is configured.
      */
     public static function displayNumber(): ?string
