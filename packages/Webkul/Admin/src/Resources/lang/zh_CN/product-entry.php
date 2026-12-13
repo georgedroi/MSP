@@ -16,7 +16,7 @@ return [
     'change-title' => '切换到 :category？',
     'characters' => '共 :max 个字符，已填 :count 个',
     'check-category' => '已选择分类和商品类型',
-    'check-description' => '描述长度足够',
+    'check-description' => '描述已填写',
     'check-identifiers' => '已填写名称、SKU 和网址',
     'check-image' => '至少有一张图片',
     'check-price' => '已填写价格、库存和重量',

@@ -16,7 +16,7 @@ return [
     'change-title' => 'تغییر به :category؟',
     'characters' => ':count از :max نویسه',
     'check-category' => 'دسته‌بندی و نوع محصول انتخاب شد',
-    'check-description' => 'توضیحات به اندازه کافی بلند است',
+    'check-description' => 'توضیحات نوشته شد',
     'check-identifiers' => 'نام، SKU و نشانی وب پر شد',
     'check-image' => 'حداقل یک تصویر',
     'check-price' => 'قیمت، موجودی و وزن پر شد',

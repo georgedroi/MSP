@@ -16,7 +16,7 @@ return [
     'change-title' => 'לעבור אל :category?',
     'characters' => ':count מתוך :max תווים',
     'check-category' => 'נבחרו קטגוריה וסוג מוצר',
-    'check-description' => 'התיאורים ארוכים מספיק',
+    'check-description' => 'התיאורים נכתבו',
     'check-identifiers' => 'שם, SKU וכתובת אתר מולאו',
     'check-image' => 'לפחות תמונה אחת',
     'check-price' => 'מחיר, מלאי ומשקל מולאו',

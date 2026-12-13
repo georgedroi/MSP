@@ -16,7 +16,7 @@ return [
     'change-title' => 'Перейти в :category?',
     'characters' => ':count из :max символов',
     'check-category' => 'Выбраны категория и тип товара',
-    'check-description' => 'Описания достаточно длинные',
+    'check-description' => 'Описания написаны',
     'check-identifiers' => 'Заполнены название, SKU и веб-адрес',
     'check-image' => 'Хотя бы одно изображение',
     'check-price' => 'Заполнены цена, остаток и вес',

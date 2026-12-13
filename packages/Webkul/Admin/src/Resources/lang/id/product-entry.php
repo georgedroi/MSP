@@ -16,7 +16,7 @@ return [
     'change-title' => 'Ganti ke :category?',
     'characters' => ':count dari :max karakter',
     'check-category' => 'Kategori dan jenis produk dipilih',
-    'check-description' => 'Deskripsi cukup panjang',
+    'check-description' => 'Deskripsi sudah ditulis',
     'check-identifiers' => 'Nama, SKU, dan alamat web terisi',
     'check-image' => 'Minimal satu gambar',
     'check-price' => 'Harga, stok, dan berat terisi',

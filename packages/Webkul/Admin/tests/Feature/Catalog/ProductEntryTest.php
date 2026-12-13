@@ -454,6 +454,19 @@ it('saves a description with pictures and drops scripts, handlers and pictures f
         ->and($description)->not->toContain('javascript:');
 });
 
+it('saves a product with a description and a short description of any length', function () {
+    seedProductEntryCatalog();
+
+    $this->loginAsAdmin();
+
+    submitEntry(entryPayload(['description' => 'Smooth.', 'short_description' => 'Gel']))->assertOk();
+
+    $product = ProductModel::query()->where('sku', 'MP-LUB-901')->firstOrFail();
+
+    expect($product->short_description)->toBe('Gel')
+        ->and($product->description)->toContain('Smooth.');
+});
+
 it('saves a description made only of pictures', function () {
     seedProductEntryCatalog();
 
@@ -778,8 +791,8 @@ it('refuses on the server every MSP form rule the browser also checks', function
     'a sale that ends before it starts' => [fn () => entryPayload(['special_price_from' => '2027-02-10', 'special_price_to' => '2027-02-01']), 'special_price_to'],
     'a negative cost' => [fn () => entryPayload(['cost' => '-1']), 'cost'],
     'no packed weight' => [fn () => entryPayload(['weight' => '']), 'weight'],
-    'a description under 60 characters' => [fn () => entryPayload(['description' => 'Too short.']), 'description'],
-    'a short description under 20 characters' => [fn () => entryPayload(['short_description' => 'Too short']), 'short_description'],
+    'no description' => [fn () => entryPayload(['description' => '']), 'description'],
+    'a short description over 255' => [fn () => entryPayload(['short_description' => str_repeat('s', 256)]), 'short_description'],
     'three options' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => [['label' => 'S']]], ['name' => 'Colour', 'options' => [['label' => 'Black']]], ['name' => 'Scent', 'options' => [['label' => 'None']]]], [['options' => [0, 0, 0], 'price' => '20', 'stock' => '1']]), 'variations'],
     'twenty-one values' => [fn () => entryVariationPayload([['name' => 'Size', 'options' => array_map(fn ($i) => ['label' => 'V'.$i], range(1, 21))]], array_map(fn ($i) => ['options' => [$i], 'price' => '20', 'stock' => '1'], range(0, 20))), 'variations.0.options'],
     'an option without a name' => [fn () => entryVariationPayload([['name' => '', 'options' => [['label' => 'S']]]], [['options' => [0], 'price' => '20', 'stock' => '1']]), 'variations.0.name'],

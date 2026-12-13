@@ -16,7 +16,7 @@ return [
     'change-title' => ':category में बदलें?',
     'characters' => ':max में से :count अक्षर',
     'check-category' => 'श्रेणी और उत्पाद का प्रकार चुना गया',
-    'check-description' => 'विवरण पर्याप्त लंबे हैं',
+    'check-description' => 'विवरण लिखे गए',
     'check-identifiers' => 'नाम, SKU और वेब पता भरा गया',
     'check-image' => 'कम से कम एक चित्र',
     'check-price' => 'कीमत, स्टॉक और वज़न भरा गया',
