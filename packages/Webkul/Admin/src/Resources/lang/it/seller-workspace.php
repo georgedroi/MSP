@@ -277,7 +277,7 @@ return [
         'outline-how' => 'How to use it:',
         'outline-box' => 'In the box:',
         'tools' => 'Description formatting',
-        'description-more' => 'Obbligatorio',
+        'description-more' => 'Facoltativo',
         'description-enough' => 'Fatto',
         'short-toggle' => 'Write a separate short description (optional)',
         'short' => 'Short description',
@@ -323,7 +323,6 @@ return [
         'todo' => 'To publish, add: :items',
         'still' => 'Still needed: :items',
         'error' => [
-            'description' => 'Scrivi una descrizione del prodotto.',
             'short' => 'Al massimo 255 caratteri, oppure lascia vuoto per usare l\'inizio della descrizione.',
             'detail-number' => 'Enter a number of 0 or more.',
             'option-name' => 'Give this option a name.',

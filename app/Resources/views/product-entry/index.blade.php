@@ -174,13 +174,13 @@
                                     </div>
                                 </div>
                                 <div class="msp-form-field">
-                                    <label for="mpe-short">@lang('admin::product-entry.short-description') <span class="mpe-required">*</span></label>
+                                    <label for="mpe-short">@lang('admin::product-entry.short-description')</label>
                                     <textarea id="mpe-short" rows="2" maxlength="255" v-model="form.short_description"></textarea>
                                     <span class="mpe-hint">@{{ countHint(form.short_description, 255) }}</span>
                                     <small class="msp-error" v-for="error in errors.short_description">@{{ error }}</small>
                                 </div>
                                 <div class="msp-form-field">
-                                    <label for="mpe-long">@lang('admin::product-entry.full-description') <span class="mpe-required">*</span></label>
+                                    <label for="mpe-long">@lang('admin::product-entry.full-description')</label>
                                     <textarea id="mpe-long" rows="5" v-model="form.description"></textarea>
                                     <span class="mpe-hint">@{{ form.description.trim().length }}</span>
                                     <small class="msp-error" v-for="error in errors.description">@{{ error }}</small>
@@ -579,7 +579,6 @@
                             { label: @js(trans('admin::product-entry.check-category')), done: !! this.selected && filled(this.form.mp_product_type) },
                             { label: @js(trans('admin::product-entry.check-identifiers')), done: filled(this.form.name) && filled(this.form.sku) && filled(this.form.url_key) },
                             { label: @js(trans('admin::product-entry.check-price')), done: filled(this.form.price) && filled(this.form.stock) && filled(this.form.weight) },
-                            { label: @js(trans('admin::product-entry.check-description')), done: filled(this.form.short_description) && filled(this.form.description) },
                             { label: @js(trans('admin::product-entry.check-image')), done: this.images.length > 0 },
                         ];
                     },

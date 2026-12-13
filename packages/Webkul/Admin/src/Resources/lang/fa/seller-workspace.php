@@ -277,7 +277,7 @@ return [
         'outline-how' => 'How to use it:',
         'outline-box' => 'In the box:',
         'tools' => 'Description formatting',
-        'description-more' => 'الزامی',
+        'description-more' => 'اختیاری',
         'description-enough' => 'انجام شد',
         'short-toggle' => 'Write a separate short description (optional)',
         'short' => 'Short description',
@@ -323,7 +323,6 @@ return [
         'todo' => 'To publish, add: :items',
         'still' => 'Still needed: :items',
         'error' => [
-            'description' => 'توضیحی برای محصول بنویسید.',
             'short' => 'حداکثر ۲۵۵ نویسه، یا خالی بگذارید تا از ابتدای توضیحات استفاده شود.',
             'detail-number' => 'Enter a number of 0 or more.',
             'option-name' => 'Give this option a name.',

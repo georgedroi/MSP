@@ -16,7 +16,6 @@ return [
     'change-title' => 'التغيير إلى :category؟',
     'characters' => ':count من :max حرفاً',
     'check-category' => 'تم اختيار الفئة ونوع المنتج',
-    'check-description' => 'تمت كتابة الأوصاف',
     'check-identifiers' => 'تمت تعبئة الاسم وSKU وعنوان الويب',
     'check-image' => 'صورة واحدة على الأقل',
     'check-price' => 'تمت تعبئة السعر والمخزون والوزن',

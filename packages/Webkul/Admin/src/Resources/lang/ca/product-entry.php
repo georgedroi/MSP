@@ -16,7 +16,6 @@ return [
     'change-title' => 'Voleu canviar a :category?',
     'characters' => ':count de :max caràcters',
     'check-category' => 'Categoria i tipus de producte triats',
-    'check-description' => 'Descripcions escrites',
     'check-identifiers' => 'Nom, SKU i adreça web omplerts',
     'check-image' => 'Almenys una imatge',
     'check-price' => 'Preu, estoc i pes omplerts',

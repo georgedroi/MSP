@@ -16,7 +16,6 @@ return [
     'change-title' => 'Treceți la :category?',
     'characters' => ':count din :max caractere',
     'check-category' => 'Categorie și tip de produs alese',
-    'check-description' => 'Descrieri scrise',
     'check-identifiers' => 'Nume, SKU și adresă web completate',
     'check-image' => 'Cel puțin o imagine',
     'check-price' => 'Preț, stoc și greutate completate',

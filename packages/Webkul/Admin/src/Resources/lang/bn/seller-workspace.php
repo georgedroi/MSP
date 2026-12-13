@@ -277,7 +277,7 @@ return [
         'outline-how' => 'How to use it:',
         'outline-box' => 'In the box:',
         'tools' => 'Description formatting',
-        'description-more' => 'প্রয়োজনীয়',
+        'description-more' => 'ঐচ্ছিক',
         'description-enough' => 'সম্পন্ন',
         'short-toggle' => 'Write a separate short description (optional)',
         'short' => 'Short description',
@@ -323,7 +323,6 @@ return [
         'todo' => 'To publish, add: :items',
         'still' => 'Still needed: :items',
         'error' => [
-            'description' => 'পণ্যের একটি বিবরণ লিখুন।',
             'short' => '২৫৫ অক্ষরের মধ্যে রাখুন, অথবা বিবরণের শুরু ব্যবহার করতে খালি রাখুন।',
             'detail-number' => 'Enter a number of 0 or more.',
             'option-name' => 'Give this option a name.',

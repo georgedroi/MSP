@@ -277,7 +277,7 @@ return [
         'outline-how' => 'How to use it:',
         'outline-box' => 'In the box:',
         'tools' => 'Description formatting',
-        'description-more' => 'आवश्यक',
+        'description-more' => 'वैकल्पिक',
         'description-enough' => 'हो गया',
         'short-toggle' => 'Write a separate short description (optional)',
         'short' => 'Short description',
@@ -323,7 +323,6 @@ return [
         'todo' => 'To publish, add: :items',
         'still' => 'Still needed: :items',
         'error' => [
-            'description' => 'उत्पाद का विवरण लिखें।',
             'short' => '255 अक्षरों के भीतर रखें, या विवरण की शुरुआत उपयोग करने के लिए खाली छोड़ें।',
             'detail-number' => 'Enter a number of 0 or more.',
             'option-name' => 'Give this option a name.',

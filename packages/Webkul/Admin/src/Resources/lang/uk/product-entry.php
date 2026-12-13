@@ -16,7 +16,6 @@ return [
     'change-title' => 'Перейти до :category?',
     'characters' => ':count із :max символів',
     'check-category' => 'Вибрано категорію та тип товару',
-    'check-description' => 'Описи написано',
     'check-identifiers' => 'Заповнено назву, SKU та вебадресу',
     'check-image' => 'Принаймні одне зображення',
     'check-price' => 'Заповнено ціну, залишок і вагу',

@@ -16,7 +16,6 @@ return [
     'change-title' => 'Passare a :category?',
     'characters' => ':count di :max caratteri',
     'check-category' => 'Categoria e tipo di prodotto scelti',
-    'check-description' => 'Descrizioni scritte',
     'check-identifiers' => 'Nome, SKU e indirizzo web compilati',
     'check-image' => 'Almeno un\'immagine',
     'check-price' => 'Prezzo, scorte e peso compilati',

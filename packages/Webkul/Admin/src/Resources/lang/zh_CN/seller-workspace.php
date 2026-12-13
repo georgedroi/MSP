@@ -277,7 +277,7 @@ return [
         'outline-how' => 'How to use it:',
         'outline-box' => 'In the box:',
         'tools' => 'Description formatting',
-        'description-more' => '必填',
+        'description-more' => '可选',
         'description-enough' => '完成',
         'short-toggle' => 'Write a separate short description (optional)',
         'short' => 'Short description',
@@ -323,7 +323,6 @@ return [
         'todo' => 'To publish, add: :items',
         'still' => 'Still needed: :items',
         'error' => [
-            'description' => '请填写产品描述。',
             'short' => '不超过 255 个字符，或留空以使用描述的开头。',
             'detail-number' => 'Enter a number of 0 or more.',
             'option-name' => 'Give this option a name.',

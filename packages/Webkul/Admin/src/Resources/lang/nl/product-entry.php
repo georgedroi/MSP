@@ -16,7 +16,6 @@ return [
     'change-title' => 'Wijzigen naar :category?',
     'characters' => ':count van :max tekens',
     'check-category' => 'Categorie en producttype gekozen',
-    'check-description' => 'Beschrijvingen geschreven',
     'check-identifiers' => 'Naam, SKU en webadres ingevuld',
     'check-image' => 'Minstens één afbeelding',
     'check-price' => 'Prijs, voorraad en gewicht ingevuld',

@@ -16,7 +16,6 @@ return [
     'change-title' => ':category に変更しますか？',
     'characters' => ':max 文字中 :count 文字',
     'check-category' => 'カテゴリーと商品タイプを選択済み',
-    'check-description' => '説明を入力済み',
     'check-identifiers' => '名前、SKU、Webアドレスを入力済み',
     'check-image' => '画像が1枚以上',
     'check-price' => '価格、在庫、重量を入力済み',
