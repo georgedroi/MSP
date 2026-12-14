@@ -28,3 +28,14 @@ it('does not call a category-filtered list the full catalog', function () {
     expect($html)->toContain(trans('shop::app.search.results'))
         ->not->toContain(trans('manpleasure.all-products'));
 });
+
+it('shows no filter panel on the product list', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    get(route('shop.search.index'))
+        ->assertOk()
+        ->assertSee('v-msp-catalog', false)
+        ->assertDontSee('msp-chip-toggle', false)
+        ->assertDontSee('msp-price-range', false)
+        ->assertDontSee('applyPrice', false);
+});

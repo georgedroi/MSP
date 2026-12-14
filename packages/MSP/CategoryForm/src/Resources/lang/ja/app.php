@@ -56,11 +56,6 @@ return [
         'intro-label' => '紹介文',
         'intro-required' => '(このページタイプでは必須)',
 
-        'filters-title' => 'ショップのフィルター',
-        'filters-text' => 'このカテゴリページでお客様が使えるフィルターです。1 つ以上必要です。',
-        'no-filters' => 'フィルターに使える属性がまだありません。カタログ → 属性 で、少なくとも 1 つの属性(例: 価格)の「階層ナビゲーションで使用」をオンにしてください。',
-        'filter-keep' => 'フィルターは 1 つ以上残してください。先に別のフィルターを選んでから、これをオフにしてください。',
-
         'images-title' => '画像',
         'images-text' => '任意。メニュー用のサムネイル、ページ上部用のバナーです。',
         'thumbnail' => 'サムネイル',
@@ -83,8 +78,6 @@ return [
         'summary-place' => '場所',
         'summary-address' => 'ウェブアドレス',
         'summary-page' => 'ページの表示',
-        'summary-filters' => 'フィルター',
-        'summary-none' => 'なし',
         'summary-menu' => 'ショップメニューに表示',
         'yes' => 'はい',
         'no-hidden' => 'いいえ(非表示)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'ウェブアドレスが使用可能',
         'check-intro' => '紹介文',
         'check-page' => 'ページタイプ',
-        'check-filter' => 'フィルター 1 つ以上',
 
         'error-parent' => 'どのカテゴリの中に置くか選んでください。',
         'error-name' => '名前を入力してください。',
         'error-slug' => 'ウェブアドレスを入力してください。',
         'error-slug-bad' => 'このウェブアドレスは使用できません。',
         'error-intro' => '紹介文を書くか、「商品のみ」を選んでください。',
-        'error-filter' => 'フィルターを 1 つ以上選んでください。',
         'error-position' => '数字を入力してください。',
 
         'fields' => [

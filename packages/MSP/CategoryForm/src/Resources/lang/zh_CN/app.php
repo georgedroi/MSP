@@ -56,11 +56,6 @@ return [
         'intro-label' => '简介文字',
         'intro-required' => '（此页面类型必填）',
 
-        'filters-title' => '商店筛选',
-        'filters-text' => '顾客在此分类页面可使用的筛选条件。至少需要一个。',
-        'no-filters' => '还没有可筛选的属性。请在 目录 → 属性 中为至少一个属性（例如价格）开启“用于分层导航”。',
-        'filter-keep' => '请至少保留一个筛选条件。先选择另一个，再关闭这个。',
-
         'images-title' => '图片',
         'images-text' => '可选。缩略图用于菜单，横幅用于页面顶部。',
         'thumbnail' => '缩略图',
@@ -83,8 +78,6 @@ return [
         'summary-place' => '位置',
         'summary-address' => '网址',
         'summary-page' => '页面显示',
-        'summary-filters' => '筛选',
-        'summary-none' => '无',
         'summary-menu' => '在商店菜单中',
         'yes' => '是',
         'no-hidden' => '否（已隐藏）',
@@ -105,14 +98,12 @@ return [
         'check-slug' => '网址可用',
         'check-intro' => '简介文字',
         'check-page' => '页面类型',
-        'check-filter' => '至少一个筛选条件',
 
         'error-parent' => '请选择要放入哪个分类。',
         'error-name' => '请输入名称。',
         'error-slug' => '请输入网址。',
         'error-slug-bad' => '此网址无法使用。',
         'error-intro' => '请填写简介文字，或选择“仅商品”。',
-        'error-filter' => '请至少选择一个筛选条件。',
         'error-position' => '请输入数字。',
 
         'fields' => [

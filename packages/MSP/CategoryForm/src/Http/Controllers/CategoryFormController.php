@@ -159,7 +159,7 @@ class CategoryFormController extends CategoryController
             $defaultFilters = [$filters->first()['id']];
         }
 
-        $chosenFilters = old('attributes') ?? ($isEdit ? $savedFilters : $defaultFilters);
+        $chosenFilters = old('attributes') ?? ($savedFilters ?: $defaultFilters);
 
         $state = [
             'isEdit' => $isEdit,

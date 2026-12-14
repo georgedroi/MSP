@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Introtekst',
         'intro-required' => '(verplicht voor dit paginatype)',
 
-        'filters-title' => 'Winkelfilters',
-        'filters-text' => 'Filters die klanten op deze categoriepagina kunnen gebruiken. Er is er minstens één nodig.',
-        'no-filters' => 'Er zijn nog geen filterbare attributen. Zet “Gebruiken in gelaagde navigatie” aan voor minstens één attribuut (bijvoorbeeld Prijs) onder Catalogus → Attributen.',
-        'filter-keep' => 'Houd minstens één filter. Kies eerst een andere en zet deze daarna uit.',
-
         'images-title' => 'Afbeeldingen',
         'images-text' => 'Optioneel. Miniatuur voor menu\'s, banner voor de bovenkant van de pagina.',
         'thumbnail' => 'Miniatuur',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Plaats',
         'summary-address' => 'Webadres',
         'summary-page' => 'Pagina toont',
-        'summary-filters' => 'Filters',
-        'summary-none' => 'Geen',
         'summary-menu' => 'In winkelmenu',
         'yes' => 'Ja',
         'no-hidden' => 'Nee (verborgen)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Webadres beschikbaar',
         'check-intro' => 'Introtekst',
         'check-page' => 'Paginatype',
-        'check-filter' => 'Minstens één filter',
 
         'error-parent' => 'Kies in welke categorie hij komt.',
         'error-name' => 'Vul een naam in.',
         'error-slug' => 'Vul een webadres in.',
         'error-slug-bad' => 'Dit webadres kan niet worden gebruikt.',
         'error-intro' => 'Schrijf de introtekst, of kies “Alleen producten”.',
-        'error-filter' => 'Kies minstens één filter.',
         'error-position' => 'Vul een getal in.',
 
         'fields' => [

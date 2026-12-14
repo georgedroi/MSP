@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Teks pembuka',
         'intro-required' => '(wajib untuk jenis halaman ini)',
 
-        'filters-title' => 'Filter toko',
-        'filters-text' => 'Filter yang bisa dipakai pelanggan di halaman kategori ini. Minimal satu diperlukan.',
-        'no-filters' => 'Belum ada atribut yang bisa difilter. Aktifkan “Gunakan di navigasi berlapis” untuk minimal satu atribut (misalnya Harga) di Katalog → Atribut.',
-        'filter-keep' => 'Sisakan minimal satu filter. Pilih filter lain dulu, lalu matikan yang ini.',
-
         'images-title' => 'Gambar',
         'images-text' => 'Opsional. Thumbnail untuk menu, banner untuk bagian atas halaman.',
         'thumbnail' => 'Thumbnail',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Tempat',
         'summary-address' => 'Alamat web',
         'summary-page' => 'Halaman menampilkan',
-        'summary-filters' => 'Filter',
-        'summary-none' => 'Tidak ada',
         'summary-menu' => 'Di menu toko',
         'yes' => 'Ya',
         'no-hidden' => 'Tidak (tersembunyi)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Alamat web tersedia',
         'check-intro' => 'Teks pembuka',
         'check-page' => 'Jenis halaman',
-        'check-filter' => 'Minimal satu filter',
 
         'error-parent' => 'Pilih kategori tempat kategori ini berada.',
         'error-name' => 'Masukkan nama.',
         'error-slug' => 'Masukkan alamat web.',
         'error-slug-bad' => 'Alamat web ini tidak bisa dipakai.',
         'error-intro' => 'Tulis teks pembuka, atau pilih “Produk saja”.',
-        'error-filter' => 'Pilih minimal satu filter.',
         'error-position' => 'Masukkan angka.',
 
         'fields' => [

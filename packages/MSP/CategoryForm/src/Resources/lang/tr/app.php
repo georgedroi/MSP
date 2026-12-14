@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Giriş metni',
         'intro-required' => '(bu sayfa türü için zorunlu)',
 
-        'filters-title' => 'Mağaza filtreleri',
-        'filters-text' => 'Müşterilerin bu kategori sayfasında kullanabileceği filtreler. En az bir tane gerekir.',
-        'no-filters' => 'Henüz filtrelenebilir özellik yok. Katalog → Özellikler altında en az bir özellik (örneğin Fiyat) için “Katmanlı gezinmede kullan” seçeneğini açın.',
-        'filter-keep' => 'En az bir filtre bırakın. Önce başka birini seçin, sonra bunu kapatın.',
-
         'images-title' => 'Görseller',
         'images-text' => 'İsteğe bağlı. Menüler için küçük resim, sayfanın üstü için banner.',
         'thumbnail' => 'Küçük resim',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Yer',
         'summary-address' => 'Web adresi',
         'summary-page' => 'Sayfada gösterilen',
-        'summary-filters' => 'Filtreler',
-        'summary-none' => 'Yok',
         'summary-menu' => 'Mağaza menüsünde',
         'yes' => 'Evet',
         'no-hidden' => 'Hayır (gizli)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Web adresi kullanılabilir',
         'check-intro' => 'Giriş metni',
         'check-page' => 'Sayfa türü',
-        'check-filter' => 'En az bir filtre',
 
         'error-parent' => 'Hangi kategorinin içine ekleneceğini seçin.',
         'error-name' => 'Bir ad girin.',
         'error-slug' => 'Bir web adresi girin.',
         'error-slug-bad' => 'Bu web adresi kullanılamaz.',
         'error-intro' => 'Giriş metnini yazın veya “Yalnızca ürünler” seçin.',
-        'error-filter' => 'En az bir filtre seçin.',
         'error-position' => 'Bir sayı girin.',
 
         'fields' => [

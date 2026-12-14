@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Einleitungstext',
         'intro-required' => '(für diesen Seitentyp erforderlich)',
 
-        'filters-title' => 'Shopfilter',
-        'filters-text' => 'Filter, die Kunden auf dieser Kategorieseite nutzen können. Mindestens einer ist nötig.',
-        'no-filters' => 'Es gibt noch keine filterbaren Attribute. Aktiviere „In der Ebenennavigation verwenden“ für mindestens ein Attribut (zum Beispiel Preis) unter Katalog → Attribute.',
-        'filter-keep' => 'Behalte mindestens einen Filter. Wähle zuerst einen anderen und schalte dann diesen aus.',
-
         'images-title' => 'Bilder',
         'images-text' => 'Optional. Vorschaubild für Menüs, Banner für den oberen Seitenbereich.',
         'thumbnail' => 'Vorschaubild',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Platz',
         'summary-address' => 'Webadresse',
         'summary-page' => 'Seite zeigt',
-        'summary-filters' => 'Filter',
-        'summary-none' => 'Keine',
         'summary-menu' => 'Im Shopmenü',
         'yes' => 'Ja',
         'no-hidden' => 'Nein (ausgeblendet)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Webadresse verfügbar',
         'check-intro' => 'Einleitungstext',
         'check-page' => 'Seitentyp',
-        'check-filter' => 'Mindestens ein Filter',
 
         'error-parent' => 'Wähle, in welche Kategorie sie gehört.',
         'error-name' => 'Gib einen Namen ein.',
         'error-slug' => 'Gib eine Webadresse ein.',
         'error-slug-bad' => 'Diese Webadresse kann nicht verwendet werden.',
         'error-intro' => 'Schreibe den Einleitungstext oder wähle „Nur Produkte“.',
-        'error-filter' => 'Wähle mindestens einen Filter.',
         'error-position' => 'Gib eine Zahl ein.',
 
         'fields' => [

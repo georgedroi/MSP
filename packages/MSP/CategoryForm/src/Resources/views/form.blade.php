@@ -225,36 +225,11 @@
                             </div>
                         </section>
 
-                        <section class="mspc-card" id="mspc-filters">
-                            <header class="mspc-card-head">
-                                <span class="mspc-step">4</span>
-                                <div>
-                                    <h2>{{ $text['filters-title'] }}</h2>
-                                    <p>{{ $text['filters-text'] }}</p>
-                                </div>
-                            </header>
-
-                            <div class="mspc-chips" v-if="s.filters.length">
-                                <button
-                                    v-for="a in s.filters"
-                                    :key="a.id"
-                                    type="button"
-                                    class="mspc-chip"
-                                    :class="{ 'is-on': filters.includes(a.id) }"
-                                    :aria-pressed="filters.includes(a.id)"
-                                    @click="toggleFilter(a.id)"
-                                >@{{ a.label }}</button>
-                            </div>
-                            <p v-else class="mspc-error">{{ $text['no-filters'] }}</p>
-                            <p v-if="filterHint" class="mspc-help mspc-muted">@{{ filterHint }}</p>
-                            <p v-if="fieldError('attributes')" class="mspc-error">@{{ fieldError('attributes') }}</p>
-
-                            <input v-for="id in filters" :key="'f' + id" type="hidden" name="attributes[]" :value="id">
-                        </section>
+                        <input v-for="id in filters" :key="'f' + id" type="hidden" name="attributes[]" :value="id">
 
                         <section class="mspc-card mspc-fold" :class="{ 'is-open': open.images }" id="mspc-images">
                             <button type="button" class="mspc-fold-head" @click="open.images = !open.images" :aria-expanded="open.images">
-                                <span class="mspc-step mspc-step-soft">5</span>
+                                <span class="mspc-step mspc-step-soft">4</span>
                                 <span><h2>{{ $text['images-title'] }}</h2><p>{{ $text['images-text'] }}</p></span>
                                 <span class="mspc-chev">⌄</span>
                             </button>
@@ -296,7 +271,7 @@
 
                         <section class="mspc-card mspc-fold" :class="{ 'is-open': open.seo }" id="mspc-seo">
                             <button type="button" class="mspc-fold-head" @click="open.seo = !open.seo" :aria-expanded="open.seo">
-                                <span class="mspc-step mspc-step-soft">6</span>
+                                <span class="mspc-step mspc-step-soft">5</span>
                                 <span><h2>{{ $text['seo-title'] }}</h2><p>{{ $text['seo-text'] }}</p></span>
                                 <span class="mspc-chev">⌄</span>
                             </button>
@@ -330,8 +305,6 @@
                                 <dd class="mspc-break">/@{{ slug || '…' }}</dd>
                                 <dt>{{ $text['summary-page'] }}</dt>
                                 <dd>@{{ modeTitle }}</dd>
-                                <dt>{{ $text['summary-filters'] }}</dt>
-                                <dd>@{{ filterNames || t['summary-none'] }}</dd>
                                 <dt>{{ $text['summary-menu'] }}</dt>
                                 <dd>@{{ status ? t['yes'] : t['no-hidden'] }}</dd>
                             </dl>
@@ -399,7 +372,6 @@
                         slugTimer: null,
                         displayMode: v.display_mode,
                         filters: v.attributes.filter(id => s.filters.some(a => a.id === id)),
-                        filterHint: '',
                         status: v.status,
                         position: v.position,
                         metaTitle: v.meta_title,
@@ -449,9 +421,6 @@
                         return (this.modes.find(m => m.value === this.displayMode) || {}).title;
                     },
 
-                    filterNames() {
-                        return this.s.filters.filter(a => this.filters.includes(a.id)).map(a => a.label).join(', ');
-                    },
 
                     siblings() {
                         const pid = this.kind === 'main' ? this.s.shopRootId : this.parentId;
@@ -471,7 +440,6 @@
                             { label: this.t['check-name'], done: !!this.name.trim(), target: 'name' },
                             { label: this.t['check-slug'], done: !!this.slug && this.slugState !== 'bad', target: 'slug' },
                             { label: this.needsDescription ? this.t['check-intro'] : this.t['check-page'], done: !this.needsDescription || this.hasDescription(), target: 'description' },
-                            { label: this.t['check-filter'], done: this.filters.length > 0, target: 'attributes' },
                         ];
                     },
 
@@ -486,7 +454,6 @@
                 watch: {
                     parentId() { this.defaultPosition(true); this.slugTouched || this.autoSlug(); },
                     kind() { this.defaultPosition(true); },
-                    filters(v) { if (v.length) this.errs.attributes = ''; },
                     displayMode() { this.errs.description = ''; },
                 },
 
@@ -618,18 +585,6 @@
                         this.queueCheck();
                     },
 
-                    toggleFilter(id) {
-                        const i = this.filters.indexOf(id);
-                        if (i === -1) {
-                            this.filters.push(id);
-                            this.filterHint = '';
-                        } else if (this.filters.length === 1) {
-                            this.filterHint = this.t['filter-keep'];
-                        } else {
-                            this.filters.splice(i, 1);
-                        }
-                    },
-
                     hasDescription() {
                         const ed = window.tinymce && window.tinymce.get('description');
                         const html = ed ? ed.getContent() : (document.getElementById('description') || {}).value;
@@ -641,7 +596,7 @@
                     },
 
                     jump(key) {
-                        const map = { parent_id: 'mspc-where', name: 'mspc-name', slug: 'mspc-name', description: 'mspc-page', display_mode: 'mspc-page', attributes: 'mspc-filters', position: 'mspc-pos', logo_path: 'mspc-images', banner_path: 'mspc-images' };
+                        const map = { parent_id: 'mspc-where', name: 'mspc-name', slug: 'mspc-name', description: 'mspc-page', display_mode: 'mspc-page', position: 'mspc-pos', logo_path: 'mspc-images', banner_path: 'mspc-images' };
                         if (key === 'logo_path' || key === 'banner_path') this.open.images = true;
                         const el = document.getElementById(map[key] || key);
                         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -660,7 +615,6 @@
                         if (!this.slug) e.slug = this.t['error-slug'];
                         else if (this.slugState === 'bad') e.slug = this.slugMessage || this.t['error-slug-bad'];
                         if (this.needsDescription && !this.hasDescription()) e.description = this.t['error-intro'];
-                        if (!this.filters.length) e.attributes = this.t['error-filter'];
                         if (this.position === '' || isNaN(+this.position)) e.position = this.t['error-position'];
 
                         this.errs = e;

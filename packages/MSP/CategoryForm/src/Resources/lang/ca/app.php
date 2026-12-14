@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Text d\'introducció',
         'intro-required' => '(obligatori per a aquest tipus de pàgina)',
 
-        'filters-title' => 'Filtres de la botiga',
-        'filters-text' => 'Filtres que els clients poden fer servir en aquesta pàgina de categoria. Cal almenys un.',
-        'no-filters' => 'Encara no hi ha cap atribut filtrable. Activa «Fes servir a la navegació per capes» per a almenys un atribut (per exemple, Preu) a Catàleg → Atributs.',
-        'filter-keep' => 'Mantén almenys un filtre. Tria\'n un altre primer i després desactiva aquest.',
-
         'images-title' => 'Imatges',
         'images-text' => 'Opcional. Miniatura per als menús, bàner per a la part superior de la pàgina.',
         'thumbnail' => 'Miniatura',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Ubicació',
         'summary-address' => 'Adreça web',
         'summary-page' => 'La pàgina mostra',
-        'summary-filters' => 'Filtres',
-        'summary-none' => 'Cap',
         'summary-menu' => 'Al menú de la botiga',
         'yes' => 'Sí',
         'no-hidden' => 'No (oculta)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Adreça web disponible',
         'check-intro' => 'Text d\'introducció',
         'check-page' => 'Tipus de pàgina',
-        'check-filter' => 'Almenys un filtre',
 
         'error-parent' => 'Tria dins de quina categoria va.',
         'error-name' => 'Introdueix un nom.',
         'error-slug' => 'Introdueix una adreça web.',
         'error-slug-bad' => 'Aquesta adreça web no es pot fer servir.',
         'error-intro' => 'Escriu el text d\'introducció o tria «Només productes».',
-        'error-filter' => 'Tria almenys un filtre.',
         'error-position' => 'Introdueix un número.',
 
         'fields' => [

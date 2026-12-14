@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Testo introduttivo',
         'intro-required' => '(obbligatorio per questo tipo di pagina)',
 
-        'filters-title' => 'Filtri del negozio',
-        'filters-text' => 'Filtri che i clienti possono usare in questa pagina della categoria. Ne serve almeno uno.',
-        'no-filters' => 'Non esistono ancora attributi filtrabili. Attiva “Usa nella navigazione a livelli” per almeno un attributo (per esempio Prezzo) in Catalogo → Attributi.',
-        'filter-keep' => 'Mantieni almeno un filtro. Scegline prima un altro, poi disattiva questo.',
-
         'images-title' => 'Immagini',
         'images-text' => 'Facoltativo. Miniatura per i menu, banner per la parte alta della pagina.',
         'thumbnail' => 'Miniatura',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Posizione',
         'summary-address' => 'Indirizzo web',
         'summary-page' => 'La pagina mostra',
-        'summary-filters' => 'Filtri',
-        'summary-none' => 'Nessuno',
         'summary-menu' => 'Nel menu del negozio',
         'yes' => 'Sì',
         'no-hidden' => 'No (nascosta)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Indirizzo web disponibile',
         'check-intro' => 'Testo introduttivo',
         'check-page' => 'Tipo di pagina',
-        'check-filter' => 'Almeno un filtro',
 
         'error-parent' => 'Scegli in quale categoria inserirla.',
         'error-name' => 'Inserisci un nome.',
         'error-slug' => 'Inserisci un indirizzo web.',
         'error-slug-bad' => 'Questo indirizzo web non può essere usato.',
         'error-intro' => 'Scrivi il testo introduttivo, oppure scegli “Solo prodotti”.',
-        'error-filter' => 'Scegli almeno un filtro.',
         'error-position' => 'Inserisci un numero.',
 
         'fields' => [
