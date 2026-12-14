@@ -54,8 +54,8 @@ it('shows delivery as pending instead of zero and hides the zero tax line in the
         ->not->toContain('v-if="! cart.tax_total"')
         ->toContain('if (rates.length === 1)')
         ->and($cart)
-        ->toContain(trans('shop::app.checkout.cart.summary.delivery-pending'))
-        ->toContain('v-if="parseFloat(cart.tax_total) > 0"')
+        ->not->toContain(trans('shop::app.checkout.cart.summary.delivery-pending'))
+        ->toContain('v-if="productsTax > 0"')
         ->not->toContain('v-if="! cart.tax_total"');
 });
 

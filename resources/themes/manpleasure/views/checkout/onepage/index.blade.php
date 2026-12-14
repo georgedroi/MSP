@@ -427,6 +427,14 @@
                         return parseFloat(this.cart?.shipping_amount || 0) > 0 ? this.money(this.cart.shipping_amount) : this.freeLabel;
                     },
 
+                    couponDiscount() {
+                        return parseFloat(this.cart?.coupon_discount_amount || 0);
+                    },
+
+                    otherDiscount() {
+                        return Math.max(0, parseFloat(this.cart?.items_discount_amount || 0) + parseFloat(this.cart?.shipping_discount_amount || 0) - this.couponDiscount);
+                    },
+
                     billingDraft() {
                         const address = this.cart?.billing_address;
 
