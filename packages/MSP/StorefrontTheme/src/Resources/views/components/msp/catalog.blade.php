@@ -49,66 +49,7 @@
             </div>
 
             <div class="msp-wrap msp-catalog-body">
-                <aside
-                    class="msp-catalog-aside"
-                    aria-label="@lang('msp-storefront::app.catalog.filters')"
-                >
-                    <div class="msp-filter-group">
-                        <p class="msp-filter-title">@lang('msp-storefront::app.catalog.show-only')</p>
-
-                        <div class="msp-chips">
-                            <button
-                                type="button"
-                                class="msp-chip-toggle"
-                                v-for="chip in chips"
-                                :key="chip.key"
-                                :aria-pressed="state[chip.key] ? 'true' : 'false'"
-                                @click="toggle(chip.key)"
-                                v-text="chip.label"
-                            ></button>
-                        </div>
-                    </div>
-
-                    <form
-                        class="msp-filter-group"
-                        @submit.prevent="applyPrice"
-                    >
-                        <p class="msp-filter-title">@lang('msp-storefront::app.catalog.price', ['currency' => core()->getCurrentCurrencyCode()])</p>
-
-                        <div class="msp-price-range">
-                            <input
-                                class="msp-input"
-                                type="number"
-                                min="0"
-                                inputmode="numeric"
-                                aria-label="@lang('msp-storefront::app.catalog.price-min')"
-                                placeholder="@lang('msp-storefront::app.catalog.min')"
-                                v-model="priceMin"
-                                @change="applyPrice"
-                            >
-
-                            <span aria-hidden="true">–</span>
-
-                            <input
-                                class="msp-input"
-                                type="number"
-                                min="0"
-                                inputmode="numeric"
-                                aria-label="@lang('msp-storefront::app.catalog.price-max')"
-                                placeholder="@lang('msp-storefront::app.catalog.max')"
-                                v-model="priceMax"
-                                @change="applyPrice"
-                            >
-                        </div>
-                    </form>
-
-                    <button
-                        type="button"
-                        class="msp-link-button"
-                        v-if="hasFilters"
-                        @click="clearFilters"
-                    >@lang('msp-storefront::app.catalog.clear')</button>
-
+                <aside class="msp-catalog-aside">
                     <slot name="aside"></slot>
                 </aside>
 
@@ -210,10 +151,6 @@
 
                     passthrough: {},
 
-                    priceMin: '',
-
-                    priceMax: '',
-
                     products: [],
 
                     total: 0,
@@ -225,13 +162,6 @@
                     isLoadingMore: false,
 
                     request: 0,
-
-                    chips: [
-                        { key: 'on_sale', label: "@lang('msp-storefront::app.catalog.on-sale')" },
-                        { key: 'new', label: "@lang('msp-storefront::app.catalog.new')" },
-                        { key: 'best_sellers', label: "@lang('msp-storefront::app.catalog.best-sellers')" },
-                        { key: 'featured', label: "@lang('msp-storefront::app.catalog.featured')" },
-                    ],
                 };
             },
 
@@ -289,40 +219,14 @@
                     }
                 });
 
-                if (this.state.price) {
-                    const [min, max] = this.state.price.split(',');
-
-                    this.priceMin = min && min !== '0' ? min : '';
-
-                    this.priceMax = max && max !== '{{ \MSP\StorefrontTheme\Support\Storefront::PRICE_CEILING }}' ? max : '';
-                }
-
                 this.load();
             },
 
             methods: {
-                toggle(key) {
-                    this.state[key] = this.state[key] ? '' : '1';
-                },
-
-                applyPrice() {
-                    const min = Math.max(0, parseInt(this.priceMin, 10) || 0);
-
-                    const max = parseInt(this.priceMax, 10) || 0;
-
-                    this.state.price = (min || max)
-                        ? min + ',' + (max >= min && max ? max : {{ \MSP\StorefrontTheme\Support\Storefront::PRICE_CEILING }})
-                        : '';
-                },
-
                 clearFilters() {
                     ['on_sale', 'new', 'best_sellers', 'featured', 'price'].forEach((key) => {
                         this.state[key] = '';
                     });
-
-                    this.priceMin = '';
-
-                    this.priceMax = '';
                 },
 
                 syncUrl() {

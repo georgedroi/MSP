@@ -16,11 +16,6 @@ use Webkul\Payment\Facades\Payment;
 class Storefront
 {
     /**
-     * The upper bound sent with a price filter that only has a minimum.
-     */
-    public const PRICE_CEILING = 999999;
-
-    /**
      * URL keys of the policy pages linked at the bottom of every page, in display order.
      */
     public const POLICY_PAGES = [

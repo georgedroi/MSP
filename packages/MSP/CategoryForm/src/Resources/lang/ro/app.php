@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Text introductiv',
         'intro-required' => '(obligatoriu pentru acest tip de pagină)',
 
-        'filters-title' => 'Filtrele magazinului',
-        'filters-text' => 'Filtre pe care clienții le pot folosi pe pagina acestei categorii. Este necesar cel puțin unul.',
-        'no-filters' => 'Încă nu există atribute filtrabile. Activează „Folosește în navigarea stratificată” pentru cel puțin un atribut (de exemplu Preț) în Catalog → Atribute.',
-        'filter-keep' => 'Păstrează cel puțin un filtru. Alege mai întâi altul, apoi dezactivează-l pe acesta.',
-
         'images-title' => 'Imagini',
         'images-text' => 'Opțional. Miniatură pentru meniuri, banner pentru partea de sus a paginii.',
         'thumbnail' => 'Miniatură',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Loc',
         'summary-address' => 'Adresă web',
         'summary-page' => 'Pagina afișează',
-        'summary-filters' => 'Filtre',
-        'summary-none' => 'Niciunul',
         'summary-menu' => 'În meniul magazinului',
         'yes' => 'Da',
         'no-hidden' => 'Nu (ascunsă)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Adresă web disponibilă',
         'check-intro' => 'Text introductiv',
         'check-page' => 'Tipul paginii',
-        'check-filter' => 'Cel puțin un filtru',
 
         'error-parent' => 'Alege în ce categorie se află.',
         'error-name' => 'Introdu un nume.',
         'error-slug' => 'Introdu o adresă web.',
         'error-slug-bad' => 'Această adresă web nu poate fi folosită.',
         'error-intro' => 'Scrie textul introductiv sau alege „Doar produse”.',
-        'error-filter' => 'Alege cel puțin un filtru.',
         'error-position' => 'Introdu un număr.',
 
         'fields' => [

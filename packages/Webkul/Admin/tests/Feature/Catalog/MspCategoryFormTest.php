@@ -74,6 +74,27 @@ it('shows the MSP category form on the edit page with the saved name', function 
         ->assertSeeText(trans('msp-category-form::app.form.add-sub'));
 });
 
+it('has no shop filter step and still sends the price filter, also for a category saved without one', function () {
+    $priceId = Attribute::query()->where('code', 'price')->value('id');
+
+    $category = (new CategoryFaker)->factory()->create();
+
+    $category->filterableAttributes()->sync([]);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.catalog.categories.create'))
+        ->assertOk()
+        ->assertDontSee('mspc-filters', false)
+        ->assertSee('name="attributes[]"', false)
+        ->assertSee('"attributes":['.$priceId.']', false);
+
+    get(route('admin.catalog.categories.edit', $category->id))
+        ->assertOk()
+        ->assertDontSee('mspc-filters', false)
+        ->assertSee('"attributes":['.$priceId.']', false);
+});
+
 it('tells whether a web address is free or already used', function () {
     $category = (new CategoryFaker)->factory()->create();
 

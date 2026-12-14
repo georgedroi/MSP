@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Tekst wstępny',
         'intro-required' => '(wymagany dla tego typu strony)',
 
-        'filters-title' => 'Filtry sklepu',
-        'filters-text' => 'Filtry, z których klienci mogą korzystać na tej stronie kategorii. Potrzebny jest co najmniej jeden.',
-        'no-filters' => 'Nie ma jeszcze atrybutów do filtrowania. Włącz „Używaj w nawigacji warstwowej” dla co najmniej jednego atrybutu (na przykład Cena) w Katalog → Atrybuty.',
-        'filter-keep' => 'Zostaw co najmniej jeden filtr. Najpierw wybierz inny, potem wyłącz ten.',
-
         'images-title' => 'Obrazy',
         'images-text' => 'Opcjonalne. Miniatura do menu, baner na górę strony.',
         'thumbnail' => 'Miniatura',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Miejsce',
         'summary-address' => 'Adres strony',
         'summary-page' => 'Strona pokazuje',
-        'summary-filters' => 'Filtry',
-        'summary-none' => 'Brak',
         'summary-menu' => 'W menu sklepu',
         'yes' => 'Tak',
         'no-hidden' => 'Nie (ukryta)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Adres strony dostępny',
         'check-intro' => 'Tekst wstępny',
         'check-page' => 'Typ strony',
-        'check-filter' => 'Co najmniej jeden filtr',
 
         'error-parent' => 'Wybierz, w której kategorii ma się znaleźć.',
         'error-name' => 'Wpisz nazwę.',
         'error-slug' => 'Wpisz adres strony.',
         'error-slug-bad' => 'Tego adresu strony nie można użyć.',
         'error-intro' => 'Napisz tekst wstępny albo wybierz „Tylko produkty”.',
-        'error-filter' => 'Wybierz co najmniej jeden filtr.',
         'error-position' => 'Wpisz liczbę.',
 
         'fields' => [

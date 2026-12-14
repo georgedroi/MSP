@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Intro text',
         'intro-required' => '(required for this page type)',
 
-        'filters-title' => 'Shop filters',
-        'filters-text' => 'Filters customers can use on this category page. At least one is needed.',
-        'no-filters' => 'No filterable attributes exist yet. Turn on “Use in layered navigation” for at least one attribute (for example Price) under Catalog → Attributes.',
-        'filter-keep' => 'Keep at least one filter. Pick another first, then turn this one off.',
-
         'images-title' => 'Images',
         'images-text' => 'Optional. Thumbnail for menus, banner for the top of the page.',
         'thumbnail' => 'Thumbnail',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Place',
         'summary-address' => 'Web address',
         'summary-page' => 'Page shows',
-        'summary-filters' => 'Filters',
-        'summary-none' => 'None',
         'summary-menu' => 'In shop menu',
         'yes' => 'Yes',
         'no-hidden' => 'No (hidden)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Web address available',
         'check-intro' => 'Intro text',
         'check-page' => 'Page type',
-        'check-filter' => 'At least one filter',
 
         'error-parent' => 'Choose which category it goes inside.',
         'error-name' => 'Enter a name.',
         'error-slug' => 'Enter a web address.',
         'error-slug-bad' => 'This web address cannot be used.',
         'error-intro' => 'Write the intro text, or choose “Products only”.',
-        'error-filter' => 'Choose at least one filter.',
         'error-position' => 'Enter a number.',
 
         'fields' => [

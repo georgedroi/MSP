@@ -56,11 +56,6 @@ return [
         'intro-label' => 'Texto de introducción',
         'intro-required' => '(obligatorio para este tipo de página)',
 
-        'filters-title' => 'Filtros de la tienda',
-        'filters-text' => 'Filtros que los clientes pueden usar en esta página de categoría. Se necesita al menos uno.',
-        'no-filters' => 'Aún no hay atributos filtrables. Activa «Usar en la navegación por capas» en al menos un atributo (por ejemplo, Precio) en Catálogo → Atributos.',
-        'filter-keep' => 'Mantén al menos un filtro. Elige otro primero y luego desactiva este.',
-
         'images-title' => 'Imágenes',
         'images-text' => 'Opcional. Miniatura para los menús, banner para la parte superior de la página.',
         'thumbnail' => 'Miniatura',
@@ -83,8 +78,6 @@ return [
         'summary-place' => 'Ubicación',
         'summary-address' => 'Dirección web',
         'summary-page' => 'La página muestra',
-        'summary-filters' => 'Filtros',
-        'summary-none' => 'Ninguno',
         'summary-menu' => 'En el menú de la tienda',
         'yes' => 'Sí',
         'no-hidden' => 'No (oculta)',
@@ -105,14 +98,12 @@ return [
         'check-slug' => 'Dirección web disponible',
         'check-intro' => 'Texto de introducción',
         'check-page' => 'Tipo de página',
-        'check-filter' => 'Al menos un filtro',
 
         'error-parent' => 'Elige dentro de qué categoría va.',
         'error-name' => 'Introduce un nombre.',
         'error-slug' => 'Introduce una dirección web.',
         'error-slug-bad' => 'Esta dirección web no se puede usar.',
         'error-intro' => 'Escribe el texto de introducción o elige «Solo productos».',
-        'error-filter' => 'Elige al menos un filtro.',
         'error-position' => 'Introduce un número.',
 
         'fields' => [
