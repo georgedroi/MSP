@@ -16,7 +16,7 @@
         @endif
     </div>
 
-    <nav class="msp-orders-tabs" aria-label="{{ trans('msp-admin-theme::app.orders.tabs-label') }}">
+    <nav class="msp-orders-tabs" data-msw-live="tabs" aria-label="{{ trans('msp-admin-theme::app.orders.tabs-label') }}">
         @foreach ($studioOrders['tabs'] as $tab)
             <a @class(['is-on' => $queue === $tab]) href="{{ route('admin.seller_workspace.orders', array_filter(['queue' => $tab] + $filters)) }}" @if ($queue === $tab) aria-current="page" @endif data-tab="{{ $tab ?? 'all' }}">
                 {{ trans('msp-admin-theme::app.orders.tabs.'.($tab ?? 'all')) }}

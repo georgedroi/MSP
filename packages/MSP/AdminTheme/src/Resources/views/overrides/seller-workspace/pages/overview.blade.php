@@ -29,7 +29,7 @@
     @if ($today['tasks'])
         <section class="msp-today-section" aria-labelledby="msp-today-attention">
             <h2 id="msp-today-attention" class="msp-today-kicker">{{ trans('msp-admin-theme::app.today.attention') }}</h2>
-            <div class="msp-today-tasks">
+            <div class="msp-today-tasks" data-msw-live="tasks">
                 @foreach ($today['tasks'] as $task)
                     <a @class(['msp-today-task', 'is-urgent' => $task['urgent'] && $task['count'] > 0]) href="{{ $task['url'] }}" data-task="{{ $task['key'] }}">
                         <span class="msp-today-task-label">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.label') }}</span>
@@ -53,7 +53,7 @@
                         @endforeach
                     </nav>
                 </div>
-                <div class="msp-today-figures">
+                <div class="msp-today-figures" data-msw-live="figures">
                     <div><p>{{ trans('msp-admin-theme::app.today.figures.sales', ['period' => trans('msp-admin-theme::app.today.range-words.'.$today['range'])]) }}</p><strong data-figure="sales">{{ core()->formatBasePrice($today['sales']['sales']) }}</strong></div>
                     <div><p>{{ trans('msp-admin-theme::app.today.figures.orders') }}</p><strong data-figure="orders">{{ number_format($today['sales']['orders']) }}</strong></div>
                     <div><p>{{ trans('msp-admin-theme::app.today.figures.average') }}</p><strong data-figure="average">{{ core()->formatBasePrice($today['sales']['average']) }}</strong></div>
@@ -64,7 +64,7 @@
         @endif
 
         @if ($recent !== null)
-            <section class="msp-today-card msp-today-orders" aria-labelledby="msp-today-orders">
+            <section class="msp-today-card msp-today-orders" aria-labelledby="msp-today-orders" data-msw-live="recent">
                 <div class="msp-today-card-head">
                     <h2 id="msp-today-orders">{{ trans('msp-admin-theme::app.today.latest') }}</h2>
                     <a class="msp-today-link" href="{{ route($orderRoute) }}">{{ trans('msp-admin-theme::app.today.all-orders') }} →</a>

@@ -28,7 +28,7 @@
         @foreach ($studioItems as $item => $entry)
             <details @class(['msp-studio-item', 'msp-studio-single' => count($entry['links']) === 1, 'is-current' => $item === $studioActive]) @if ($item === $studioActive && count($entry['links']) > 1) open @endif data-msw-menu-group="{{ $item }}">
                 <summary aria-controls="msw-menu-{{ $item }}" aria-expanded="{{ $item === $studioActive ? 'true' : 'false' }}" aria-label="{{ trans('admin::admin-navigation.toggle-section', ['name' => trans('msp-admin-theme::app.menu.items.'.$item)]) }}">
-                    <a class="msp-studio-main" href="{{ $entry['url'] }}" @if ($item === $studioActive) aria-current="page" @endif>
+                    <a class="msp-studio-main" href="{{ $entry['url'] }}" @if ($item === $studioActive) aria-current="page" @endif @if ($item === 'orders') data-msw-live="menu-orders" @endif>
                         <span class="msp-studio-dot" aria-hidden="true"></span>
                         <span class="msp-studio-label">{{ trans('msp-admin-theme::app.menu.items.'.$item) }}</span>
                         @if ($item === 'orders' && $studioBadge > 0)
