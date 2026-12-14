@@ -84,8 +84,9 @@
     /* Layout */
     .mspc-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
     .mspc-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-    .mspc-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 76px; }
-    @media (max-width: 1100px) { .mspc-grid { grid-template-columns: 1fr; } .mspc-side { position: static; } }
+    .overflow-x-hidden:has(.mspc-grid) { overflow-x: clip; }
+    .mspc-side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: 76px; max-height: calc(100vh - 172px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+    @media (max-width: 1100px) { .mspc-grid { grid-template-columns: 1fr; } .mspc-side { position: static; max-height: none; overflow: visible; } }
 
     /* Cards */
     .mspc-card { background: var(--c-card); border: 1px solid var(--c-line); border-radius: var(--c-radius); padding: 22px 24px; }
