@@ -106,21 +106,49 @@ class StudioMenu
     public function __construct(protected OrderQueueRepository $orderQueueRepository) {}
 
     /**
-     * The items the signed-in admin may open, each with its main address and its links.
+     * The menu items with their links, including the links other packages add through msp-admin-theme.extra_links.
      *
-     * @return array<string, array{url: string, links: array<string, array{url: string, route: string}>}>
+     * @return array<string, array<string, array<int, array{0: string, 1: string}>>>
+     */
+    public function links(): array
+    {
+        $items = self::ITEMS;
+
+        foreach (config('msp-admin-theme.extra_links', []) as $extra) {
+            if (! isset($items[$extra['item']]) || isset($items[$extra['item']][$extra['link']])) {
+                continue;
+            }
+
+            $links = $items[$extra['item']];
+            $position = array_search($extra['after'] ?? null, array_keys($links), true);
+            $position = $position === false ? count($links) : $position + 1;
+
+            $items[$extra['item']] = array_slice($links, 0, $position, true)
+                + [$extra['link'] => [[$extra['route'], $extra['permission']]]]
+                + array_slice($links, $position, null, true);
+        }
+
+        return $items;
+    }
+
+    /**
+     * The items the signed-in admin may open, each with its main address and its links; a link added by another
+     * package also carries its own label.
+     *
+     * @return array<string, array{url: string, links: array<string, array{url: string, route: string, label?: string}>}>
      */
     public function items(): array
     {
         $items = [];
+        $labels = collect(config('msp-admin-theme.extra_links', []))->pluck('label', 'link')->all();
 
-        foreach (self::ITEMS as $item => $links) {
+        foreach ($this->links() as $item => $links) {
             $allowed = [];
 
             foreach ($links as $link => $choices) {
                 foreach ($choices as [$route, $permission]) {
                     if (Route::has($route) && bouncer()->hasPermission($permission)) {
-                        $allowed[$link] = ['url' => route($route), 'route' => $route];
+                        $allowed[$link] = ['url' => route($route), 'route' => $route] + (isset($labels[$link]) ? ['label' => $labels[$link]] : []);
 
                         break;
                     }
@@ -142,7 +170,7 @@ class StudioMenu
     {
         $route ??= (string) Route::currentRouteName();
 
-        foreach (self::ITEMS as $item => $links) {
+        foreach ($this->links() as $item => $links) {
             foreach ($links as $choices) {
                 if (in_array($route, array_column($choices, 0), true)) {
                     return $item;
