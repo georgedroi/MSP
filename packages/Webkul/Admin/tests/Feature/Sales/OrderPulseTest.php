@@ -58,3 +58,27 @@ it('watches for new orders and payments on the dashboard and the order list only
         ->and(get(route('admin.seller_workspace.orders'))->assertOk()->getContent())->toContain('data-msw-pulse')
         ->and(get(route('admin.seller_workspace.shipping'))->assertOk()->getContent())->not->toContain('data-msw-pulse');
 });
+
+it('updates the numbers in place instead of showing a popup when orders or payments change', function () {
+    config(['msp-admin-theme.theme' => 'studio']);
+
+    $this->loginAsAdmin();
+
+    $overview = get(route('admin.seller_workspace.overview'))->assertOk()->getContent();
+    $orders = get(route('admin.seller_workspace.orders'))->assertOk()->getContent();
+
+    expect($overview)
+        ->toContain('data-msw-pulse')
+        ->not->toContain('data-msw-pulse-show')
+        ->not->toContain('class="msw-pulse"')
+        ->toContain('data-msw-live="tasks"')
+        ->toContain('data-msw-live="figures"')
+        ->toContain('data-msw-live="recent"')
+        ->toContain('data-msw-live="menu-orders"')
+        ->toContain("querySelectorAll('[data-msw-live]')")
+        ->and($orders)
+        ->toContain('data-msw-pulse')
+        ->toContain('data-msw-live="tabs"')
+        ->toContain('data-msw-live="menu-orders"')
+        ->not->toContain('data-msw-pulse-show');
+});
