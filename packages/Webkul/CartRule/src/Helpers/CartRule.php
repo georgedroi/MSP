@@ -154,6 +154,8 @@ class CartRule
         $item->discount_percent = 0;
         $item->discount_amount = 0;
         $item->base_discount_amount = 0;
+        $item->coupon_discount_amount = 0;
+        $item->base_coupon_discount_amount = 0;
 
         $appliedRuleIds = [];
 
@@ -244,6 +246,9 @@ class CartRule
                     break;
             }
 
+            $discountBefore = (float) $item->discount_amount;
+            $baseDiscountBefore = (float) $item->base_discount_amount;
+
             $item->discount_amount = min(
                 $item->discount_amount + $discountAmount,
                 $item->price * $quantity
@@ -252,6 +257,11 @@ class CartRule
                 $item->base_discount_amount + $baseDiscountAmount,
                 $item->base_price * $quantity
             );
+
+            if ($rule->coupon_type) {
+                $item->coupon_discount_amount += $item->discount_amount - $discountBefore;
+                $item->base_coupon_discount_amount += $item->base_discount_amount - $baseDiscountBefore;
+            }
 
             $appliedRuleIds[$rule->id] = $rule->id;
 

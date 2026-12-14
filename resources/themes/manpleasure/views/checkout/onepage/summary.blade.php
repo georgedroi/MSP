@@ -99,7 +99,7 @@
         {!! view_render_event('bagisto.shop.checkout.onepage.summary.sub_total.before') !!}
 
         <div class="msp-co-row">
-            <dt>@lang('manpleasure.checkout-page.subtotal')</dt>
+            <dt>@lang('manpleasure.cart-page.merchandise-subtotal')</dt>
 
             <dd v-text="money(displayTax.subtotal == 'including_tax' ? cart.sub_total_incl_tax : cart.sub_total)"></dd>
         </div>
@@ -134,10 +134,19 @@
 
         <div
             class="msp-co-row msp-co-discount"
-            v-if="parseFloat(cart.discount_amount || 0) > 0"
+            v-if="otherDiscount > 0"
+        >
+            <dt>@lang('manpleasure.cart-page.msp-discount')</dt>
+
+            <dd v-text="'−' + money(otherDiscount)"></dd>
+        </div>
+
+        <div
+            class="msp-co-row msp-co-discount msp-co-promo"
+            v-if="couponDiscount > 0"
         >
             <dt>
-                @lang('manpleasure.checkout-page.discount')
+                @lang('manpleasure.cart-page.merchandise-discount')
 
                 <span
                     v-if="cart.coupon_code"
@@ -145,7 +154,7 @@
                 ></span>
             </dt>
 
-            <dd v-text="'−' + money(cart.discount_amount)"></dd>
+            <dd v-text="'−' + money(couponDiscount)"></dd>
         </div>
 
         {!! view_render_event('bagisto.shop.checkout.onepage.summary.discount_amount.after') !!}

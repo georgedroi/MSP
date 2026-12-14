@@ -92,7 +92,7 @@ it('lays out the cart page with the title, steps, item cards, summary and only t
         ->toContain('aria-label="'.trans('manpleasure.cart-page.decrease').'"')
         ->toContain('aria-live="polite"')
         ->toContain('id="msp-promo-code"')
-        ->toContain(trans('manpleasure.cart-page.discreet-help'))
+        ->toContain(trans('manpleasure.cart-page.discreet'))
         ->toContain(trans('manpleasure.cart-page.empty-title'))
         ->toContain('href="'.route('shop.checkout.onepage.index').'"')
         ->toContain('<li>DuitNow QR</li>')
@@ -100,6 +100,24 @@ it('lays out the cart page with the title, steps, item cards, summary and only t
         ->not->toContain('<li>FPX')
         ->not->toContain('VISA')
         ->not->toContain('MASTERCARD');
+});
+
+it('shows only the product totals in the cart summary, with no shipping line, packaging note or trust list', function () {
+    cartPageCartWith(120);
+
+    $html = get(route('shop.checkout.cart.index'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain(trans('manpleasure.cart-page.merchandise-subtotal'))
+        ->toContain('money(productsTotal)')
+        ->not->toContain('<dt>'.trans('manpleasure.cart-page.shipping').'</dt>')
+        ->not->toContain('shippingText')
+        ->not->toContain(trans('manpleasure.cart-page.shipping-note'))
+        ->not->toContain(trans('manpleasure.cart-page.discreet-help'))
+        ->not->toContain('class="msp-trust"')
+        ->not->toContain(trans('manpleasure.cart-page.trust-box'))
+        ->not->toContain(trans('manpleasure.cart-page.trust-billing'))
+        ->not->toContain(trans('manpleasure.cart-page.trust-data'));
 });
 
 it('shows how much is missing for free delivery, from the zone-rate table', function () {

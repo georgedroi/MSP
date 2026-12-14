@@ -86,7 +86,6 @@
             id="msp-discreet"
             checked
             disabled
-            aria-describedby="msp-discreet-help"
         >
 
         <div>
@@ -98,63 +97,56 @@
 
                 <span class="msp-free-tag">@lang('manpleasure.cart-page.free')</span>
             </label>
-
-            <p
-                class="msp-discreet-help"
-                id="msp-discreet-help"
-            >
-                @lang('manpleasure.cart-page.discreet-help') @lang('manpleasure.cart-page.discreet-always')
-            </p>
         </div>
     </div>
 
     <dl class="msp-totals">
         <div class="msp-total-row">
-            <dt>@lang('manpleasure.cart-page.subtotal')</dt>
+            <dt>@lang('manpleasure.cart-page.merchandise-subtotal')</dt>
 
             <dd v-text="money(subtotal)"></dd>
         </div>
 
         <div
             class="msp-total-row is-discount"
-            v-if="hasDiscount"
+            v-if="automaticDiscount > 0"
         >
-            <dt>@lang('manpleasure.cart-page.discount')</dt>
+            <dt>@lang('manpleasure.cart-page.msp-discount')</dt>
 
-            <dd v-text="'−' + money(cart.discount_amount)"></dd>
+            <dd v-text="'−' + money(automaticDiscount)"></dd>
         </div>
 
         <div
-            class="msp-total-row"
-            v-if="cart.have_stockable_items"
+            class="msp-total-row is-discount is-promo"
+            v-if="couponDiscount > 0"
         >
-            <dt>@lang('manpleasure.cart-page.shipping')</dt>
+            <dt>
+                @lang('manpleasure.cart-page.merchandise-discount')
 
-            <dd v-text="shippingText"></dd>
+                <span
+                    v-if="cart.coupon_code"
+                    v-text="'(' + cart.coupon_code + ')'"
+                ></span>
+            </dt>
+
+            <dd v-text="'−' + money(couponDiscount)"></dd>
         </div>
 
         <div
             class="msp-total-row is-tax"
-            v-if="parseFloat(cart.tax_total) > 0"
+            v-if="productsTax > 0"
         >
             <dt>@lang('shop::app.checkout.cart.summary.tax')</dt>
 
-            <dd v-text="money(cart.tax_total)"></dd>
+            <dd v-text="money(productsTax)"></dd>
         </div>
 
         <div class="msp-total-row is-grand">
             <dt>@lang('manpleasure.cart-page.total')</dt>
 
-            <dd v-text="money(cart.grand_total)"></dd>
+            <dd v-text="money(productsTotal)"></dd>
         </div>
     </dl>
-
-    <p
-        class="msp-total-note"
-        v-if="cart.have_stockable_items && ! cart.free_shipping?.unlocked"
-    >
-        @lang('manpleasure.cart-page.shipping-note')
-    </p>
 
     {!! view_render_event('bagisto.shop.checkout.cart.summary.proceed_to_checkout.before') !!}
 
@@ -192,33 +184,4 @@
             @endforeach
         </ul>
     @endif
-
-    <ul class="msp-trust">
-        <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
-                <path d="M3 8l9 5 9-5M12 13v8" />
-            </svg>
-
-            @lang('manpleasure.cart-page.trust-box')
-        </li>
-
-        <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="5" width="18" height="14" rx="2" />
-                <path d="M3 10h18M7 15h4" />
-            </svg>
-
-            @lang('manpleasure.cart-page.trust-billing')
-        </li>
-
-        <li>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z" />
-                <path d="m9 12 2 2 4-4" />
-            </svg>
-
-            @lang('manpleasure.cart-page.trust-data')
-        </li>
-    </ul>
 </aside>

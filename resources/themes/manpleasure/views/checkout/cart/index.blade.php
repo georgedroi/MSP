@@ -327,11 +327,7 @@
 
                             updated: @json(trans('manpleasure.cart-page.quantity-updated')),
 
-                            shippingFrom: @json(trans('manpleasure.cart-page.shipping-from')),
-
                             freeCoupon: @json(trans('manpleasure.cart-page.free-coupon')),
-
-                            shippingFreeCoupon: @json(trans('manpleasure.cart-page.shipping-free-coupon')),
                         },
                     };
                 },
@@ -347,28 +343,26 @@
                             : this.cart.sub_total;
                     },
 
-                    hasDiscount() {
-                        return parseFloat(this.cart.discount_amount || 0) > 0;
+                    productsDiscount() {
+                        return parseFloat(this.cart.items_discount_amount || 0);
                     },
 
-                    shippingText() {
-                        const shipping = this.cart.free_shipping;
+                    couponDiscount() {
+                        return parseFloat(this.cart.coupon_discount_amount || 0);
+                    },
 
-                        if (! shipping) {
-                            return "@lang('shop::app.checkout.cart.summary.delivery-pending')";
-                        }
+                    automaticDiscount() {
+                        return Math.max(0, this.productsDiscount - this.couponDiscount);
+                    },
 
-                        if (shipping.unlocked && shipping.coupon) {
-                            return this.texts.shippingFreeCoupon.replace(':code', shipping.coupon);
-                        }
+                    productsTax() {
+                        const shippingTax = parseFloat(this.cart.shipping_amount_incl_tax || 0) - parseFloat(this.cart.shipping_amount || 0);
 
-                        if (shipping.unlocked) {
-                            return "@lang('manpleasure.cart-page.shipping-free')";
-                        }
+                        return Math.max(0, parseFloat(this.cart.tax_total || 0) - shippingTax);
+                    },
 
-                        return shipping.fee_from === null
-                            ? "@lang('shop::app.checkout.cart.summary.delivery-pending')"
-                            : this.texts.shippingFrom.replace(':amount', this.money(shipping.fee_from));
+                    productsTotal() {
+                        return parseFloat(this.cart.sub_total || 0) + this.productsTax - this.productsDiscount;
                     },
                 },
 

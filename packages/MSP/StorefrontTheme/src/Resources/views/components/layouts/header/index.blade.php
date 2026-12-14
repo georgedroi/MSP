@@ -100,7 +100,7 @@
             aria-label="@lang('msp-storefront::app.header.account-menu')"
         >
             <a
-                class="msp-icon-link"
+                @class(['msp-icon-link', 'is-signed-in' => $isCustomer])
                 href="{{ $isCustomer ? route('shop.customers.account.profile.index') : route('shop.customer.session.create') }}"
                 aria-label="@lang($isCustomer ? 'msp-storefront::app.header.account' : 'msp-storefront::app.header.sign-in')"
             >
