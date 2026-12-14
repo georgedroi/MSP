@@ -11,4 +11,11 @@ return [
      * Seconds the menu's order count is kept before it is counted again.
      */
     'badge_ttl' => 60,
+
+    /**
+     * Links other MSP packages add to the studio menu, each placed after an existing link of a menu item:
+     * ['item' => 'products', 'after' => 'add-product', 'link' => 'key', 'label' => 'translation key',
+     * 'route' => 'route name', 'permission' => 'permission key'].
+     */
+    'extra_links' => [],
 ];

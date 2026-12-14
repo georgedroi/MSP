@@ -4,6 +4,7 @@ use App\Providers\AppServiceProvider;
 use App\Providers\ManPleasureAdminServiceProvider;
 use App\Providers\ManPleasureStorefrontServiceProvider;
 use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
+use MSP\CategoryForm\Providers\CategoryFormServiceProvider;
 use MSP\PromoForm\Providers\PromoFormServiceProvider;
 use MSP\StorefrontTheme\Providers\StorefrontThemeServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
@@ -103,6 +104,7 @@ return [
     ThemeServiceProvider::class,
     UserServiceProvider::class,
     AdminThemeServiceProvider::class,
+    CategoryFormServiceProvider::class,
     PromoFormServiceProvider::class,
     StorefrontThemeServiceProvider::class,
 ];

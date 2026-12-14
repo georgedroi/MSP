@@ -1,0 +1,7 @@
+{
+    "name": "msp/category-form",
+    "description": "MSP admin: simpler Add / Edit Category form",
+    "type": "library",
+    "autoload": { "psr-4": { "MSP\\CategoryForm\\": "src/" } },
+    "extra": { "laravel": { "providers": ["MSP\\CategoryForm\\Providers\\CategoryFormServiceProvider"] } }
+}

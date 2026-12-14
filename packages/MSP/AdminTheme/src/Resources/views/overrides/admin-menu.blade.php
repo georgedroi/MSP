@@ -41,7 +41,7 @@
                 </summary>
                 <div class="msw-menu-links" id="msw-menu-{{ $item }}">
                     @foreach ($entry['links'] as $link => $target)
-                        <a href="{{ $target['url'] }}" @class(['is-active' => $target['route'] === $studioRoute]) @if ($target['route'] === $studioRoute) aria-current="page" @endif>{{ trans('msp-admin-theme::app.menu.links.'.$link) }}</a>
+                        <a href="{{ $target['url'] }}" @class(['is-active' => $target['route'] === $studioRoute]) @if ($target['route'] === $studioRoute) aria-current="page" @endif>{{ trans($target['label'] ?? 'msp-admin-theme::app.menu.links.'.$link) }}</a>
                     @endforeach
                 </div>
             </details>

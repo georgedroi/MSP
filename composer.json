@@ -70,6 +70,7 @@
         "psr-4": {
             "App\\": "app/",
             "MSP\\AdminTheme\\": "packages/MSP/AdminTheme/src",
+            "MSP\\CategoryForm\\": "packages/MSP/CategoryForm/src",
             "MSP\\PromoForm\\":"packages/MSP/PromoForm/src",
             "MSP\\StorefrontTheme\\": "packages/MSP/StorefrontTheme/src",
             "Database\\Factories\\": "database/factories/",
