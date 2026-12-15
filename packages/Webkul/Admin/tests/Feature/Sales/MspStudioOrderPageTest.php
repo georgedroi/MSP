@@ -158,7 +158,7 @@ it('asks to verify a sent slip and accepts it from the order page', function () 
         ->post(route('admin.sales.receipts.approve', $receipt->id))
         ->assertRedirect(route('admin.sales.orders.view', $order->id));
 
-    expect(mspPageXpath($order->fresh())->query('//section[@data-next="pack"]')->length)->toBe(1);
+    expect(mspPageXpath($order->fresh())->query('//section[@data-next="ship"]')->length)->toBe(1);
 });
 
 it('confirms a TnG payment by its exact amount and comes back to the order page', function () {
@@ -182,23 +182,16 @@ it('confirms a TnG payment by its exact amount and comes back to the order page'
     expect($order->fresh()->workflow_status)->toBe('confirmed');
 });
 
-it('packs with a tick per item, saves the AWB to wait in To ship, then marks it shipped', function () {
+it('goes from a paid order straight to the AWB with its packing list, waits in To ship, then marks it shipped', function () {
     mspPageStudio();
     $this->loginAsAdmin();
 
     $order = mspPageOrder('confirmed');
     $xpath = mspPageXpath($order);
 
-    expect($xpath->query('//ul[@data-msp-pack]//input[@data-msp-packed]')->length)->toBe(1)
-        ->and($xpath->query('//a[@data-packing-list]')->item(0)->getAttribute('href'))->toBe(route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]))
-        ->and($xpath->query('//button[@data-primary][@data-msp-pack-button][@disabled]')->length)->toBe(1)
-        ->and($xpath->query('//form[@id="msp-op-primary"]//input[@name="workflow_status"][@value="packing"]')->length)->toBe(1);
-
-    post(route('admin.sales.orders.workflow.update', $order->id), ['workflow_status' => 'packing', 'expected_status' => 'confirmed'])->assertRedirect();
-
-    $xpath = mspPageXpath($order->fresh());
-
     expect($xpath->query('//section[@data-next="ship"]')->length)->toBe(1)
+        ->and($xpath->query('//ul[@data-msp-pack]')->length)->toBe(0)
+        ->and($xpath->query('//section[@data-next="ship"]//a[@data-packing-list]')->item(0)->getAttribute('href'))->toBe(route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]))
         ->and(trim($xpath->query('//dd[@data-weight]')->item(0)->textContent))->toBe('1.00 kg')
         ->and($xpath->query('//input[@name="awb['.$order->id.']"]')->length)->toBe(1);
 
@@ -232,7 +225,7 @@ it('packs with a tick per item, saves the AWB to wait in To ship, then marks it 
         ->and($print->getAttribute('href'))->toBe('https://connect.easyparcel.my/awb/JT630099.pdf');
 });
 
-it('sends a confirmed payment straight on to packing, then to printing the AWB once shipped', function () {
+it('sends a confirmed payment straight on to the AWB step with the packing list', function () {
     mspPageStudio();
     $this->loginAsAdmin();
 
@@ -245,8 +238,11 @@ it('sends a confirmed payment straight on to packing, then to printing the AWB o
     post(route('admin.seller_workspace.tng_payments.confirm', $order->id), ['expected_status' => 'awaiting_payment', 'amount' => $amount, 'return_payments' => 1])
         ->assertRedirect(route('admin.sales.orders.view', $order->id));
 
-    expect(mspPageXpath($order->fresh())->query('//section[@data-next="pack"]')->length)->toBe(1)
-        ->and(mspPageXpath($order->fresh())->query('//a[@data-primary]')->length)->toBe(0);
+    $xpath = mspPageXpath($order->fresh());
+
+    expect($xpath->query('//section[@data-next="ship"]')->length)->toBe(1)
+        ->and($xpath->query('//section[@data-next="ship"]//a[@data-packing-list]')->length)->toBe(1)
+        ->and($xpath->query('//input[@name="awb['.$order->id.']"]')->length)->toBe(1);
 });
 
 it('steps through the same list with previous, next and Next order', function () {
@@ -274,7 +270,8 @@ it('gives the packing role the steps but tells it refunds and cancelling need a 
 
     $html = get(route('admin.sales.orders.view', $order->id))->assertOk()->getContent();
 
-    expect($html)->toContain('data-msp-pack-button')
+    expect($html)->toContain('data-packing-list')
+        ->toContain('name="awb['.$order->id.']"')
         ->toContain(trans('msp-admin-theme::app.order.more.need-manager'));
 
     $this->loginAsAdmin(Admin::factory()->create(['role_id' => Role::query()->where('name', 'Manager')->value('id')]));

@@ -103,7 +103,7 @@
                                 $remind = $action === 'remind' ? \App\Support\WhatsAppMessage::linkFor($order, \App\Support\WhatsAppMessage::RECEIVED) : null;
                                 $action = match (true) {
                                     $action === 'remind' && ! $remind => 'view',
-                                    $action === 'mark-shipped' && ($order->shipments->isEmpty() || ! $studioOrders['canPrint']) => 'pack',
+                                    $action === 'mark-shipped' && ($order->shipments->isEmpty() || ! $studioOrders['canPrint']) => 'ship',
                                     default => $action,
                                 };
                                 $label = \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::LABELS[$stage] ?? null;

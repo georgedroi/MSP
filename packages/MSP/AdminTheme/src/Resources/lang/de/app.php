@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Alles erledigt',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Unbezahlt',
+                'sub' => 'Wartet auf die Zahlung des Kunden',
+                'action' => 'Unbezahlte ansehen',
+            ],
             'verify' => [
                 'label' => 'Zahlungen prüfen',
                 'sub' => 'DuitNow · TnG · Banküberweisung',

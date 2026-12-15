@@ -106,6 +106,35 @@
 
         {!! view_render_event('bagisto.shop.checkout.onepage.summary.sub_total.after') !!}
 
+        {!! view_render_event('bagisto.shop.checkout.onepage.summary.discount_amount.before') !!}
+
+        <div
+            class="msp-co-row msp-co-discount msp-co-promo"
+            v-if="couponDiscount > 0"
+        >
+            <dt>
+                @lang('manpleasure.cart-page.merchandise-discount')
+
+                <span
+                    v-if="cart.coupon_code"
+                    v-text="'(' + cart.coupon_code + ')'"
+                ></span>
+            </dt>
+
+            <dd v-text="'−' + money(couponDiscount)"></dd>
+        </div>
+
+        <div
+            class="msp-co-row msp-co-discount"
+            v-if="otherDiscount > 0"
+        >
+            <dt>@lang('manpleasure.cart-page.msp-discount')</dt>
+
+            <dd v-text="'−' + money(otherDiscount)"></dd>
+        </div>
+
+        {!! view_render_event('bagisto.shop.checkout.onepage.summary.discount_amount.after') !!}
+
         {!! view_render_event('bagisto.shop.checkout.onepage.summary.delivery_charges.before') !!}
 
         <div
@@ -128,36 +157,16 @@
             </dd>
         </div>
 
-        {!! view_render_event('bagisto.shop.checkout.onepage.summary.delivery_charges.after') !!}
-
-        {!! view_render_event('bagisto.shop.checkout.onepage.summary.discount_amount.before') !!}
-
         <div
             class="msp-co-row msp-co-discount"
-            v-if="otherDiscount > 0"
+            v-if="cart.have_stockable_items && shippingDiscount > 0"
         >
-            <dt>@lang('manpleasure.cart-page.msp-discount')</dt>
+            <dt>@lang('manpleasure.checkout-page.shipping-discount')</dt>
 
-            <dd v-text="'−' + money(otherDiscount)"></dd>
+            <dd v-text="'−' + money(shippingDiscount)"></dd>
         </div>
 
-        <div
-            class="msp-co-row msp-co-discount msp-co-promo"
-            v-if="couponDiscount > 0"
-        >
-            <dt>
-                @lang('manpleasure.cart-page.merchandise-discount')
-
-                <span
-                    v-if="cart.coupon_code"
-                    v-text="'(' + cart.coupon_code + ')'"
-                ></span>
-            </dt>
-
-            <dd v-text="'−' + money(couponDiscount)"></dd>
-        </div>
-
-        {!! view_render_event('bagisto.shop.checkout.onepage.summary.discount_amount.after') !!}
+        {!! view_render_event('bagisto.shop.checkout.onepage.summary.delivery_charges.after') !!}
 
         {!! view_render_event('bagisto.shop.checkout.onepage.summary.tax.before') !!}
 

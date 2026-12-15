@@ -139,7 +139,7 @@
                             @break
 
                         @case ('ship')
-                            <h2>3 · {{ trans('msp-admin-theme::app.order.ship.title', ['carrier' => $studio['carrier']]) }}</h2>
+                            <h2>2 · {{ trans('msp-admin-theme::app.order.ship.title', ['carrier' => $studio['carrier']]) }}</h2>
                             <dl class="msp-op-facts">
                                 <div><dt>{{ trans('msp-admin-theme::app.order.ship.weight') }}</dt><dd data-weight>{{ number_format($studio['weight'], 2) }} kg</dd></div>
                                 <div><dt>{{ trans('msp-admin-theme::app.order.ship.service') }}</dt><dd>{{ $studio['carrier'] }}</dd></div>
@@ -175,6 +175,7 @@
                                     @endif
                                 @endif
                                 @if ($can['workflow'])
+                                    <a class="msp-orders-btn is-light" href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$o->id]]) }}" target="_blank" rel="noopener" data-packing-list>{{ trans('msp-admin-theme::app.order.pack.print-list') }}</a>
                                     <a class="msp-orders-btn is-light" href="{{ route('admin.msp_studio.orders.labels', ['ids' => [$o->id]]) }}" target="_blank" rel="noopener">{{ trans('msp-admin-theme::app.orders.print') }}</a>
                                 @endif
                             </div>

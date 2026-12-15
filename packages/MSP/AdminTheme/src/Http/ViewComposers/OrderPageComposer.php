@@ -24,13 +24,14 @@ class OrderPageComposer
     public const PROGRESS = ['placed', 'verified', 'packed', 'shipped', 'delivered'];
 
     /**
-     * Workflow stages, the next step they show and how far along the progress bar they are.
+     * Workflow stages, the next step they show and how far along the progress bar they are. A paid order goes straight
+     * to the AWB step, which prints the packing list with it.
      */
     public const STAGES = [
         'awaiting_payment' => ['verify', 1],
         'awaiting_verification' => ['verify', 1],
         'payment_clarification' => ['verify', 1],
-        'confirmed' => ['pack', 2],
+        'confirmed' => ['ship', 2],
         'packing' => ['ship', 3],
         'ready_to_ship' => ['handover', 3],
         'handed_to_courier' => ['shipped', 4],

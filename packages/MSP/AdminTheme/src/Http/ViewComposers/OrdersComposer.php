@@ -26,8 +26,8 @@ class OrdersComposer
         'awaiting_payment' => 'remind',
         'awaiting_verification' => 'verify',
         'payment_clarification' => 'verify',
-        'confirmed' => 'pack',
-        'packing' => 'pack',
+        'confirmed' => 'ship',
+        'packing' => 'ship',
         'ready_to_ship' => 'mark-shipped',
     ];
 

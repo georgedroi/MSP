@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Her şey tamam',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Ödenmemiş',
+                'sub' => 'Müşterinin ödemesi bekleniyor',
+                'action' => 'Ödenmemişleri gör',
+            ],
             'verify' => [
                 'label' => 'Ödemeleri doğrula',
                 'sub' => 'DuitNow · TnG · banka havalesi',

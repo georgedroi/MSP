@@ -6,6 +6,7 @@ use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
 use Webkul\RMA\Enums\DefaultRMAStatusEnum;
 use Webkul\RMA\Repositories\RMARepository;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\OrderPayment;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
@@ -71,6 +72,7 @@ it('shows the attention cards with real counts, paid-only sales and the latest o
     mspTodayStudio();
     $this->loginAsAdmin();
 
+    mspTodayOrder(Order::STATUS_PENDING, 'awaiting_payment', 0);
     mspTodayOrder(Order::STATUS_PENDING, 'awaiting_verification', 0);
     mspTodayOrder(Order::STATUS_PENDING, 'awaiting_verification', 0);
     $paid = mspTodayOrder(Order::STATUS_PROCESSING, 'confirmed', 100);
@@ -85,12 +87,13 @@ it('shows the attention cards with real counts, paid-only sales and the latest o
         ->mapWithKeys(fn (DOMElement $task) => [$task->getAttribute('data-task') => trim($xpath->query('.//span[contains(@class, "msp-today-task-count")]', $task)->item(0)->textContent)])
         ->all();
 
-    expect($tasks)->toBe(['verify' => '2', 'ship' => '1', 'stock' => $tasks['stock'], 'returns' => '1', 'reviews' => '0'])
+    expect($tasks)->toBe(['unpaid' => '1', 'verify' => '2', 'ship' => '1', 'stock' => $tasks['stock'], 'returns' => '1', 'reviews' => '0'])
         ->and(mspTodayText($xpath, '//strong[@data-figure="sales"]'))->toBe(core()->formatBasePrice(150))
         ->and(mspTodayText($xpath, '//strong[@data-figure="orders"]'))->toBe('2')
         ->and(mspTodayText($xpath, '//strong[@data-figure="average"]'))->toBe(core()->formatBasePrice(75))
         ->and($xpath->query('//a[@data-order="'.$paid->increment_id.'"]')->length)->toBe(1)
         ->and($xpath->query('//a[@data-task="verify"][contains(@class, "is-urgent")]')->length)->toBe(1)
+        ->and($xpath->query('//a[@data-task="unpaid"][@href="'.route('admin.seller_workspace.orders', ['queue' => 'awaiting_payment']).'"]')->length)->toBe(1)
         ->and($xpath->query('//a[@data-task="reviews"][contains(@class, "is-urgent")]')->length)->toBe(0);
 
     $month = mspTodayXpath(get(route('admin.dashboard.index', ['range' => '30d']))->assertOk()->getContent());
@@ -118,7 +121,27 @@ it('shows each role only the cards and buttons it may use', function (string $ro
         ->and(str_contains($html, 'href="'.route('admin.marketing.promotions.cart_rules.create').'"'))->toBe($newVoucher)
         ->and($xpath->query('//strong[@data-figure="sales"]')->length)->toBe(1);
 })->with([
-    ['Orders & packing', ['verify', 'ship', 'returns'], false, false],
-    ['Manager', ['verify', 'ship', 'returns'], false, true],
-    ['Super Admin', ['verify', 'ship', 'stock', 'returns', 'reviews'], true, true],
+    ['Orders & packing', ['unpaid', 'verify', 'ship', 'returns'], false, false],
+    ['Manager', ['unpaid', 'verify', 'ship', 'returns'], false, true],
+    ['Super Admin', ['unpaid', 'verify', 'ship', 'stock', 'returns', 'reviews'], true, true],
 ]);
+
+it('opens the TnG payments page from a TnG or DuitNow QR order awaiting payment verification in Latest orders', function () {
+    mspTodayStudio();
+    $this->loginAsAdmin();
+
+    $duitnow = mspTodayOrder(Order::STATUS_PENDING, 'awaiting_verification', 0);
+    $bank = mspTodayOrder(Order::STATUS_PENDING, 'awaiting_verification', 0);
+    $paid = mspTodayOrder(Order::STATUS_PROCESSING, 'confirmed', 10);
+
+    OrderPayment::factory()->create(['order_id' => $duitnow->id, 'method' => 'duitnowqr_manual']);
+    OrderPayment::factory()->create(['order_id' => $bank->id, 'method' => 'banktransfer']);
+    OrderPayment::factory()->create(['order_id' => $paid->id, 'method' => 'duitnowqr_manual']);
+
+    $xpath = mspTodayXpath(get(route('admin.dashboard.index'))->assertOk()->getContent());
+    $href = fn (Order $order) => $xpath->query('//a[@data-order="'.$order->increment_id.'"]')->item(0)?->getAttribute('href');
+
+    expect($href($duitnow))->toBe(route('admin.seller_workspace.tng_payments'))
+        ->and($href($bank))->toBe(route('admin.sales.orders.view', $bank->id))
+        ->and($href($paid))->toBe(route('admin.sales.orders.view', $paid->id));
+});

@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Semua beres',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Belum dibayar',
+                'sub' => 'Menunggu pembayaran pelanggan',
+                'action' => 'Lihat belum dibayar',
+            ],
             'verify' => [
                 'label' => 'Verifikasi pembayaran',
                 'sub' => 'DuitNow · TnG · transfer bank',

@@ -57,6 +57,11 @@ return [
         'all-clear' => 'すべて完了',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => '未払い',
+                'sub' => 'お客様の支払い待ち',
+                'action' => '未払いを見る',
+            ],
             'verify' => [
                 'label' => '支払いを確認',
                 'sub' => 'DuitNow · TnG · 銀行振込',

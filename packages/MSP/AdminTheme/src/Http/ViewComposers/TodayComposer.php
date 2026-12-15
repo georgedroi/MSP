@@ -70,6 +70,10 @@ class TodayComposer
         $tiles = collect($data['attention'] ?? [])->keyBy('key');
         $tasks = [];
 
+        if ($url = $this->firstAllowed([], $orderRoute, 'awaiting_payment')) {
+            $tasks[] = ['key' => 'unpaid', 'count' => (int) ($queues['awaiting_payment'] ?? 0), 'url' => $url, 'urgent' => false];
+        }
+
         if ($url = $this->firstAllowed([['sales.tng_payments', 'admin.seller_workspace.tng_payments', []]], $orderRoute, 'to_verify')) {
             $tasks[] = ['key' => 'verify', 'count' => (int) ($queues['to_verify'] ?? 0), 'url' => $url, 'urgent' => true];
         }

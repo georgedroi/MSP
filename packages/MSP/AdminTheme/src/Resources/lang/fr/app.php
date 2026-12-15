@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Tout est à jour',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Non payées',
+                'sub' => 'En attente du paiement du client',
+                'action' => 'Voir les non payées',
+            ],
             'verify' => [
                 'label' => 'Vérifier les paiements',
                 'sub' => 'DuitNow · TnG · virement bancaire',

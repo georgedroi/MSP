@@ -57,6 +57,11 @@ return [
         'all-clear' => '都处理完了',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => '未付款',
+                'sub' => '等待客户付款',
+                'action' => '查看未付款',
+            ],
             'verify' => [
                 'label' => '核对付款',
                 'sub' => 'DuitNow · TnG · 银行转账',

@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Alles bijgewerkt',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Onbetaald',
+                'sub' => 'Wacht op betaling van de klant',
+                'action' => 'Onbetaalde bekijken',
+            ],
             'verify' => [
                 'label' => 'Betalingen controleren',
                 'sub' => 'DuitNow · TnG · bankoverschrijving',

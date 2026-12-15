@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Wszystko załatwione',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Nieopłacone',
+                'sub' => 'Czeka na płatność klienta',
+                'action' => 'Zobacz nieopłacone',
+            ],
             'verify' => [
                 'label' => 'Weryfikuj płatności',
                 'sub' => 'DuitNow · TnG · przelew bankowy',
