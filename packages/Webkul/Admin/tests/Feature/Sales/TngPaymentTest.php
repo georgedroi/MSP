@@ -110,7 +110,7 @@ function placeTngOrder(float $total = 10, array $attributes = []): TngPaymentAmo
     return app(TngPaymentAmountRepository::class)->forOrder($order->id);
 }
 
-it('gives each new TnG order an amount no other waiting TnG order has, and none to other payment methods', function () {
+it('gives each new TnG or DuitNow QR order an amount no other waiting order has, and none to bank transfer', function () {
     $first = placeTngOrder(10);
     $second = placeTngOrder(10);
     $third = placeTngOrder(10);
@@ -119,11 +119,17 @@ it('gives each new TnG order an amount no other waiting TnG order has, and none 
     $duitNow = tngOrder(10, 'duitnowqr_manual');
     Event::dispatch('checkout.order.save.after', $duitNow);
 
+    $bank = tngOrder(10, 'banktransfer');
+    Event::dispatch('checkout.order.save.after', $bank);
+
+    $duitNowAmount = app(TngPaymentAmountRepository::class)->forOrder($duitNow->id);
+
     expect([$first->amount, $first->extra_sen])->toBe(['10.00', 0])
         ->and([$second->amount, $second->extra_sen])->toBe(['10.01', 1])
         ->and([$third->amount, $third->extra_sen])->toBe(['10.02', 2])
         ->and([$other->amount, $other->extra_sen])->toBe(['25.50', 0])
-        ->and(app(TngPaymentAmountRepository::class)->forOrder($duitNow->id))->toBeNull();
+        ->and([$duitNowAmount?->amount, $duitNowAmount?->extra_sen])->toBe(['10.03', 3])
+        ->and(app(TngPaymentAmountRepository::class)->forOrder($bank->id))->toBeNull();
 
     Event::dispatch('checkout.order.save.after', $first->order);
 
@@ -427,4 +433,54 @@ it('moves the order a phone payment matched into payment verification, where one
     postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => $text, 'posted_at' => 'again'], $headers)->assertCreated();
 
     expect(OrderWorkflow::paymentVerified($order->fresh()))->toBeTrue();
+});
+
+it('matches a phone payment to a DuitNow QR order by its exact amount and confirms it in one tap', function () {
+    config(['msp-admin-theme.theme' => 'studio']);
+    AdminThemeServiceProvider::useStudioViews();
+
+    placeTngOrder(10);
+    $duitNow = tngOrder(10, 'duitnowqr_manual');
+    Event::dispatch('checkout.order.save.after', $duitNow);
+    $amount = app(TngPaymentAmountRepository::class)->forOrder($duitNow->id);
+    $headers = ['Authorization' => 'Bearer '.app(TngForwarderRepository::class)->issue(null)];
+    $text = 'Ka-ching! You just got paid RM'.$amount->amount.' received for CLICKBIZ ENTERPRISE.';
+
+    expect($amount->amount)->toBe('10.01');
+
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => $text], $headers)->assertCreated();
+
+    expect(OrderWorkflow::current($duitNow->fresh()))->toBe('awaiting_verification');
+
+    $this->loginAsAdmin();
+
+    get(route('admin.msp_studio.payments'))
+        ->assertOk()
+        ->assertSee('#'.$duitNow->increment_id)
+        ->assertSee('name="amount" value="10.01"', false);
+
+    get(route('admin.sales.orders.view', $duitNow->id))
+        ->assertOk()
+        ->assertSee(route('admin.seller_workspace.tng_payments.confirm', $duitNow->id), false)
+        ->assertSeeText(trans('msp-admin-theme::app.order.verify.received', ['amount' => 'RM10.01']));
+
+    post(route('admin.seller_workspace.tng_payments.confirm', $duitNow->id), ['expected_status' => 'awaiting_verification', 'amount' => '10.01', 'return_payments' => 1])
+        ->assertSessionHas('tng-status');
+
+    expect(OrderWorkflow::paymentVerified($duitNow->fresh()))->toBeTrue()
+        ->and(Invoice::query()->where('order_id', $duitNow->id)->count())->toBe(1);
+});
+
+it('shows a DuitNow QR customer the exact amount to pay on their order page', function () {
+    placeTngOrder(10);
+    $duitNow = tngOrder(10, 'duitnowqr_manual');
+    Event::dispatch('checkout.order.save.after', $duitNow);
+
+    $this->actingAs(Customer::query()->findOrFail($duitNow->customer_id), 'customer');
+
+    get(route('shop.customers.account.orders.view', $duitNow->id))
+        ->assertOk()
+        ->assertSeeText(trans('payment::app.tng-pay-exactly', ['amount' => 'RM10.01']))
+        ->assertSeeText(trans('payment::app.tng-extra-sen', ['sen' => 1]))
+        ->assertDontSeeText('TnG app');
 });

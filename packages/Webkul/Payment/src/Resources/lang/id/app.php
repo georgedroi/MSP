@@ -47,7 +47,7 @@ return [
     'how-to-pay' => 'How to pay',
     'payment-reference-note' => 'Gunakan nomor :order sebagai referensi pembayaran. Kirim bukti hanya melalui WhatsApp. Pesanan disiapkan setelah pembayaran diverifikasi.',
     'tng-pay-exactly' => 'Pay exactly :amount',
-    'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
+    'tng-exact-note' => 'Bayar tepat sejumlah ini, hingga sen, agar kami bisa mencocokkan pembayaran dengan pesanan Anda.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',

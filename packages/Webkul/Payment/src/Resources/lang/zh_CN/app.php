@@ -47,7 +47,7 @@ return [
     'how-to-pay' => 'How to pay',
     'payment-reference-note' => '请以订单编号 :order 作为付款备注。请仅通过 WhatsApp 发送收据；核实付款后我们才会备货。',
     'tng-pay-exactly' => 'Pay exactly :amount',
-    'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
+    'tng-exact-note' => '请支付这个确切金额（精确到仙），以便我们将您的付款与订单对应。',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',

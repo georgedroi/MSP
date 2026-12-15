@@ -47,7 +47,7 @@ return [
     'how-to-pay' => 'How to pay',
     'payment-reference-note' => 'Укажите номер :order в назначении платежа. Отправьте квитанцию только через WhatsApp. Мы подготовим заказ после проверки оплаты.',
     'tng-pay-exactly' => 'Pay exactly :amount',
-    'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
+    'tng-exact-note' => 'Оплатите точно эту сумму, до сена, чтобы мы могли сопоставить платёж с заказом.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',

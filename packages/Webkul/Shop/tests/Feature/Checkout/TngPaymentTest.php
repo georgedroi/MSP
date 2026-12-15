@@ -1,5 +1,6 @@
 <?php
 
+use App\Repositories\TngPaymentAmountRepository;
 use App\Support\OrderWorkflow;
 use Webkul\Checkout\Models\Cart;
 use Webkul\Checkout\Models\CartItem;
@@ -114,4 +115,56 @@ it('places a Touch n Go order that waits for the receipt and shows how to pay on
         ->toContain(e(trans('payment::app.tngewallet-details')))
         ->toContain(e(trans('payment::app.tngewallet-scan')))
         ->toContain('0123456789');
+});
+
+it('shows a DuitNow QR customer the exact amount to pay on the success page', function () {
+    foreach (['active' => '1', 'title' => 'DuitNow QR', 'account_name' => 'QA Store', 'account_number' => '0123456789', 'qr_image' => 'configuration/duitnow.png', 'instructions' => 'Pay the order total.', 'sort' => '1'] as $field => $value) {
+        app(CoreConfigRepository::class)->updateOrCreate(
+            ['code' => 'sales.payment_methods.duitnowqr_manual.'.$field, 'channel_code' => 'default', 'locale_code' => 'en'],
+            ['value' => $value],
+        );
+    }
+
+    postJson(route('shop.checkout.onepage.addresses.store'), ['billing' => [
+        'first_name' => 'Adam',
+        'last_name' => 'Lee',
+        'email' => 'adam@example.com',
+        'address' => ['12 Jalan Bunga'],
+        'city' => 'Ipoh',
+        'country' => 'MY',
+        'state' => core()->states('MY')->first()->code,
+        'postcode' => '30000',
+        'phone' => '0123456789',
+        'use_for_shipping' => 1,
+    ]])->assertOk();
+
+    $this->cart->refresh();
+
+    CartShippingRate::factory()->create([
+        'carrier' => 'free',
+        'carrier_title' => 'Free shipping',
+        'method' => 'free_free',
+        'method_title' => 'Free Shipping',
+        'method_description' => 'Free Shipping',
+        'cart_address_id' => $this->cart->shipping_address->id,
+        'cart_id' => $this->cart->id,
+    ]);
+
+    $this->cart->update(['shipping_method' => 'free_free']);
+
+    cart()->setCart($this->cart->fresh());
+
+    postJson(route('shop.checkout.onepage.payment_methods.store'), ['payment' => ['method' => 'duitnowqr_manual']])->assertOk();
+
+    postJson(route('shop.checkout.onepage.orders.store'), ['confirm_age' => 1, 'accept_terms' => 1])->assertOk();
+
+    $order = Order::query()->where('cart_id', $this->cart->id)->firstOrFail();
+    $amount = app(TngPaymentAmountRepository::class)->forOrder($order->id);
+
+    expect($order->payment->method)->toBe('duitnowqr_manual')
+        ->and($amount)->not->toBeNull();
+
+    expect(get(route('shop.checkout.onepage.success'))->assertOk()->getContent())
+        ->toContain(e(trans('payment::app.tng-pay-exactly', ['amount' => 'RM'.$amount->amount])))
+        ->toContain(e(trans('payment::app.tng-exact-note')));
 });

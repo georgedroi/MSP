@@ -6,7 +6,7 @@
     $o = $pq['current'];
     $receipt = $pq['receipt'];
     $method = $o?->payment?->method;
-    $isTng = $method === 'tngewallet';
+    $isTng = in_array($method, \App\Repositories\TngPaymentAmountRepository::METHODS, true) && $pq['tngAmount'];
     $amount = $isTng && $pq['tngAmount'] ? 'RM'.$pq['tngAmount'] : ($o ? core()->formatBasePrice((float) $o->base_grand_total) : null);
     $address = $o?->addresses->firstWhere('address_type', 'order_shipping') ?? $o?->addresses->first();
     $isImage = $receipt && in_array(strtolower(pathinfo((string) $receipt->receipt_path, PATHINFO_EXTENSION)), ['jpg', 'jpeg', 'png', 'webp'], true);

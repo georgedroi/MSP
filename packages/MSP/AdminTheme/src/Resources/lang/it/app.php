@@ -495,7 +495,7 @@ return [
         'slip' => 'Ricevuta di pagamento del cliente',
         'slip-alt' => 'Ricevuta dell\'ordine :order',
         'open-slip' => 'Apri la ricevuta',
-        'tng-note' => 'Touch \'n Go non ha ricevuta: cerca questo importo esatto nell\'app TnG.',
+        'tng-note' => 'Nessuna ricevuta qui: cerca questo importo esatto nella tua app TnG.',
         'tng-reported' => 'Il tuo telefono ha segnalato questo pagamento :time',
         'no-slip' => 'Ancora nessuna ricevuta. Controlla l\'importo sul conto o ricordalo al cliente.',
         'found' => 'Trovato · passa a Da spedire',

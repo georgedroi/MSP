@@ -47,7 +47,7 @@ return [
     'how-to-pay' => 'How to pay',
     'payment-reference-note' => '支払参照番号に注文番号 :order を使用してください。領収書はWhatsAppでのみ送信してください。入金確認後に商品を準備します。',
     'tng-pay-exactly' => 'Pay exactly :amount',
-    'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
+    'tng-exact-note' => 'お支払いと注文を照合できるよう、この金額をセン単位まで正確にお支払いください。',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',

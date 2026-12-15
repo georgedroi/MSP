@@ -47,7 +47,7 @@ return [
     'how-to-pay' => 'How to pay',
     'payment-reference-note' => 'ගෙවීම් යොමුව ලෙස :order ඇණවුම් අංකය භාවිත කරන්න. රිසිට්පත WhatsApp මඟින් පමණක් යවන්න. ගෙවීම තහවුරු වූ පසු ඇණවුම සූදානම් කරමු.',
     'tng-pay-exactly' => 'Pay exactly :amount',
-    'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
+    'tng-exact-note' => 'ඔබේ ගෙවීම ඇණවුමට ගැළපීමට, මෙම නිශ්චිත මුදල සෙන් දක්වා ගෙවන්න.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',

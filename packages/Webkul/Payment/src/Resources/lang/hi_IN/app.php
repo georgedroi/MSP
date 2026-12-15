@@ -47,7 +47,7 @@ return [
     'how-to-pay' => 'How to pay',
     'payment-reference-note' => 'भुगतान संदर्भ में ऑर्डर नंबर :order दें। रसीद केवल WhatsApp पर भेजें। भुगतान जाँच के बाद ऑर्डर तैयार होगा।',
     'tng-pay-exactly' => 'Pay exactly :amount',
-    'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
+    'tng-exact-note' => 'ठीक यही राशि, सेन तक, चुकाएँ ताकि हम आपके भुगतान को ऑर्डर से मिला सकें।',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',

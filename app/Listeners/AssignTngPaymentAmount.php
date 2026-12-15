@@ -7,7 +7,7 @@ use Throwable;
 use Webkul\Sales\Contracts\Order;
 
 /**
- * Gives a new Touch 'n Go order the exact amount the customer pays. It runs inside the order transaction, so it never
+ * Gives a new Touch 'n Go or DuitNow QR order the exact amount the customer pays. It runs inside the order transaction, so it never
  * throws: an order left without one is paid with its total and matched by hand.
  */
 class AssignTngPaymentAmount
@@ -18,7 +18,7 @@ class AssignTngPaymentAmount
     public function __construct(protected TngPaymentAmountRepository $tngPaymentAmountRepository) {}
 
     /**
-     * Reserve the order's exact TnG amount.
+     * Reserve the order's exact amount.
      */
     public function handle(Order $order): void
     {

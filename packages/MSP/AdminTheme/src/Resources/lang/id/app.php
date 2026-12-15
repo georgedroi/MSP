@@ -495,7 +495,7 @@ return [
         'slip' => 'Bukti bayar pelanggan',
         'slip-alt' => 'Bukti bayar pesanan :order',
         'open-slip' => 'Buka bukti',
-        'tng-note' => 'Touch \'n Go tidak punya bukti: cari jumlah persis ini di aplikasi TnG.',
+        'tng-note' => 'Tidak ada bukti di sini: cari jumlah tepat ini di aplikasi TnG Anda.',
         'tng-reported' => 'Ponsel Anda melaporkan pembayaran ini :time',
         'no-slip' => 'Belum ada bukti. Cek jumlahnya di rekening atau ingatkan pelanggan.',
         'found' => 'Ketemu · pindah ke Siap kirim',

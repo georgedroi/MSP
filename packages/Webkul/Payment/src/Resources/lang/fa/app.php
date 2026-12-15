@@ -47,7 +47,7 @@ return [
     'how-to-pay' => 'How to pay',
     'payment-reference-note' => 'شماره سفارش :order را مرجع پرداخت قرار دهید. رسید را فقط در WhatsApp بفرستید. سفارش پس از بررسی پرداخت آماده می‌شود.',
     'tng-pay-exactly' => 'Pay exactly :amount',
-    'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
+    'tng-exact-note' => 'دقیقاً همین مبلغ را تا آخرین سِن بپردازید تا بتوانیم پرداخت شما را با سفارش تطبیق دهیم.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',

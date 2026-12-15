@@ -47,7 +47,7 @@ return [
     'how-to-pay' => 'How to pay',
     'payment-reference-note' => 'השתמשו במספר :order כאסמכתה לתשלום. שלחו את הקבלה ב־WhatsApp בלבד. נכין את ההזמנה לאחר אימות התשלום.',
     'tng-pay-exactly' => 'Pay exactly :amount',
-    'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
+    'tng-exact-note' => 'שלמו בדיוק את הסכום הזה, עד הסן האחרון, כדי שנוכל להתאים את התשלום להזמנה.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',

@@ -495,7 +495,7 @@ return [
         'slip' => 'Comprobante de pago del cliente',
         'slip-alt' => 'Comprobante del pedido :order',
         'open-slip' => 'Abrir comprobante',
-        'tng-note' => 'Touch \'n Go no tiene comprobante: busca este importe exacto en la app TnG.',
+        'tng-note' => 'Aquí no hay comprobante: busque este importe exacto en su app TnG.',
         'tng-reported' => 'Tu teléfono informó de este pago :time',
         'no-slip' => 'Aún no hay comprobante. Revisa el importe en la cuenta o recuérdaselo al cliente.',
         'found' => 'Encontrado · pasar a Por enviar',
