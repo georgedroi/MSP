@@ -7,15 +7,32 @@ use App\Http\Controllers\Shop\PhoneVerificationController;
 use App\Http\Controllers\Shop\WatermarkedImageCacheController;
 use App\Listeners\AssignTngPaymentAmount;
 use App\Listeners\SaveCheckoutEmail;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
 use Webkul\ImageCache\Http\Controllers\ImageCacheController;
 use Webkul\Theme\ViewRenderEventManager;
 
+/**
+ * The storefront's own routes, listeners, image cache and customer sign-in limits.
+ */
 class ManPleasureStorefrontServiceProvider extends ServiceProvider
 {
+    /**
+     * Sign-in attempts allowed per minute for one email from one address.
+     */
+    public const LOGIN_ACCOUNT_ATTEMPTS_PER_MINUTE = 5;
+
+    /**
+     * Sign-in attempts allowed per minute from one address across all emails.
+     */
+    public const LOGIN_ADDRESS_ATTEMPTS_PER_MINUTE = 20;
+
     /**
      * Register storefront configuration fields and the image cache that watermarks product photos.
      */
@@ -34,6 +51,8 @@ class ManPleasureStorefrontServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->loadViewsFrom(app_path('Resources/views'), 'manpleasure-storefront');
+
+        $this->registerCustomerLoginRateLimiter();
 
         Route::middleware(['web', 'shop', PreventRequestsDuringMaintenance::class])
             ->get('blog', [BlogController::class, 'index'])
@@ -63,6 +82,24 @@ class ManPleasureStorefrontServiceProvider extends ServiceProvider
 
         Event::listen('bagisto.shop.layout.footer.after', function (ViewRenderEventManager $manager): void {
             $manager->addTemplate('manpleasure-storefront::privacy-links');
+        });
+    }
+
+    /**
+     * Limit customer sign-in attempts per email and address, plus a looser cap per address, so passwords cannot be
+     * guessed at speed. The address is request()->ip(), which honours only the trusted proxies.
+     */
+    protected function registerCustomerLoginRateLimiter(): void
+    {
+        RateLimiter::for('customer-login', function (Request $request) {
+            $email = $request->input('email');
+
+            $email = is_string($email) ? Str::lower(trim($email)) : '';
+
+            return [
+                Limit::perMinute(self::LOGIN_ACCOUNT_ATTEMPTS_PER_MINUTE)->by('customer-login:'.$email.'|'.$request->ip()),
+                Limit::perMinute(self::LOGIN_ADDRESS_ATTEMPTS_PER_MINUTE)->by('customer-login-address:'.$request->ip()),
+            ];
         });
     }
 }

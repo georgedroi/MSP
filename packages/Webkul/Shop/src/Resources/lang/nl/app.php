@@ -1303,6 +1303,11 @@ return [
     'errors' => [
         'go-to-home' => 'Ga naar de startpagina',
 
+        '429' => [
+            'description' => 'Te veel pogingen in korte tijd. Wacht een minuut en probeer het opnieuw.',
+            'title' => '429 Te veel pogingen',
+        ],
+
         '404' => [
             'description' => 'Oeps! De pagina die je zoekt, is met vakantie. Het lijkt erop dat we niet hebben gevonden wat je zocht.',
             'title' => '404 Pagina niet gevonden',

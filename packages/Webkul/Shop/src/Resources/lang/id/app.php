@@ -1303,6 +1303,11 @@ return [
     'errors' => [
         'go-to-home' => 'Kembali ke Beranda',
 
+        '429' => [
+            'description' => 'Terlalu banyak percobaan dalam waktu singkat. Tunggu satu menit lalu coba lagi.',
+            'title' => '429 Terlalu banyak percobaan',
+        ],
+
         '404' => [
             'description' => 'Oops! Halaman yang Anda cari sedang tidak tersedia. Sepertinya kami tidak dapat menemukan yang Anda cari.',
             'title' => '404 Halaman Tidak Ditemukan',

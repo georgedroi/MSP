@@ -1303,6 +1303,11 @@ return [
     'errors' => [
         'go-to-home' => 'Go To Home',
 
+        '429' => [
+            'description' => 'Too many attempts in a short time. Please wait a minute and try again.',
+            'title' => '429 Too Many Attempts',
+        ],
+
         '404' => [
             'description' => 'Oops! The page you\'re looking for is on vacation. It seems we couldn\'t find what you were searching for.',
             'title' => '404 Page Not Found',

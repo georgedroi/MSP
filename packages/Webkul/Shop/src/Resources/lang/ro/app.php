@@ -1303,6 +1303,11 @@ return [
     'errors' => [
         'go-to-home' => 'Mergi la pagina principală',
 
+        '429' => [
+            'description' => 'Prea multe încercări într-un timp scurt. Așteptați un minut și încercați din nou.',
+            'title' => '429 Prea multe încercări',
+        ],
+
         '404' => [
             'description' => 'Ups! Pagina pe care o căutați este în vacanță. Se pare că nu am putut găsi ceea ce căutați.',
             'title' => '404 Pagină negăsită',

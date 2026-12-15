@@ -1303,6 +1303,11 @@ return [
     'errors' => [
         'go-to-home' => 'Anar a l\'inici',
 
+        '429' => [
+            'description' => 'Massa intents en poc temps. Espereu un minut i torneu-ho a provar.',
+            'title' => '429 Massa intents',
+        ],
+
         '404' => [
             'description' => 'Ostres! La pàgina que busques està de vacances. Sembla que no podem trobar el que busques.',
             'title' => '404 Pàgina no trobada',

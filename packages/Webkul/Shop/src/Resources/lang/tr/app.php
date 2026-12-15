@@ -1303,6 +1303,11 @@ return [
     'errors' => [
         'go-to-home' => 'Anasayfaya Dön',
 
+        '429' => [
+            'description' => 'Kısa sürede çok fazla deneme yapıldı. Lütfen bir dakika bekleyip tekrar deneyin.',
+            'title' => '429 Çok fazla deneme',
+        ],
+
         '404' => [
             'description' => 'Aradığınız sayfa bulunamadı veya taşınmış olabilir.',
             'title' => '404 Sayfa Bulunamadı',
