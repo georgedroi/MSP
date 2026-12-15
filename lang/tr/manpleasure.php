@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'Menü çubuğu',
+        'settings-info' => 'Başlığın altındaki kategori çubuğu. Bağlantı renkleri okunaklı kalması için kendiliğinden koyu ya da açık olur.',
+        'background-color' => 'Arka plan rengi',
+        'background-color-info' => 'Bir renk seçin veya damlalıkla ekranın herhangi bir yerinden renk alın.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'Ekrandan renk al',
+    ],
 ];

@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'メニューバー',
+        'settings-info' => 'ヘッダー下のカテゴリーメニューバーです。リンクの色は読みやすいよう自動で濃色か淡色に切り替わります。',
+        'background-color' => '背景色',
+        'background-color-info' => '色を選ぶか、スポイトで画面上の好きな場所から色を取得します。',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => '画面から色を取得',
+    ],
 ];

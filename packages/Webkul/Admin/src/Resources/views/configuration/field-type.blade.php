@@ -111,19 +111,55 @@
             <!-- Color Input -->
             <template v-if="field.type == 'color' && field.is_visible">
                 <v-field
-                    v-slot="{ field, errors }"
+                    v-slot="{ field, errors, handleChange }"
                     :id="name"
                     :name="name"
                     :value="value != '' ? value : '#ffffff'"
                     :label="label"
                     :rules="validations"
                 >
-                    <input
-                        type="color"
-                        v-bind="field"
-                        :class="[errors.length ? 'border border-red-500' : '']"
-                        class="w-full appearance-none rounded-md border text-sm text-gray-600 transition-all hover:border-gray-400 dark:text-gray-300 dark:hover:border-gray-400"
-                    />
+                    <div
+                        class="flex items-center gap-2"
+                        data-msp-color
+                    >
+                        <input
+                            type="color"
+                            v-bind="field"
+                            :class="[errors.length ? 'border border-red-500' : '']"
+                            class="h-10 w-full appearance-none rounded-md border text-sm text-gray-600 transition-all hover:border-gray-400 dark:text-gray-300 dark:hover:border-gray-400"
+                        />
+
+                        <span
+                            class="w-24 shrink-0 rounded-md border px-2 py-2 text-center font-mono text-sm uppercase text-gray-600 dark:text-gray-300"
+                            data-msp-color-hex
+                            v-text="field.value"
+                        ></span>
+
+                        <button
+                            type="button"
+                            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border text-gray-600 transition-all hover:border-gray-400 dark:text-gray-300"
+                            title="@lang('manpleasure.color-picker.eyedropper')"
+                            aria-label="@lang('manpleasure.color-picker.eyedropper')"
+                            data-msp-eyedropper
+                            @click="pickColor(handleChange, $event)"
+                        >
+                            <svg
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="m2 22 1-1h3l9-9" />
+                                <path d="M3 21v-3l9-9" />
+                                <path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z" />
+                            </svg>
+                        </button>
+                    </div>
                 </v-field>
             </template>
         
@@ -506,6 +542,24 @@
                 savedSelections() {
                     return this.value ? this.value.split(',') : [];
                 }
+            },
+
+            methods: {
+                async pickColor(handleChange, event) {
+                    if (! window.EyeDropper) {
+                        event.currentTarget.closest('[data-msp-color]')?.querySelector('input[type="color"]')?.click();
+
+                        return;
+                    }
+
+                    try {
+                        const result = await new window.EyeDropper().open();
+
+                        handleChange(result.sRGBHex.toLowerCase());
+                    } catch (error) {
+                        return;
+                    }
+                },
             },
 
             mounted() {

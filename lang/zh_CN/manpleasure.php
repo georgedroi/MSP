@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => '菜单栏',
+        'settings-info' => '页眉下方的分类菜单栏（新品、分类）。链接颜色会自动变深或变浅，保持清晰可读。',
+        'background-color' => '背景颜色',
+        'background-color-info' => '选择颜色，或用取色器从屏幕任意位置取色。',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => '从屏幕上取色',
+    ],
 ];

@@ -216,6 +216,23 @@ return [
         ],
     ],
     [
+        'key' => 'general.content.manpleasure_menu_bar',
+        'name' => 'manpleasure.menu-bar.settings',
+        'info' => 'manpleasure.menu-bar.settings-info',
+        'sort' => 10,
+        'fields' => [
+            [
+                'name' => 'background_color',
+                'title' => 'manpleasure.menu-bar.background-color',
+                'info' => 'manpleasure.menu-bar.background-color-info',
+                'type' => 'color',
+                'default' => '#87ceeb',
+                'channel_based' => true,
+                'locale_based' => false,
+            ],
+        ],
+    ],
+    [
         'key' => 'general.content.manpleasure_home',
         'name' => 'manpleasure.market.media-settings',
         'info' => 'manpleasure.market.media-settings-info',

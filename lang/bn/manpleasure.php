@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'মেনু বার',
+        'settings-info' => 'হেডারের নিচের ক্যাটাগরি মেনু বার। লিঙ্কের রং স্বয়ংক্রিয়ভাবে গাঢ় বা হালকা হয় যাতে পড়া যায়।',
+        'background-color' => 'পটভূমির রং',
+        'background-color-info' => 'একটি রং বাছুন বা আইড্রপার দিয়ে স্ক্রিনের যেকোনো জায়গা থেকে রং নিন।',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'স্ক্রিন থেকে রং নিন',
+    ],
 ];

@@ -9,6 +9,8 @@
 
     $categoryMenu = $storefront->categoryMenu(url()->current());
 
+    $menuBar = app(\App\Support\StoreMenuBar::class);
+
     $isCustomer = auth()->guard('customer')->check();
 @endphp
 
@@ -146,7 +148,10 @@
     </div>
 
     @if ($categoryMenu)
-        <div class="msp-category-bar">
+        <div
+            class="msp-category-bar"
+            style="{{ $menuBar->style() }}"
+        >
             <nav
                 class="msp-category-menu"
                 aria-label="@lang('msp-storefront::app.header.categories')"
