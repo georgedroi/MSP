@@ -125,3 +125,19 @@ it('gives a saved product its store link, duplicate link, last save time and Goo
         ->toContain('"copy":null')
         ->not->toContain('data-msw-save-next="');
 });
+
+it('shows the photo size inside the Add photos box, under the drop hint', function () {
+    mspFormStudio();
+    $this->loginAsAdmin();
+
+    $document = new DOMDocument;
+    @$document->loadHTML(get(route('admin.seller_workspace.add_product'))->assertOk()->getContent());
+    $xpath = new DOMXPath($document);
+
+    $lines = collect(iterator_to_array($xpath->query('//label[@id="msw-images-add"]//small')))->map(fn (DOMElement $small) => trim($small->textContent))->all();
+
+    expect($lines)->toBe([
+        trans('admin::seller-workspace.form.photos-add-hint'),
+        '1200 × 1500 px, 4:5, 1 MB',
+    ]);
+});
