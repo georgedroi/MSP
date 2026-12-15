@@ -75,7 +75,8 @@ class SitemapController extends Controller
     }
 
     /**
-     * Resolve a channel's fully-qualified base URL, falling back to the app URL.
+     * Resolve a channel's fully-qualified base URL, falling back to the app URL. A channel still holding a local
+     * development address is ignored on a public site, so robots.txt and the sitemap never point at localhost.
      */
     protected function channelBaseUrl($channel): string
     {
@@ -85,6 +86,22 @@ class SitemapController extends Controller
             $baseUrl = 'https://'.ltrim($baseUrl, '/');
         }
 
+        if ($this->isLocalHost($baseUrl) && ! $this->isLocalHost(url('/'))) {
+            return rtrim(url('/'), '/');
+        }
+
         return $baseUrl;
+    }
+
+    /**
+     * Whether an address points at a local development host, as a channel copied from a local install does.
+     */
+    protected function isLocalHost(string $url): bool
+    {
+        $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+
+        return in_array($host, ['localhost', '127.0.0.1', '[::1]', '::1'], true)
+            || str_ends_with($host, '.localhost')
+            || str_ends_with($host, '.test');
     }
 }

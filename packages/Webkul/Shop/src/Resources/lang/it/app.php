@@ -1303,6 +1303,11 @@ return [
     'errors' => [
         'go-to-home' => 'Vai alla Home',
 
+        '429' => [
+            'description' => 'Troppi tentativi in poco tempo. Attendi un minuto e riprova.',
+            'title' => '429 Troppi tentativi',
+        ],
+
         '404' => [
             'description' => 'Oops! La pagina che stai cercando è in vacanza. Sembra che non siamo riusciti a trovare quello che cercavi.',
             'title' => '404 Pagina non trovata',

@@ -5,13 +5,13 @@
     "license": "proprietary",
     "autoload": {
         "psr-4": {
-            "MSP\StorefrontTheme\\": "src/"
+            "MSP\\StorefrontTheme\\": "src/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "MSP\StorefrontTheme\Providers\StorefrontThemeServiceProvider"
+                "MSP\\StorefrontTheme\\Providers\\StorefrontThemeServiceProvider"
             ]
         }
     }
