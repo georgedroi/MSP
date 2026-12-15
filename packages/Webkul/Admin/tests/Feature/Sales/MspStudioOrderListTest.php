@@ -92,12 +92,12 @@ it('shows the status tabs in working order with counts and one action per row', 
         ->and(trim($xpath->query('//a[@data-tab="shipping"]')->item(0)->firstChild->textContent))->toBe('Shipping')
         ->and(trim($xpath->query('//a[@data-tab="to_verify"]/span')->item(0)->textContent))->toBe('1')
         ->and($xpath->query('//tr[@data-order="'.$verify->increment_id.'"]//a[@data-action="verify"]')->length)->toBe(1)
-        ->and($xpath->query('//tr[@data-order="'.$ship->increment_id.'"]//a[@data-action="pack"]')->length)->toBe(1)
+        ->and($xpath->query('//tr[@data-order="'.$ship->increment_id.'"]//a[@data-action="ship"]')->length)->toBe(1)
         ->and($html)->toContain('Kuala Lumpur')
         ->toContain('Tngewallet');
 });
 
-it('names each step and offers its one action: remind, verify, pack, then mark shipped', function () {
+it('names each step and offers its one action: remind, verify, ship, then mark shipped', function () {
     mspListStudio();
     $this->loginAsAdmin();
 
@@ -120,12 +120,12 @@ it('names each step and offers its one action: remind, verify, pack, then mark s
         ->and(trim($row($paid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-verification'))
         ->and($row($paid, '//a[@data-action="verify"]')->length)->toBe(1)
         ->and(trim($row($verified, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-packing'))
-        ->and(trim($row($verified, '//a[@data-action="pack"]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.pack'))
+        ->and(trim($row($verified, '//a[@data-action="ship"]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.ship'))
         ->and(trim($row($packed, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.to-ship'))
         ->and($row($packed, '//button[@data-action="mark-shipped"]')->item(0)->getAttribute('form'))->toBe('msp-ship-'.$packed->id)
         ->and($xpath->query('//form[@id="msp-ship-'.$packed->id.'"]//input[@name="workflow_status"][@value="handed_to_courier"]')->length)->toBe(1)
         ->and($xpath->query('//form[@id="msp-ship-'.$packed->id.'"]/ancestor::form')->length)->toBe(0)
-        ->and($row($noAwb, '//a[@data-action="pack"]')->length)->toBe(1)
+        ->and($row($noAwb, '//a[@data-action="ship"]')->length)->toBe(1)
         ->and($row($noAwb, '//button[@data-action="mark-shipped"]')->length)->toBe(0);
 
     $this->from(route('admin.seller_workspace.orders', ['queue' => 'to_ship']))

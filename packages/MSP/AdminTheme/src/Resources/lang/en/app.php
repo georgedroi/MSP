@@ -57,6 +57,11 @@ return [
         'all-clear' => 'All clear',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Unpaid',
+                'sub' => 'Waiting for the customer to pay',
+                'action' => 'View unpaid',
+            ],
             'verify' => [
                 'label' => 'Verify payments',
                 'sub' => 'DuitNow · TnG · bank transfer',

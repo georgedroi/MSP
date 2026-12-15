@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Totul e la zi',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Neplătite',
+                'sub' => 'Se așteaptă plata clientului',
+                'action' => 'Vezi neplătite',
+            ],
             'verify' => [
                 'label' => 'Verifică plățile',
                 'sub' => 'DuitNow · TnG · transfer bancar',

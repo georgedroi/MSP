@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Tot al dia',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Sense pagar',
+                'sub' => 'Esperant que el client pagui',
+                'action' => 'Veure sense pagar',
+            ],
             'verify' => [
                 'label' => 'Verificar pagaments',
                 'sub' => 'DuitNow · TnG · transferència bancària',

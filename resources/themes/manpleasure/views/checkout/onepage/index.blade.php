@@ -432,7 +432,11 @@
                     },
 
                     otherDiscount() {
-                        return Math.max(0, parseFloat(this.cart?.items_discount_amount || 0) + parseFloat(this.cart?.shipping_discount_amount || 0) - this.couponDiscount);
+                        return Math.max(0, parseFloat(this.cart?.items_discount_amount || 0) - this.couponDiscount);
+                    },
+
+                    shippingDiscount() {
+                        return parseFloat(this.cart?.shipping_discount_amount || 0);
                     },
 
                     billingDraft() {

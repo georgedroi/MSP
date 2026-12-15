@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Tudo em dia',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Não pagos',
+                'sub' => 'Aguardando o pagamento do cliente',
+                'action' => 'Ver não pagos',
+            ],
             'verify' => [
                 'label' => 'Verificar pagamentos',
                 'sub' => 'DuitNow · TnG · transferência bancária',

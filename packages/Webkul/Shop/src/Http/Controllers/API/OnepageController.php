@@ -3,6 +3,7 @@
 namespace Webkul\Shop\Http\Controllers\API;
 
 use App\Services\CheckoutAccount;
+use App\Services\CheckoutAddressBook;
 use App\Services\CheckoutDeliveryNote;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
@@ -27,7 +28,8 @@ class OnepageController extends APIController
         protected OrderRepository $orderRepository,
         protected CustomerRepository $customerRepository,
         protected CheckoutAccount $checkoutAccount,
-        protected CheckoutDeliveryNote $deliveryNote
+        protected CheckoutDeliveryNote $deliveryNote,
+        protected CheckoutAddressBook $addressBook
     ) {}
 
     /**
@@ -65,6 +67,8 @@ class OnepageController extends APIController
                 'redirect_url' => route('shop.checkout.cart.index'),
             ]);
         }
+
+        $params = $this->addressBook->remember(auth()->guard('customer')->user(), $params);
 
         Cart::saveAddresses($params);
 

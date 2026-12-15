@@ -57,6 +57,11 @@ return [
         'all-clear' => 'Tutto in ordine',
 
         'tasks' => [
+            'unpaid' => [
+                'label' => 'Non pagati',
+                'sub' => 'In attesa del pagamento del cliente',
+                'action' => 'Vedi non pagati',
+            ],
             'verify' => [
                 'label' => 'Verifica pagamenti',
                 'sub' => 'DuitNow · TnG · bonifico bancario',
