@@ -11,9 +11,6 @@ Route::group(['middleware' => ['web']], function () {
     Route::get('payment/orders/{id}/receipt', [CustomerReceiptController::class, 'showSigned'])
         ->middleware(['shop', 'signed', 'throttle:30,1'])->name('payment.orders.receipt.show');
 
-    Route::post('payment/orders/{id}/receipt', [CustomerReceiptController::class, 'uploadSigned'])
-        ->middleware(['shop', 'signed', 'throttle:10,1'])->name('payment.orders.receipt.upload');
-
     Route::post('payment/webhook/{provider?}', [WebhookController::class, 'handle'])
         ->withoutMiddleware([ValidateCsrfToken::class])
         ->name('payment.webhook');
@@ -29,11 +26,6 @@ Route::group(['middleware' => ['web']], function () {
 
     Route::get('payment/tngewallet/redirect', [PaymentRedirectController::class, 'tngewallet'])
         ->name('payment.tngewallet.redirect');
-
-    Route::group(['middleware' => ['customer']], function () {
-        Route::post('customer/account/orders/{id}/receipt', [CustomerReceiptController::class, 'upload'])
-            ->name('customer.orders.receipt.upload');
-    });
 
     Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url', 'admin')], function () {
         Route::post('sales/receipts/{id}/approve', [AdminReceiptController::class, 'approve'])

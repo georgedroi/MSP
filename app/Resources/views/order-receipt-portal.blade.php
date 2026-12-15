@@ -6,9 +6,6 @@
         @foreach ($order->shipments as $shipment)
             <p class="mt-3 break-words" v-pre>{{ $shipment->carrier_title }} · {{ trans('payment::workflow.tracking-number') }}: {{ $shipment->track_number }}</p>
         @endforeach
-        @include('manpleasure-admin::customer-order-receipt', ['receiptUploadUrl' => request()->fullUrl()])
-        @if (in_array(\App\Support\OrderWorkflow::current($order), ['awaiting_payment', 'payment_clarification'], true))
-            @include('manpleasure-admin::whatsapp-proof')
-        @endif
+        @include('manpleasure-admin::customer-order-receipt')
     </main>
 </x-shop::layouts>

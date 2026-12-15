@@ -3,16 +3,13 @@
 namespace Webkul\Payment\Http\Controllers\Customer;
 
 use App\Support\OrderWorkflow;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Mail;
-use Webkul\Admin\Mail\Order\ReceiptUploadedNotification;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 
 /**
- * Accept private customer evidence and render the signed guest order portal.
+ * Render the signed order progress page for customers, including guest checkout. Payment slips are sent on WhatsApp,
+ * never uploaded to the store.
  */
 class ReceiptController extends Controller
 {
@@ -25,42 +22,7 @@ class ReceiptController extends Controller
     ) {}
 
     /**
-     * Upload customer payment receipt.
-     */
-    public function upload(Request $request, int $orderId): RedirectResponse
-    {
-        $request->validate([
-            'receipt' => 'required|file|extensions:jpeg,jpg,png,webp|mimes:jpeg,jpg,png,webp|max:5120',
-        ]);
-
-        $customer = auth()->guard('customer')->user();
-
-        $order = $this->orderRepository->with('payment')->findOneWhere([
-            'id' => $orderId,
-            'customer_id' => $customer->id,
-        ]);
-
-        if (! $order) {
-            session()->flash('error', trans('shop::app.customer.account.orders.view.order-not-found'));
-
-            return redirect()->back();
-        }
-
-        if (! OrderWorkflow::supports($order) || ! in_array(OrderWorkflow::current($order), ['awaiting_payment', 'payment_clarification'], true)) {
-            abort(422, trans('admin::order-status.receipt-upload-unavailable'));
-        }
-
-        $this->paymentReceiptRepository->uploadReceipt($order->id, $request->file('receipt'));
-
-        $this->notifyAdmin($order->id);
-
-        session()->flash('success', trans('payment::app.receipt-uploaded-success'));
-
-        return redirect()->back();
-    }
-
-    /**
-     * Show a private, signed receipt portal for customers including guest checkout.
+     * Show a private, signed order progress page for customers including guest checkout.
      */
     public function showSigned(int $orderId)
     {
@@ -72,35 +34,5 @@ class ReceiptController extends Controller
             ->scopeQuery(fn ($query) => $query->where('order_id', $orderId)->orderByDesc('id'))->all();
 
         return view('manpleasure-admin::order-receipt-portal', compact('order', 'receipts'));
-    }
-
-    /**
-     * Accept a receipt only when the signed order URL is valid.
-     */
-    public function uploadSigned(Request $request, int $orderId): RedirectResponse
-    {
-        $request->validate([
-            'receipt' => 'required|file|extensions:jpeg,jpg,png,webp|mimes:jpeg,jpg,png,webp|max:5120',
-        ]);
-
-        $this->paymentReceiptRepository->uploadReceipt($orderId, $request->file('receipt'));
-
-        $this->notifyAdmin($orderId);
-
-        session()->flash('success', trans('payment::app.receipt-uploaded-success'));
-
-        return redirect()->to($request->fullUrl());
-    }
-
-    /**
-     * Email the store owner that a receipt waits for verification, without failing the customer's upload.
-     */
-    protected function notifyAdmin(int $orderId): void
-    {
-        try {
-            Mail::queue(new ReceiptUploadedNotification($this->orderRepository->findOrFail($orderId)));
-        } catch (\Throwable $exception) {
-            report($exception);
-        }
     }
 }

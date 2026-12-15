@@ -45,7 +45,7 @@ return [
     'duitnowqr-details' => 'DuitNow QR details',
     'duitnowqr-scan' => 'Scan this QR code with any banking app or e-wallet.',
     'how-to-pay' => 'How to pay',
-    'payment-reference-note' => '支払参照番号に注文番号 :order を使用してください。領収書をWhatsAppで送信するか、ここにアップロードしてください。入金確認後に商品を準備します。',
+    'payment-reference-note' => '支払参照番号に注文番号 :order を使用してください。領収書はWhatsAppでのみ送信してください。入金確認後に商品を準備します。',
     'tng-pay-exactly' => 'Pay exactly :amount',
     'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',

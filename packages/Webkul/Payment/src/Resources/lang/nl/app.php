@@ -45,7 +45,7 @@ return [
     'duitnowqr-details' => 'DuitNow QR details',
     'duitnowqr-scan' => 'Scan this QR code with any banking app or e-wallet.',
     'how-to-pay' => 'How to pay',
-    'payment-reference-note' => 'Gebruik bestelnummer :order als betalingsreferentie. Stuur het bewijs via WhatsApp of upload het hier. We bereiden de bestelling na betalingscontrole voor.',
+    'payment-reference-note' => 'Gebruik bestelnummer :order als betalingsreferentie. Stuur het bewijs alleen via WhatsApp. We bereiden de bestelling na betalingscontrole voor.',
     'tng-pay-exactly' => 'Pay exactly :amount',
     'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',

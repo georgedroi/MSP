@@ -21,24 +21,33 @@ class OrderWorkflowController extends Controller
      */
     public function __construct(
         protected OrderRepository $orderRepository,
-        protected OrderCommentRepository $orderCommentRepository
+        protected OrderCommentRepository $orderCommentRepository,
+        protected PaymentReceiptRepository $paymentReceiptRepository
     ) {}
 
     /**
-     * Register a receipt received in WhatsApp for the existing payment review queue.
+     * Confirm a payment whose slip the customer sent on WhatsApp. No file is stored: the order is confirmed and
+     * invoiced, and its history notes who confirmed it. Refuses an order that moved on since the page was loaded.
      */
-    public function recordWhatsAppReceipt(int $orderId): RedirectResponse
+    public function confirmWhatsAppPayment(int $orderId): RedirectResponse
     {
         abort_unless(bouncer()->hasPermission('sales.orders.workflow'), 403);
 
         $data = request()->validate([
             'expected_status' => ['required', 'string', 'in:awaiting_payment,payment_clarification'],
-            'receipt' => ['required', 'file', 'extensions:jpg,jpeg,png,webp', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        app(PaymentReceiptRepository::class)->uploadReceipt($orderId, request()->file('receipt'), auth('admin')->id(), $data['expected_status']);
+        $admin = auth()->guard('admin')->user();
 
-        session()->flash('success', trans('payment::workflow.whatsapp-registered'));
+        $note = trans('payment::workflow.whatsapp-confirm-note', ['admin' => $admin?->name ?: '#'.$admin?->id]);
+
+        if (! $this->paymentReceiptRepository->confirmMatchedPayment($orderId, $data['expected_status'], $note)) {
+            session()->flash('error', trans('payment::workflow.whatsapp-not-confirmed'));
+
+            return redirect()->route('admin.sales.orders.view', $orderId);
+        }
+
+        session()->flash('success', trans('payment::workflow.whatsapp-confirmed'));
 
         return redirect()->route('admin.sales.orders.view', $orderId);
     }

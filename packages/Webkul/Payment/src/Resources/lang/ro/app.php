@@ -45,7 +45,7 @@ return [
     'duitnowqr-details' => 'DuitNow QR details',
     'duitnowqr-scan' => 'Scan this QR code with any banking app or e-wallet.',
     'how-to-pay' => 'How to pay',
-    'payment-reference-note' => 'Folosiți numărul :order ca referință. Trimiteți chitanța prin WhatsApp sau încărcați-o aici. Pregătim comanda după verificarea plății.',
+    'payment-reference-note' => 'Folosiți numărul :order ca referință. Trimiteți chitanța doar prin WhatsApp. Pregătim comanda după verificarea plății.',
     'tng-pay-exactly' => 'Pay exactly :amount',
     'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',

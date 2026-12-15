@@ -45,7 +45,7 @@ return [
     'duitnowqr-details' => 'DuitNow QR details',
     'duitnowqr-scan' => 'Scan this QR code with any banking app or e-wallet.',
     'how-to-pay' => 'How to pay',
-    'payment-reference-note' => '请以订单编号 :order 作为付款备注。通过 WhatsApp 发送收据，或在此上传；核实付款后我们才会备货。',
+    'payment-reference-note' => '请以订单编号 :order 作为付款备注。请仅通过 WhatsApp 发送收据；核实付款后我们才会备货。',
     'tng-pay-exactly' => 'Pay exactly :amount',
     'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',

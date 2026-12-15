@@ -95,12 +95,11 @@
                                         <input type="hidden" name="return_order" value="1">
                                     </form>
                                 @elseif ($can['workflow'] && in_array($studio['stage'], ['awaiting_payment', 'payment_clarification'], true))
-                                    @php $primary = ['form' => 'msp-op-primary', 'label' => trans('msp-admin-theme::app.order.verify.save-slip'), 'hint' => 'verify'] @endphp
-                                    <form id="msp-op-primary" method="post" enctype="multipart/form-data" action="{{ route('admin.sales.orders.receipt.whatsapp', $o->id) }}" class="msp-op-field">
+                                    @php $primary = ['form' => 'msp-op-primary', 'label' => trans('msp-admin-theme::app.order.verify.received', ['amount' => $total]), 'hint' => 'verify'] @endphp
+                                    <p class="msp-op-muted">{{ trans('payment::workflow.whatsapp-confirm-help') }}</p>
+                                    <form id="msp-op-primary" method="post" action="{{ route('admin.sales.orders.receipt.whatsapp', $o->id) }}">
                                         @csrf
                                         <input type="hidden" name="expected_status" value="{{ $studio['stage'] }}">
-                                        <label for="msp-op-slip">{{ trans('msp-admin-theme::app.order.verify.slip-from-whatsapp') }}</label>
-                                        <input id="msp-op-slip" type="file" name="receipt" accept="image/jpeg,image/png,image/webp" required>
                                     </form>
                                 @endif
                                 @if ($studio['whatsapp']['reminder'])
