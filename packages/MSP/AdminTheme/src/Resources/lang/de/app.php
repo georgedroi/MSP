@@ -495,7 +495,7 @@ return [
         'slip' => 'Zahlungsbeleg des Kunden',
         'slip-alt' => 'Zahlungsbeleg zu Bestellung :order',
         'open-slip' => 'Beleg öffnen',
-        'tng-note' => 'Touch \'n Go hat keinen Beleg: suche genau diesen Betrag in der TnG-App.',
+        'tng-note' => 'Hier gibt es keinen Beleg: Suchen Sie diesen genauen Betrag in Ihrer TnG-App.',
         'tng-reported' => 'Dein Telefon hat diese Zahlung :time gemeldet',
         'no-slip' => 'Noch kein Beleg. Prüfe den Betrag im Konto oder erinnere den Kunden.',
         'found' => 'Gefunden · zu Versandbereit',

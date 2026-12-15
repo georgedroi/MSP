@@ -1,5 +1,5 @@
 @php
-    $tngAmount = $order->payment?->method === \App\Repositories\TngPaymentAmountRepository::METHOD
+    $tngAmount = in_array($order->payment?->method, \App\Repositories\TngPaymentAmountRepository::METHODS, true)
         ? app(\App\Repositories\TngPaymentAmountRepository::class)->forOrder($order->id)
         : null;
 @endphp

@@ -91,7 +91,7 @@ class OrdersComposer
         }
 
         $ids = collect($rows instanceof AbstractPaginator ? $rows->items() : $rows)
-            ->filter(fn ($order) => $order->payment?->method === 'tngewallet' && (self::ACTIONS[$order->workspace_status] ?? null) === 'verify')
+            ->filter(fn ($order) => in_array($order->payment?->method, TngPaymentAmountRepository::METHODS, true) && (self::ACTIONS[$order->workspace_status] ?? null) === 'verify')
             ->pluck('id')
             ->all();
 

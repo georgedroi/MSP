@@ -495,7 +495,7 @@ return [
         'slip' => '客户的付款凭证',
         'slip-alt' => '订单 :order 的付款凭证',
         'open-slip' => '打开凭证',
-        'tng-note' => 'Touch \'n Go 没有凭证：请在 TnG 应用里找这个准确金额。',
+        'tng-note' => '这里没有凭证：请在 TnG 应用中查找这个确切金额。',
         'tng-reported' => '你的手机在 :time 报告了这笔付款',
         'no-slip' => '还没有凭证。请在账户里查这笔金额，或提醒客户。',
         'found' => '已找到 · 转到待发货',

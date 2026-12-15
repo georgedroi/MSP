@@ -675,14 +675,14 @@ return [
     ],
 
     'tng-payments' => [
-        'intro' => 'Touch \'n Go orders still waiting for payment. Each customer is asked to pay an exact amount that no other waiting order has, so a payment you see in the TnG app points to one order.',
+        'intro' => '仍在等待付款的 Touch \'n Go 和 DuitNow QR 订单。每位客户都需支付一个与其他待付款订单不同的确切金额，因此您在 TnG 应用中看到的每笔付款只对应一个订单。',
         'search-label' => 'Amount received in the TnG app',
         'search-placeholder' => 'e.g. 89.03',
         'search' => 'Find order',
         'clear' => 'Show all',
         'list-title' => 'Waiting for payment',
         'count' => ':count orders waiting',
-        'empty' => 'No Touch \'n Go order is waiting for payment.',
+        'empty' => '没有等待付款的 Touch \'n Go 或 DuitNow QR 订单。',
         'no-match' => 'No waiting order has the amount :amount. Check the amount again: the payment may be for an order already confirmed.',
         'one-match' => 'One order has this amount. Check the payer\'s name in the TnG app too, then press Confirm paid.',
         'many-match' => 'More than one order has this amount. Check the payer\'s name and the time in the TnG app before confirming.',

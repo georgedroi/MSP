@@ -495,7 +495,7 @@ return [
         'slip' => 'Dovada de plată a clientului',
         'slip-alt' => 'Dovada de plată pentru comanda :order',
         'open-slip' => 'Deschide dovada',
-        'tng-note' => 'Touch \'n Go nu are dovadă: caută exact această sumă în aplicația TnG.',
+        'tng-note' => 'Nu există dovadă aici: căutați această sumă exactă în aplicația TnG.',
         'tng-reported' => 'Telefonul tău a raportat această plată :time',
         'no-slip' => 'Încă nu există dovadă. Verifică suma în cont sau amintește-i clientului.',
         'found' => 'Găsită · mută la De expediat',

@@ -12,16 +12,16 @@ use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Models\Order;
 
 /**
- * The exact amounts Touch 'n Go orders are paid with. Each new TnG order gets its total, plus the fewest sen that make
- * it different from every TnG order still waiting for payment, so the owner can match a payment seen in the TnG app
- * to one order by its amount alone.
+ * The exact amounts Touch 'n Go and DuitNow QR orders are paid with. Each new order paid either way gets its total,
+ * plus the fewest sen that make it different from every such order still waiting for payment, so a payment seen in
+ * the TnG app, or forwarded from the phone, points to one order by its amount alone.
  */
 class TngPaymentAmountRepository extends Repository
 {
     /**
-     * The payment method whose orders get an exact amount.
+     * The payment methods whose orders get an exact amount. Both land in the store's TnG eWallet.
      */
-    public const METHOD = 'tngewallet';
+    public const METHODS = ['tngewallet', 'duitnowqr_manual'];
 
     /**
      * Workflow stages of an order still waiting for its payment to be confirmed.
@@ -65,11 +65,11 @@ class TngPaymentAmountRepository extends Repository
     }
 
     /**
-     * Give a new TnG order its exact amount, once. Orders paid another way get none.
+     * Give a new TnG or DuitNow QR order its exact amount, once. Orders paid another way get none.
      */
     public function assign(OrderContract $order): ?TngPaymentAmount
     {
-        if ($order->payment?->method !== self::METHOD) {
+        if (! in_array($order->payment?->method, self::METHODS, true)) {
             return null;
         }
 
@@ -97,7 +97,7 @@ class TngPaymentAmountRepository extends Repository
     }
 
     /**
-     * The TnG orders still waiting for payment, newest first, optionally only those with the given amount.
+     * The TnG and DuitNow QR orders still waiting for payment, newest first, optionally only those with the given amount.
      */
     public function waiting(?string $amount = null): Collection
     {

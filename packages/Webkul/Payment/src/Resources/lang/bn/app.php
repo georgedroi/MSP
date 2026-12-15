@@ -47,7 +47,7 @@ return [
     'how-to-pay' => 'How to pay',
     'payment-reference-note' => 'পেমেন্ট রেফারেন্স হিসেবে অর্ডার নম্বর :order ব্যবহার করুন। রসিদ শুধু WhatsApp-এ পাঠান। পেমেন্ট যাচাইয়ের পরে অর্ডার প্রস্তুত হবে।',
     'tng-pay-exactly' => 'Pay exactly :amount',
-    'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
+    'tng-exact-note' => 'ঠিক এই পরিমাণ, সেন পর্যন্ত, পরিশোধ করুন যাতে আমরা আপনার পেমেন্ট অর্ডারের সাথে মেলাতে পারি।',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',
