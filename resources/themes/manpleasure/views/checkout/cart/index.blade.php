@@ -256,7 +256,7 @@
 
                             <a
                                 class="msp-link"
-                                href="{{ route('shop.home.index') }}"
+                                href="{{ route('shop.search.index') }}"
                             >
                                 <span aria-hidden="true">&larr;</span> @lang('manpleasure.cart-page.continue')
                             </a>

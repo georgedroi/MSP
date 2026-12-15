@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'ගෙවීම තහවුරු කරන්න',
             'to_ship' => 'යැවීමට',
-            'shipping' => 'යවා ඇත',
+            'shipping' => 'නැව්ගත වෙමින්',
             'delivered' => 'භාරදී ඇත',
             'returns' => 'ආපසු ලබාදීම්',
             'awaiting_payment' => 'නොගෙවූ',

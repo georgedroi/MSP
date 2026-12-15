@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'Проверить оплату',
             'to_ship' => 'К отправке',
-            'shipping' => 'Отправлены',
+            'shipping' => 'В доставке',
             'delivered' => 'Доставлены',
             'returns' => 'Возвраты',
             'awaiting_payment' => 'Не оплачены',

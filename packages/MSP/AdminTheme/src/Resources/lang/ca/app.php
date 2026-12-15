@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'Verificar pagament',
             'to_ship' => 'Per enviar',
-            'shipping' => 'Enviades',
+            'shipping' => 'En enviament',
             'delivered' => 'Lliurades',
             'returns' => 'Devolucions',
             'awaiting_payment' => 'No pagades',

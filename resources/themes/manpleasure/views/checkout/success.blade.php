@@ -256,7 +256,7 @@
                     @endif
 
                     <a
-                        href="{{ route('shop.home.index') }}"
+                        href="{{ route('shop.search.index') }}"
                         class="msp-co-outline"
                     >
                         @lang('manpleasure.checkout-page.continue-shopping')

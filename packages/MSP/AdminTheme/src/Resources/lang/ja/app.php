@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => '支払い確認',
             'to_ship' => '発送待ち',
-            'shipping' => '発送済み',
+            'shipping' => '配送中',
             'delivered' => '配達済み',
             'returns' => '返品',
             'awaiting_payment' => '未払い',

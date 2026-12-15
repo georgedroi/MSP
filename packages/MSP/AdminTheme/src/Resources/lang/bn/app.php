@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'পেমেন্ট যাচাই',
             'to_ship' => 'পাঠাতে হবে',
-            'shipping' => 'পাঠানো হয়েছে',
+            'shipping' => 'শিপিং চলছে',
             'delivered' => 'পৌঁছেছে',
             'returns' => 'রিটার্ন',
             'awaiting_payment' => 'অপরিশোধিত',

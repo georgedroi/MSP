@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'Zahlung prüfen',
             'to_ship' => 'Zu versenden',
-            'shipping' => 'Versendet',
+            'shipping' => 'Im Versand',
             'delivered' => 'Zugestellt',
             'returns' => 'Rücksendungen',
             'awaiting_payment' => 'Unbezahlt',

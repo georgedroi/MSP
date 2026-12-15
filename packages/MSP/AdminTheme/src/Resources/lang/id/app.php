@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'Verifikasi pembayaran',
             'to_ship' => 'Siap kirim',
-            'shipping' => 'Dikirim',
+            'shipping' => 'Dalam pengiriman',
             'delivered' => 'Terkirim',
             'returns' => 'Retur',
             'awaiting_payment' => 'Belum dibayar',

@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'التحقق من الدفع',
             'to_ship' => 'للشحن',
-            'shipping' => 'تم الشحن',
+            'shipping' => 'قيد الشحن',
             'delivered' => 'تم التسليم',
             'returns' => 'المرتجعات',
             'awaiting_payment' => 'غير مدفوع',

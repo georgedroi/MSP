@@ -88,7 +88,8 @@ it('shows the status tabs in working order with counts and one action per row', 
 
     $tabs = collect(iterator_to_array($xpath->query('//nav[contains(@class, "msp-orders-tabs")]/a')))->map(fn (DOMElement $tab) => $tab->getAttribute('data-tab'))->all();
 
-    expect($tabs)->toBe(['to_verify', 'to_ship', 'shipping', 'delivered', 'returns', 'awaiting_payment', 'failed_delivery', 'all'])
+    expect($tabs)->toBe(['awaiting_payment', 'to_verify', 'to_ship', 'shipping', 'delivered', 'returns', 'failed_delivery', 'all'])
+        ->and(trim($xpath->query('//a[@data-tab="shipping"]')->item(0)->firstChild->textContent))->toBe('Shipping')
         ->and(trim($xpath->query('//a[@data-tab="to_verify"]/span')->item(0)->textContent))->toBe('1')
         ->and($xpath->query('//tr[@data-order="'.$verify->increment_id.'"]//a[@data-action="verify"]')->length)->toBe(1)
         ->and($xpath->query('//tr[@data-order="'.$ship->increment_id.'"]//a[@data-action="pack"]')->length)->toBe(1)

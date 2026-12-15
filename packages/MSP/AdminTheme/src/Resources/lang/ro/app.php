@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'Verifică plata',
             'to_ship' => 'De expediat',
-            'shipping' => 'Expediate',
+            'shipping' => 'În livrare',
             'delivered' => 'Livrate',
             'returns' => 'Retururi',
             'awaiting_payment' => 'Neplătite',
