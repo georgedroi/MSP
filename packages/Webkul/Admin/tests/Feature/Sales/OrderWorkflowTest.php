@@ -94,13 +94,8 @@ function createDuitNowWorkflowOrder(): Order
 it('verifies a receipt, invoices once, prints an AWB and progresses through delivery', function (string $method) {
     $order = createDuitNowWorkflowOrder();
     $order->payment->update(['method' => $method]);
-    $this->actingAs($order->customer, 'customer');
 
-    post(route('customer.orders.receipt.upload', $order->id), [
-        'receipt' => UploadedFile::fake()->image('proof.png'),
-    ])->assertRedirect();
-
-    $receipt = app(PaymentReceiptRepository::class)->findOneWhere(['order_id' => $order->id]);
+    $receipt = app(PaymentReceiptRepository::class)->uploadReceipt($order->id, UploadedFile::fake()->image('proof.png'));
     expect($order->fresh()->workflow_status)->toBe('awaiting_verification');
 
     $this->loginAsAdmin();
@@ -134,13 +129,14 @@ it('verifies a receipt, invoices once, prints an AWB and progresses through deli
     getJson(route('admin.sales.orders.index', ['workflow' => 'delivered']), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertJsonCount(1, 'records');
 })->with(['duitnowqr_manual', 'banktransfer']);
 
-it('shows the signed receipt upload page in the storefront theme with the WhatsApp number instead of a QR', function () {
+it('shows the signed order page in the storefront theme with the WhatsApp number and no slip upload', function () {
     $order = createDuitNowWorkflowOrder();
     core()->getCurrentChannel()->theme = 'msp';
     config(['manpleasure-contact.whatsapp' => '601130731060', 'responsecache.enabled' => false]);
 
     expect(app('router')->getRoutes()->getByName('payment.orders.receipt.show')->gatherMiddleware())->toContain('shop')
-        ->and(app('router')->getRoutes()->getByName('payment.orders.receipt.upload')->gatherMiddleware())->toContain('shop');
+        ->and(app('router')->getRoutes()->hasNamedRoute('payment.orders.receipt.upload'))->toBeFalse()
+        ->and(app('router')->getRoutes()->hasNamedRoute('customer.orders.receipt.upload'))->toBeFalse();
 
     get(URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDay(), ['id' => $order->id]))
         ->assertOk()
@@ -148,29 +144,30 @@ it('shows the signed receipt upload page in the storefront theme with the WhatsA
         ->assertSee('class="msp-header"', false)
         ->assertSee('data-whatsapp-proof-number', false)
         ->assertSee('+60 11-3073 1060')
+        ->assertDontSee('name="receipt"', false)
         ->assertDontSee('data:image/svg+xml', false);
 });
 
-it('requires signed guest receipt links and supports clarification and replacement receipts', function (string $method) {
+it('requires signed guest order links and shows a rejected earlier slip with the WhatsApp step again', function (string $method) {
     $order = createDuitNowWorkflowOrder();
     $order->payment->update(['method' => $method]);
     $order->update(['is_guest' => 1, 'customer_id' => null]);
+    config(['manpleasure-contact.whatsapp' => '601130731060']);
     $link = URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDay(), ['id' => $order->id]);
 
     get(route('payment.orders.receipt.show', $order->id))->assertForbidden();
     get(URL::temporarySignedRoute('payment.orders.receipt.show', now()->subMinute(), ['id' => $order->id]))->assertForbidden();
-    $this->withSession(['order_id' => $order->id])->get(route('shop.checkout.onepage.success'))->assertOk()->assertSeeText(trans('payment::app.upload-receipt'));
-    get($link)->assertOk();
-    post($link, ['receipt' => UploadedFile::fake()->image('first.png')])->assertRedirect();
-    $first = app(PaymentReceiptRepository::class)->findOneWhere(['order_id' => $order->id]);
+    $this->withSession(['order_id' => $order->id])->get(route('shop.checkout.onepage.success'))->assertOk()
+        ->assertDontSeeText(trans('payment::app.upload-receipt'));
+    get($link)->assertOk()->assertSee('data-whatsapp-proof-number', false)->assertDontSee('name="receipt"', false);
+    $first = app(PaymentReceiptRepository::class)->uploadReceipt($order->id, UploadedFile::fake()->image('first.png'));
 
     $this->loginAsAdmin();
     post(route('admin.sales.receipts.reject', $first->id), ['notes' => 'Reference does not match'])->assertRedirect();
     expect($order->fresh()->workflow_status)->toBe('payment_clarification');
-    get($link)->assertOk()->assertSeeText('Reference does not match');
-    post($link, ['receipt' => UploadedFile::fake()->image('replacement.png')])->assertRedirect();
+    get($link)->assertOk()->assertSeeText('Reference does not match')->assertSee('data-whatsapp-proof-number', false);
     post(route('admin.sales.receipts.approve', $first->id))->assertUnprocessable();
-    expect($order->fresh()->workflow_status)->toBe('awaiting_verification');
+    expect($order->fresh()->workflow_status)->toBe('payment_clarification');
 
     $other = createDuitNowWorkflowOrder();
     get(str_replace('/'.$order->id.'/receipt', '/'.$other->id.'/receipt', $link))->assertForbidden();
@@ -192,15 +189,18 @@ it('refuses payment bypass, skipped steps, stale changes and terminal order upda
     expect($order->fresh()->workflow_status)->toBe('confirmed');
 })->with(['duitnowqr_manual', 'banktransfer']);
 
-it('refuses unsafe uploads and prevents another customer from uploading proof', function (string $method) {
+it('refuses every customer slip upload and stores nothing', function (string $method) {
     $order = createDuitNowWorkflowOrder();
     $order->payment->update(['method' => $method]);
     $link = URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDay(), ['id' => $order->id]);
-    postJson($link, ['receipt' => UploadedFile::fake()->create('proof.php', 1, 'image/png')])->assertUnprocessable();
-    postJson($link, ['receipt' => UploadedFile::fake()->image('large.png')->size(6000)])->assertUnprocessable();
+    postJson($link, ['receipt' => UploadedFile::fake()->image('proof.png')])->assertMethodNotAllowed();
+    $this->actingAs($order->customer, 'customer');
+    postJson('/customer/account/orders/'.$order->id.'/receipt', ['receipt' => UploadedFile::fake()->image('proof.png')])->assertStatus(405);
     $this->actingAs(Customer::factory()->create(), 'customer');
-    post(route('customer.orders.receipt.upload', $order->id), ['receipt' => UploadedFile::fake()->image('proof.png')])->assertRedirect();
-    expect(app(PaymentReceiptRepository::class)->findWhere(['order_id' => $order->id]))->toHaveCount(0);
+    postJson('/customer/account/orders/'.$order->id.'/receipt', ['receipt' => UploadedFile::fake()->image('proof.png')])->assertStatus(405);
+    expect(app(PaymentReceiptRepository::class)->findWhere(['order_id' => $order->id]))->toHaveCount(0)
+        ->and(Storage::disk('local')->allFiles('receipts'))->toBe([])
+        ->and($order->fresh()->workflow_status)->toBeNull();
 })->with(['duitnowqr_manual', 'banktransfer']);
 
 it('denies a read-only administrator payment and workflow mutations', function () {
@@ -316,14 +316,15 @@ it('uses the latest legacy receipt and preserves a saved or terminal workflow st
     expect(app(OrderQueueRepository::class)->workflowCounts()['packing'])->toBe(0);
 });
 
-it('asks for a new receipt when the last receipt saved before the workflow was rejected', function () {
+it('confirms from WhatsApp an order whose slip saved before the workflow was rejected', function () {
     $order = createDuitNowWorkflowOrder();
     app(PaymentReceiptRepository::class)->create(['order_id' => $order->id, 'receipt_path' => 'receipts/old.png', 'original_name' => 'old.png', 'status' => 'rejected']);
-    $this->actingAs($order->customer, 'customer');
 
     expect(OrderWorkflow::current($order->fresh()))->toBe('payment_clarification');
-    post(route('customer.orders.receipt.upload', $order->id), ['receipt' => UploadedFile::fake()->image('proof.png')])->assertRedirect();
-    expect($order->fresh()->workflow_status)->toBe('awaiting_verification');
+    $this->loginAsAdmin();
+    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'payment_clarification'])->assertRedirect(route('admin.sales.orders.view', $order->id));
+    expect($order->fresh()->workflow_status)->toBe('confirmed')
+        ->and($order->fresh()->invoices)->toHaveCount(1);
 });
 
 it('keeps an unpaid order saved before the workflow awaiting payment and refuses its shipment', function () {
@@ -333,41 +334,44 @@ it('keeps an unpaid order saved before the workflow awaiting payment and refuses
         ->and(fn () => Event::dispatch('sales.shipment.save.before', ['order_id' => $order->id]))->toThrow(ValidationException::class);
 });
 
-it('records a WhatsApp receipt without confirming payment and keeps a private audit trail', function (string $method) {
+it('confirms a payment from a WhatsApp slip without storing any file and keeps a private audit trail', function (string $method) {
     $order = createDuitNowWorkflowOrder();
     $order->payment->update(['method' => $method]);
     $this->loginAsAdmin();
-    get(route('admin.sales.orders.view', $order->id))->assertOk()->assertSee(route('admin.sales.orders.receipt.whatsapp', $order->id), false)->assertDontSee('we%20have%20received%20your%20payment', false);
+    get(route('admin.sales.orders.view', $order->id))->assertOk()
+        ->assertSee(route('admin.sales.orders.receipt.whatsapp', $order->id), false)
+        ->assertDontSee('name="receipt"', false)
+        ->assertDontSee('we%20have%20received%20your%20payment', false);
     post(route('admin.sales.orders.receipt.whatsapp', $order->id), [
         'expected_status' => 'awaiting_payment',
         'receipt' => UploadedFile::fake()->image('whatsapp-proof.png'),
-    ])->assertRedirect(route('admin.sales.orders.view', $order->id));
+    ])->assertRedirect(route('admin.sales.orders.view', $order->id))->assertSessionHas('success', trans('payment::workflow.whatsapp-confirmed'));
 
-    $receipt = app(PaymentReceiptRepository::class)->findOneWhere(['order_id' => $order->id]);
-    expect($receipt->status)->toBe('pending')
-        ->and($order->fresh()->workflow_status)->toBe('awaiting_verification')
-        ->and($order->fresh()->invoices)->toHaveCount(0)
+    expect(app(PaymentReceiptRepository::class)->findWhere(['order_id' => $order->id]))->toHaveCount(0)
+        ->and(Storage::disk('local')->allFiles())->toBe([])
+        ->and($order->fresh()->workflow_status)->toBe('confirmed')
+        ->and($order->fresh()->invoices)->toHaveCount(1)
         ->and($order->fresh()->comments)->toHaveCount(1)
+        ->and($order->fresh()->comments->first()->comment)->toContain('WhatsApp')
         ->and((bool) $order->fresh()->comments->first()->customer_notified)->toBeFalse();
-    Storage::disk('local')->assertExists($receipt->receipt_path);
-    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment', 'receipt' => UploadedFile::fake()->image('duplicate.png')])->assertConflict();
-    expect(app(PaymentReceiptRepository::class)->findWhere(['order_id' => $order->id]))->toHaveCount(1);
-    post(route('admin.sales.receipts.approve', $receipt->id))->assertRedirect();
+    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment'])->assertSessionHas('error', trans('payment::workflow.whatsapp-not-confirmed'));
     expect($order->fresh()->invoices)->toHaveCount(1)
         ->and(WhatsAppMessage::linkFor($order->fresh(), WhatsAppMessage::PAID))->not->toBeNull();
 })->with(['duitnowqr_manual', 'banktransfer']);
 
-it('refuses unauthorized unsafe and terminal WhatsApp receipt registration', function (string $method) {
+it('refuses unauthorized, stale and terminal WhatsApp payment confirmation', function (string $method) {
     $order = createDuitNowWorkflowOrder();
     $order->payment->update(['method' => $method]);
     $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['sales.orders.view']]);
     $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
-    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment', 'receipt' => UploadedFile::fake()->image('proof.png')])->assertUnauthorized();
+    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment'])->assertUnauthorized();
     $this->loginAsAdmin();
-    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment', 'receipt' => UploadedFile::fake()->createWithContent('proof.png', '<?php echo 1;')], ['Accept' => 'application/json'])->assertUnprocessable();
+    postJson(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'confirmed'])->assertUnprocessable();
+    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'payment_clarification'])->assertSessionHas('error', trans('payment::workflow.whatsapp-not-confirmed'));
     $order->update(['status' => Order::STATUS_CANCELED]);
-    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment', 'receipt' => UploadedFile::fake()->image('proof.png')])->assertConflict();
-    expect(app(PaymentReceiptRepository::class)->findWhere(['order_id' => $order->id]))->toHaveCount(0);
+    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment'])->assertSessionHas('error', trans('payment::workflow.whatsapp-not-confirmed'));
+    expect($order->fresh()->invoices)->toHaveCount(0)
+        ->and(app(PaymentReceiptRepository::class)->findWhere(['order_id' => $order->id]))->toHaveCount(0);
 })->with(['duitnowqr_manual', 'banktransfer']);
 
 it('refuses receipt workflow access for unsupported payment methods', function (string $method) {
@@ -375,7 +379,7 @@ it('refuses receipt workflow access for unsupported payment methods', function (
     $order->payment->update(['method' => $method]);
     $link = URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDay(), ['id' => $order->id]);
     get($link)->assertNotFound();
-    postJson($link, ['receipt' => UploadedFile::fake()->image('proof.png')])->assertUnprocessable();
+    postJson($link, ['receipt' => UploadedFile::fake()->image('proof.png')])->assertMethodNotAllowed();
     expect(app(PaymentReceiptRepository::class)->findWhere(['order_id' => $order->id]))->toHaveCount(0);
 })->with(['cryptotransfer', 'stripe']);
 
@@ -387,7 +391,7 @@ it('refuses direct invoicing before receipt verification', function (string $met
     postJson(route('admin.sales.invoices.store', $order->id), $payload)->assertUnprocessable();
     expect($order->fresh()->invoices)->toHaveCount(0);
     get(route('admin.sales.orders.view', $order->id))->assertOk()->assertDontSee('<v-create-invoices>', false)->assertDontSee('<v-create-shipment>', false);
-    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment', 'receipt' => UploadedFile::fake()->image('proof.png')])->assertRedirect();
+    app(PaymentReceiptRepository::class)->uploadReceipt($order->id, UploadedFile::fake()->image('proof.png'));
     postJson(route('admin.sales.invoices.store', $order->id), $payload)->assertUnprocessable();
     expect($order->fresh()->invoices)->toHaveCount(0);
 })->with(['duitnowqr_manual', 'banktransfer']);
@@ -432,15 +436,12 @@ it('refuses payment confirmation links for partial or terminal manual orders', f
     expect(WhatsAppMessage::linkFor($order->fresh(), WhatsAppMessage::PAID))->toBeNull();
 })->with(['duitnowqr_manual', 'banktransfer', 'cryptotransfer']);
 
-it('counts an order whose receipt waits for the owner under To verify and emails the admin when a customer sends it', function (string $method) {
+it('counts an order whose earlier slip waits for the owner under To verify', function (string $method) {
     $order = createDuitNowWorkflowOrder();
     $order->payment->update(['method' => $method]);
-    $this->actingAs($order->customer, 'customer');
 
-    post(route('customer.orders.receipt.upload', $order->id), ['receipt' => UploadedFile::fake()->image('proof.png')])->assertRedirect();
+    app(PaymentReceiptRepository::class)->uploadReceipt($order->id, UploadedFile::fake()->image('proof.png'));
 
-    Mail::assertQueued(ReceiptUploadedNotification::class, fn (ReceiptUploadedNotification $mail) => $mail->order->id === $order->id
-        && $mail->hasTo(core()->getAdminEmailDetails()['email']));
     expect(app(OrderQueueRepository::class)->queueCounts())->toMatchArray(['awaiting_payment' => 0, 'to_verify' => 1]);
 
     $this->loginAsAdmin();
@@ -449,28 +450,14 @@ it('counts an order whose receipt waits for the owner under To verify and emails
     getJson(route('admin.sales.orders.index', ['queue' => 'to_verify']), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertJsonCount(1, 'records');
 })->with(['duitnowqr_manual', 'banktransfer']);
 
-it('emails the admin when a guest sends a receipt through the signed link', function () {
-    $order = createDuitNowWorkflowOrder();
-    $order->update(['is_guest' => 1, 'customer_id' => null]);
-
-    post(URL::temporarySignedRoute('payment.orders.receipt.upload', now()->addDay(), ['id' => $order->id]), ['receipt' => UploadedFile::fake()->image('guest.png')])->assertRedirect();
-
-    Mail::assertQueued(ReceiptUploadedNotification::class, fn (ReceiptUploadedNotification $mail) => $mail->order->id === $order->id);
-});
-
-it('counts a receipt recorded from WhatsApp under To verify without emailing the admin who recorded it', function () {
+it('moves an order confirmed from a WhatsApp slip straight from Unpaid to To ship without emailing the admin', function () {
     $order = createDuitNowWorkflowOrder();
     $this->loginAsAdmin();
 
-    post(route('admin.sales.orders.receipt.whatsapp', $order->id), [
-        'expected_status' => 'awaiting_payment',
-        'receipt' => UploadedFile::fake()->image('whatsapp-proof.png'),
-    ])->assertRedirect();
+    expect(app(OrderQueueRepository::class)->queueCounts())->toMatchArray(['awaiting_payment' => 1, 'to_verify' => 0]);
+
+    post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment'])->assertRedirect();
 
     Mail::assertNotQueued(ReceiptUploadedNotification::class);
-    expect(app(OrderQueueRepository::class)->queueCounts())->toMatchArray(['awaiting_payment' => 0, 'to_verify' => 1]);
-
-    post(route('admin.sales.receipts.approve', app(PaymentReceiptRepository::class)->findOneWhere(['order_id' => $order->id])->id))->assertRedirect();
-
-    expect(app(OrderQueueRepository::class)->queueCounts())->toMatchArray(['to_verify' => 0, 'to_ship' => 1]);
+    expect(app(OrderQueueRepository::class)->queueCounts())->toMatchArray(['awaiting_payment' => 0, 'to_verify' => 0, 'to_ship' => 1]);
 });

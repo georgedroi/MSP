@@ -45,7 +45,7 @@ return [
     'duitnowqr-details' => 'DuitNow QR details',
     'duitnowqr-scan' => 'Scan this QR code with any banking app or e-wallet.',
     'how-to-pay' => 'How to pay',
-    'payment-reference-note' => 'ගෙවීම් යොමුව ලෙස :order ඇණවුම් අංකය භාවිත කරන්න. රිසිට්පත WhatsApp මඟින් යවන්න හෝ මෙහි උඩුගත කරන්න. ගෙවීම තහවුරු වූ පසු ඇණවුම සූදානම් කරමු.',
+    'payment-reference-note' => 'ගෙවීම් යොමුව ලෙස :order ඇණවුම් අංකය භාවිත කරන්න. රිසිට්පත WhatsApp මඟින් පමණක් යවන්න. ගෙවීම තහවුරු වූ පසු ඇණවුම සූදානම් කරමු.',
     'tng-pay-exactly' => 'Pay exactly :amount',
     'tng-exact-note' => 'Type this exact amount in the TnG app, down to the sen, so we can match your payment to your order.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',

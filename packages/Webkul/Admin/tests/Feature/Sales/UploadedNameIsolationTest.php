@@ -18,7 +18,6 @@ use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
 use function Pest\Laravel\get;
-use function Pest\Laravel\post;
 
 beforeEach(function () {
     config(['responsecache.enabled' => false]);
@@ -149,11 +148,10 @@ it('gives a safe display name for any client file name', function (string $given
     'over the length limit' => [str_repeat('a', 300).'.png', str_repeat('a', 255)],
 ]);
 
-it('stores a receipt file name without template delimiters when a guest uploads through the signed link', function () {
+it('stores a receipt file name without script-like template delimiters', function () {
     $order = uploadedNameOrder();
-    $link = URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDay(), ['id' => $order->id]);
 
-    post($link, ['receipt' => UploadedFile::fake()->image("QA slip {{ \$emit.constructor('window.__probe=7*193')() }}.png")])->assertRedirect();
+    app(PaymentReceiptRepository::class)->uploadReceipt($order->id, UploadedFile::fake()->image("QA slip {{ \$emit.constructor('window.__probe=7*193')() }}.png"));
 
     $stored = app(PaymentReceiptRepository::class)->findOneWhere(['order_id' => $order->id])->original_name;
 
@@ -163,13 +161,11 @@ it('stores a receipt file name without template delimiters when a guest uploads 
         ->not->toContain('}');
 });
 
-it('stores a receipt file name without template delimiters when a signed-in customer uploads', function () {
+it('stores a receipt file name without template delimiters when a slip is saved', function () {
     $customer = Customer::factory()->create();
     $order = uploadedNameOrder($customer);
 
-    $this->actingAs($customer, 'customer');
-
-    post(route('customer.orders.receipt.upload', $order->id), ['receipt' => UploadedFile::fake()->image('QA slip {{ 7*193 }}.png')])->assertRedirect();
+    app(PaymentReceiptRepository::class)->uploadReceipt($order->id, UploadedFile::fake()->image('QA slip {{ 7*193 }}.png'));
 
     expect(app(PaymentReceiptRepository::class)->findOneWhere(['order_id' => $order->id])->original_name)->toBe('QA slip 7*193 .png');
 });
