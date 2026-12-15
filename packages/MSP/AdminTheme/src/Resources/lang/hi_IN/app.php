@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'भुगतान जांचें',
             'to_ship' => 'भेजना है',
-            'shipping' => 'भेजे गए',
+            'shipping' => 'शिपिंग में',
             'delivered' => 'पहुंच गए',
             'returns' => 'रिटर्न',
             'awaiting_payment' => 'बिना भुगतान',

@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'Verify payment',
             'to_ship' => 'To ship',
-            'shipping' => 'Shipped',
+            'shipping' => 'Shipping',
             'delivered' => 'Delivered',
             'returns' => 'Returns',
             'awaiting_payment' => 'Unpaid',

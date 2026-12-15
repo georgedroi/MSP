@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'אימות תשלום',
             'to_ship' => 'למשלוח',
-            'shipping' => 'נשלחו',
+            'shipping' => 'במשלוח',
             'delivered' => 'נמסרו',
             'returns' => 'החזרות',
             'awaiting_payment' => 'לא שולמו',

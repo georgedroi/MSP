@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => '核对付款',
             'to_ship' => '待发货',
-            'shipping' => '已发货',
+            'shipping' => '配送中',
             'delivered' => '已送达',
             'returns' => '退货',
             'awaiting_payment' => '未付款',

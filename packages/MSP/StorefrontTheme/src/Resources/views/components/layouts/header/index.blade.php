@@ -146,26 +146,28 @@
     </div>
 
     @if ($categoryMenu)
-        <nav
-            class="msp-category-menu"
-            aria-label="@lang('msp-storefront::app.header.categories')"
-            v-pre
-        >
-            <a
-                class="msp-category-new"
-                href="{{ route('shop.search.index', ['sort' => 'created_at-desc']) }}"
+        <div class="msp-category-bar">
+            <nav
+                class="msp-category-menu"
+                aria-label="@lang('msp-storefront::app.header.categories')"
+                v-pre
             >
-                @lang('msp-storefront::app.header.new-in')
-            </a>
-
-            @foreach ($categoryMenu as $item)
                 <a
-                    href="{{ $item['url'] }}"
-                    @class(['is-active' => $item['active']])
-                    @if ($item['active']) aria-current="page" @endif
-                >{{ $item['name'] }}</a>
-            @endforeach
-        </nav>
+                    class="msp-category-new"
+                    href="{{ route('shop.search.index', ['sort' => 'created_at-desc']) }}"
+                >
+                    @lang('msp-storefront::app.header.new-in')
+                </a>
+
+                @foreach ($categoryMenu as $item)
+                    <a
+                        href="{{ $item['url'] }}"
+                        @class(['is-active' => $item['active']])
+                        @if ($item['active']) aria-current="page" @endif
+                    >{{ $item['name'] }}</a>
+                @endforeach
+            </nav>
+        </div>
     @endif
 </header>
 

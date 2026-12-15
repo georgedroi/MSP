@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'Ödemeyi doğrula',
             'to_ship' => 'Gönderilecek',
-            'shipping' => 'Gönderildi',
+            'shipping' => 'Kargoda',
             'delivered' => 'Teslim edildi',
             'returns' => 'İadeler',
             'awaiting_payment' => 'Ödenmedi',

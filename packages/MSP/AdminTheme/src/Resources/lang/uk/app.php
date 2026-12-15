@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'Перевірити оплату',
             'to_ship' => 'До відправки',
-            'shipping' => 'Відправлені',
+            'shipping' => 'Доставляється',
             'delivered' => 'Доставлені',
             'returns' => 'Повернення',
             'awaiting_payment' => 'Не оплачені',

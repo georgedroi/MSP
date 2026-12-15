@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'تأیید پرداخت',
             'to_ship' => 'آماده ارسال',
-            'shipping' => 'ارسال‌شده',
+            'shipping' => 'در حال ارسال',
             'delivered' => 'تحویل‌شده',
             'returns' => 'مرجوعی‌ها',
             'awaiting_payment' => 'پرداخت‌نشده',

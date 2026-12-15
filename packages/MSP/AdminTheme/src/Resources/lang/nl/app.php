@@ -120,7 +120,7 @@ return [
         'tabs' => [
             'to_verify' => 'Betaling controleren',
             'to_ship' => 'Te verzenden',
-            'shipping' => 'Verzonden',
+            'shipping' => 'Onderweg',
             'delivered' => 'Bezorgd',
             'returns' => 'Retouren',
             'awaiting_payment' => 'Onbetaald',

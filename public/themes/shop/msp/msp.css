@@ -123,7 +123,8 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-header-cart .msp-cart-toggle .icon-cart{display:block;width:20px;height:20px;font-size:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M5 8h14l-1.2 12H6.2L5 8z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M5 8h14l-1.2 12H6.2L5 8z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center/contain no-repeat}
 .msp-header-cart .msp-cart-badge{position:absolute;top:4px;right:2px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--m-gold);color:#0e0d0c;font-size:11px;font-weight:600;line-height:1}
 
-.msp-category-menu{box-sizing:border-box;display:flex;flex-wrap:wrap;gap:4px 26px;max-width:var(--m-width);margin:0 auto;padding:0 var(--m-pad) 14px;font-size:13px;letter-spacing:.04em}
+.msp-category-bar{background:#1e1a15;border-top:1px solid var(--m-line)}
+.msp-category-menu{box-sizing:border-box;display:flex;flex-wrap:wrap;gap:4px 26px;max-width:var(--m-width);margin:0 auto;padding:6px var(--m-pad);font-size:13px;letter-spacing:.04em}
 .msp-category-menu a{display:inline-flex;align-items:center;min-height:32px;color:var(--m-text-soft);text-decoration:none;white-space:nowrap}
 .msp-category-menu a:hover,.msp-category-menu a.is-active{color:var(--m-gold)}
 .msp-category-menu .msp-category-new{color:var(--m-gold)}
@@ -559,7 +560,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
     .msp-wordmark-name{font-size:21px;letter-spacing:.22em}
     .msp-wordmark-sub{letter-spacing:.5em}
     .msp-header-icons{gap:0}
-    .msp-category-menu{flex-wrap:nowrap;gap:0 22px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+    .msp-category-menu{flex-wrap:nowrap;gap:0 22px;overflow-x:auto;padding-top:2px;padding-bottom:2px;scrollbar-width:none}
     .msp-category-menu::-webkit-scrollbar{display:none}
     .msp-category-menu a{min-height:40px}
     .msp-footer{margin-top:64px}
