@@ -49,11 +49,11 @@
                             aria-hidden="true"
                         ></span>
 
-                        <span>
+                        <span class="msp-promise-text">
                             <strong>{{ $service['title'] ?? '' }}</strong>
 
                             @if (filled($service['description'] ?? null))
-                                <span class="msp-promise-sub">· {{ $service['description'] }}</span>
+                                <span class="msp-promise-sub">{{ $service['description'] }}</span>
                             @endif
                         </span>
                     </p>
