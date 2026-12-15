@@ -458,3 +458,21 @@ it('shows payment logos in the footer, the bank icon beside its name, and plain 
         expect($svg)->toContain('<svg')->not->toMatch('/<script|\son\w+=|javascript:|<foreignObject/i');
     }
 });
+
+it('shows each promise as its title on one line and its description on the next', function () {
+    app(HomeSections::class)->install();
+
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $document = new DOMDocument;
+    @$document->loadHTML(get(route('shop.home.index'))->assertOk()->getContent());
+    $xpath = new DOMXPath($document);
+
+    $subs = collect(iterator_to_array($xpath->query('//p[contains(@class, "msp-promise")]//span[@class="msp-promise-sub"]')))
+        ->map(fn (DOMElement $sub) => trim($sub->textContent));
+
+    expect($subs)->not->toBeEmpty()
+        ->and($subs->filter(fn (string $text) => str_starts_with($text, '·'))->all())->toBe([])
+        ->and($xpath->query('//p[contains(@class, "msp-promise")]//span[@class="msp-promise-text"]/strong')->length)->toBe($xpath->query('//p[contains(@class, "msp-promise")]')->length)
+        ->and(file_get_contents(public_path('themes/shop/msp/msp.css')))->toContain('.msp-promise-text strong,.msp-promise-sub{display:block}');
+});
