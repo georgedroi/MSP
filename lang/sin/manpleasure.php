@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'මෙනු තීරුව',
+        'settings-info' => 'ශීර්ෂයට පහළින් ඇති කාණ්ඩ මෙනු තීරුව. කියවිය හැකි ලෙස සබැඳි වර්ණ ස්වයංක්‍රීයව තද හෝ ලා වේ.',
+        'background-color' => 'පසුබිම් වර්ණය',
+        'background-color-info' => 'වර්ණයක් තෝරන්න හෝ තිරයේ ඕනෑම තැනකින් වර්ණයක් ගැනීමට අයිඩ්‍රොපරය භාවිත කරන්න.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'තිරයෙන් වර්ණයක් ගන්න',
+    ],
 ];

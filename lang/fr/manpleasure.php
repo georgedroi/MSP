@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'Barre de menu',
+        'settings-info' => 'La barre des catégories sous l’en-tête. La couleur des liens passe seule au foncé ou au clair pour rester lisible.',
+        'background-color' => 'Couleur de fond',
+        'background-color-info' => 'Choisissez une couleur ou utilisez la pipette pour en prélever une n’importe où à l’écran.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'Prélever une couleur à l’écran',
+    ],
 ];

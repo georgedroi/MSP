@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'شريط القائمة',
+        'settings-info' => 'شريط قائمة الفئات أسفل الترويسة. تتحول ألوان الروابط تلقائيًا إلى داكنة أو فاتحة لتبقى مقروءة.',
+        'background-color' => 'لون الخلفية',
+        'background-color-info' => 'اختر لونًا أو استخدم القطارة لالتقاط لون من أي مكان على الشاشة.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'التقاط لون من الشاشة',
+    ],
 ];

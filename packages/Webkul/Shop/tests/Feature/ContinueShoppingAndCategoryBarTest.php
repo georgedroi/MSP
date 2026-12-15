@@ -84,7 +84,7 @@ it('puts the header category menu on a full-width coloured bar', function () {
     $html = get(route('shop.home.index'))->assertOk()->getContent();
     $css = file_get_contents(public_path('themes/shop/msp/msp.css'));
 
-    expect($html)->toMatch('/<div class="msp-category-bar">\s*<nav\s+class="msp-category-menu"/')
-        ->and($css)->toContain('.msp-category-bar{background:#87ceeb;')
+    expect($html)->toMatch('/<div\s+class="msp-category-bar"\s+style="--msp-menu-bg: #87ceeb;[^"]*"\s*>\s*<nav\s+class="msp-category-menu"/')
+        ->and($css)->toContain('.msp-category-bar{background:var(--msp-menu-bg,#87ceeb);')
         ->and($css)->not->toMatch('/\.msp-category-bar\{[^}]*max-width/');
 });

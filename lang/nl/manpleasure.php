@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'Menubalk',
+        'settings-info' => 'De categoriebalk onder de header. De linkkleur wordt vanzelf donker of licht zodat hij leesbaar blijft.',
+        'background-color' => 'Achtergrondkleur',
+        'background-color-info' => 'Kies een kleur of neem met de pipet een kleur van ergens op het scherm.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'Kleur van het scherm nemen',
+    ],
 ];

@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'نوار منو',
+        'settings-info' => 'نوار منوی دسته‌ها زیر سربرگ. رنگ پیوندها خودکار تیره یا روشن می‌شود تا خوانا بمانند.',
+        'background-color' => 'رنگ پس‌زمینه',
+        'background-color-info' => 'رنگی انتخاب کنید یا با قطره‌چکان رنگی را از هر جای صفحه بردارید.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'برداشتن رنگ از صفحه',
+    ],
 ];

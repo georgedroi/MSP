@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'Menüleiste',
+        'settings-info' => 'Die Kategorieleiste unter dem Header. Die Linkfarben wechseln automatisch zu dunkel oder hell, damit sie lesbar bleiben.',
+        'background-color' => 'Hintergrundfarbe',
+        'background-color-info' => 'Wählen Sie eine Farbe oder nehmen Sie mit der Pipette eine Farbe vom Bildschirm auf.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'Farbe vom Bildschirm aufnehmen',
+    ],
 ];

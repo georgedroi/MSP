@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'Bara de meniu',
+        'settings-info' => 'Bara de categorii de sub antet. Culoarea linkurilor devine automat închisă sau deschisă ca să rămână lizibilă.',
+        'background-color' => 'Culoare de fundal',
+        'background-color-info' => 'Alegeți o culoare sau folosiți pipeta pentru a lua una de oriunde de pe ecran.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'Ia o culoare de pe ecran',
+    ],
 ];

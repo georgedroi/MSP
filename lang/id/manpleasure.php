@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'Bilah menu',
+        'settings-info' => 'Bilah kategori di bawah header. Warna tautan otomatis menjadi gelap atau terang agar tetap terbaca.',
+        'background-color' => 'Warna latar',
+        'background-color-info' => 'Pilih warna atau gunakan pipet untuk mengambil warna dari mana saja di layar.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'Ambil warna dari layar',
+    ],
 ];

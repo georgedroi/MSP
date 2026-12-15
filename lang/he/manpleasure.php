@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'סרגל התפריט',
+        'settings-info' => 'סרגל הקטגוריות מתחת לכותרת. צבע הקישורים מתחלף אוטומטית לכהה או בהיר כדי שיישארו קריאים.',
+        'background-color' => 'צבע רקע',
+        'background-color-info' => 'בחרו צבע או השתמשו בטפטפת כדי לדגום צבע מכל מקום במסך.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'דגימת צבע מהמסך',
+    ],
 ];

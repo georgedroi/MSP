@@ -556,4 +556,15 @@ for Your Best Self',
         'total-paid' => 'Total paid',
         'total-due' => 'Total due',
     ],
+
+    'menu-bar' => [
+        'settings' => 'Панель меню',
+        'settings-info' => 'Панель категорій під шапкою. Колір посилань сам стає темним або світлим, щоб лишатися читабельним.',
+        'background-color' => 'Колір фону',
+        'background-color-info' => 'Виберіть колір або візьміть його піпеткою з будь-якого місця екрана.',
+    ],
+
+    'color-picker' => [
+        'eyedropper' => 'Взяти колір з екрана',
+    ],
 ];
