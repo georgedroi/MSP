@@ -45,6 +45,7 @@
     .msw-pf-drop b, .msw-pf-drop small { display: block; }
     .msw-pf-drop b { font-weight: 600; }
     .msw-pf-drop small { font-size: 13px; color: var(--msp-muted); }
+    .msw-pf-drop small.msw-pf-drop-size { margin-top: 2px; font-weight: 600; color: var(--msp-ink); }
     .msw-pf-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 
     .msw-pf-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }

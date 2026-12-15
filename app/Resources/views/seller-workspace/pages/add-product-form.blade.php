@@ -22,7 +22,7 @@
                     <ul class="msw-pf-photo-list" id="msw-pf-photo-list"></ul>
                     <label class="msw-pf-drop" id="msw-images-add" data-msw-field="images">
                         @include('manpleasure-admin::seller-workspace.icon', ['name' => 'image'])
-                        <span><b>{{ trans('admin::seller-workspace.form.photos-add') }}</b><small>{{ trans('admin::seller-workspace.form.photos-add-hint') }}</small></span>
+                        <span><b>{{ trans('admin::seller-workspace.form.photos-add') }}</b><small>{{ trans('admin::seller-workspace.form.photos-add-hint') }}</small><small class="msw-pf-drop-size" data-photo-size>{{ trans('admin::seller-workspace.form.photos-size') }}</small></span>
                         <input type="file" id="msw-images-input" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="msw-images-note">
                     </label>
                 </div>

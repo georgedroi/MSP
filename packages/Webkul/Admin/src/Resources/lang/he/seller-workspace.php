@@ -183,6 +183,7 @@ return [
         'photos' => 'Photos',
         'photos-add' => 'Add photos',
         'photos-add-hint' => 'Drop here or tap to choose, all at once',
+        'photos-size' => '1200 × 1500 px, 4:5, 1 MB',
         'photos-note' => 'Up to 9 photos, JPG, PNG or WEBP, 5 MB each. The first photo is the main photo; a white background works best.',
         'photos-skipped' => 'Some files were skipped. Use JPG, PNG or WEBP, up to 5 MB each.',
         'photos-limit' => 'Only the first 9 photos were kept.',
