@@ -30,7 +30,7 @@
     .msw-pf-photos { display: flex; flex-wrap: wrap; gap: 12px; }
     .msw-pf-photo-list { display: contents; margin: 0; padding: 0; list-style: none; }
     .msw-pf-photo { width: 112px; }
-    .msw-pf-photo-img { box-sizing: border-box; display: block; width: 112px; height: 112px; border: 1px solid var(--msp-line); border-radius: 8px; background: var(--msp-tile); object-fit: cover; }
+    .msw-pf-photo-img { box-sizing: border-box; display: block; width: 112px; height: 140px; aspect-ratio: 4 / 5; border: 1px solid var(--msp-line); border-radius: 8px; background: var(--msp-tile); object-fit: contain; }
     .msw-pf-photo.is-main .msw-pf-photo-img { border: 2px solid var(--msp-gold); }
     .msw-pf-photo-tools { display: flex; align-items: center; justify-content: space-between; min-height: 44px; font-size: 13px; }
     .msw-pf-photo-tools b { font-weight: 600; color: var(--msp-gold-text); white-space: nowrap; }
@@ -38,7 +38,7 @@
     .msw-pf-icon-button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--msp-muted); }
     .msw-pf-icon-button:hover { background: var(--msp-head); color: var(--msp-ink); }
     .msw-pf-icon-button .msw-icon { width: 16px; height: 16px; }
-    .msw-pf-drop { position: relative; box-sizing: border-box; flex: 1 1 220px; display: flex; align-items: center; justify-content: center; gap: 14px; height: 112px; padding: 12px; border: 1.5px dashed var(--msp-gold); border-radius: 8px; background: var(--msp-gold-bg); color: var(--msp-ink); cursor: pointer; }
+    .msw-pf-drop { position: relative; box-sizing: border-box; flex: 1 1 220px; display: flex; align-items: center; justify-content: center; gap: 14px; height: 140px; padding: 12px; border: 1.5px dashed var(--msp-gold); border-radius: 8px; background: var(--msp-gold-bg); color: var(--msp-ink); cursor: pointer; }
     .msw-pf-drop.is-over { background: #fff; }
     .msw-pf-drop[aria-invalid="true"], .msw-pf-drop.is-bad { border-color: var(--msp-bad); }
     .msw-pf-drop .msw-icon { flex: none; width: 28px; height: 28px; color: var(--msp-gold-text); }

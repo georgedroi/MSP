@@ -141,3 +141,14 @@ it('shows the photo size inside the Add photos box, under the drop hint', functi
         '1200 × 1500 px, 4:5, 1 MB',
     ]);
 });
+
+it('shows each uploaded photo whole in a 4:5 thumbnail, level with the Add photos box', function () {
+    mspFormStudio();
+    $this->loginAsAdmin();
+
+    $html = get(route('admin.seller_workspace.add_product'))->assertOk()->getContent();
+
+    expect($html)->toMatch('/\.msw-pf-photo-img \{[^}]*width: 112px; height: 140px; aspect-ratio: 4 \/ 5;[^}]*object-fit: contain;/')
+        ->and($html)->toMatch('/\.msw-pf-drop \{[^}]*height: 140px;/')
+        ->and($html)->not->toMatch('/\.msw-pf-photo-img \{[^}]*object-fit: cover;/');
+});
