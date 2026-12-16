@@ -53,7 +53,8 @@ class ProductEntryCatalog
     }
 
     /**
-     * The main categories with their sub-categories, each main category carrying the family it uses.
+     * The main categories with their sub-categories, each main category carrying the family it uses. A main
+     * category without sub-categories is offered as its own only choice, so a product can still be placed in it.
      */
     public function categories(): array
     {
@@ -71,7 +72,7 @@ class ProductEntryCatalog
             'id' => $main->id,
             'name' => $main->name,
             'family' => $families[$main->slug]['family'] ?? null,
-            'children' => $main->children->map(fn ($sub) => [
+            'children' => ($main->children->isEmpty() ? collect([$main]) : $main->children)->map(fn ($sub) => [
                 'id' => $sub->id,
                 'name' => $sub->name,
                 'type' => $types[$sub->slug] ?? null,
@@ -93,7 +94,9 @@ class ProductEntryCatalog
             $placeable[$main['id']] = null;
 
             foreach ($main['children'] as $sub) {
-                $placeable[$sub['id']] = $main['id'];
+                if ($sub['id'] !== $main['id']) {
+                    $placeable[$sub['id']] = $main['id'];
+                }
             }
         }
 
@@ -217,7 +220,8 @@ class ProductEntryCatalog
     }
 
     /**
-     * Work out the main category, family and SKU prefix for a sub-category, or null when it has no family.
+     * Work out the main category, family and SKU prefix for a sub-category, or for a main category that has no
+     * sub-categories, or null when it has no family.
      *
      * @return array{sub: Category, main: Category, family: string, prefix: string}|null
      */
@@ -230,6 +234,10 @@ class ProductEntryCatalog
         }
 
         $main = $this->categoryRepository->find($sub->parent_id);
+
+        if ($main && ! $main->parent_id && $sub->children->isEmpty()) {
+            $main = $sub;
+        }
 
         if (! $main || ! $main->parent_id) {
             return null;

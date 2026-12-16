@@ -15,7 +15,7 @@
             id: main.id,
             name: main.name,
             family: main.family,
-            children: main.children.map((sub) => ({ id: sub.id, name: sub.name, type: sub.type, family: main.family, mainId: main.id, path: main.name + ' > ' + sub.name })),
+            children: main.children.map((sub) => ({ id: sub.id, name: sub.name, type: sub.type, family: main.family, mainId: main.id, path: sub.id === main.id ? main.name : main.name + ' > ' + sub.name })),
         }));
         const subcategories = mains.flatMap((main) => main.children);
         const state = { photos: [], photoMessage: '', main: null, category: null, query: '', extra: [], extraOpen: false, values: {}, errors: {}, tried: false, busy: false, dirty: false, pendingCategory: null, multi: false, saleOn: false, skuTouched: false, variations: [], rows: {}, uid: 0, dragging: null, datesRow: null, visible: true, isNew: false, featured: false, tags: [], shortOpen: false, descriptionRange: null, serverErrors: {}, barMessage: '', leaving: false };
@@ -1026,7 +1026,7 @@
                 const group = el('div', { class: 'msw-pf-extra-group', role: 'group', 'aria-label': main.name }, [el('b', { text: main.name, 'aria-hidden': 'true' })]);
 
                 group.appendChild(pill(say(text['extra-all'], { name: main.name }), state.extra.includes(main.id), () => toggle(main.id)));
-                main.children.filter((sub) => sub.id !== state.category?.id).forEach((sub) => group.appendChild(pill(sub.name, state.extra.includes(sub.id), () => toggle(sub.id))));
+                main.children.filter((sub) => sub.id !== state.category?.id && sub.id !== main.id).forEach((sub) => group.appendChild(pill(sub.name, state.extra.includes(sub.id), () => toggle(sub.id))));
                 holder.appendChild(group);
             });
 
