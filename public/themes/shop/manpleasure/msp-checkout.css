@@ -221,6 +221,15 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
 .msp-co-customer [class*="bg-white"]{background:var(--msp-bg)!important}
 .msp-co-customer [class*="text-zinc-500"],.msp-co-customer [class*="text-gray"]{color:var(--msp-muted)!important}
 
+.msp-co-howto .msp-tng-exact{margin:4px 0 18px;padding:18px 20px;border:2px solid var(--m-gold,#c9a24b);border-radius:12px;background:linear-gradient(180deg,rgba(201,162,75,.18),rgba(201,162,75,.04));color:var(--msp-text);overflow-wrap:anywhere}
+.msp-co-howto .msp-tng-exact p{margin:8px 0 0;color:var(--msp-text-2);font-size:14px;line-height:1.5}
+.msp-co-howto .msp-tng-exact p.msp-tng-exact-amount{margin:0;color:var(--msp-text-2);font-size:12px;font-weight:700;letter-spacing:.16em;line-height:1.4;text-transform:uppercase}
+.msp-co-howto .msp-tng-exact-figure{display:block;margin-top:6px;color:var(--m-gold,#c9a24b);font-size:46px;font-weight:800;line-height:1.05;letter-spacing:0;text-transform:none;font-variant-numeric:lining-nums tabular-nums}
+.msp-co-qr-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:12px 0}
+.msp-co-qr-card .msp-co-qr{width:300px;margin:0;aspect-ratio:auto;padding:10px}
+.msp-co-qr-save{min-height:48px}
+.msp-co-qr-save[hidden]{display:none}
+
 @media (max-width:1023px){
     .msp-co-side{position:static}
 }
@@ -240,6 +249,9 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
 }
 
 @media (max-width:479px){
+    .msp-co-howto .msp-tng-exact-figure{font-size:40px}
+    .msp-co-qr-card{align-items:stretch}
+    .msp-co-qr-card .msp-co-qr{width:100%;max-width:340px;margin:0 auto}
     .msp-co-header-inner{padding:10px 16px;min-height:64px}
     .msp-co-logo-name{font-size:17px;letter-spacing:1.5px}
     .msp-co-logo small{font-size:7px;letter-spacing:3px}

@@ -16,6 +16,10 @@
         ? trans('manpleasure.checkout-payment.labels.'.$method)
         : ($order->payment?->method_title ?: $method);
     $money = fn ($value) => 'RM'.number_format((float) $value, 2);
+    $exactAmount = in_array($method, \App\Repositories\TngPaymentAmountRepository::METHODS, true)
+        ? app(\App\Repositories\TngPaymentAmountRepository::class)->forOrder($order->id)?->amount
+        : null;
+    $payText = 'RM'.($exactAmount ?? number_format((float) $order->base_grand_total, 2, '.', ''));
     $trackUrl = $customer && (int) $order->customer_id === (int) $customer->id
         ? route('shop.customers.account.orders.view', $order->id)
         : ($usesWorkflow ? \Illuminate\Support\Facades\URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDays(30), ['id' => $order->id]) : null);
@@ -114,13 +118,32 @@
                         @endif
 
                         @if ($instructions['qr_image'])
-                            <img
-                                src="{{ $instructions['qr_image'] }}"
-                                alt="{{ trans($isTng ? 'payment::app.tngewallet-details' : 'payment::app.duitnowqr-details') }}"
-                                class="msp-co-qr"
-                                width="220"
-                                height="220"
+                            <figure
+                                class="msp-co-qr-card"
+                                data-msp-qr
+                                data-caption="{{ trans('payment::app.tng-pay-exactly', ['amount' => $payText]) }}"
+                                data-order="{{ trans('payment::app.qr-order', ['order' => $order->increment_id]) }}"
+                                data-file="msp-order-{{ $order->increment_id }}-{{ str_replace('.', '-', $payText) }}.png"
+                                data-key="msp-qr-saved-{{ $order->id }}"
                             >
+                                <img
+                                    src="{{ $instructions['qr_image'] }}"
+                                    alt="{{ trans($isTng ? 'payment::app.tngewallet-details' : 'payment::app.duitnowqr-details') }}"
+                                    class="msp-co-qr"
+                                    width="220"
+                                    height="220"
+                                >
+
+                                <a
+                                    class="msp-co-outline msp-co-qr-save"
+                                    href="{{ $instructions['qr_image'] }}"
+                                    download
+                                    hidden
+                                    data-msp-qr-save
+                                >
+                                    @lang('payment::app.qr-save')
+                                </a>
+                            </figure>
 
                             <p class="msp-co-muted">{{ trans($isTng ? 'payment::app.tngewallet-scan' : 'payment::app.duitnowqr-scan') }}</p>
                         @endif
@@ -469,4 +492,160 @@
             </script>
         @endPushOnce
     @endif
+
+    @pushOnce('scripts', 'msp-pay-qr')
+        <script>
+            (() => {
+                const crop = (image) => {
+                    const canvas = document.createElement('canvas');
+
+                    canvas.width = image.naturalWidth;
+                    canvas.height = image.naturalHeight;
+
+                    const context = canvas.getContext('2d', { willReadFrequently: true });
+
+                    context.drawImage(image, 0, 0);
+
+                    const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+                    let left = width;
+                    let top = height;
+                    let right = -1;
+                    let bottom = -1;
+
+                    for (let y = 0; y < height; y++) {
+                        for (let x = 0; x < width; x++) {
+                            const i = (y * width + x) * 4;
+
+                            if (data[i + 3] > 24 && (data[i] < 230 || data[i + 1] < 230 || data[i + 2] < 230)) {
+                                left = Math.min(left, x);
+                                right = Math.max(right, x);
+                                top = Math.min(top, y);
+                                bottom = Math.max(bottom, y);
+                            }
+                        }
+                    }
+
+                    if (right < 0) {
+                        return null;
+                    }
+
+                    const pad = Math.max(6, Math.round(Math.max(right - left, bottom - top) * 0.03));
+                    const x = Math.max(0, left - pad);
+                    const y = Math.max(0, top - pad);
+                    const out = document.createElement('canvas');
+
+                    out.width = Math.min(width, right + pad + 1) - x;
+                    out.height = Math.min(height, bottom + pad + 1) - y;
+
+                    const outContext = out.getContext('2d');
+
+                    outContext.fillStyle = '#fff';
+                    outContext.fillRect(0, 0, out.width, out.height);
+                    outContext.drawImage(canvas, x, y, out.width, out.height, 0, 0, out.width, out.height);
+
+                    return out;
+                };
+
+                const withAmount = (qr, caption, order) => {
+                    const width = 1080;
+                    const margin = 60;
+                    const inner = width - margin * 2;
+                    const qrHeight = Math.round(qr.height * inner / qr.width);
+                    const canvas = document.createElement('canvas');
+
+                    canvas.width = width;
+                    canvas.height = margin + qrHeight + 48 + 104 + 72 + margin;
+
+                    const context = canvas.getContext('2d');
+
+                    context.fillStyle = '#fff';
+                    context.fillRect(0, 0, canvas.width, canvas.height);
+                    context.imageSmoothingEnabled = false;
+                    context.drawImage(qr, margin, margin, inner, qrHeight);
+                    context.fillStyle = '#111';
+                    context.textAlign = 'center';
+                    context.textBaseline = 'top';
+
+                    let size = 88;
+
+                    do {
+                        context.font = `800 ${size}px Inter, Arial, sans-serif`;
+                        size -= 4;
+                    } while (context.measureText(caption).width > inner && size > 24);
+
+                    context.fillText(caption, width / 2, margin + qrHeight + 48);
+                    context.fillStyle = '#555';
+                    context.font = '600 48px Inter, Arial, sans-serif';
+                    context.fillText(order, width / 2, margin + qrHeight + 48 + 104);
+
+                    return canvas;
+                };
+
+                const prepare = async (card) => {
+                    const shown = card.querySelector('img');
+                    const save = card.querySelector('[data-msp-qr-save]');
+
+                    if (! shown || ! save) {
+                        return;
+                    }
+
+                    save.hidden = false;
+
+                    try {
+                        const image = new Image();
+
+                        image.src = shown.currentSrc || shown.src;
+
+                        await image.decode();
+                        await document.fonts?.ready;
+
+                        const qr = crop(image);
+
+                        if (! qr) {
+                            return;
+                        }
+
+                        shown.src = qr.toDataURL('image/png');
+                        shown.width = qr.width;
+                        shown.height = qr.height;
+                        shown.classList.add('is-trimmed');
+
+                        const blob = await new Promise((resolve) => withAmount(qr, card.dataset.caption, card.dataset.order).toBlob(resolve, 'image/png'));
+
+                        if (! blob) {
+                            return;
+                        }
+
+                        save.href = URL.createObjectURL(blob);
+                        save.download = card.dataset.file;
+
+                        const phone = window.matchMedia('(pointer: coarse)').matches && window.matchMedia('(max-width: 1024px)').matches;
+                        let saved = false;
+
+                        try {
+                            saved = window.localStorage.getItem(card.dataset.key) === '1';
+                        } catch (error) {
+                            saved = false;
+                        }
+
+                        if (phone && ! saved) {
+                            save.click();
+
+                            try {
+                                window.localStorage.setItem(card.dataset.key, '1');
+                            } catch (error) {
+                                saved = true;
+                            }
+                        }
+                    } catch (error) {
+                        save.hidden = false;
+                    }
+                };
+
+                window.addEventListener('load', () => {
+                    document.querySelectorAll('[data-msp-qr]').forEach((card) => prepare(card));
+                });
+            })();
+        </script>
+    @endPushOnce
 </x-shop::layouts>
