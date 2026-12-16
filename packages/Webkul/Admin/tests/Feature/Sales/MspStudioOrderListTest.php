@@ -62,7 +62,7 @@ function mspListNumbers(array $query = []): array
     $document = new DOMDocument;
     @$document->loadHTML(get(route('admin.seller_workspace.orders', $query))->assertOk()->getContent());
 
-    return collect(iterator_to_array((new DOMXPath($document))->query('//tr[@data-order]')))
+    return collect(iterator_to_array((new DOMXPath($document))->query('//article[@data-order]')))
         ->map(fn (DOMElement $row) => (int) $row->getAttribute('data-order'))
         ->sort()->values()->all();
 }
@@ -91,8 +91,8 @@ it('shows the status tabs in working order with counts and one action per row', 
     expect($tabs)->toBe(['awaiting_payment', 'to_verify', 'to_ship', 'shipping', 'delivered', 'returns', 'failed_delivery', 'all'])
         ->and(trim($xpath->query('//a[@data-tab="shipping"]')->item(0)->firstChild->textContent))->toBe('Shipping')
         ->and(trim($xpath->query('//a[@data-tab="to_verify"]/span')->item(0)->textContent))->toBe('1')
-        ->and($xpath->query('//tr[@data-order="'.$verify->increment_id.'"]//a[@data-action="verify"]')->length)->toBe(1)
-        ->and($xpath->query('//tr[@data-order="'.$ship->increment_id.'"]//a[@data-action="ship"]')->length)->toBe(1)
+        ->and($xpath->query('//article[@data-order="'.$verify->increment_id.'"]//a[@data-action="verify"]')->length)->toBe(1)
+        ->and($xpath->query('//article[@data-order="'.$ship->increment_id.'"]//a[@data-action="ship"]')->length)->toBe(1)
         ->and($html)->toContain('Kuala Lumpur')
         ->toContain('Tngewallet');
 });
@@ -112,7 +112,7 @@ it('names each step and offers its one action: remind, verify, ship, then mark s
     $document = new DOMDocument;
     @$document->loadHTML(get(route('admin.seller_workspace.orders'))->assertOk()->getContent());
     $xpath = new DOMXPath($document);
-    $row = fn (Order $order, string $path) => $xpath->query('//tr[@data-order="'.$order->increment_id.'"]'.$path);
+    $row = fn (Order $order, string $path) => $xpath->query('//article[@data-order="'.$order->increment_id.'"]'.$path);
 
     expect(trim($row($unpaid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-payment'))
         ->and($row($unpaid, '//a[@data-action="remind"]')->item(0)->getAttribute('href'))->toStartWith('https://wa.me/60121111111?text=')
@@ -151,8 +151,8 @@ it('sends Verify on a TnG order to the TnG payments page at its exact amount, an
     @$document->loadHTML(get(route('admin.seller_workspace.orders'))->assertOk()->getContent());
     $xpath = new DOMXPath($document);
 
-    expect($xpath->query('//tr[@data-order="'.$tng->increment_id.'"]//a[@data-action="verify"]')->item(0)->getAttribute('href'))->toBe(route('admin.seller_workspace.tng_payments', ['amount' => '3.60']))
-        ->and($xpath->query('//tr[@data-order="'.$bank->increment_id.'"]//a[@data-action="verify"]')->item(0)->getAttribute('href'))->toBe(route('admin.sales.orders.view', $bank->id));
+    expect($xpath->query('//article[@data-order="'.$tng->increment_id.'"]//a[@data-action="verify"]')->item(0)->getAttribute('href'))->toBe(route('admin.seller_workspace.tng_payments', ['amount' => '3.60']))
+        ->and($xpath->query('//article[@data-order="'.$bank->increment_id.'"]//a[@data-action="verify"]')->item(0)->getAttribute('href'))->toBe(route('admin.sales.orders.view', $bank->id));
 });
 
 it('finds orders by phone and AWB and filters by payment method and date', function () {
