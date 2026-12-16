@@ -25,10 +25,6 @@
         ->reject(fn ($category) => (int) $category->id === (int) core()->getCurrentChannel()->root_category_id)
         ->first();
 
-    $paymentMethods = collect($storefront->paymentMethods())->implode(', ');
-
-    $servicePromises = $storefront->servicePromises();
-
     $showBuyNow = (bool) core()->getConfigData('catalog.products.storefront.buy_now_button_display');
 @endphp
 
@@ -233,8 +229,8 @@
                                 $groupOffers = $product->getTypeInstance()->getCustomerGroupPricingOffers();
                             @endphp
 
-                            <dl class="msp-pdp-rows">
-                                @if (count($groupOffers))
+                            @if (count($groupOffers))
+                                <dl class="msp-pdp-rows">
                                     <div class="msp-pdp-row">
                                         <dt>@lang('manpleasure.product-page.offers')</dt>
 
@@ -244,21 +240,8 @@
                                             @endforeach
                                         </dd>
                                     </div>
-                                @endif
-
-                                <div
-                                    class="msp-pdp-row"
-                                    v-pre
-                                >
-                                    <dt>@lang('manpleasure.product-page.deliver')</dt>
-
-                                    <dd>
-                                        {{ $productPage->deliveryNote() }}
-
-                                        <span class="msp-pdp-row-sub">{{ $productPage->dispatchNote() }}</span>
-                                    </dd>
-                                </div>
-                            </dl>
+                                </dl>
+                            @endif
 
                             <div class="msp-pdp-types">
                                 @include('shop::products.view.types.simple')
@@ -273,33 +256,6 @@
 
                                 @include('shop::products.view.types.booking')
                             </div>
-
-                            @if ($paymentMethods || $servicePromises)
-                                <dl
-                                    class="msp-pdp-rows"
-                                    v-pre
-                                >
-                                    @if ($paymentMethods)
-                                        <div class="msp-pdp-row">
-                                            <dt>@lang('manpleasure.product-page.payment')</dt>
-
-                                            <dd>{{ $paymentMethods }}</dd>
-                                        </div>
-                                    @endif
-
-                                    @if ($servicePromises)
-                                        <div class="msp-pdp-row">
-                                            <dt>@lang('manpleasure.product-page.service')</dt>
-
-                                            <dd class="msp-pdp-services">
-                                                @foreach ($servicePromises as $promise)
-                                                    <span>{{ $promise }}</span>
-                                                @endforeach
-                                            </dd>
-                                        </div>
-                                    @endif
-                                </dl>
-                            @endif
 
                             {!! view_render_event('bagisto.shop.products.view.compare.before', ['product' => $product]) !!}
 
@@ -371,175 +327,175 @@
                                 @endif
                             </div>
                         </form>
+                    </div>
 
-                        <div class="msp-pdp-panels">
-                            {!! view_render_event('bagisto.shop.products.view.description.before', ['product' => $product]) !!}
+                    <div class="msp-pdp-panels">
+                        {!! view_render_event('bagisto.shop.products.view.description.before', ['product' => $product]) !!}
 
-                            <div class="msp-pdp-panel">
-                                <h2>
-                                    <button
-                                        type="button"
-                                        id="msp-pdp-panel-description-button"
-                                        aria-controls="msp-pdp-panel-description"
-                                        :aria-expanded="isOpen('description') ? 'true' : 'false'"
-                                        @click="openPanel('description')"
-                                    >
-                                        @lang('msp-storefront::app.product.description')
-
-                                        <span
-                                            aria-hidden="true"
-                                            v-text="isOpen('description') ? '−' : '+'"
-                                        ></span>
-                                    </button>
-                                </h2>
-
-                                <div
-                                    id="msp-pdp-panel-description"
-                                    class="msp-pdp-panel-body"
-                                    role="region"
-                                    aria-labelledby="msp-pdp-panel-description-button"
-                                    v-show="isOpen('description')"
+                        <div class="msp-pdp-panel">
+                            <h2>
+                                <button
+                                    type="button"
+                                    id="msp-pdp-panel-description-button"
+                                    aria-controls="msp-pdp-panel-description"
+                                    :aria-expanded="isOpen('description') ? 'true' : 'false'"
+                                    @click="openPanel('description')"
                                 >
-                                    @if (trim(strip_tags((string) $product->description, '<img>')) !== '')
-                                        <div
-                                            class="msp-pdp-description"
-                                            v-pre
-                                        >
-                                            {!! clean_content((string) $product->description) !!}
-                                        </div>
-                                    @else
-                                        <p>@lang('manpleasure.product-page.no-details')</p>
-                                    @endif
-                                </div>
-                            </div>
+                                    @lang('msp-storefront::app.product.description')
 
-                            {!! view_render_event('bagisto.shop.products.view.description.after', ['product' => $product]) !!}
-
-                            @if (count($attributeData))
-                                <div class="msp-pdp-panel">
-                                    <h2>
-                                        <button
-                                            type="button"
-                                            id="msp-pdp-panel-specs-button"
-                                            aria-controls="msp-pdp-panel-specs"
-                                            :aria-expanded="isOpen('specs') ? 'true' : 'false'"
-                                            @click="openPanel('specs')"
-                                        >
-                                            @lang('manpleasure.product-page.specifications')
-
-                                            <span
-                                                aria-hidden="true"
-                                                v-text="isOpen('specs') ? '−' : '+'"
-                                            ></span>
-                                        </button>
-                                    </h2>
-
-                                    <div
-                                        id="msp-pdp-panel-specs"
-                                        class="msp-pdp-panel-body"
-                                        role="region"
-                                        aria-labelledby="msp-pdp-panel-specs-button"
-                                        v-show="isOpen('specs')"
-                                    >
-                                        <dl class="msp-pdp-specs">
-                                            @foreach ($customAttributeValues as $customAttributeValue)
-                                                @if (! empty($customAttributeValue['value']))
-                                                    <div>
-                                                        <dt v-pre>{{ $customAttributeValue['label'] }}</dt>
-
-                                                        <dd>
-                                                            @if (in_array($customAttributeValue['type'], ['file', 'image']))
-                                                                <a
-                                                                    href="{{ Storage::url($product[$customAttributeValue['code']]) }}"
-                                                                    download="{{ $customAttributeValue['label'] }}"
-                                                                >@lang('msp-storefront::app.product.download')</a>
-                                                            @else
-                                                                <span v-pre>{{ $customAttributeValue['value'] }}</span>
-                                                            @endif
-                                                        </dd>
-                                                    </div>
-                                                @endif
-                                            @endforeach
-                                        </dl>
-                                    </div>
-                                </div>
-                            @endif
+                                    <span
+                                        aria-hidden="true"
+                                        v-text="isOpen('description') ? '−' : '+'"
+                                    ></span>
+                                </button>
+                            </h2>
 
                             <div
-                                class="msp-pdp-panel"
-                                id="msp-pdp-reviews"
+                                id="msp-pdp-panel-description"
+                                class="msp-pdp-panel-body"
+                                role="region"
+                                aria-labelledby="msp-pdp-panel-description-button"
+                                v-show="isOpen('description')"
                             >
-                                <h2>
-                                    <button
-                                        type="button"
-                                        id="msp-pdp-panel-reviews-button"
-                                        aria-controls="msp-pdp-panel-reviews"
-                                        :aria-expanded="isOpen('reviews') ? 'true' : 'false'"
-                                        @click="openPanel('reviews')"
+                                @if (trim(strip_tags((string) $product->description, '<img>')) !== '')
+                                    <div
+                                        class="msp-pdp-description"
+                                        v-pre
                                     >
-                                        @lang('manpleasure.product-page.reviews-title', ['count' => $totalReviews])
-
-                                        <span
-                                            aria-hidden="true"
-                                            v-text="isOpen('reviews') ? '−' : '+'"
-                                        ></span>
-                                    </button>
-                                </h2>
-
-                                <div
-                                    id="msp-pdp-panel-reviews"
-                                    class="msp-pdp-panel-body"
-                                    role="region"
-                                    aria-labelledby="msp-pdp-panel-reviews-button"
-                                    v-show="isOpen('reviews')"
-                                >
-                                    @if ($totalReviews)
-                                        <p class="msp-pdp-accent">
-                                            @lang('manpleasure.product-page.recommend', ['percent' => $productPage->recommendPercent($percentageRatings)])
-                                        </p>
-                                    @endif
-
-                                    <div class="msp-pdp-reviews">
-                                        @include('shop::products.view.reviews')
+                                        {!! clean_content((string) $product->description) !!}
                                     </div>
-                                </div>
+                                @else
+                                    <p>@lang('manpleasure.product-page.no-details')</p>
+                                @endif
                             </div>
+                        </div>
 
+                        {!! view_render_event('bagisto.shop.products.view.description.after', ['product' => $product]) !!}
+
+                        @if (count($attributeData))
                             <div class="msp-pdp-panel">
                                 <h2>
                                     <button
                                         type="button"
-                                        id="msp-pdp-panel-delivery-button"
-                                        aria-controls="msp-pdp-panel-delivery"
-                                        :aria-expanded="isOpen('delivery') ? 'true' : 'false'"
-                                        @click="openPanel('delivery')"
+                                        id="msp-pdp-panel-specs-button"
+                                        aria-controls="msp-pdp-panel-specs"
+                                        :aria-expanded="isOpen('specs') ? 'true' : 'false'"
+                                        @click="openPanel('specs')"
                                     >
-                                        @lang('msp-storefront::app.product.delivery')
+                                        @lang('manpleasure.product-page.specifications')
 
                                         <span
                                             aria-hidden="true"
-                                            v-text="isOpen('delivery') ? '−' : '+'"
+                                            v-text="isOpen('specs') ? '−' : '+'"
                                         ></span>
                                     </button>
                                 </h2>
 
                                 <div
-                                    id="msp-pdp-panel-delivery"
+                                    id="msp-pdp-panel-specs"
                                     class="msp-pdp-panel-body"
                                     role="region"
-                                    aria-labelledby="msp-pdp-panel-delivery-button"
-                                    v-show="isOpen('delivery')"
+                                    aria-labelledby="msp-pdp-panel-specs-button"
+                                    v-show="isOpen('specs')"
                                 >
-                                    <p v-pre>{{ $productPage->deliveryNote() }} {{ $productPage->dispatchNote() }}</p>
+                                    <dl class="msp-pdp-specs">
+                                        @foreach ($customAttributeValues as $customAttributeValue)
+                                            @if (! empty($customAttributeValue['value']))
+                                                <div>
+                                                    <dt v-pre>{{ $customAttributeValue['label'] }}</dt>
 
-                                    <p v-pre>
-                                        @lang('msp-storefront::app.product.delivery-help')
-
-                                        <a href="{{ url('page/shipping-policy') }}">@lang('msp-storefront::app.product.shipping-policy')</a>
-                                        ·
-                                        <a href="{{ url('page/return-policy') }}">@lang('msp-storefront::app.product.return-policy')</a>
-                                    </p>
+                                                    <dd>
+                                                        @if (in_array($customAttributeValue['type'], ['file', 'image']))
+                                                            <a
+                                                                href="{{ Storage::url($product[$customAttributeValue['code']]) }}"
+                                                                download="{{ $customAttributeValue['label'] }}"
+                                                            >@lang('msp-storefront::app.product.download')</a>
+                                                        @else
+                                                            <span v-pre>{{ $customAttributeValue['value'] }}</span>
+                                                        @endif
+                                                    </dd>
+                                                </div>
+                                            @endif
+                                        @endforeach
+                                    </dl>
                                 </div>
+                            </div>
+                        @endif
+
+                        <div
+                            class="msp-pdp-panel"
+                            id="msp-pdp-reviews"
+                        >
+                            <h2>
+                                <button
+                                    type="button"
+                                    id="msp-pdp-panel-reviews-button"
+                                    aria-controls="msp-pdp-panel-reviews"
+                                    :aria-expanded="isOpen('reviews') ? 'true' : 'false'"
+                                    @click="openPanel('reviews')"
+                                >
+                                    @lang('manpleasure.product-page.reviews-title', ['count' => $totalReviews])
+
+                                    <span
+                                        aria-hidden="true"
+                                        v-text="isOpen('reviews') ? '−' : '+'"
+                                    ></span>
+                                </button>
+                            </h2>
+
+                            <div
+                                id="msp-pdp-panel-reviews"
+                                class="msp-pdp-panel-body"
+                                role="region"
+                                aria-labelledby="msp-pdp-panel-reviews-button"
+                                v-show="isOpen('reviews')"
+                            >
+                                @if ($totalReviews)
+                                    <p class="msp-pdp-accent">
+                                        @lang('manpleasure.product-page.recommend', ['percent' => $productPage->recommendPercent($percentageRatings)])
+                                    </p>
+                                @endif
+
+                                <div class="msp-pdp-reviews">
+                                    @include('shop::products.view.reviews')
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="msp-pdp-panel">
+                            <h2>
+                                <button
+                                    type="button"
+                                    id="msp-pdp-panel-delivery-button"
+                                    aria-controls="msp-pdp-panel-delivery"
+                                    :aria-expanded="isOpen('delivery') ? 'true' : 'false'"
+                                    @click="openPanel('delivery')"
+                                >
+                                    @lang('msp-storefront::app.product.delivery')
+
+                                    <span
+                                        aria-hidden="true"
+                                        v-text="isOpen('delivery') ? '−' : '+'"
+                                    ></span>
+                                </button>
+                            </h2>
+
+                            <div
+                                id="msp-pdp-panel-delivery"
+                                class="msp-pdp-panel-body"
+                                role="region"
+                                aria-labelledby="msp-pdp-panel-delivery-button"
+                                v-show="isOpen('delivery')"
+                            >
+                                <p v-pre>{{ $productPage->deliveryNote() }} {{ $productPage->dispatchNote() }}</p>
+
+                                <p v-pre>
+                                    @lang('msp-storefront::app.product.delivery-help')
+
+                                    <a href="{{ url('page/shipping-policy') }}">@lang('msp-storefront::app.product.shipping-policy')</a>
+                                    ·
+                                    <a href="{{ url('page/return-policy') }}">@lang('msp-storefront::app.product.return-policy')</a>
+                                </p>
                             </div>
                         </div>
                     </div>

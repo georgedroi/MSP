@@ -277,7 +277,7 @@ it('escapes a category name and only sets its ampersand in the accent style', fu
         ->toBe('&lt;i&gt;Lube&lt;/i&gt; <em>&amp;</em> Care');
 });
 
-it('renders the msp product page with the buy card, fold-out panels and the delivery row', function () {
+it('renders the msp product page with the buy card, fold-out panels and the delivery panel', function () {
     core()->getCurrentChannel()->theme = 'msp';
 
     $product = (new ProductFaker)->getSimpleProductFactory()->create();
@@ -290,7 +290,6 @@ it('renders the msp product page with the buy card, fold-out panels and the deli
         ->toContain('class="msp-heading msp-pdp-title"')
         ->toMatch('/class="msp-pdp-(add msp-btn|add msp-btn-secondary)"/')
         ->toContain('class="msp-pdp-actions mp-detail-purchase"')
-        ->toContain('<dt>'.trans('manpleasure.product-page.deliver').'</dt>')
         ->toContain(e(app(ProductPage::class)->deliveryNote()))
         ->toContain(e(app(ProductPage::class)->dispatchNote()))
         ->not->toContain('class="msp-pdp-notes"')
@@ -481,8 +480,10 @@ it('shows each promise as its title on one line and its description on the next'
         ->and(file_get_contents(public_path('themes/shop/msp/msp.css')))->toContain('.msp-promise-text strong,.msp-promise-sub{display:block}');
 });
 
-it('lays the msp buy card out as title with save, price, labelled rows and one action bar', function () {
+it('lays the msp buy card out as title with save, price, options and one action bar', function () {
     core()->getCurrentChannel()->theme = 'msp';
+
+    app(HomeSections::class)->install();
 
     $product = (new ProductFaker)->getSimpleProductFactory()->create();
 
@@ -496,37 +497,42 @@ it('lays the msp buy card out as title with save, price, labelled rows and one a
         'class="msp-pdp-head"',
         'class="msp-heading msp-pdp-title"',
         'class="msp-pdp-price-row"',
-        'class="msp-pdp-rows"',
         'class="msp-pdp-types"',
         'class="msp-pdp-actions mp-detail-purchase"',
     ])->map(fn ($needle) => strpos($card, $needle));
 
     expect($order->contains(false))->toBeFalse()
         ->and($order->all())->toBe($order->sort()->values()->all())
-        ->and(substr_count($card, 'msp-pdp-actions'))->toBe(1);
+        ->and(substr_count($card, 'msp-pdp-actions'))->toBe(1)
+        ->and($card)->not->toContain('class="msp-pdp-rows"')
+        ->and($card)->not->toContain(e(app(ProductPage::class)->deliveryNote()))
+        ->and($card)->not->toContain(e(app(ProductPage::class)->dispatchNote()))
+        ->and($card)->not->toContain('Discreet packaging')
+        ->and($card)->not->toContain('msp-pdp-services');
 
-    $payment = collect(app(Storefront::class)->paymentMethods())->implode(', ');
-
-    if ($payment !== '') {
-        expect($card)->toContain('<dt>'.trans('manpleasure.product-page.payment').'</dt>');
+    foreach (app(Storefront::class)->paymentMethods() as $method) {
+        expect($card)->not->toContain(e($method));
     }
 });
 
-it('shows the home promise strip titles as the service row on the product page', function () {
+it('sets the msp product name in the same sans serif, semibold type as the price', function () {
+    $css = file_get_contents(public_path('themes/shop/msp/msp.css'));
+
+    expect($css)->toContain('.msp-pdp-title{flex:1;min-width:0;margin:0;font-family:var(--m-sans);font-size:24px;font-weight:600;')
+        ->and($css)->toMatch('/\.msp-pdp-price\{[^}]*font-weight:600/')
+        ->and($css)->toContain('--m-sans:');
+});
+
+it('keeps the msp buy card pinned under the header on wide screens, with the fold-out panels beside it', function () {
     core()->getCurrentChannel()->theme = 'msp';
-
-    app(HomeSections::class)->install();
-
-    $promises = app(Storefront::class)->servicePromises();
 
     $product = (new ProductFaker)->getSimpleProductFactory()->create();
 
     $html = get(route('shop.product_or_category.index', $product->fresh()->url_key))->assertOk()->getContent();
 
-    expect($promises)->toContain('Discreet packaging', 'Friendly support')
-        ->and($html)->toContain('<dt>'.trans('manpleasure.product-page.service').'</dt>');
+    $css = file_get_contents(public_path('themes/shop/msp/msp.css'));
 
-    foreach ($promises as $promise) {
-        expect($html)->toContain('<span>'.e($promise).'</span>');
-    }
+    expect($html)->toMatch('/<div class="msp-pdp-gallery">.*<div class="msp-pdp-buy">.*<\/form>\s*<\/div>\s*<div class="msp-pdp-panels">/s')
+        ->and($css)->toContain('.msp-pdp-buy{position:sticky;top:146px;grid-column:2;grid-row:1 / span 2;')
+        ->and($css)->toContain('.msp-pdp-panels{grid-column:1;grid-row:2;');
 });
