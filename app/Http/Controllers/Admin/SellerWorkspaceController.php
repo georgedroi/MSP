@@ -588,7 +588,7 @@ class SellerWorkspaceController extends Controller
     protected function orderList(?string $queue, ?string $search, int $perPage, ?string $workflow = null, ?string $payment = null, ?string $period = null)
     {
         $rows = $this->orderQueueRepository->resetScope()
-            ->with(['payment', 'shipments', 'addresses'])
+            ->with(['payment', 'shipments', 'addresses', 'items.product.images'])
             ->scopeQuery(function ($query) use ($queue, $search, $workflow, $payment, $period) {
                 if ($queue) {
                     $this->orderQueueRepository->constrainQueue($query, $queue);
