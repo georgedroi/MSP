@@ -50,6 +50,8 @@ return [
     'tng-exact-note' => '请支付这个确切金额（精确到仙），以便我们将您的付款与订单对应。',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
     'tng-less-sen' => 'That is your order total less :sen sen, taken off because another order waiting for payment has the same total.',
+    'qr-save' => 'Save QR with amount',
+    'qr-order' => 'Order #:order',
     'payment-instructions-heading' => 'Payment instructions',
     'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',
     'whatsapp-proof-message' => 'Hello, I would like to send my proof of payment for order :order.',

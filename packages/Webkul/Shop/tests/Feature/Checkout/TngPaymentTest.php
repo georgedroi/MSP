@@ -9,6 +9,7 @@ use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Payment\Facades\Payment;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\OrderPayment;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\postJson;
@@ -117,7 +118,7 @@ it('places a Touch n Go order that waits for the receipt and shows how to pay on
         ->toContain('0123456789');
 });
 
-it('shows a DuitNow QR customer the exact amount to pay on the success page', function () {
+it('shows a DuitNow QR customer the exact amount in large type and a QR to save with the amount printed on it', function () {
     foreach (['active' => '1', 'title' => 'DuitNow QR', 'account_name' => 'QA Store', 'account_number' => '0123456789', 'qr_image' => 'configuration/duitnow.png', 'instructions' => 'Pay the order total.', 'sort' => '1'] as $field => $value) {
         app(CoreConfigRepository::class)->updateOrCreate(
             ['code' => 'sales.payment_methods.duitnowqr_manual.'.$field, 'channel_code' => 'default', 'locale_code' => 'en'],
@@ -164,7 +165,31 @@ it('shows a DuitNow QR customer the exact amount to pay on the success page', fu
     expect($order->payment->method)->toBe('duitnowqr_manual')
         ->and($amount)->not->toBeNull();
 
-    expect(get(route('shop.checkout.onepage.success'))->assertOk()->getContent())
-        ->toContain(e(trans('payment::app.tng-pay-exactly', ['amount' => 'RM'.$amount->amount])))
-        ->toContain(e(trans('payment::app.tng-exact-note')));
+    $html = get(route('shop.checkout.onepage.success'))->assertOk()->getContent();
+    $figure = '<strong class="msp-tng-exact-figure">RM'.$amount->amount.'</strong>';
+
+    expect($html)
+        ->toContain('<p class="msp-tng-exact-amount">'.str_replace('RM'.$amount->amount, $figure, e(trans('payment::app.tng-pay-exactly', ['amount' => 'RM'.$amount->amount]))).'</p>')
+        ->toContain(e(trans('payment::app.tng-exact-note')))
+        ->toContain('data-msp-qr')
+        ->toContain('data-caption="'.e(trans('payment::app.tng-pay-exactly', ['amount' => 'RM'.$amount->amount])).'"')
+        ->toContain('data-order="'.e(trans('payment::app.qr-order', ['order' => $order->increment_id])).'"')
+        ->toContain('data-file="msp-order-'.$order->increment_id.'-RM'.str_replace('.', '-', $amount->amount).'.png"')
+        ->toContain('data-msp-qr-save')
+        ->toContain(trans('payment::app.qr-save'))
+        ->toContain("window.matchMedia('(pointer: coarse)')")
+        ->toContain('save.click()');
+});
+
+it('escapes the payment sentence around the large amount figure', function () {
+    app('translator')->addLines(['app.tng-pay-exactly' => '<b>Pay</b> exactly :amount'], 'en', 'payment');
+
+    $order = Order::factory()->create();
+    OrderPayment::factory()->create(['order_id' => $order->id, 'method' => 'banktransfer']);
+    app(TngPaymentAmountRepository::class)->create(['order_id' => $order->id, 'amount' => '12.34', 'extra_sen' => 0]);
+
+    $html = view('manpleasure-admin::tng-exact-amount', ['order' => $order->fresh()])->render();
+
+    expect($html)->toContain('&lt;b&gt;Pay&lt;/b&gt; exactly <strong class="msp-tng-exact-figure">RM12.34</strong>')
+        ->not->toContain('<b>Pay</b>');
 });
