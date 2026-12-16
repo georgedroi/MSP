@@ -85,7 +85,10 @@ class OrderPageComposer
             'receipt' => $this->paymentReceiptRepository->resetScope()
                 ->scopeQuery(fn ($query) => $query->where('order_id', $order->id)->orderByDesc('id'))
                 ->first(),
-            'tngAmount' => $step === 'verify' && in_array($order->payment?->method, TngPaymentAmountRepository::METHODS, true)
+            'tngAmount' => $step === 'verify' && in_array($order->payment?->method, TngPaymentAmountRepository::WALLET_METHODS, true)
+                ? $this->tngPaymentAmountRepository->forOrder($order->id)?->amount
+                : null,
+            'payAmount' => $step === 'verify' && in_array($order->payment?->method, TngPaymentAmountRepository::METHODS, true)
                 ? $this->tngPaymentAmountRepository->forOrder($order->id)?->amount
                 : null,
             'weight' => round((float) $order->items->sum(fn ($item) => (float) $item->weight * (float) $item->qty_ordered), 2),

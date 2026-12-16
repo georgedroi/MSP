@@ -66,7 +66,7 @@
                 <section class="msp-op-card msp-op-next" data-next="{{ $studio['step'] }}">
                     @switch ($studio['step'])
                         @case ('verify')
-                            <h2>1 · {{ trans('msp-admin-theme::app.order.verify.title', ['amount' => $studio['tngAmount'] ? 'RM'.$studio['tngAmount'] : $total]) }}</h2>
+                            <h2>1 · {{ trans('msp-admin-theme::app.order.verify.title', ['amount' => ($studio['payAmount'] ?? null) ? 'RM'.$studio['payAmount'] : $total]) }}</h2>
                             <p>{{ trans('msp-admin-theme::app.order.verify.search', ['method' => $method]) }} <strong>#{{ $o->increment_id }}</strong>.</p>
                             <p class="msp-op-muted">{{ trans('msp-admin-theme::app.order.verify.waiting', ['time' => $o->created_at->diffForHumans(null, true)]) }}</p>
                             @if ($receipt && $can['workflow'])
@@ -75,7 +75,7 @@
 
                             <div class="msp-op-actions">
                                 @if ($can['workflow'] && $receipt && $receipt->status === 'pending' && $studio['stage'] === 'awaiting_verification')
-                                    @php $primary = ['form' => 'msp-op-primary', 'label' => trans('msp-admin-theme::app.order.verify.received', ['amount' => $total]), 'hint' => 'verify'] @endphp
+                                    @php $primary = ['form' => 'msp-op-primary', 'label' => trans('msp-admin-theme::app.order.verify.received', ['amount' => ($studio['payAmount'] ?? null) ? 'RM'.$studio['payAmount'] : $total]), 'hint' => 'verify'] @endphp
                                     <form id="msp-op-primary" method="post" action="{{ route('admin.sales.receipts.approve', $receipt->id) }}">@csrf</form>
                                     <details class="msp-op-more">
                                         <summary>{{ trans('msp-admin-theme::app.order.verify.problem') }}</summary>

@@ -7,8 +7,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Webkul\Sales\Models\OrderProxy;
 
 /**
- * The exact amount a Touch 'n Go order is paid with: the order total plus the few sen, usually none, that keep it
- * different from every other TnG order still waiting for payment.
+ * The exact amount a Touch 'n Go, DuitNow QR or bank transfer order is paid with: the order total less the few sen,
+ * usually none, that keep it different from every other such order still waiting for payment. Amounts given before
+ * 17 December 2026 added sen instead, recorded as a positive extra_sen.
  */
 class TngPaymentAmount extends Model
 {

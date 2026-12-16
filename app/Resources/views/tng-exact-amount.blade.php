@@ -16,8 +16,10 @@
     <div class="msp-tng-exact" role="note">
         <p class="msp-tng-exact-amount">{{ trans('payment::app.tng-pay-exactly', ['amount' => 'RM'.$tngAmount->amount]) }}</p>
         <p>{{ trans('payment::app.tng-exact-note') }}</p>
-        @if ($tngAmount->extra_sen)
+        @if ($tngAmount->extra_sen > 0)
             <p>{{ trans('payment::app.tng-extra-sen', ['sen' => $tngAmount->extra_sen]) }}</p>
+        @elseif ($tngAmount->extra_sen < 0)
+            <p>{{ trans('payment::app.tng-less-sen', ['sen' => abs($tngAmount->extra_sen)]) }}</p>
         @endif
     </div>
 @endif

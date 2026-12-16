@@ -70,7 +70,7 @@
                     <a class="msp-today-link" href="{{ route($orderRoute) }}">{{ trans('msp-admin-theme::app.today.all-orders') }} →</a>
                 </div>
                 @forelse ($recent as $order)
-                    <a class="msp-today-order" href="{{ $order->workspace_status === 'awaiting_verification' && in_array($order->payment?->method, \App\Repositories\TngPaymentAmountRepository::METHODS, true) && bouncer()->hasPermission('sales.tng_payments') ? route('admin.seller_workspace.tng_payments') : (bouncer()->hasPermission('sales.orders.view') ? route('admin.sales.orders.view', $order->id) : route($orderRoute, ['search' => $order->increment_id])) }}" data-order="{{ $order->increment_id }}">
+                    <a class="msp-today-order" href="{{ $order->workspace_status === 'awaiting_verification' && in_array($order->payment?->method, \App\Repositories\TngPaymentAmountRepository::WALLET_METHODS, true) && bouncer()->hasPermission('sales.tng_payments') ? route('admin.seller_workspace.tng_payments') : (bouncer()->hasPermission('sales.orders.view') ? route('admin.sales.orders.view', $order->id) : route($orderRoute, ['search' => $order->increment_id])) }}" data-order="{{ $order->increment_id }}">
                         <span class="msp-today-order-no">#{{ $order->increment_id }}</span>
                         <span class="msp-today-order-name">{{ trim($order->customer_first_name.' '.$order->customer_last_name) }}</span>
                         <span class="msp-today-order-total">{{ core()->formatBasePrice($order->base_grand_total) }}</span>

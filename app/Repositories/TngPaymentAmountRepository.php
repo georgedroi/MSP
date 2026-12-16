@@ -12,16 +12,21 @@ use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Models\Order;
 
 /**
- * The exact amounts Touch 'n Go and DuitNow QR orders are paid with. Each new order paid either way gets its total,
- * plus the fewest sen that make it different from every such order still waiting for payment, so a payment seen in
- * the TnG app, or forwarded from the phone, points to one order by its amount alone.
+ * The exact amounts Touch 'n Go, DuitNow QR and bank transfer orders are paid with. Each new order paid any of these
+ * ways gets its total, less the fewest sen that make it different from every such order still waiting for payment, so
+ * a payment seen in the TnG app, the bank statement, or forwarded from the phone, points to one order by its amount.
  */
 class TngPaymentAmountRepository extends Repository
 {
     /**
-     * The payment methods whose orders get an exact amount. Both land in the store's TnG eWallet.
+     * The payment methods whose orders get an exact amount.
      */
-    public const METHODS = ['tngewallet', 'duitnowqr_manual'];
+    public const METHODS = ['tngewallet', 'duitnowqr_manual', 'banktransfer'];
+
+    /**
+     * The payment methods that land in the store's TnG eWallet: the TnG payments page and phone matching use these.
+     */
+    public const WALLET_METHODS = ['tngewallet', 'duitnowqr_manual'];
 
     /**
      * Workflow stages of an order still waiting for its payment to be confirmed.
@@ -29,9 +34,9 @@ class TngPaymentAmountRepository extends Repository
     public const OPEN_STAGES = ['awaiting_payment', 'awaiting_verification', 'payment_clarification'];
 
     /**
-     * Most sen added to keep an amount unique.
+     * Most sen taken off the total to keep an amount unique.
      */
-    public const MAX_EXTRA_SEN = 99;
+    public const MAX_SEN_OFF = 99;
 
     /**
      * Days an unpaid order keeps its amount reserved against new orders.
@@ -65,7 +70,8 @@ class TngPaymentAmountRepository extends Repository
     }
 
     /**
-     * Give a new TnG or DuitNow QR order its exact amount, once. Orders paid another way get none.
+     * Give a new TnG, DuitNow QR or bank transfer order its exact amount, once: its total, or the highest amount below
+     * it, a sen at a time and never under RM0.01, that no other waiting order has. Orders paid another way get none.
      */
     public function assign(OrderContract $order): ?TngPaymentAmount
     {
@@ -86,12 +92,13 @@ class TngPaymentAmountRepository extends Repository
                 ->map(fn ($amount) => (int) round((float) $amount * 100))
                 ->flip();
 
-            $extra = collect(range(0, self::MAX_EXTRA_SEN))->first(fn (int $sen) => ! $taken->has($total + $sen)) ?? 0;
+            $off = collect(range(0, self::MAX_SEN_OFF))
+                ->first(fn (int $sen) => $total - $sen >= 1 && ! $taken->has($total - $sen)) ?? 0;
 
             return $this->create([
                 'order_id' => $order->id,
-                'amount' => number_format(($total + $extra) / 100, 2, '.', ''),
-                'extra_sen' => $extra,
+                'amount' => number_format(($total - $off) / 100, 2, '.', ''),
+                'extra_sen' => -$off,
             ]);
         });
     }
@@ -102,11 +109,23 @@ class TngPaymentAmountRepository extends Repository
     public function waiting(?string $amount = null): Collection
     {
         return $this->open()
+            ->whereExists(fn ($query) => $query->selectRaw('1')
+                ->from('order_payment')
+                ->whereColumn('order_payment.order_id', 'orders.id')
+                ->whereIn('order_payment.method', self::WALLET_METHODS))
             ->when($amount !== null, fn (Builder $query) => $query->where('tng_payment_amounts.amount', $amount))
             ->with(['order.payment', 'order.addresses'])
             ->orderByDesc('orders.created_at')
             ->orderByDesc('orders.id')
             ->get();
+    }
+
+    /**
+     * Record no sen for amounts that had sen taken off, keeping each amount as it is.
+     */
+    public function clearSenTakenOff(): int
+    {
+        return $this->model->newQuery()->where('extra_sen', '<', 0)->update(['extra_sen' => 0]);
     }
 
     /**
