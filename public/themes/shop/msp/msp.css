@@ -213,7 +213,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-product-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
 .msp-product-card:hover .msp-product-media img{transform:scale(1.03)}
 .msp-product-media .msp-badge{position:absolute;top:12px;left:12px}
-.msp-product-name{margin-top:4px;font-family:var(--m-serif);font-size:22px;line-height:1.2}
+.msp-product-name{margin-top:4px;font-family:var(--m-sans);font-size:17px;font-weight:500;line-height:1.35;font-variant-numeric:lining-nums}
 .msp-product-card:hover .msp-product-name{color:var(--m-gold)}
 .msp-product-price{color:var(--m-gold);font-weight:600}
 .msp-product-price *{color:inherit}
@@ -291,7 +291,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-card-compare:hover{color:var(--m-gold)}
 .msp-card-info{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .msp-card-text{display:block;min-width:0;color:var(--m-text)}
-.msp-card-name{display:block;font-family:var(--m-serif);font-size:21px;line-height:1.2;overflow-wrap:anywhere}
+.msp-card-name{display:block;font-family:var(--m-sans);font-size:17px;font-weight:500;line-height:1.35;font-variant-numeric:lining-nums;overflow-wrap:anywhere}
 .msp-card-text:hover .msp-card-name{color:var(--m-gold)}
 .msp-card-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-top:4px;color:var(--m-gold);font-weight:600}
 .msp-card-price *{color:inherit;font-size:inherit}
@@ -437,7 +437,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-wish-media img{display:block;width:100%;height:100%;object-fit:cover}
 .msp-wish-remove{position:absolute;top:10px;right:10px;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--m-line);border-radius:999px;background:var(--m-bg);color:var(--m-gold);cursor:pointer}
 .msp-wish-remove:hover{border-color:var(--m-gold)}
-.msp-wish-name{color:var(--m-text);font-family:var(--m-serif);font-size:21px;line-height:1.2;text-decoration:none}
+.msp-wish-name{color:var(--m-text);font-family:var(--m-sans);font-size:17px;font-weight:500;line-height:1.35;font-variant-numeric:lining-nums;text-decoration:none}
 .msp-wish-name:hover{color:var(--m-gold)}
 .msp-wish-options{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0;color:var(--m-muted);font-size:13px}
 .msp-wish-price{color:var(--m-gold);font-weight:600}
@@ -513,7 +513,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-account-h{font-size:32px}
 .msp-account-back{display:inline-block}
 .msp-wish-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}
-.msp-wish-name{font-size:18px}
+.msp-wish-name{font-size:15px}
 .msp-wish-add{flex-basis:100%}
 
     .msp-pdp{padding-bottom:72px}
@@ -539,7 +539,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
     .msp-link-list{flex-direction:row;flex-wrap:wrap;gap:8px}
     .msp-link-list a{padding:8px 14px;border:1px solid var(--m-line);border-radius:999px}
     .msp-catalog-grid{grid-template-columns:1fr 1fr;gap:28px 14px}
-    .msp-card-name{font-size:18px}
+    .msp-card-name{font-size:15px}
     .msp-card-info{gap:8px}
     .msp-card-wish{width:40px;height:40px}
     .msp-card-add{height:44px;letter-spacing:.08em}
@@ -561,7 +561,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
     .msp-category-card{min-height:132px;padding:18px}
     .msp-category-name{font-size:21px}
     .msp-product-grid{grid-template-columns:1fr 1fr;gap:20px 14px}
-    .msp-product-name{font-size:18px}
+    .msp-product-name{font-size:15px}
     .msp-tabs{flex-wrap:nowrap;width:100%;overflow-x:auto;scrollbar-width:none}
     .msp-tab{flex:none}
     .msp-discreet-inner{gap:36px;padding-top:64px;padding-bottom:64px}

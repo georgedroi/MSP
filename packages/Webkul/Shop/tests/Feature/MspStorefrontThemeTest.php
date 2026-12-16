@@ -523,6 +523,19 @@ it('sets the msp product name in the same sans serif, semibold type as the price
         ->and($css)->toContain('--m-sans:');
 });
 
+it('sets product names on cards, home page tabs and the wishlist in the sans serif type with lining numbers', function () {
+    $css = file_get_contents(public_path('themes/shop/msp/msp.css'));
+
+    foreach (['msp-card-name', 'msp-product-name', 'msp-wish-name'] as $class) {
+        preg_match_all('/\.'.$class.'\{([^}]*)\}/', $css, $rules);
+
+        expect($rules[1])->not->toBeEmpty()
+            ->and(implode(';', $rules[1]))->not->toContain('--m-serif')
+            ->and($rules[1][0])->toContain('font-family:var(--m-sans)')
+            ->toContain('font-variant-numeric:lining-nums');
+    }
+});
+
 it('keeps the msp buy card pinned under the header on wide screens, with the fold-out panels beside it', function () {
     core()->getCurrentChannel()->theme = 'msp';
 
