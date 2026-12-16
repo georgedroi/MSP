@@ -18,6 +18,8 @@ return [
         'lubricants-care' => ['family' => 'manpleasure_lubricants', 'sku_prefix' => 'LUB'],
         'accessories-storage' => ['family' => 'manpleasure_accessories', 'sku_prefix' => 'ACC'],
         'underwear-costumes' => ['family' => 'manpleasure_apparel', 'sku_prefix' => 'APP'],
+        'glassware' => ['family' => 'manpleasure_core', 'sku_prefix' => 'GLS'],
+        'supplements' => ['family' => 'manpleasure_consumable', 'sku_prefix' => 'SUP'],
     ],
 
     /**
@@ -47,6 +49,9 @@ return [
         'mens-underwear' => 'Underwear',
         'womens-lingerie' => 'Lingerie',
         'costumes-cosplay' => 'Costume',
+        'bongs' => 'Accessory',
+        'bowls' => 'Accessory',
+        'supplements' => 'Personal Care',
     ],
 
     /**
