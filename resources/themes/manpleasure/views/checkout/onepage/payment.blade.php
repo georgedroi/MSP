@@ -125,12 +125,6 @@
                                 ></span>
 
                                 {!! view_render_event('bagisto.shop.checkout.onepage.payment-method.title.after') !!}
-
-                                <span
-                                    class="msp-co-option-sub"
-                                    v-if="payment.description"
-                                    v-text="payment.description"
-                                ></span>
                             </span>
 
                             <span
@@ -139,37 +133,6 @@
                                 v-text="tags[payment.method]"
                             ></span>
                         </label>
-
-                        <div
-                            class="msp-co-pay-details"
-                            v-if="selectedCode === payment.method && (payment.instructions?.title || payment.qr_image)"
-                        >
-                            <p
-                                class="msp-co-pay-details-title"
-                                v-text="payment.instructions?.title ? payment.instructions.title : label(payment)"
-                            ></p>
-
-                            <p
-                                v-if="payment.instructions?.value"
-                                class="msp-co-pay-details-text"
-                                v-text="payment.instructions.value"
-                            ></p>
-
-                            <img
-                                v-if="payment.qr_image"
-                                :src="payment.qr_image"
-                                :alt="label(payment)"
-                                class="msp-co-qr"
-                                width="200"
-                                height="200"
-                            >
-
-                            <p
-                                v-if="payment.qr_image"
-                                class="msp-co-muted"
-                                v-text="payment.method === 'tngewallet' ? @js(trans('payment::app.tngewallet-scan')) : @js(trans('payment::app.duitnowqr-scan'))"
-                            ></p>
-                        </div>
 
                         {!! view_render_event('bagisto.shop.checkout.payment-method.after') !!}
                     </div>

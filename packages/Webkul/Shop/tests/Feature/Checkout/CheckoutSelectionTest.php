@@ -57,7 +57,7 @@ beforeEach(function () {
     cart()->setCart($this->cart);
 });
 
-it('shows the short payment names with a drawn QR or bank icon, a muted sub-line and a method tag in the payment tiles, without the card picture', function () {
+it('shows the short payment names with a drawn QR or bank icon and a method tag in the payment tiles, without descriptions, instructions or the card picture', function () {
     $html = get(route('shop.checkout.onepage.index'))->assertOk()->getContent();
 
     expect($html)
@@ -66,10 +66,13 @@ it('shows the short payment names with a drawn QR or bank icon, a muted sub-line
         ->toContain('"banktransfer":"Bank Transfer"')
         ->toContain('class="mp-payment-icon"')
         ->toContain("v-if=\"payment.method.startsWith('duitnowqr')\"")
-        ->toContain('v-text="payment.description"')
         ->toContain('"banktransfer":"BANK"')
         ->toContain('v-text="tags[payment.method]"')
-        ->not->toContain(':src="payment.image"');
+        ->not->toContain(':src="payment.image"')
+        ->not->toContain('payment.description')
+        ->not->toContain('payment.instructions')
+        ->not->toContain('payment.qr_image')
+        ->not->toContain('msp-co-pay-details');
 });
 
 it('shows the chosen delivery and payment method in the cart summary', function () {
