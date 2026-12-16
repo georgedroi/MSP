@@ -8,10 +8,12 @@ use Illuminate\Support\HtmlString;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\CMS\Repositories\PageRepository;
 use Webkul\Payment\Facades\Payment;
+use Webkul\Theme\Enums\SectionTypeEnum;
+use Webkul\Theme\Repositories\SectionRepository;
 
 /**
- * Store data the MSP header and footer show: the WhatsApp link, the category menu, the payment
- * methods customers can use and the policy pages that exist.
+ * Store data the MSP header, footer and product page show: the WhatsApp link, the category menu,
+ * the payment methods customers can use, the store's promises and the policy pages that exist.
  */
 class Storefront
 {
@@ -31,7 +33,8 @@ class Storefront
         protected StoreTopbar $topbar,
         protected NavigationMenu $navigationMenu,
         protected PageRepository $pageRepository,
-        protected CategoryRepository $categoryRepository
+        protected CategoryRepository $categoryRepository,
+        protected SectionRepository $sectionRepository
     ) {}
 
     /**
@@ -128,6 +131,31 @@ class Storefront
     {
         return collect(Payment::getPaymentMethods())
             ->pluck('method_title')
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The titles of the home page promise strip, shown as the Service line on every product page.
+     *
+     * @return array<int, string>
+     */
+    public function servicePromises(): array
+    {
+        $channel = core()->getCurrentChannel();
+
+        $section = $this->sectionRepository->findOneOfType(
+            SectionTypeEnum::SERVICES_CONTENT->value,
+            $channel->id,
+            (string) $channel->theme,
+            app()->getLocale()
+        );
+
+        $options = $section?->getTypeInstance()?->sanitize((array) $section->options) ?? [];
+
+        return collect($options['services'] ?? [])
+            ->map(fn ($service) => trim((string) ($service['title'] ?? '')))
             ->filter()
             ->values()
             ->all();

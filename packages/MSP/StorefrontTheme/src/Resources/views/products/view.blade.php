@@ -26,6 +26,10 @@
         ->first();
 
     $paymentMethods = collect($storefront->paymentMethods())->implode(', ');
+
+    $servicePromises = $storefront->servicePromises();
+
+    $showBuyNow = (bool) core()->getConfigData('catalog.products.storefront.buy_now_button_display');
 @endphp
 
 @push('meta')
@@ -115,6 +119,7 @@
                     <div class="msp-pdp-buy">
                         <form
                             ref="formData"
+                            class="msp-pdp-card"
                             @submit="handleSubmit($event, addToCart)"
                         >
                             <input
@@ -138,10 +143,38 @@
 
                             {!! view_render_event('bagisto.shop.products.name.before', ['product' => $product]) !!}
 
-                            <h1
-                                class="msp-heading msp-pdp-title"
-                                v-pre
-                            >{{ $product->name }}</h1>
+                            <div class="msp-pdp-head">
+                                <h1
+                                    class="msp-heading msp-pdp-title"
+                                    v-pre
+                                >{{ $product->name }}</h1>
+
+                                @if (core()->getConfigData('customer.settings.wishlist.wishlist_option'))
+                                    <button
+                                        type="button"
+                                        class="msp-pdp-wish"
+                                        aria-label="@lang('shop::app.components.products.card.add-to-wishlist')"
+                                        :aria-pressed="isWishlist ? 'true' : 'false'"
+                                        @click="addToWishlist"
+                                    >
+                                        <svg
+                                            aria-hidden="true"
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 24 24"
+                                            :fill="isWishlist ? 'currentColor' : 'none'"
+                                            stroke="currentColor"
+                                            stroke-width="1.6"
+                                        >
+                                            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+                                        </svg>
+
+                                        <span v-if="isWishlist">@lang('manpleasure.product-page.saved')</span>
+
+                                        <span v-else>@lang('manpleasure.product-page.save')</span>
+                                    </button>
+                                @endif
+                            </div>
 
                             {!! view_render_event('bagisto.shop.products.name.after', ['product' => $product]) !!}
 
@@ -155,55 +188,31 @@
                                 @foreach ($productBadges as $badge)
                                     <span @class(['msp-badge', 'msp-badge-line' => $badge['key'] !== 'sale'])>{{ $badge['label'] }}</span>
                                 @endforeach
+
+                                <div class="msp-pdp-meta">
+                                    {!! view_render_event('bagisto.shop.products.rating.before', ['product' => $product]) !!}
+
+                                    <button
+                                        type="button"
+                                        class="msp-pdp-link"
+                                        @click="openPanel('reviews', true)"
+                                    >
+                                        @if ($totalReviews)
+                                            <span aria-hidden="true">★</span>
+                                            {{ number_format($avgRatings, 1) }} ·
+                                            @lang('manpleasure.product-page.reviews-count', ['count' => $totalReviews])
+                                        @else
+                                            @lang('manpleasure.product-page.no-reviews')
+                                        @endif
+                                    </button>
+
+                                    {!! view_render_event('bagisto.shop.products.rating.after', ['product' => $product]) !!}
+                                </div>
                             </div>
 
                             @if (\Webkul\Tax\Facades\Tax::isInclusiveTaxProductPrices())
                                 <p class="msp-pdp-muted">(@lang('shop::app.products.view.tax-inclusive'))</p>
                             @endif
-
-                            @php
-                                $groupOffers = $product->getTypeInstance()->getCustomerGroupPricingOffers();
-                            @endphp
-
-                            @if (count($groupOffers))
-                                <div class="msp-pdp-offers">
-                                    @foreach ($groupOffers as $offer)
-                                        <span class="msp-chip">{!! $offer !!}</span>
-                                    @endforeach
-                                </div>
-                            @endif
-
-                            <div class="msp-pdp-meta">
-                                {!! view_render_event('bagisto.shop.products.rating.before', ['product' => $product]) !!}
-
-                                <button
-                                    type="button"
-                                    class="msp-pdp-link"
-                                    @click="openPanel('reviews', true)"
-                                >
-                                    @if ($totalReviews)
-                                        <span aria-hidden="true">★</span>
-                                        {{ number_format($avgRatings, 1) }} ·
-                                        @lang('manpleasure.product-page.reviews-count', ['count' => $totalReviews])
-                                    @else
-                                        @lang('manpleasure.product-page.no-reviews')
-                                    @endif
-                                </button>
-
-                                {!! view_render_event('bagisto.shop.products.rating.after', ['product' => $product]) !!}
-
-                                {!! view_render_event('bagisto.shop.products.view.compare.before', ['product' => $product]) !!}
-
-                                @if (core()->getConfigData('catalog.products.settings.compare_option'))
-                                    <button
-                                        type="button"
-                                        class="msp-pdp-link"
-                                        @click="is_buy_now=0; addToCompare({{ $product->id }})"
-                                    >@lang('manpleasure.product-page.compare')</button>
-                                @endif
-
-                                {!! view_render_event('bagisto.shop.products.view.compare.after', ['product' => $product]) !!}
-                            </div>
 
                             {!! view_render_event('bagisto.shop.products.price.after', ['product' => $product]) !!}
 
@@ -220,6 +229,37 @@
 
                             {!! view_render_event('bagisto.shop.products.short_description.after', ['product' => $product]) !!}
 
+                            @php
+                                $groupOffers = $product->getTypeInstance()->getCustomerGroupPricingOffers();
+                            @endphp
+
+                            <dl class="msp-pdp-rows">
+                                @if (count($groupOffers))
+                                    <div class="msp-pdp-row">
+                                        <dt>@lang('manpleasure.product-page.offers')</dt>
+
+                                        <dd class="msp-pdp-offers">
+                                            @foreach ($groupOffers as $offer)
+                                                <span class="msp-chip">{!! $offer !!}</span>
+                                            @endforeach
+                                        </dd>
+                                    </div>
+                                @endif
+
+                                <div
+                                    class="msp-pdp-row"
+                                    v-pre
+                                >
+                                    <dt>@lang('manpleasure.product-page.deliver')</dt>
+
+                                    <dd>
+                                        {{ $productPage->deliveryNote() }}
+
+                                        <span class="msp-pdp-row-sub">{{ $productPage->dispatchNote() }}</span>
+                                    </dd>
+                                </div>
+                            </dl>
+
                             <div class="msp-pdp-types">
                                 @include('shop::products.view.types.simple')
 
@@ -233,6 +273,45 @@
 
                                 @include('shop::products.view.types.booking')
                             </div>
+
+                            @if ($paymentMethods || $servicePromises)
+                                <dl
+                                    class="msp-pdp-rows"
+                                    v-pre
+                                >
+                                    @if ($paymentMethods)
+                                        <div class="msp-pdp-row">
+                                            <dt>@lang('manpleasure.product-page.payment')</dt>
+
+                                            <dd>{{ $paymentMethods }}</dd>
+                                        </div>
+                                    @endif
+
+                                    @if ($servicePromises)
+                                        <div class="msp-pdp-row">
+                                            <dt>@lang('manpleasure.product-page.service')</dt>
+
+                                            <dd class="msp-pdp-services">
+                                                @foreach ($servicePromises as $promise)
+                                                    <span>{{ $promise }}</span>
+                                                @endforeach
+                                            </dd>
+                                        </div>
+                                    @endif
+                                </dl>
+                            @endif
+
+                            {!! view_render_event('bagisto.shop.products.view.compare.before', ['product' => $product]) !!}
+
+                            @if (core()->getConfigData('catalog.products.settings.compare_option'))
+                                <button
+                                    type="button"
+                                    class="msp-pdp-link msp-pdp-compare"
+                                    @click="is_buy_now=0; addToCompare({{ $product->id }})"
+                                >@lang('manpleasure.product-page.compare')</button>
+                            @endif
+
+                            {!! view_render_event('bagisto.shop.products.view.compare.after', ['product' => $product]) !!}
 
                             {!! view_render_event('bagisto.shop.products.view.additional_actions.before', ['product' => $product]) !!}
 
@@ -257,7 +336,7 @@
 
                                     <button
                                         type="submit"
-                                        class="msp-btn msp-pdp-add"
+                                        @class(['msp-pdp-add', 'msp-btn-secondary' => $showBuyNow, 'msp-btn' => ! $showBuyNow])
                                         :aria-busy="cartState === 'adding' ? 'true' : 'false'"
                                         :disabled="{{ $product->isSaleable(1) ? 'false' : 'true' }} || isStoring.addToCart"
                                         @click="is_buy_now=0;"
@@ -270,6 +349,19 @@
                                     </button>
 
                                     {!! view_render_event('bagisto.shop.products.view.add_to_cart.after', ['product' => $product]) !!}
+
+                                    @if ($showBuyNow)
+                                        {!! view_render_event('bagisto.shop.products.view.buy_now.before', ['product' => $product]) !!}
+
+                                        <button
+                                            type="submit"
+                                            class="msp-btn msp-pdp-buy-now"
+                                            :disabled="{{ $product->isSaleable(1) ? 'false' : 'true' }} || isStoring.buyNow"
+                                            @click="is_buy_now=1;"
+                                        >@lang('manpleasure.product-page.buy-now')</button>
+
+                                        {!! view_render_event('bagisto.shop.products.view.buy_now.after', ['product' => $product]) !!}
+                                    @endif
                                 @else
                                     <button
                                         type="button"
@@ -277,55 +369,7 @@
                                         @click="$refs.contactUsModal.open()"
                                     >@lang('shop::app.components.layouts.footer.contact-us')</button>
                                 @endif
-
-                                @if (core()->getConfigData('customer.settings.wishlist.wishlist_option'))
-                                    <button
-                                        type="button"
-                                        class="msp-pdp-wish"
-                                        aria-label="@lang('shop::app.components.products.card.add-to-wishlist')"
-                                        :aria-pressed="isWishlist ? 'true' : 'false'"
-                                        @click="addToWishlist"
-                                    >
-                                        <svg
-                                            aria-hidden="true"
-                                            width="20"
-                                            height="20"
-                                            viewBox="0 0 24 24"
-                                            :fill="isWishlist ? 'currentColor' : 'none'"
-                                            stroke="currentColor"
-                                            stroke-width="1.6"
-                                        >
-                                            <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
-                                        </svg>
-                                    </button>
-                                @endif
                             </div>
-
-                            @if (core()->getConfigData('sales.checkout.shopping_cart.cart_page') && core()->getConfigData('catalog.products.storefront.buy_now_button_display'))
-                                {!! view_render_event('bagisto.shop.products.view.buy_now.before', ['product' => $product]) !!}
-
-                                <button
-                                    type="submit"
-                                    class="msp-btn-secondary msp-pdp-buy-now"
-                                    :disabled="{{ $product->isSaleable(1) ? 'false' : 'true' }} || isStoring.buyNow"
-                                    @click="is_buy_now=1;"
-                                >@lang('manpleasure.product-page.buy-now')</button>
-
-                                {!! view_render_event('bagisto.shop.products.view.buy_now.after', ['product' => $product]) !!}
-                            @endif
-
-                            <ul
-                                class="msp-pdp-notes"
-                                v-pre
-                            >
-                                <li>{{ $productPage->deliveryNote() }}</li>
-
-                                <li>{{ $productPage->dispatchNote() }}</li>
-
-                                @if ($paymentMethods)
-                                    <li>@lang('msp-storefront::app.product.pay-by', ['methods' => $paymentMethods])</li>
-                                @endif
-                            </ul>
                         </form>
 
                         <div class="msp-pdp-panels">

@@ -277,7 +277,7 @@ it('escapes a category name and only sets its ampersand in the accent style', fu
         ->toBe('&lt;i&gt;Lube&lt;/i&gt; <em>&amp;</em> Care');
 });
 
-it('renders the msp product page with the buy box, fold-out panels and the delivery notes', function () {
+it('renders the msp product page with the buy card, fold-out panels and the delivery row', function () {
     core()->getCurrentChannel()->theme = 'msp';
 
     $product = (new ProductFaker)->getSimpleProductFactory()->create();
@@ -286,10 +286,14 @@ it('renders the msp product page with the buy box, fold-out panels and the deliv
 
     expect($html)
         ->toContain('class="msp-wrap msp-pdp-layout"')
+        ->toContain('class="msp-pdp-card"')
         ->toContain('class="msp-heading msp-pdp-title"')
-        ->toContain('class="msp-btn msp-pdp-add"')
-        ->toContain('class="msp-pdp-notes"')
+        ->toMatch('/class="msp-pdp-(add msp-btn|add msp-btn-secondary)"/')
+        ->toContain('class="msp-pdp-actions mp-detail-purchase"')
+        ->toContain('<dt>'.trans('manpleasure.product-page.deliver').'</dt>')
         ->toContain(e(app(ProductPage::class)->deliveryNote()))
+        ->toContain(e(app(ProductPage::class)->dispatchNote()))
+        ->not->toContain('class="msp-pdp-notes"')
         ->toContain('id="msp-pdp-panel-description"')
         ->toContain('id="msp-pdp-panel-reviews"')
         ->toContain('id="msp-pdp-panel-delivery"')
@@ -475,4 +479,54 @@ it('shows each promise as its title on one line and its description on the next'
         ->and($subs->filter(fn (string $text) => str_starts_with($text, '·'))->all())->toBe([])
         ->and($xpath->query('//p[contains(@class, "msp-promise")]//span[@class="msp-promise-text"]/strong')->length)->toBe($xpath->query('//p[contains(@class, "msp-promise")]')->length)
         ->and(file_get_contents(public_path('themes/shop/msp/msp.css')))->toContain('.msp-promise-text strong,.msp-promise-sub{display:block}');
+});
+
+it('lays the msp buy card out as title with save, price, labelled rows and one action bar', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    $html = get(route('shop.product_or_category.index', $product->fresh()->url_key))->assertOk()->getContent();
+
+    $card = substr($html, strpos($html, 'class="msp-pdp-card"'));
+
+    $card = substr($card, 0, strpos($card, 'class="msp-pdp-panels"'));
+
+    $order = collect([
+        'class="msp-pdp-head"',
+        'class="msp-heading msp-pdp-title"',
+        'class="msp-pdp-price-row"',
+        'class="msp-pdp-rows"',
+        'class="msp-pdp-types"',
+        'class="msp-pdp-actions mp-detail-purchase"',
+    ])->map(fn ($needle) => strpos($card, $needle));
+
+    expect($order->contains(false))->toBeFalse()
+        ->and($order->all())->toBe($order->sort()->values()->all())
+        ->and(substr_count($card, 'msp-pdp-actions'))->toBe(1);
+
+    $payment = collect(app(Storefront::class)->paymentMethods())->implode(', ');
+
+    if ($payment !== '') {
+        expect($card)->toContain('<dt>'.trans('manpleasure.product-page.payment').'</dt>');
+    }
+});
+
+it('shows the home promise strip titles as the service row on the product page', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    app(HomeSections::class)->install();
+
+    $promises = app(Storefront::class)->servicePromises();
+
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    $html = get(route('shop.product_or_category.index', $product->fresh()->url_key))->assertOk()->getContent();
+
+    expect($promises)->toContain('Discreet packaging', 'Friendly support')
+        ->and($html)->toContain('<dt>'.trans('manpleasure.product-page.service').'</dt>');
+
+    foreach ($promises as $promise) {
+        expect($html)->toContain('<span>'.e($promise).'</span>');
+    }
 });
