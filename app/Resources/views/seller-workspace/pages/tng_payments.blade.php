@@ -81,7 +81,7 @@
                         <td data-label="{{ trans('admin::seller-workspace.tng-payments.amount') }}">
                             <strong class="msp-tng-amount">RM{{ $row->amount }}</strong>
                             @if ($row->extra_sen)
-                                <small>{{ trans('admin::seller-workspace.tng-payments.total') }}: {{ core()->formatBasePrice($order->base_grand_total) }} {{ trans('admin::seller-workspace.tng-payments.extra', ['sen' => $row->extra_sen]) }}</small>
+                                <small>{{ trans('admin::seller-workspace.tng-payments.total') }}: {{ core()->formatBasePrice($order->base_grand_total) }} {{ $row->extra_sen > 0 ? trans('admin::seller-workspace.tng-payments.extra', ['sen' => $row->extra_sen]) : trans('admin::seller-workspace.tng-payments.less', ['sen' => abs($row->extra_sen)]) }}</small>
                             @endif
                             @if ($report)
                                 <span class="msp-ship-paid">{{ trans('admin::seller-workspace.tng-payments.reported', ['time' => $report->created_at?->diffForHumans()]) }}</span>

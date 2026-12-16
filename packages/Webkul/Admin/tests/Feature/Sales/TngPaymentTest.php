@@ -110,7 +110,7 @@ function placeTngOrder(float $total = 10, array $attributes = []): TngPaymentAmo
     return app(TngPaymentAmountRepository::class)->forOrder($order->id);
 }
 
-it('gives each new TnG or DuitNow QR order an amount no other waiting order has, and none to bank transfer', function () {
+it('gives each new TnG, DuitNow QR or bank transfer order an amount no other waiting order has, a sen less each time', function () {
     $first = placeTngOrder(10);
     $second = placeTngOrder(10);
     $third = placeTngOrder(10);
@@ -124,12 +124,14 @@ it('gives each new TnG or DuitNow QR order an amount no other waiting order has,
 
     $duitNowAmount = app(TngPaymentAmountRepository::class)->forOrder($duitNow->id);
 
+    $bankAmount = app(TngPaymentAmountRepository::class)->forOrder($bank->id);
+
     expect([$first->amount, $first->extra_sen])->toBe(['10.00', 0])
-        ->and([$second->amount, $second->extra_sen])->toBe(['10.01', 1])
-        ->and([$third->amount, $third->extra_sen])->toBe(['10.02', 2])
+        ->and([$second->amount, $second->extra_sen])->toBe(['9.99', -1])
+        ->and([$third->amount, $third->extra_sen])->toBe(['9.98', -2])
         ->and([$other->amount, $other->extra_sen])->toBe(['25.50', 0])
-        ->and([$duitNowAmount?->amount, $duitNowAmount?->extra_sen])->toBe(['10.03', 3])
-        ->and(app(TngPaymentAmountRepository::class)->forOrder($bank->id))->toBeNull();
+        ->and([$duitNowAmount?->amount, $duitNowAmount?->extra_sen])->toBe(['9.97', -3])
+        ->and([$bankAmount?->amount, $bankAmount?->extra_sen])->toBe(['9.96', -4]);
 
     Event::dispatch('checkout.order.save.after', $first->order);
 
@@ -162,12 +164,13 @@ it('lists the TnG orders waiting for payment and finds the one with the amount r
     get(route('admin.seller_workspace.tng_payments'))
         ->assertOk()
         ->assertSeeText('RM10.00')
-        ->assertSeeText('RM10.01')
+        ->assertSeeText('RM9.99')
+        ->assertSeeText(trans('admin::seller-workspace.tng-payments.less', ['sen' => 1]))
         ->assertSee(route('admin.sales.orders.view', $first->order_id).'"', false)
         ->assertDontSee(route('admin.sales.orders.view', $paid->order_id).'"', false)
         ->assertSeeText(trans('admin::seller-workspace.pages.tng_payments'));
 
-    get(route('admin.seller_workspace.tng_payments', ['amount' => 'RM 10.01']))
+    get(route('admin.seller_workspace.tng_payments', ['amount' => 'RM 9.99']))
         ->assertOk()
         ->assertSeeText(trans('admin::seller-workspace.tng-payments.one-match'))
         ->assertSee(route('admin.sales.orders.view', $second->order_id).'"', false)
@@ -257,8 +260,8 @@ it('shows the customer the exact amount to pay on their order page', function ()
 
     get(route('shop.customers.account.orders.view', $order->id))
         ->assertOk()
-        ->assertSeeText(trans('payment::app.tng-pay-exactly', ['amount' => 'RM10.01']))
-        ->assertSeeText(trans('payment::app.tng-extra-sen', ['sen' => 1]));
+        ->assertSeeText(trans('payment::app.tng-pay-exactly', ['amount' => 'RM9.99']))
+        ->assertSeeText(trans('payment::app.tng-less-sen', ['sen' => 1]));
 });
 
 it('reads the one RM amount of a phone notification and nothing when there is none or more than one', function () {
@@ -276,21 +279,21 @@ it('refuses a phone notification without the current key and never names the ord
     placeTngOrder(10);
     $second = placeTngOrder(10);
 
-    postJson(route('tng.payment_notifications.store'), ['text' => 'Ka-ching! You just got paid RM10.01 received for CLICKBIZ ENTERPRISE.'])->assertUnauthorized();
-    postJson(route('tng.payment_notifications.store'), ['text' => 'Ka-ching! You just got paid RM10.01 received for CLICKBIZ ENTERPRISE.'], ['Authorization' => 'Bearer tng_wrong'])->assertUnauthorized();
+    postJson(route('tng.payment_notifications.store'), ['text' => 'Ka-ching! You just got paid RM9.99 received for CLICKBIZ ENTERPRISE.'])->assertUnauthorized();
+    postJson(route('tng.payment_notifications.store'), ['text' => 'Ka-ching! You just got paid RM9.99 received for CLICKBIZ ENTERPRISE.'], ['Authorization' => 'Bearer tng_wrong'])->assertUnauthorized();
 
     $key = app(TngForwarderRepository::class)->issue(null);
     $headers = ['Authorization' => 'Bearer '.$key];
 
     post(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet'], $headers)->assertStatus(422);
 
-    $reply = postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM10.01 received for CLICKBIZ ENTERPRISE.', 'posted_at' => '1765000000000'], $headers)
+    $reply = postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM9.99 received for CLICKBIZ ENTERPRISE.', 'posted_at' => '1765000000000'], $headers)
         ->assertCreated()
-        ->assertJson(['matched' => true, 'amount' => '10.01']);
+        ->assertJson(['matched' => true, 'amount' => '9.99']);
 
     expect($reply->getContent())->not->toContain((string) $second->order->increment_id);
 
-    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM10.01 received for CLICKBIZ ENTERPRISE.', 'posted_at' => '1765000000000'], $headers)->assertOk();
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM9.99 received for CLICKBIZ ENTERPRISE.', 'posted_at' => '1765000000000'], $headers)->assertOk();
 
     expect(TngPaymentNotification::query()->count())->toBe(1)
         ->and(TngPaymentNotification::query()->first()->order_id)->toBe($second->order_id);
@@ -446,7 +449,7 @@ it('matches a phone payment to a DuitNow QR order by its exact amount and confir
     $headers = ['Authorization' => 'Bearer '.app(TngForwarderRepository::class)->issue(null)];
     $text = 'Ka-ching! You just got paid RM'.$amount->amount.' received for CLICKBIZ ENTERPRISE.';
 
-    expect($amount->amount)->toBe('10.01');
+    expect($amount->amount)->toBe('9.99');
 
     postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => $text], $headers)->assertCreated();
 
@@ -457,14 +460,14 @@ it('matches a phone payment to a DuitNow QR order by its exact amount and confir
     get(route('admin.msp_studio.payments'))
         ->assertOk()
         ->assertSee('#'.$duitNow->increment_id)
-        ->assertSee('name="amount" value="10.01"', false);
+        ->assertSee('name="amount" value="9.99"', false);
 
     get(route('admin.sales.orders.view', $duitNow->id))
         ->assertOk()
         ->assertSee(route('admin.seller_workspace.tng_payments.confirm', $duitNow->id), false)
-        ->assertSeeText(trans('msp-admin-theme::app.order.verify.received', ['amount' => 'RM10.01']));
+        ->assertSeeText(trans('msp-admin-theme::app.order.verify.received', ['amount' => 'RM9.99']));
 
-    post(route('admin.seller_workspace.tng_payments.confirm', $duitNow->id), ['expected_status' => 'awaiting_verification', 'amount' => '10.01', 'return_payments' => 1])
+    post(route('admin.seller_workspace.tng_payments.confirm', $duitNow->id), ['expected_status' => 'awaiting_verification', 'amount' => '9.99', 'return_payments' => 1])
         ->assertSessionHas('tng-status');
 
     expect(OrderWorkflow::paymentVerified($duitNow->fresh()))->toBeTrue()
@@ -480,7 +483,66 @@ it('shows a DuitNow QR customer the exact amount to pay on their order page', fu
 
     get(route('shop.customers.account.orders.view', $duitNow->id))
         ->assertOk()
-        ->assertSeeText(trans('payment::app.tng-pay-exactly', ['amount' => 'RM10.01']))
-        ->assertSeeText(trans('payment::app.tng-extra-sen', ['sen' => 1]))
+        ->assertSeeText(trans('payment::app.tng-pay-exactly', ['amount' => 'RM9.99']))
+        ->assertSeeText(trans('payment::app.tng-less-sen', ['sen' => 1]))
         ->assertDontSeeText('TnG app');
+});
+
+it('follows the owner\'s scenes: a sen less for each waiting order with the same total, and a paid order frees its amount', function () {
+    $first = placeTngOrder(19.90);
+    $second = placeTngOrder(19.90);
+    $third = placeTngOrder(19.90);
+
+    expect([$first->amount, $second->amount, $third->amount])->toBe(['19.90', '19.89', '19.88']);
+
+    $first->order->update(['workflow_status' => 'confirmed', 'status' => Order::STATUS_PROCESSING]);
+
+    expect(placeTngOrder(19.90)->amount)->toBe('19.90')
+        ->and(placeTngOrder(19.90)->amount)->toBe('19.87');
+});
+
+it('never asks for less than RM0.01 and keeps the total when no lower amount is free', function () {
+    $first = placeTngOrder(0.02);
+    $second = placeTngOrder(0.02);
+    $third = placeTngOrder(0.02);
+
+    expect([$first->amount, $second->amount, $third->amount])->toBe(['0.02', '0.01', '0.02'])
+        ->and($third->extra_sen)->toBe(0);
+});
+
+it('shows the owner a bank transfer order\'s exact amount, but keeps it off the TnG payments page and phone matching', function () {
+    config(['msp-admin-theme.theme' => 'studio']);
+    AdminThemeServiceProvider::useStudioViews();
+
+    $tng = placeTngOrder(10);
+    $bank = tngOrder(10, 'banktransfer');
+    Event::dispatch('checkout.order.save.after', $bank);
+
+    expect(app(TngPaymentAmountRepository::class)->forOrder($bank->id)?->amount)->toBe('9.99')
+        ->and(app(TngPaymentAmountRepository::class)->waiting()->pluck('order_id')->all())->toBe([$tng->order_id])
+        ->and(app(TngPaymentAmountRepository::class)->waiting('9.99'))->toBeEmpty();
+
+    $this->loginAsAdmin();
+
+    get(route('admin.seller_workspace.tng_payments'))
+        ->assertOk()
+        ->assertDontSee(route('admin.sales.orders.view', $bank->id).'"', false);
+
+    get(route('admin.sales.orders.view', $bank->id))
+        ->assertOk()
+        ->assertSeeText(trans('msp-admin-theme::app.order.verify.title', ['amount' => 'RM9.99']))
+        ->assertDontSee(route('admin.seller_workspace.tng_payments.confirm', $bank->id), false);
+});
+
+it('shows a bank transfer customer the exact amount to pay on their order page', function () {
+    placeTngOrder(10);
+    $bank = tngOrder(10, 'banktransfer');
+    Event::dispatch('checkout.order.save.after', $bank);
+
+    $this->actingAs(Customer::query()->findOrFail($bank->customer_id), 'customer');
+
+    get(route('shop.customers.account.orders.view', $bank->id))
+        ->assertOk()
+        ->assertSeeText(trans('payment::app.tng-pay-exactly', ['amount' => 'RM9.99']))
+        ->assertSeeText(trans('payment::app.tng-less-sen', ['sen' => 1]));
 });

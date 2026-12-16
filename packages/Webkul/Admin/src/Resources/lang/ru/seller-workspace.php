@@ -690,6 +690,7 @@ return [
         'amount' => 'Amount to receive',
         'total' => 'Order total',
         'extra' => '+:sen sen',
+        'less' => '−:sen sen',
         'placed' => 'Placed',
         'stage' => 'Status',
         'receipt' => 'Receipt',
