@@ -55,7 +55,7 @@ beforeEach(function () {
     cart()->setCart($this->cart);
 });
 
-it('offers Touch n Go at checkout with its QR, account details and scan hint', function () {
+it('offers Touch n Go at checkout by name only and keeps its QR and account details for the success page', function () {
     $methods = collect(Payment::getPaymentMethods())->keyBy('method');
 
     expect($methods)->toHaveKey('tngewallet')
@@ -65,7 +65,7 @@ it('offers Touch n Go at checkout with its QR, account details and scan hint', f
 
     expect(get(route('shop.checkout.onepage.index'))->assertOk()->getContent())
         ->toContain("v-else-if=\"payment.method === 'tngewallet'\"")
-        ->toContain('Scan this QR code with your Touch');
+        ->not->toContain('Scan this QR code with your Touch');
 });
 
 it('places a Touch n Go order that waits for the receipt and shows how to pay on the success page', function () {
