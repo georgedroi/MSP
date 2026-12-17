@@ -11,8 +11,9 @@ use Illuminate\Support\Facades\Validator;
 
 /**
  * Receives the Touch 'n Go notifications the owner's phone forwards. Only payments received for the store's payee are
- * kept; anything else is answered as ignored and not stored. A kept notification suggests which waiting order was paid
- * and puts it in payment verification; the owner still confirms it. The reply never names the order.
+ * kept; anything else is answered as ignored and not stored. A kept notification is matched to the waiting order with
+ * its exact amount, which is then confirmed as paid, or put in payment verification when it cannot be. The reply
+ * never names the order.
  */
 class TngForwarderController extends Controller
 {
@@ -56,7 +57,8 @@ class TngForwarderController extends Controller
         $notification = $this->tngPaymentNotificationRepository->record($forwarder, $data['title'] ?? null, $data['text'], $data['posted_at'] ?? null);
 
         return response()->json([
-            'matched' => $notification->status === TngPaymentNotification::STATUS_MATCHED,
+            'matched' => $notification->order_id !== null,
+            'paid' => $notification->status === TngPaymentNotification::STATUS_CONFIRMED,
             'amount' => $notification->amount,
         ], $notification->wasRecentlyCreated ? 201 : 200);
     }

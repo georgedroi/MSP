@@ -1,23 +1,29 @@
 <?php
 
+use App\Jobs\GenerateAwbForPaidOrder;
 use App\Models\TngPaymentAmount;
 use App\Models\TngPaymentNotification;
 use App\Repositories\TngForwarderRepository;
 use App\Repositories\TngPaymentAmountRepository;
 use App\Repositories\TngPaymentNotificationRepository;
+use App\Support\JntClient;
 use App\Support\OrderWorkflow;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Queue;
 use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
 use Webkul\Customer\Models\Customer;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
+use Webkul\Product\Models\ProductInventory;
 use Webkul\Sales\Models\Invoice;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderAddress;
 use Webkul\Sales\Models\OrderComment;
 use Webkul\Sales\Models\OrderItem;
 use Webkul\Sales\Models\OrderPayment;
+use Webkul\Sales\Models\Shipment;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
@@ -305,6 +311,8 @@ it('refuses a phone notification without the current key and never names the ord
 });
 
 it('puts the order a phone notification matched at the top for a one-tap confirm and lists the rest to check by hand', function () {
+    config(['manpleasure-tng.auto_confirm' => false]);
+
     $first = placeTngOrder(10);
     $second = placeTngOrder(10);
     $forwarder = app(TngForwarderRepository::class);
@@ -402,8 +410,10 @@ it('keeps only payments received for the store payee and ignores every other pho
     expect(TngPaymentNotification::query()->count())->toBe(2);
 });
 
-it('moves the order a phone payment matched into payment verification, where one tap confirms it', function () {
-    config(['msp-admin-theme.theme' => 'studio']);
+it('moves the order a phone payment matched into payment verification when automatic confirmation is off', function () {
+    Queue::fake();
+
+    config(['msp-admin-theme.theme' => 'studio', 'manpleasure-tng.auto_confirm' => false]);
     AdminThemeServiceProvider::useStudioViews();
 
     $matched = placeTngOrder(10);
@@ -436,10 +446,12 @@ it('moves the order a phone payment matched into payment verification, where one
     postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => $text, 'posted_at' => 'again'], $headers)->assertCreated();
 
     expect(OrderWorkflow::paymentVerified($order->fresh()))->toBeTrue();
+
+    Queue::assertNotPushed(GenerateAwbForPaidOrder::class);
 });
 
 it('matches a phone payment to a DuitNow QR order by its exact amount and confirms it in one tap', function () {
-    config(['msp-admin-theme.theme' => 'studio']);
+    config(['msp-admin-theme.theme' => 'studio', 'manpleasure-tng.auto_confirm' => false]);
     AdminThemeServiceProvider::useStudioViews();
 
     placeTngOrder(10);
@@ -545,4 +557,145 @@ it('shows a bank transfer customer the exact amount to pay on their order page',
         ->assertOk()
         ->assertSeeText(trans('payment::app.tng-pay-exactly', ['amount' => 'RM9.99']))
         ->assertSeeText(trans('payment::app.tng-less-sen', ['sen' => 1]));
+});
+
+/**
+ * Put the products of an order in stock in its channel's inventory source.
+ */
+function stockTngOrder(Order $order, int $qty = 5): void
+{
+    $source = $order->channel->inventory_sources->first();
+
+    foreach ($order->items as $item) {
+        ProductInventory::query()->updateOrCreate(
+            ['product_id' => $item->product_id, 'inventory_source_id' => $source->id, 'vendor_id' => 0],
+            ['qty' => $qty]
+        );
+    }
+}
+
+/**
+ * Turn on the J&T API with a fake account, so Generate AWB asks J&T.
+ */
+function useFakeJnt(): void
+{
+    config([
+        'manpleasure-easyparcel.enabled' => false,
+        'manpleasure-jnt' => array_merge(config('manpleasure-jnt'), [
+            'driver' => 'api',
+            'base_url' => 'https://jnt.example.test',
+            'create_order_path' => '/api/order/create',
+            'api_account' => 'ACC1',
+            'private_key' => 'secret-key',
+            'customer_code' => 'CUST1',
+        ]),
+    ]);
+
+    app()->forgetInstance(JntClient::class);
+}
+
+it('marks the order a phone payment matched as paid and invoiced at once and books its AWB in the background', function () {
+    Queue::fake();
+
+    $matched = placeTngOrder(10);
+    $other = placeTngOrder(10);
+    $headers = ['Authorization' => 'Bearer '.app(TngForwarderRepository::class)->issue(null)];
+    $text = 'Ka-ching! You just got paid RM'.$matched->amount.' received for CLICKBIZ ENTERPRISE.';
+
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => $text, 'posted_at' => '1'], $headers)
+        ->assertCreated()
+        ->assertExactJson(['matched' => true, 'paid' => true, 'amount' => $matched->amount]);
+
+    $order = $matched->order->fresh();
+
+    expect(OrderWorkflow::current($order))->toBe('confirmed')
+        ->and($order->status)->toBe(Order::STATUS_PROCESSING)
+        ->and(Invoice::query()->where('order_id', $order->id)->count())->toBe(1)
+        ->and(OrderComment::query()->where('order_id', $order->id)->pluck('comment')->all())->toContain(trans('admin::seller-workspace.tng-payments.auto-note', ['amount' => 'RM'.$matched->amount]))
+        ->and(TngPaymentNotification::query()->sole()->status)->toBe(TngPaymentNotification::STATUS_CONFIRMED)
+        ->and(OrderWorkflow::current($other->order->fresh()))->toBe('awaiting_payment');
+
+    Queue::assertPushed(GenerateAwbForPaidOrder::class, fn (GenerateAwbForPaidOrder $job) => $job->orderId === $order->id);
+
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => $text, 'posted_at' => '1'], $headers)->assertOk();
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => $text, 'posted_at' => '2'], $headers)
+        ->assertCreated()
+        ->assertJson(['matched' => false, 'paid' => false]);
+
+    expect(Invoice::query()->where('order_id', $order->id)->count())->toBe(1);
+
+    Queue::assertPushed(GenerateAwbForPaidOrder::class, 1);
+});
+
+it('marks a matched order paid but books no AWB when automatic AWB is off', function () {
+    Queue::fake();
+
+    config(['manpleasure-tng.auto_awb' => false]);
+
+    $matched = placeTngOrder(10);
+    $forwarder = app(TngForwarderRepository::class);
+    $forwarder->issue(null);
+
+    app(TngPaymentNotificationRepository::class)->record($forwarder->current(), 'TNG eWallet', 'Ka-ching! You just got paid RM'.$matched->amount.' received for CLICKBIZ ENTERPRISE.', '1');
+
+    expect(OrderWorkflow::current($matched->order->fresh()))->toBe('confirmed');
+
+    Queue::assertNotPushed(GenerateAwbForPaidOrder::class);
+});
+
+it('ships a phone-paid order with the AWB J&T issues, packed and ready for the courier', function () {
+    useFakeJnt();
+
+    Http::fake(['jnt.example.test/*' => Http::response(['code' => '1', 'msg' => 'success', 'data' => ['billCode' => 'jtauto123']])]);
+
+    $matched = placeTngOrder(10);
+    stockTngOrder($matched->order);
+    $headers = ['Authorization' => 'Bearer '.app(TngForwarderRepository::class)->issue(null)];
+
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM'.$matched->amount.' received for CLICKBIZ ENTERPRISE.'], $headers)
+        ->assertCreated()
+        ->assertJson(['paid' => true]);
+
+    $order = $matched->order->fresh();
+
+    expect(Shipment::query()->where('order_id', $order->id)->sole()->track_number)->toBe('JTAUTO123')
+        ->and(OrderWorkflow::current($order))->toBe('ready_to_ship')
+        ->and(OrderComment::query()->where('order_id', $order->id)->pluck('comment')->implode("\n"))->toContain(trans('admin::seller-workspace.to-ship.history-note-auto', ['awb' => 'JTAUTO123']));
+
+    Http::assertSentCount(1);
+});
+
+it('notes on the order why its AWB was not made and leaves it paid on To ship', function () {
+    useFakeJnt();
+
+    Http::fake();
+
+    $noStock = placeTngOrder(10);
+    stockTngOrder($noStock->order, 0);
+    $forwarder = app(TngForwarderRepository::class);
+    $forwarder->issue(null);
+
+    app(TngPaymentNotificationRepository::class)->record($forwarder->current(), 'TNG eWallet', 'Ka-ching! You just got paid RM'.$noStock->amount.' received for CLICKBIZ ENTERPRISE.', '1');
+
+    $order = $noStock->order->fresh();
+    $sku = $order->items->first()->sku;
+
+    expect(OrderWorkflow::current($order))->toBe('confirmed')
+        ->and(Shipment::query()->where('order_id', $order->id)->exists())->toBeFalse()
+        ->and(OrderComment::query()->where('order_id', $order->id)->pluck('comment')->all())->toContain(trans('admin::seller-workspace.to-ship.auto-failed', [
+            'reason' => trans('admin::seller-workspace.to-ship.errors.no-stock', ['order' => $order->increment_id, 'sku' => $sku]),
+        ]));
+
+    Http::assertNothingSent();
+
+    config(['manpleasure-jnt.driver' => 'manual']);
+    app()->forgetInstance(JntClient::class);
+
+    $manual = placeTngOrder(20);
+    stockTngOrder($manual->order);
+
+    app(TngPaymentNotificationRepository::class)->record($forwarder->current(), 'TNG eWallet', 'Ka-ching! You just got paid RM'.$manual->amount.' received for CLICKBIZ ENTERPRISE.', '2');
+
+    expect(OrderWorkflow::current($manual->order->fresh()))->toBe('confirmed')
+        ->and(OrderComment::query()->where('order_id', $manual->order_id)->pluck('comment')->all())->toContain(trans('admin::seller-workspace.to-ship.auto-manual'));
 });

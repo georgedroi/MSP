@@ -72,6 +72,19 @@ class ToShipQueue
     }
 
     /**
+     * Get an AWB for an order from the service that is set up, EasyParcel or the J&T API, and ship it with it. An
+     * automatic booking, made when a phone payment confirmed the order, says so in the order's history.
+     */
+    public function generate(int $orderId, bool $automatic = false): string
+    {
+        return match ($this->generator()) {
+            'easyparcel' => $this->shipWithEasyParcel($orderId, $automatic ? 'history-note-ep-auto' : 'history-note-ep'),
+            'jnt' => $this->shipWithJnt($orderId, $automatic ? 'history-note-auto' : 'history-note'),
+            default => throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.api-off')),
+        };
+    }
+
+    /**
      * The latest EasyParcel bookings, for their labels.
      */
     public function easyParcelBookings(int $limit): Collection
@@ -150,7 +163,7 @@ class ToShipQueue
      * Ask J&T for an AWB and ship the order with it, checking first that it can be shipped so J&T never issues an AWB
      * for an order that is then refused.
      */
-    public function shipWithJnt(int $orderId): string
+    public function shipWithJnt(int $orderId, string $noteKey = 'history-note'): string
     {
         $order = $this->orderQueueRepository->resetScope()->with(['payment', 'items', 'addresses', 'channel.inventory_sources'])->findOrFail($orderId);
 
@@ -159,7 +172,7 @@ class ToShipQueue
         $awb = $this->jntClient->createOrder($order);
 
         try {
-            return $this->shipWithAwb($order->id, $awb);
+            return $this->shipWithAwb($order->id, $awb, $noteKey);
         } catch (Throwable $exception) {
             report($exception);
 
@@ -176,7 +189,7 @@ class ToShipQueue
      * idempotency key, and a booking still waiting for its AWB only asks for the AWB. A sandbox account is refused on
      * the live store, where its fake AWB numbers would be e-mailed to customers.
      */
-    public function shipWithEasyParcel(int $orderId): string
+    public function shipWithEasyParcel(int $orderId, string $noteKey = 'history-note-ep'): string
     {
         $order = $this->orderQueueRepository->resetScope()->with(['payment', 'items', 'addresses', 'channel.inventory_sources'])->findOrFail($orderId);
 
@@ -215,7 +228,7 @@ class ToShipQueue
         }
 
         try {
-            $incrementId = $this->shipWithAwb($order->id, $booking->awb, 'history-note-ep');
+            $incrementId = $this->shipWithAwb($order->id, $booking->awb, $noteKey);
         } catch (Throwable $exception) {
             report($exception);
 

@@ -2,6 +2,7 @@
 
 namespace App\Repositories;
 
+use App\Jobs\GenerateAwbForPaidOrder;
 use App\Models\TngForwarder;
 use App\Models\TngPaymentNotification;
 use App\Support\OrderWorkflow;
@@ -10,13 +11,15 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Core\Eloquent\Repository;
+use Webkul\Payment\Repositories\PaymentReceiptRepository;
 use Webkul\Sales\Repositories\OrderCommentRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 
 /**
  * Touch 'n Go notifications forwarded by the owner's phone. Only payments received for the store's TnG payee are kept;
- * each is read for one "RM" amount and matched to the one waiting TnG order with that exact amount. A matched order
- * moves to payment verification, where the owner confirms it in one tap instead of searching for it.
+ * each is read for one "RM" amount and matched to the one waiting TnG order with that exact amount. A matched order is
+ * confirmed as paid and invoiced at once, and its AWB is booked in the background; with automatic confirmation off, or
+ * when the order cannot be invoiced, it moves to payment verification for the owner's one-tap confirm instead.
  */
 class TngPaymentNotificationRepository extends Repository
 {
@@ -42,6 +45,7 @@ class TngPaymentNotificationRepository extends Repository
         protected TngPaymentAmountRepository $tngPaymentAmountRepository,
         protected OrderRepository $orderRepository,
         protected OrderCommentRepository $orderCommentRepository,
+        protected PaymentReceiptRepository $paymentReceiptRepository,
         Container $container
     ) {
         parent::__construct($container);
@@ -80,7 +84,8 @@ class TngPaymentNotificationRepository extends Repository
 
     /**
      * Store a forwarded notification once and match it to a waiting order by its amount. A repeat of the same
-     * notification returns the one stored before. A matched order still awaiting payment moves to payment verification.
+     * notification returns the one stored before. A matched order is confirmed as paid, and its AWB booked once the
+     * payment is saved; one that cannot be confirmed moves to payment verification.
      */
     public function record(TngForwarder $forwarder, ?string $title, string $text, ?string $postedAt): TngPaymentNotification
     {
@@ -96,7 +101,7 @@ class TngPaymentNotificationRepository extends Repository
         $orderId = $orders->count() === 1 ? (int) $orders->first()->order_id : null;
 
         try {
-            return DB::transaction(function () use ($forwarder, $title, $text, $amount, $orderId, $fingerprint) {
+            $notification = DB::transaction(function () use ($forwarder, $title, $text, $amount, $orderId, $fingerprint) {
                 $notification = $this->model->newQuery()->create([
                     'forwarder_id' => $forwarder->id,
                     'title' => $title,
@@ -107,15 +112,52 @@ class TngPaymentNotificationRepository extends Repository
                     'fingerprint' => $fingerprint,
                 ]);
 
-                if ($orderId !== null) {
-                    $this->moveToVerification($orderId, $amount);
+                if ($orderId === null) {
+                    return $notification;
                 }
+
+                if ($this->confirmPaid($orderId, $amount)) {
+                    $notification->update(['status' => TngPaymentNotification::STATUS_CONFIRMED]);
+
+                    return $notification;
+                }
+
+                $this->moveToVerification($orderId, $amount);
 
                 return $notification;
             });
         } catch (UniqueConstraintViolationException) {
             return $this->model->newQuery()->where('fingerprint', $fingerprint)->firstOrFail();
         }
+
+        if ($notification->status === TngPaymentNotification::STATUS_CONFIRMED && config('manpleasure-tng.auto_awb')) {
+            GenerateAwbForPaidOrder::dispatch((int) $notification->order_id);
+        }
+
+        return $notification;
+    }
+
+    /**
+     * Confirm an order the phone reported as paid and invoice it, with a note on the order, when automatic confirmation
+     * is on and the order is still waiting for this payment. Returns false when it was not confirmed.
+     */
+    protected function confirmPaid(int $orderId, string $amount): bool
+    {
+        if (! config('manpleasure-tng.auto_confirm')) {
+            return false;
+        }
+
+        $order = $this->orderRepository->with('payment')->find($orderId);
+
+        if (! $order || ! OrderWorkflow::supports($order)) {
+            return false;
+        }
+
+        return $this->paymentReceiptRepository->confirmMatchedPayment(
+            $orderId,
+            OrderWorkflow::current($order),
+            trans('admin::seller-workspace.tng-payments.auto-note', ['amount' => 'RM'.$amount])
+        );
     }
 
     /**
