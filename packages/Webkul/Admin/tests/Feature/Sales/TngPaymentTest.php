@@ -698,6 +698,7 @@ it('notes on the order why its AWB was not made and leaves it paid on To ship', 
 
     expect(OrderWorkflow::current($manual->order->fresh()))->toBe('confirmed')
         ->and(OrderComment::query()->where('order_id', $manual->order_id)->pluck('comment')->all())->toContain(trans('admin::seller-workspace.to-ship.auto-manual'));
+});
 
 it('gives the sen taken off as a payment code discount, so the order and its invoice total the amount paid', function () {
     placeTngOrder(19.90);
