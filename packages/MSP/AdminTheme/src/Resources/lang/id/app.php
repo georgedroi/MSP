@@ -7,6 +7,15 @@ return [
         'badge' => ':count pesanan perlu tindakan',
         'view-store' => 'Lihat toko',
         'sign-out' => 'Keluar',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'Hari ini',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'Semua pesanan',
             'payment-queue' => 'Cek bukti bayar',
             'verify-payments' => 'Verifikasi pembayaran',
-            'to-ship' => 'Siap kirim (J&T)',
+            'to-ship' => 'Siap kirim',
             'shipping' => 'Pengiriman',
             'returns' => 'Retur',
             'sales-figures' => 'Angka penjualan',

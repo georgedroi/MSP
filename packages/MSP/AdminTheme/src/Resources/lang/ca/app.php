@@ -7,6 +7,15 @@ return [
         'badge' => ':count comandes necessiten acció',
         'view-store' => 'Veure la botiga',
         'sign-out' => 'Tanca la sessió',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'Avui',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'Totes les comandes',
             'payment-queue' => 'Revisa comprovants',
             'verify-payments' => 'Verificar pagaments',
-            'to-ship' => 'Per enviar (J&T)',
+            'to-ship' => 'Per enviar',
             'shipping' => 'Enviaments',
             'returns' => 'Devolucions',
             'sales-figures' => 'Xifres de vendes',

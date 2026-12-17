@@ -53,6 +53,8 @@
     .msw-rail .msw-icon { width: 24px; height: 24px; }
     .msw-rail a.msw-rail-whatsapp { background: #e7f8ee; color: #128c7e; }
     .msw-rail form { margin-top: auto; }
+    .msw-rail form.msw-rail-lang { margin-top: 0; }
+    .msw-rail .msw-rail-lang button { border: 1px solid var(--msp-line, #e5e5e5); background: #fff; color: var(--msp-ink, #1a1a1a); font: inherit; font-size: 13px; font-weight: 700; }
     .msw-rail button { background: transparent; color: #4f5669; }
     .msw-rail a, .msw-rail button { transition: transform .18s ease, box-shadow .18s ease; }
     .msw-rail a:hover, .msw-rail button:hover { transform: translateY(-1px); }

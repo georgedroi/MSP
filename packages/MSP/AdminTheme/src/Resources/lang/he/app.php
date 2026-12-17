@@ -7,6 +7,15 @@ return [
         'badge' => ':count הזמנות דורשות טיפול',
         'view-store' => 'צפייה בחנות',
         'sign-out' => 'התנתקות',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'היום',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'כל ההזמנות',
             'payment-queue' => 'בדיקת אישורי תשלום',
             'verify-payments' => 'אימות תשלומים',
-            'to-ship' => 'למשלוח (J&T)',
+            'to-ship' => 'למשלוח',
             'shipping' => 'משלוחים',
             'returns' => 'החזרות',
             'sales-figures' => 'נתוני מכירות',

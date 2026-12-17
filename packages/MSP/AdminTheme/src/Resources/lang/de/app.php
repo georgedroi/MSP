@@ -7,6 +7,15 @@ return [
         'badge' => ':count Bestellungen brauchen Aktion',
         'view-store' => 'Shop ansehen',
         'sign-out' => 'Abmelden',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'Heute',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'Alle Bestellungen',
             'payment-queue' => 'Zahlungsbelege prüfen',
             'verify-payments' => 'Zahlungen prüfen',
-            'to-ship' => 'Zu versenden (J&T)',
+            'to-ship' => 'Zu versenden',
             'shipping' => 'Versand',
             'returns' => 'Rücksendungen',
             'sales-figures' => 'Umsatzzahlen',

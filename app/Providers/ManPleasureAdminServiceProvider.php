@@ -71,6 +71,7 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(base_path('routes/manpleasure-order-management.php'));
         $this->loadRoutesFrom(base_path('routes/manpleasure-seller-workspace.php'));
         $this->loadRoutesFrom(base_path('routes/manpleasure-navigation-menu.php'));
+        $this->loadRoutesFrom(base_path('routes/manpleasure-admin-language.php'));
 
         $this->registerAuthenticationRateLimiters();
 

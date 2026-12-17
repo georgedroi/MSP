@@ -11,6 +11,6 @@ return [
     'publishing' => '正在发布此商品…',
     'save-first' => '请先保存商品再预览。',
     'saving-draft' => '正在将此商品保存为草稿…',
-    'media-in-use' => 'This file is used by saved content. Remove its references before deleting it.',
-    'media-delete-failed' => 'The file could not be deleted. Its media record has been retained.',
+    'media-in-use' => '此文件正被已保存的内容使用。删除前请先移除相关引用。',
+    'media-delete-failed' => '无法删除此文件，其媒体记录已保留。',
 ];

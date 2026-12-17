@@ -7,6 +7,15 @@ return [
         'badge' => '‏:count طلبات تحتاج إلى إجراء',
         'view-store' => 'عرض المتجر',
         'sign-out' => 'تسجيل الخروج',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'اليوم',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'كل الطلبات',
             'payment-queue' => 'مراجعة إيصالات الدفع',
             'verify-payments' => 'التحقق من المدفوعات',
-            'to-ship' => 'للشحن (J&T)',
+            'to-ship' => 'للشحن',
             'shipping' => 'الشحن',
             'returns' => 'المرتجعات',
             'sales-figures' => 'أرقام المبيعات',

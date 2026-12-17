@@ -7,6 +7,15 @@ return [
         'badge' => ':count سفارش نیاز به اقدام دارد',
         'view-store' => 'مشاهده فروشگاه',
         'sign-out' => 'خروج',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'امروز',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'همه سفارش‌ها',
             'payment-queue' => 'بررسی رسیدهای پرداخت',
             'verify-payments' => 'تأیید پرداخت‌ها',
-            'to-ship' => 'آماده ارسال (J&T)',
+            'to-ship' => 'آماده ارسال',
             'shipping' => 'ارسال',
             'returns' => 'مرجوعی‌ها',
             'sales-figures' => 'آمار فروش',

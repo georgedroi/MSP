@@ -7,6 +7,15 @@ return [
         'badge' => ':count sipariş işlem bekliyor',
         'view-store' => 'Mağazayı görüntüle',
         'sign-out' => 'Çıkış yap',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'Bugün',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'Tüm siparişler',
             'payment-queue' => 'Ödeme dekontlarını kontrol et',
             'verify-payments' => 'Ödemeleri doğrula',
-            'to-ship' => 'Gönderilecek (J&T)',
+            'to-ship' => 'Gönderilecek',
             'shipping' => 'Kargo',
             'returns' => 'İadeler',
             'sales-figures' => 'Satış rakamları',

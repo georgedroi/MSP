@@ -7,6 +7,15 @@ return [
         'badge' => ':count 个订单待处理',
         'view-store' => '查看商店',
         'sign-out' => '退出登录',
+        'language' => '语言',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => '今天',
@@ -24,7 +33,7 @@ return [
             'all-orders' => '全部订单',
             'payment-queue' => '核对付款凭证',
             'verify-payments' => '核对付款',
-            'to-ship' => '待发货 (J&T)',
+            'to-ship' => '待发货',
             'shipping' => '物流',
             'returns' => '退货',
             'sales-figures' => '销售数据',

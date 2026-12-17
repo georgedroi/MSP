@@ -7,6 +7,15 @@ return [
         'badge' => ':count bestellingen vragen actie',
         'view-store' => 'Winkel bekijken',
         'sign-out' => 'Afmelden',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'Vandaag',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'Alle bestellingen',
             'payment-queue' => 'Betaalbewijzen controleren',
             'verify-payments' => 'Betalingen controleren',
-            'to-ship' => 'Te verzenden (J&T)',
+            'to-ship' => 'Te verzenden',
             'shipping' => 'Verzending',
             'returns' => 'Retouren',
             'sales-figures' => 'Verkoopcijfers',

@@ -7,6 +7,15 @@ return [
         'badge' => 'Заказов, требующих действий: :count',
         'view-store' => 'Открыть магазин',
         'sign-out' => 'Выйти',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'Сегодня',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'Все заказы',
             'payment-queue' => 'Проверка чеков оплаты',
             'verify-payments' => 'Проверить оплаты',
-            'to-ship' => 'К отправке (J&T)',
+            'to-ship' => 'К отправке',
             'shipping' => 'Доставка',
             'returns' => 'Возвраты',
             'sales-figures' => 'Показатели продаж',
