@@ -698,4 +698,65 @@ it('notes on the order why its AWB was not made and leaves it paid on To ship', 
 
     expect(OrderWorkflow::current($manual->order->fresh()))->toBe('confirmed')
         ->and(OrderComment::query()->where('order_id', $manual->order_id)->pluck('comment')->all())->toContain(trans('admin::seller-workspace.to-ship.auto-manual'));
+
+it('gives the sen taken off as a payment code discount, so the order and its invoice total the amount paid', function () {
+    placeTngOrder(19.90);
+    $second = placeTngOrder(19.90);
+    $order = $second->order->fresh(['items']);
+    $item = $order->items->first();
+
+    expect($second->amount)->toBe('19.89')
+        ->and((float) $order->grand_total)->toBe(19.89)
+        ->and((float) $order->base_grand_total)->toBe(19.89)
+        ->and((float) $order->discount_amount)->toBe(0.01)
+        ->and((float) $item->discount_amount)->toBe(0.01)
+        ->and((float) $item->base_discount_amount)->toBe(0.01);
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.tng_payments.confirm', $order->id), ['expected_status' => 'awaiting_payment', 'amount' => '19.89'])
+        ->assertSessionHas('tng-status');
+
+    $invoice = Invoice::query()->where('order_id', $order->id)->sole();
+
+    expect((float) $invoice->grand_total)->toBe(19.89)
+        ->and((float) $invoice->discount_amount)->toBe(0.01)
+        ->and((float) $order->fresh()->grand_total_invoiced)->toBe(19.89)
+        ->and((float) $order->fresh()->base_total_due)->toBeLessThanOrEqual(0.0);
+});
+
+it('takes the sen off the shipping when the items are fully discounted', function () {
+    $attributes = [
+        'shipping_amount' => 5, 'base_shipping_amount' => 5,
+        'shipping_discount_amount' => 0, 'base_shipping_discount_amount' => 0,
+        'discount_amount' => 10, 'base_discount_amount' => 10,
+    ];
+
+    foreach ([1, 2] as $copy) {
+        $order = tngOrder(10, 'tngewallet', $attributes + ['grand_total' => 5, 'base_grand_total' => 5]);
+        OrderItem::query()->where('order_id', $order->id)->update(['discount_amount' => 10, 'base_discount_amount' => 10]);
+        Event::dispatch('checkout.order.save.after', $order->fresh());
+    }
+
+    $order = $order->fresh(['items']);
+
+    expect(app(TngPaymentAmountRepository::class)->forOrder($order->id)->amount)->toBe('4.99')
+        ->and((float) $order->grand_total)->toBe(4.99)
+        ->and((float) $order->shipping_discount_amount)->toBe(0.01)
+        ->and((float) $order->discount_amount)->toBe(10.01)
+        ->and((float) $order->items->first()->discount_amount)->toBe(10.0);
+
+    expect(app(PaymentReceiptRepository::class)->confirmMatchedPayment($order->id, 'awaiting_payment', 'paid'))->toBeTrue();
+
+    expect((float) Invoice::query()->where('order_id', $order->id)->sole()->grand_total)->toBe(4.99);
+});
+
+it('leaves a total that no other waiting order has without any discount', function () {
+    $only = placeTngOrder(12.30);
+    $order = $only->order->fresh(['items']);
+
+    expect($only->amount)->toBe('12.30')
+        ->and((float) $order->grand_total)->toBe(12.30)
+        ->and((float) $order->discount_amount)->toBe(0.0)
+        ->and((float) $order->items->first()->discount_amount)->toBe(0.0);
 });

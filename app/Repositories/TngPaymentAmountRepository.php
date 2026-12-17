@@ -10,11 +10,14 @@ use Illuminate\Support\Facades\Cache;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Repositories\OrderItemRepository;
 
 /**
  * The exact amounts Touch 'n Go, DuitNow QR and bank transfer orders are paid with. Each new order paid any of these
  * ways gets its total, less the fewest sen that make it different from every such order still waiting for payment, so
  * a payment seen in the TnG app, the bank statement, or forwarded from the phone, points to one order by its amount.
+ * The sen taken off are given to the order as a payment code discount on its items (and its shipping when the items
+ * have no room left), so the order total, its invoice and the payment received are the same amount.
  */
 class TngPaymentAmountRepository extends Repository
 {
@@ -48,6 +51,7 @@ class TngPaymentAmountRepository extends Repository
      */
     public function __construct(
         protected OrderQueueRepository $orderQueueRepository,
+        protected OrderItemRepository $orderItemRepository,
         Container $container
     ) {
         parent::__construct($container);
@@ -71,7 +75,8 @@ class TngPaymentAmountRepository extends Repository
 
     /**
      * Give a new TnG, DuitNow QR or bank transfer order its exact amount, once: its total, or the highest amount below
-     * it, a sen at a time and never under RM0.01, that no other waiting order has. Orders paid another way get none.
+     * it, a sen at a time and never under RM0.01, that no other waiting order has, and take the sen off the order as a
+     * payment code discount. Orders paid another way get none.
      */
     public function assign(OrderContract $order): ?TngPaymentAmount
     {
@@ -92,8 +97,16 @@ class TngPaymentAmountRepository extends Repository
                 ->map(fn ($amount) => (int) round((float) $amount * 100))
                 ->flip();
 
-            $off = collect(range(0, self::MAX_SEN_OFF))
+            $items = $this->discountableItems($order);
+            $room = $items->sum(fn ($item) => $this->senLeft($item->total, $item->discount_amount))
+                + $this->senLeft($order->shipping_amount, $order->shipping_discount_amount);
+
+            $off = collect(range(0, min(self::MAX_SEN_OFF, $room)))
                 ->first(fn (int $sen) => $total - $sen >= 1 && ! $taken->has($total - $sen)) ?? 0;
+
+            if ($off > 0) {
+                $this->discountOrder($order, $items, $off);
+            }
 
             return $this->create([
                 'order_id' => $order->id,
@@ -101,6 +114,75 @@ class TngPaymentAmountRepository extends Repository
                 'extra_sen' => -$off,
             ]);
         });
+    }
+
+    /**
+     * Take the given sen off the order as a discount: off its items, the largest first, then off its shipping, and off
+     * its totals, so its invoice is made for the amount the customer pays.
+     */
+    protected function discountOrder(OrderContract $order, Collection $items, int $sen): void
+    {
+        $left = $sen;
+
+        foreach ($items as $item) {
+            $take = min($left, $this->senLeft($item->total, $item->discount_amount));
+
+            if ($take <= 0) {
+                continue;
+            }
+
+            $this->orderItemRepository->update([
+                'discount_amount' => $this->plusSen($item->discount_amount, $take),
+                'base_discount_amount' => $this->plusSen($item->base_discount_amount, $take),
+            ], $item->id);
+
+            $left -= $take;
+
+            if ($left === 0) {
+                break;
+            }
+        }
+
+        $shipping = min($left, $this->senLeft($order->shipping_amount, $order->shipping_discount_amount));
+
+        $this->orderQueueRepository->update([
+            'discount_amount' => $this->plusSen($order->discount_amount, $sen),
+            'base_discount_amount' => $this->plusSen($order->base_discount_amount, $sen),
+            'shipping_discount_amount' => $this->plusSen($order->shipping_discount_amount, $shipping),
+            'base_shipping_discount_amount' => $this->plusSen($order->base_shipping_discount_amount, $shipping),
+            'grand_total' => $this->plusSen($order->grand_total, -$sen),
+            'base_grand_total' => $this->plusSen($order->base_grand_total, -$sen),
+        ], $order->id);
+
+        $order->refresh();
+    }
+
+    /**
+     * The order's top-level items, the one with the most left to discount first.
+     */
+    protected function discountableItems(OrderContract $order): Collection
+    {
+        return $this->orderItemRepository
+            ->scopeQuery(fn ($query) => $query->where('order_id', $order->id)->whereNull('parent_id'))
+            ->get()
+            ->sortByDesc(fn ($item) => $this->senLeft($item->total, $item->discount_amount))
+            ->values();
+    }
+
+    /**
+     * Whole sen of an amount not yet discounted.
+     */
+    protected function senLeft(mixed $amount, mixed $discount): int
+    {
+        return max(0, (int) round(((float) $amount - (float) $discount) * 100));
+    }
+
+    /**
+     * An amount plus the given sen, rounded to the sen.
+     */
+    protected function plusSen(mixed $amount, int $sen): float
+    {
+        return round(((int) round((float) $amount * 100) + $sen) / 100, 2);
     }
 
     /**
