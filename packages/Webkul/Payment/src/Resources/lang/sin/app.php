@@ -49,7 +49,7 @@ return [
     'tng-pay-exactly' => 'Pay exactly :amount',
     'tng-exact-note' => 'ඔබේ ගෙවීම ඇණවුමට ගැළපීමට, මෙම නිශ්චිත මුදල සෙන් දක්වා ගෙවන්න.',
     'tng-extra-sen' => 'That is your order total plus :sen sen, added because another order waiting for payment has the same total.',
-    'tng-less-sen' => 'That is your order total less :sen sen, taken off because another order waiting for payment has the same total.',
+    'tng-less-sen' => 'Your order total includes a :sen sen payment code discount, so your payment matches this order only.',
     'qr-save' => 'Save QR with amount',
     'qr-order' => 'Order #:order',
     'payment-instructions-heading' => 'Payment instructions',
