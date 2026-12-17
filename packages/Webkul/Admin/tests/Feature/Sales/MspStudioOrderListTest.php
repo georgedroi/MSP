@@ -243,3 +243,34 @@ it('gives the bulk bar only to roles that may use it and refuses labels to the r
     get(route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]))->assertUnauthorized();
     get(route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]))->assertUnauthorized();
 });
+
+it('shows a J&T delivery as J&T and names the shipping queue To ship', function () {
+    mspListStudio();
+
+    $order = mspListOrder(Order::STATUS_PENDING, 'awaiting_payment', 'tngewallet', '0123456789');
+    $order->forceFill(['shipping_title' => 'Delivery (J&T Express) - Delivery (J&T Express)'])->save();
+
+    $this->loginAsAdmin();
+
+    $delivery = function (): array {
+        $html = get(route('admin.seller_workspace.orders'))->assertOk()->getContent();
+        $document = new DOMDocument;
+        @$document->loadHTML('<?xml encoding="utf-8"?>'.$html);
+        $span = (new DOMXPath($document))->query('//div[contains(@class, "msp-orders-c-delivery")]/span[1]')->item(0);
+
+        return [trim($span?->textContent ?? ''), $html];
+    };
+
+    [$text, $html] = $delivery();
+
+    expect($text)->toBe('J&T')
+        ->and($html)->not->toContain('Delivery (J&amp;T Express)')
+        ->not->toContain('To ship (J&amp;T)')
+        ->toContain(trans('msp-admin-theme::app.menu.links.to-ship'));
+
+    $order->forceFill(['shipping_title' => 'Self pickup - Self pickup'])->save();
+
+    expect($delivery()[0])->toBe('Self pickup - Self pickup');
+
+    get(route('admin.seller_workspace.to_ship'))->assertOk()->assertDontSee('To ship (J&amp;T)', false)->assertSeeText('To ship');
+});

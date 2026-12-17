@@ -7,6 +7,15 @@ return [
         'badge' => ':count অর্ডারে পদক্ষেপ দরকার',
         'view-store' => 'স্টোর দেখুন',
         'sign-out' => 'সাইন আউট',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'আজ',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'সব অর্ডার',
             'payment-queue' => 'পেমেন্ট স্লিপ যাচাই',
             'verify-payments' => 'পেমেন্ট যাচাই',
-            'to-ship' => 'পাঠাতে হবে (J&T)',
+            'to-ship' => 'পাঠাতে হবে',
             'shipping' => 'শিপিং',
             'returns' => 'রিটার্ন',
             'sales-figures' => 'বিক্রয়ের হিসাব',

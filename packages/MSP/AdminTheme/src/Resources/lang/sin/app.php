@@ -7,6 +7,15 @@ return [
         'badge' => 'ඇණවුම් :count ක් ක්‍රියාමාර්ග අවශ්‍යයි',
         'view-store' => 'වෙළඳසැල බලන්න',
         'sign-out' => 'වරන්න',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'අද',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'සියලු ඇණවුම්',
             'payment-queue' => 'ගෙවීම් පත්‍රිකා පරීක්ෂාව',
             'verify-payments' => 'ගෙවීම් තහවුරු කරන්න',
-            'to-ship' => 'යැවීමට (J&T)',
+            'to-ship' => 'යැවීමට',
             'shipping' => 'නැව්ගත කිරීම',
             'returns' => 'ආපසු ලබාදීම්',
             'sales-figures' => 'විකුණුම් සංඛ්‍යා',

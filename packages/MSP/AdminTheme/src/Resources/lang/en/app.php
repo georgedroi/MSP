@@ -7,6 +7,15 @@ return [
         'badge' => ':count orders need action',
         'view-store' => 'View store',
         'sign-out' => 'Sign out',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'Today',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'All orders',
             'payment-queue' => 'Check payment slips',
             'verify-payments' => 'Verify payments',
-            'to-ship' => 'To ship (J&T)',
+            'to-ship' => 'To ship',
             'shipping' => 'Shipping',
             'returns' => 'Returns',
             'sales-figures' => 'Sales figures',

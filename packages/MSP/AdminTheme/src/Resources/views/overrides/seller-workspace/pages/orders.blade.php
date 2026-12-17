@@ -219,7 +219,7 @@
 
                         <div class="msp-orders-c-delivery">
                             @if ($order->shipping_title)
-                                <span>{{ $order->shipping_title }}</span>
+                                <span>{{ str_contains($order->shipping_title, 'J&T') ? 'J&T' : $order->shipping_title }}</span>
                             @endif
                             @if ($address?->city)
                                 <span class="msp-orders-muted">{{ $address->city }}</span>

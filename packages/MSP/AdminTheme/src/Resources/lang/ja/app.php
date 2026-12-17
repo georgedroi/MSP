@@ -7,6 +7,15 @@ return [
         'badge' => ':count 件の注文が対応待ち',
         'view-store' => 'ストアを見る',
         'sign-out' => 'ログアウト',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => '今日',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'すべての注文',
             'payment-queue' => '振込控えの確認',
             'verify-payments' => '支払いを確認',
-            'to-ship' => '発送待ち (J&T)',
+            'to-ship' => '発送待ち',
             'shipping' => '配送',
             'returns' => '返品',
             'sales-figures' => '売上データ',

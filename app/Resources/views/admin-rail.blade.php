@@ -8,6 +8,11 @@
     <a class="msw-rail-whatsapp" href="https://web.whatsapp.com/" target="_blank" rel="noopener noreferrer" title="{{ trans('admin::seller-workspace.menu.whatsapp') }}" aria-label="{{ trans('admin::seller-workspace.menu.whatsapp') }}">
         @include('manpleasure-admin::seller-workspace.icon', ['name' => 'whatsapp'])
     </a>
+    @php($railLanguage = \App\Http\Middleware\SetAdminLanguage::current() === 'en' ? 'zh_CN' : 'en')
+    <form class="msw-rail-lang" method="post" action="{{ route('admin.language.update') }}">
+        @csrf
+        <button type="submit" name="language" value="{{ $railLanguage }}" lang="{{ str_replace('_', '-', $railLanguage) }}" title="{{ trans('msp-admin-theme::app.menu.language') }}" aria-label="{{ trans('msp-admin-theme::app.menu.language') }}: {{ trans('msp-admin-theme::app.menu.languages.'.$railLanguage) }}">{{ trans('msp-admin-theme::app.menu.rail-languages.'.$railLanguage) }}</button>
+    </form>
     <a href="{{ route('admin.account.edit') }}" title="{{ trans('admin::seller-workspace.side.account') }}" aria-label="{{ trans('admin::seller-workspace.side.account') }}">
         @include('manpleasure-admin::seller-workspace.icon', ['name' => 'user'])
     </a>

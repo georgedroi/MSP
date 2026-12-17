@@ -7,6 +7,15 @@ return [
         'badge' => ':count pedidos precisam de ação',
         'view-store' => 'Ver loja',
         'sign-out' => 'Sair',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'Hoje',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'Todos os pedidos',
             'payment-queue' => 'Conferir comprovantes',
             'verify-payments' => 'Verificar pagamentos',
-            'to-ship' => 'A enviar (J&T)',
+            'to-ship' => 'A enviar',
             'shipping' => 'Envios',
             'returns' => 'Devoluções',
             'sales-figures' => 'Números de vendas',

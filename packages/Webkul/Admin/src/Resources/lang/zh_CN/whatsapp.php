@@ -1,13 +1,13 @@
 <?php
 
 return [
-    'title' => 'WhatsApp customer updates',
-    'hint' => 'Opens WhatsApp with the message ready to send to :phone. You press Send yourself.',
-    'send-received' => 'Order received',
-    'send-paid' => 'Payment received',
-    'send-shipped' => 'Parcel shipped',
-    'not-shipped' => 'Available once a shipment has been created.',
-    'no-phone' => 'This order has no usable phone number.',
+    'title' => 'WhatsApp 客户通知',
+    'hint' => '打开 WhatsApp 并备好发给 :phone 的消息，由您自己按“发送”。',
+    'send-received' => '已收到订单',
+    'send-paid' => '已收到付款',
+    'send-shipped' => '包裹已发出',
+    'not-shipped' => '创建发货单后可用。',
+    'no-phone' => '此订单没有可用的电话号码。',
     'customer' => 'there',
     'store' => 'MAN SECRET PLEASURE',
     'carrier' => 'our courier',

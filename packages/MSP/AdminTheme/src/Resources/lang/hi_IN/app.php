@@ -7,6 +7,15 @@ return [
         'badge' => ':count ऑर्डर पर कार्रवाई बाकी',
         'view-store' => 'स्टोर देखें',
         'sign-out' => 'साइन आउट',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'आज',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'सभी ऑर्डर',
             'payment-queue' => 'भुगतान पर्चियां जांचें',
             'verify-payments' => 'भुगतान जांचें',
-            'to-ship' => 'भेजना है (J&T)',
+            'to-ship' => 'भेजना है',
             'shipping' => 'शिपिंग',
             'returns' => 'रिटर्न',
             'sales-figures' => 'बिक्री के आंकड़े',

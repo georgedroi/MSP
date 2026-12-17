@@ -7,6 +7,15 @@ return [
         'badge' => ':count comenzi necesită acțiune',
         'view-store' => 'Vezi magazinul',
         'sign-out' => 'Deconectare',
+        'language' => 'Language',
+        'languages' => [
+            'en' => 'English',
+            'zh_CN' => '中文',
+        ],
+        'rail-languages' => [
+            'en' => 'EN',
+            'zh_CN' => '中文',
+        ],
 
         'items' => [
             'today' => 'Azi',
@@ -24,7 +33,7 @@ return [
             'all-orders' => 'Toate comenzile',
             'payment-queue' => 'Verifică dovezile de plată',
             'verify-payments' => 'Verifică plățile',
-            'to-ship' => 'De expediat (J&T)',
+            'to-ship' => 'De expediat',
             'shipping' => 'Expediere',
             'returns' => 'Retururi',
             'sales-figures' => 'Cifre de vânzări',
