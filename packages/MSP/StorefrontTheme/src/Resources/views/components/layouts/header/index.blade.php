@@ -101,21 +101,51 @@
             class="msp-header-icons"
             aria-label="@lang('msp-storefront::app.header.account-menu')"
         >
-            <a
-                @class(['msp-icon-link', 'is-signed-in' => $isCustomer])
-                href="{{ $isCustomer ? route('shop.customers.account.profile.index') : route('shop.customer.session.create') }}"
-                aria-label="@lang($isCustomer ? 'msp-storefront::app.header.account' : 'msp-storefront::app.header.sign-in')"
-            >
-                <svg
-                    aria-hidden="true"
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                ><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
-            </a>
+            @if ($isCustomer)
+                <details
+                    class="msp-account-menu"
+                    data-msp-account-menu
+                    v-pre
+                >
+                    <summary
+                        class="msp-icon-link is-signed-in"
+                        aria-label="@lang('msp-storefront::app.header.account')"
+                    >
+                        <svg
+                        aria-hidden="true"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                    ><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+                    </summary>
+
+                    <nav
+                        class="msp-account-menu-panel"
+                        aria-label="@lang('msp-storefront::app.account.sections')"
+                    >
+                        @include('shop::components.layouts.account.menu-links')
+                    </nav>
+                </details>
+            @else
+                <a
+                    class="msp-icon-link"
+                    href="{{ route('shop.customer.session.create') }}"
+                    aria-label="@lang('msp-storefront::app.header.sign-in')"
+                >
+                    <svg
+                        aria-hidden="true"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                    ><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>
+                </a>
+            @endif
 
             @if (core()->getConfigData('customer.settings.wishlist.wishlist_option'))
                 <a
@@ -177,3 +207,32 @@
 </header>
 
 {!! view_render_event('bagisto.shop.layout.header.after') !!}
+
+@if ($isCustomer)
+    @pushOnce('scripts', 'msp-account-menu')
+        <script>
+            (() => {
+                const menus = () => document.querySelectorAll('[data-msp-account-menu][open]');
+
+                document.addEventListener('click', (event) => {
+                    menus().forEach((menu) => {
+                        if (! menu.contains(event.target)) {
+                            menu.removeAttribute('open');
+                        }
+                    });
+                });
+
+                document.addEventListener('keydown', (event) => {
+                    if (event.key !== 'Escape') {
+                        return;
+                    }
+
+                    menus().forEach((menu) => {
+                        menu.removeAttribute('open');
+                        menu.querySelector('summary')?.focus();
+                    });
+                });
+            })();
+        </script>
+    @endPushOnce
+@endif

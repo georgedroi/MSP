@@ -336,19 +336,47 @@ it('frames the sign in and sign up pages with the msp panel, the tabs and the gu
         ->toContain('id="phone"');
 });
 
-it('shows the msp account frame with the welcome line, the flat side menu and a sign out button', function () {
+it('shows the msp account frame with the welcome line and the account menu under the header member icon', function () {
     core()->getCurrentChannel()->theme = 'msp';
 
     $customer = $this->loginAsCustomer();
 
-    expect(get(route('shop.customers.account.orders.index'))->assertOk()->getContent())
+    $html = get(route('shop.customers.account.orders.index'))->assertOk()->getContent();
+
+    preg_match('#<details\s+class="msp-account-menu".*?</details>#s', $html, $menu);
+
+    expect($html)
         ->toContain(trans('msp-storefront::app.account.eyebrow'))
         ->toContain('Welcome back, <em>'.e($customer->first_name).'</em>')
-        ->toContain('class="msp-account-nav"')
+        ->not->toContain('class="msp-account-nav"')
+        ->not->toContain('Hello!')
+        ->and($menu[0] ?? '')
+        ->toContain('href="'.route('shop.customers.account.profile.index').'"')
+        ->toContain('href="'.route('shop.customers.account.addresses.index').'"')
         ->toMatch('/href="'.preg_quote(route('shop.customers.account.orders.index'), '/').'"\s+aria-current="page"/')
         ->toContain('action="'.route('shop.customer.session.destroy').'"')
-        ->toContain(trans('msp-storefront::app.account.sign-out'))
-        ->not->toContain('Hello!');
+        ->toContain(trans('msp-storefront::app.account.sign-out'));
+});
+
+it('lists the account sections on the account home page for phones', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    $this->loginAsCustomer();
+
+    preg_match('#<nav\s+class="msp-account-nav".*?</nav>#s', get(route('shop.customers.account.index'))->assertOk()->getContent(), $nav);
+
+    expect($nav[0] ?? '')
+        ->toContain('href="'.route('shop.customers.account.orders.index').'"')
+        ->toContain('class="msp-account-signout"')
+        ->toContain(trans('msp-storefront::app.account.sign-out'));
+});
+
+it('sends a guest from the header member icon to sign in, with no account menu', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    expect(get(route('shop.home.index'))->assertOk()->getContent())
+        ->toContain('href="'.route('shop.customer.session.create').'"')
+        ->not->toContain('data-msp-account-menu');
 });
 
 it('lays the msp wishlist out as cards with a heart to remove and move to cart', function () {

@@ -120,6 +120,15 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-icon-link,.msp-header-cart .msp-cart-toggle{position:relative;display:grid;place-items:center;width:44px;height:44px;color:var(--m-text-soft);text-decoration:none}
 .msp-icon-link:hover,.msp-header-cart .msp-cart-toggle:hover{color:var(--m-gold)}
 .msp-icon-link.is-signed-in,.msp-icon-link.is-signed-in:hover{color:#4eba65}
+.msp-account-menu{position:relative}
+.msp-account-menu>summary{list-style:none;cursor:pointer}
+.msp-account-menu>summary::-webkit-details-marker{display:none}
+.msp-account-menu>summary:focus-visible{outline:2px solid var(--m-gold);outline-offset:2px}
+.msp-account-menu-panel{position:absolute;top:calc(100% + 8px);right:0;z-index:60;display:flex;flex-direction:column;width:min(240px,calc(100vw - 24px));padding:6px 0;border:1px solid var(--m-line);background:var(--m-surface,#151515);box-shadow:0 12px 32px rgba(0,0,0,.45);font-size:14px}
+.msp-account-menu-panel a,.msp-account-menu-panel button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 16px;border:0;background:none;color:var(--m-text-soft);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+.msp-account-menu-panel a:hover,.msp-account-menu-panel button:hover{color:var(--m-gold)}
+.msp-account-menu-panel a[aria-current=page]{box-shadow:inset 2px 0 0 var(--m-gold);color:var(--m-text)}
+.msp-account-menu-panel form{margin:0;border-top:1px solid var(--m-line)}
 .msp-header-cart .msp-cart-toggle .icon-cart{display:block;width:20px;height:20px;font-size:0;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M5 8h14l-1.2 12H6.2L5 8z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M5 8h14l-1.2 12H6.2L5 8z'/%3E%3Cpath d='M9 8V6a3 3 0 0 1 6 0v2'/%3E%3C/svg%3E") center/contain no-repeat}
 .msp-header-cart .msp-cart-badge{position:absolute;top:4px;right:2px;display:grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:999px;background:var(--m-gold);color:#0e0d0c;font-size:11px;font-weight:600;line-height:1}
 
@@ -406,7 +415,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-account{padding-top:48px}
 .msp-account-title{margin-top:10px;font-size:56px;line-height:1}
 .msp-account-body{display:flex;flex-wrap:wrap;gap:48px;align-items:flex-start;margin-top:36px}
-.msp-account-body>.max-md\:hidden{flex:1 1 200px;max-width:240px}
+.msp-account-body>.max-md\:hidden{display:none}
 .msp-account-body>:not(.max-md\:hidden):not(.msp-account-nav){flex:999 1 560px;min-width:0;margin:0}
 .msp-account-nav{display:flex;flex-direction:column;flex:1 1 200px;max-width:240px;border-top:1px solid var(--m-line);font-size:14px}
 .msp-account-nav a,.msp-account-signout button{display:block;width:100%;padding:12px 0 12px 14px;border:0;border-bottom:1px solid var(--m-line);background:none;color:var(--m-muted);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
