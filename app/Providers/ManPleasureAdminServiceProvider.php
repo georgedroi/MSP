@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Generators\OrderNumberSequencer;
 use App\Http\Requests\ManualPaymentConfigurationRequest;
 use App\Listeners\RecordProductPriceHistory;
 use App\Support\OrderWorkflow;
@@ -14,6 +15,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Webkul\Admin\Http\Requests\ConfigurationForm;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
+use Webkul\Sales\Generators\OrderSequencer;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Theme\ViewRenderEventManager;
 
@@ -50,6 +52,8 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
         $this->app->bind(ConfigurationForm::class, ManualPaymentConfigurationRequest::class);
 
         $this->app->singleton(RecordProductPriceHistory::class);
+
+        $this->app->bind(OrderSequencer::class, OrderNumberSequencer::class);
 
         $this->mergeConfigFrom(config_path('manpleasure-update-menu.php'), 'menu.admin');
         $this->mergeConfigFrom(config_path('manpleasure-update-acl.php'), 'acl');
