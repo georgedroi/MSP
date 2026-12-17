@@ -88,9 +88,7 @@ class ToShipController extends Controller
      */
     public function generate(Request $request): RedirectResponse
     {
-        $generator = $this->toShipQueue->generator();
-
-        if (! $generator) {
+        if (! $this->toShipQueue->generator()) {
             return redirect()->route('admin.seller_workspace.to_ship')->with('to-ship-error', trans('admin::seller-workspace.to-ship.errors.api-off'));
         }
 
@@ -100,9 +98,7 @@ class ToShipController extends Controller
             'return_order' => ['nullable', 'integer', 'min:1'],
         ]);
 
-        return $this->run(array_map('intval', $data['order_ids']), fn (int $orderId) => $generator === 'easyparcel'
-            ? $this->toShipQueue->shipWithEasyParcel($orderId)
-            : $this->toShipQueue->shipWithJnt($orderId), $data['return_order'] ?? null);
+        return $this->run(array_map('intval', $data['order_ids']), fn (int $orderId) => $this->toShipQueue->generate($orderId), $data['return_order'] ?? null);
     }
 
     /**
