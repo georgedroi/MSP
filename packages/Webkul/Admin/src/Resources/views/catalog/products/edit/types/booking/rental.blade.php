@@ -52,6 +52,7 @@
             <x-admin::form.control-group.control
                 type="text"
                 name="booking[daily_price]"
+                v-cents
                 rules="required"
                 v-model="rental_booking.daily_price"
                 :label="trans('admin::app.catalog.products.edit.types.booking.rental.daily-price')"
@@ -73,6 +74,7 @@
             <x-admin::form.control-group.control
                 type="text"
                 name="booking[hourly_price]"
+                v-cents
                 rules="required"
                 v-model="rental_booking.hourly_price"
                 :label="trans('admin::app.catalog.products.edit.types.booking.rental.hourly-price')"
