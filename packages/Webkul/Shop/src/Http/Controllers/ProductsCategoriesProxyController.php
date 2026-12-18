@@ -39,9 +39,6 @@ class ProductsCategoriesProxyController extends Controller
     {
         $slugOrURLKey = urldecode(trim($request->getPathInfo(), '/'));
 
-        /**
-         * Support url for chinese, japanese, arabic and english with numbers.
-         */
         if (! preg_match('/^([\p{L}\p{N}\p{M}\x{0900}-\x{097F}\x{0590}-\x{05FF}\x{0600}-\x{06FF}\x{0400}-\x{04FF}_-]+\/?)+$/u', $slugOrURLKey)) {
             $sections = $this->sectionRepository->getRenderable(
                 core()->getCurrentChannel()->id,
@@ -86,11 +83,11 @@ class ProductsCategoriesProxyController extends Controller
                 abort(404);
             }
 
-            $productURLRewrite = $this->urlRewriteRepository->findOneWhere([
+            $productURLRewrite = $this->urlRewriteRepository->findRedirect([
                 'entity_type' => 'product',
                 'request_path' => $slugOrURLKey,
                 'locale' => app()->getLocale(),
-            ]);
+            ], $slugOrURLKey);
 
             if ($productURLRewrite) {
                 return redirect()->to($productURLRewrite->target_path, $productURLRewrite->redirect_type);
@@ -99,11 +96,6 @@ class ProductsCategoriesProxyController extends Controller
             return view('shop::products.view', compact('product'));
         }
 
-        /**
-         * If category is not found, try to find it by trimmed slug.
-         *
-         * Only needed when URL contains nested path segments.
-         */
         if (str_contains($slugOrURLKey, '/')) {
             $trimmedSlug = last(explode('/', $slugOrURLKey));
 
@@ -114,14 +106,10 @@ class ProductsCategoriesProxyController extends Controller
             }
         }
 
-        /**
-         * If neither category nor product matches,
-         * try to find it by url rewrite.
-         */
-        $urlRewrite = $this->urlRewriteRepository->findOneWhere([
+        $urlRewrite = $this->urlRewriteRepository->findRedirect([
             'request_path' => $slugOrURLKey,
             'locale' => app()->getLocale(),
-        ]);
+        ], $slugOrURLKey);
 
         if ($urlRewrite) {
             return redirect()->to($urlRewrite->target_path, $urlRewrite->redirect_type);

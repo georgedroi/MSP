@@ -33,11 +33,11 @@ class PageController extends Controller
             ->whereTranslation('url_key', $urlKey)->first();
 
         if (! $page) {
-            $urlRewrite = $this->urlRewriteRepository->findOneWhere([
+            $urlRewrite = $this->urlRewriteRepository->findRedirect([
                 'entity_type' => 'cms_page',
                 'request_path' => $urlKey,
                 'locale' => app()->getLocale(),
-            ]);
+            ], $urlKey);
 
             if ($urlRewrite) {
                 return redirect()->to($urlRewrite->target_path, $urlRewrite->redirect_type);
