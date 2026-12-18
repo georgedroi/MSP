@@ -222,6 +222,7 @@
                                         <a
                                             href="#msp-delivery"
                                             class="msp-co-link"
+                                            v-if="rates.length > 1"
                                             @click.prevent="goToDetails('msp-delivery')"
                                         >
                                             @lang('manpleasure.checkout-page.change')

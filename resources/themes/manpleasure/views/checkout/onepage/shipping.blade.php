@@ -17,6 +17,7 @@
         <section
             class="msp-co-card"
             id="msp-delivery"
+            v-if="methods && rateCount !== 1"
             aria-labelledby="msp-delivery-title"
         >
             <fieldset class="msp-co-fieldset">
@@ -134,6 +135,12 @@
                             this.store(rates[0].method);
                         }
                     },
+                },
+            },
+
+            computed: {
+                rateCount() {
+                    return Object.values(this.methods || {}).flatMap((method) => method.rates || []).length;
                 },
             },
 
