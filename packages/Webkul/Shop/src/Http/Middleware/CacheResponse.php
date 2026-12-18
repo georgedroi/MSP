@@ -36,9 +36,6 @@ class CacheResponse extends BaseCacheResponseMiddleware
             return parent::handle($request, $next, ...$args);
         }
 
-        /**
-         * Redirect to the search term redirect url if the search term is found.
-         */
         if ($request->route()->getName() == 'shop.search.index') {
             if ($request->query('suggest') === '0') {
                 return $next($request);
@@ -59,43 +56,37 @@ class CacheResponse extends BaseCacheResponseMiddleware
             }
         }
 
-        /**
-         * Redirect to the target path if the url rewrite is found.
-         */
         if ($request->route()->getName() == 'shop.product_or_category.index') {
             $slugOrPath = urldecode(trim($request->getPathInfo(), '/'));
 
-            $categoryURLRewrite = app(URLRewriteRepository::class)->findOneWhere([
+            $categoryURLRewrite = app(URLRewriteRepository::class)->findRedirect([
                 'entity_type' => 'category',
                 'request_path' => $slugOrPath,
                 'locale' => app()->getLocale(),
-            ]);
+            ], $slugOrPath);
 
             if ($categoryURLRewrite) {
                 return redirect()->to($categoryURLRewrite->target_path, $categoryURLRewrite->redirect_type);
             }
 
-            $productURLRewrite = app(URLRewriteRepository::class)->findOneWhere([
+            $productURLRewrite = app(URLRewriteRepository::class)->findRedirect([
                 'entity_type' => 'product',
                 'request_path' => $slugOrPath,
-            ]);
+            ], $slugOrPath);
 
             if ($productURLRewrite) {
                 return redirect()->to($productURLRewrite->target_path, $productURLRewrite->redirect_type);
             }
         }
 
-        /**
-         * Redirect to the target path if the cms page url rewrite is found.
-         */
         if ($request->route()->getName() == 'shop.cms.page') {
             $slug = last(explode('/', $request->getPathInfo()));
 
-            $pageURLRewrite = app(URLRewriteRepository::class)->findOneWhere([
+            $pageURLRewrite = app(URLRewriteRepository::class)->findRedirect([
                 'entity_type' => 'cms_page',
                 'request_path' => $slug,
                 'locale' => app()->getLocale(),
-            ]);
+            ], $slug);
 
             if ($pageURLRewrite) {
                 return redirect()->to($pageURLRewrite->target_path, $pageURLRewrite->redirect_type);
