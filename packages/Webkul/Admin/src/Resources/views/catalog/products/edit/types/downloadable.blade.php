@@ -318,6 +318,7 @@
                                         <x-admin::form.control-group.control
                                             type="text"
                                             name="price"
+                                            v-cents
                                             rules="required|decimal|min_value:0"
                                             v-model="selectedLink.price"
                                             :label="trans('admin::app.catalog.products.edit.types.downloadable.links.update-create.price')"

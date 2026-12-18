@@ -49,6 +49,7 @@
                     type="text"
                     name="{{ $name }}"
                     v-bind="field"
+                    v-cents
                     {{ $attributes->except(['value', ':value', 'v-model', 'rules', ':rules', 'label', ':label'])->merge(['class' => 'w-full p-2.5 text-sm text-gray-600 dark:bg-gray-900 dark:text-gray-300']) }}
                 />
             </div>

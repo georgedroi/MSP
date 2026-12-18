@@ -72,7 +72,48 @@
             return rest.length && decimals ? whole + '.' + rest.join('').slice(0, decimals) : whole;
         }
 
+        function centsNumber(raw, deleting) {
+            const digits = raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12);
+
+            if (! digits) {
+                return deleting || ! /\d/.test(raw) ? '' : '0.00';
+            }
+
+            return (Number(digits) / 100).toFixed(2);
+        }
+
+        function fixedMoney(amount) {
+            const raw = String(amount ?? '').trim();
+
+            return raw === '' || isNaN(Number(raw)) ? raw : Number(raw).toFixed(2);
+        }
+
+        function bindMoney(input) {
+            input.inputMode = 'numeric';
+            input.value = fixedMoney(input.value);
+
+            input.addEventListener('input', (event) => {
+                const next = centsNumber(input.value, (event.inputType ?? '').startsWith('delete'));
+
+                if (next !== input.value) {
+                    input.value = next;
+                }
+
+                input.setSelectionRange(input.value.length, input.value.length);
+            }, true);
+
+            input.addEventListener('focus', () => {
+                input.value = fixedMoney(input.value);
+            });
+        }
+
         function bindNumber(input, decimals) {
+            if (decimals === 2) {
+                bindMoney(input);
+
+                return;
+            }
+
             input.addEventListener('input', () => {
                 const clean = cleanNumber(input.value, decimals);
 
@@ -1463,12 +1504,12 @@
             state.values = { ...product.values };
             state.skuTouched = true;
             state.saleOn = product.special_price !== '';
-            byId('msw-price').value = product.price;
+            byId('msw-price').value = fixedMoney(product.price);
             byId('msw-stock').value = product.stock;
             byId('msw-sku').value = product.sku;
             byId('msw-weight').value = product.weight;
-            byId('msw-cost').value = product.cost;
-            byId('msw-special-price').value = product.special_price;
+            byId('msw-cost').value = fixedMoney(product.cost);
+            byId('msw-special-price').value = fixedMoney(product.special_price);
             byId('msw-special-from').value = product.special_price_from;
             byId('msw-special-to').value = product.special_price_to;
             byId('msw-description').innerHTML = safeHtml(product.description);
@@ -1493,7 +1534,7 @@
                     const two = state.variations[1]?.options[row.options[1]];
 
                     if (one) {
-                        state.rows[rowKey(one, two)] = { price: row.price, special_price: row.special_price ?? '', special_price_from: row.special_price_from ?? '', special_price_to: row.special_price_to ?? '', stock: String(row.stock), sku: row.sku ?? '' };
+                        state.rows[rowKey(one, two)] = { price: fixedMoney(row.price), special_price: fixedMoney(row.special_price ?? ''), special_price_from: row.special_price_from ?? '', special_price_to: row.special_price_to ?? '', stock: String(row.stock), sku: row.sku ?? '' };
                     }
                 });
             }

@@ -122,6 +122,8 @@
 
     @include('manpleasure-admin::admin-menu-script')
 
+    @include('manpleasure-admin::admin-money-input')
+
     @stack('scripts')
 
     {!! view_render_event('bagisto.admin.layout.vue-app-mount.before') !!}

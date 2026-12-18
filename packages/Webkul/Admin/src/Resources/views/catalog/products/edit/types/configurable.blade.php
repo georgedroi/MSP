@@ -309,6 +309,7 @@
                                                             type="text"
                                                             class="ltr:pl-8 rtl:pr-8"
                                                             name="price"
+                                                            v-cents
                                                             ::rules="{required: true, decimal: true, min_value: 0}"
                                                             :label="trans('admin::app.catalog.products.edit.types.configurable.mass-edit.price')"
                                                         />
@@ -961,6 +962,7 @@
                                                 <x-admin::form.control-group.control
                                                     type="text"
                                                     name="price"
+                                                    v-cents
                                                     ::rules="{required: true, decimal: true, min_value: 0}"
                                                     ::value="variant.price"
                                                     :label="trans('admin::app.catalog.products.edit.types.configurable.edit.price')"

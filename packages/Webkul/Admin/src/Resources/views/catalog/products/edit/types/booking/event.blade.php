@@ -245,6 +245,7 @@
                                 <x-admin::form.control-group.control
                                     type="text"
                                     name="price"
+                                    v-cents
                                     rules="required"
                                     v-model="ticketItem.price"
                                     :label="trans('admin::app.catalog.products.edit.types.booking.event.price')"
@@ -263,6 +264,7 @@
                                 <x-admin::form.control-group.control
                                     type="number"
                                     name="special_price"
+                                    v-cents
                                     ::rules="'min_value:0|max_value:' + ticketItem.price"
                                     v-model="ticketItem.special_price"
                                     :label="trans('admin::app.catalog.products.edit.types.booking.event.special-price')"
