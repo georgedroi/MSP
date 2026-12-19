@@ -44,8 +44,9 @@
                         class="msp-co-h1"
                         tabindex="-1"
                         ref="title"
-                        v-text="screen === 'payment' ? @js(trans('manpleasure.checkout-page.title-payment')) : @js(trans('manpleasure.checkout-page.title-details'))"
-                    ></h1>
+                    >
+                        @lang('shop::app.checkout.onepage.index.checkout')
+                    </h1>
 
                     <nav aria-label="@lang('manpleasure.checkout-page.steps')">
                         <ol class="msp-co-steps">
@@ -65,33 +66,13 @@
                             </li>
 
                             <li
-                                :class="screen === 'details' ? 'is-current' : 'is-done'"
-                                :aria-current="screen === 'details' ? 'step' : null"
+                                class="is-current"
+                                aria-current="step"
                             >
                                 <span class="msp-co-step">
-                                    <span class="msp-co-dot" aria-hidden="true">
-                                        <template v-if="screen === 'details'">2</template>
+                                    <span class="msp-co-dot" aria-hidden="true">2</span>
 
-                                        <svg v-else viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                                    </span>
-
-                                    <span>@lang('manpleasure.checkout-page.step-details')</span>
-
-                                    <span
-                                        class="sr-only"
-                                        v-if="screen !== 'details'"
-                                    >@lang('manpleasure.checkout-page.step-done')</span>
-                                </span>
-                            </li>
-
-                            <li
-                                :class="{ 'is-current': screen === 'payment' }"
-                                :aria-current="screen === 'payment' ? 'step' : null"
-                            >
-                                <span class="msp-co-step">
-                                    <span class="msp-co-dot" aria-hidden="true">3</span>
-
-                                    <span>@lang('manpleasure.checkout-page.step-payment')</span>
+                                    <span>@lang('shop::app.checkout.onepage.index.checkout')</span>
                                 </span>
                             </li>
                         </ol>
@@ -103,241 +84,123 @@
                         class="msp-co-main"
                         id="steps-container"
                     >
-                        <div v-show="screen === 'details'">
-                            @include('shop::checkout.onepage.address')
+                        @include('shop::checkout.onepage.address')
 
-                            <template v-if="cart.have_stockable_items">
-                                @include('shop::checkout.onepage.shipping')
-                            </template>
+                        <template v-if="cart.have_stockable_items">
+                            @include('shop::checkout.onepage.shipping')
+                        </template>
 
-                            <div class="msp-co-actions">
-                                <a
-                                    href="{{ route('shop.checkout.cart.index') }}"
-                                    class="msp-co-back"
-                                >
-                                    <span aria-hidden="true">&larr;</span> @lang('manpleasure.checkout-page.back-to-cart')
-                                </a>
+                        <template v-if="['payment', 'review'].includes(currentStep)">
+                            @include('shop::checkout.onepage.payment')
+                        </template>
 
-                                <div class="msp-co-cta">
-                                    <button
-                                        type="button"
-                                        class="msp-co-primary"
-                                        :class="{ 'is-busy': isContinuing }"
-                                        @click="continueToPayment"
-                                    >
-                                        @lang('manpleasure.checkout-page.continue') <span aria-hidden="true">&rarr;</span>
-                                    </button>
-
-                                    <p
-                                        class="msp-co-hint"
-                                        role="status"
-                                        v-if="deliveryHint"
-                                    >
-                                        @lang('manpleasure.checkout-page.choose-delivery')
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div v-if="screen === 'payment'">
-                            <section
-                                class="msp-co-card"
-                                aria-labelledby="msp-review-title"
+                        <section
+                            class="msp-co-card"
+                            id="msp-payment"
+                            aria-labelledby="msp-payment-pending-title"
+                            v-if="! ['payment', 'review'].includes(currentStep)"
+                        >
+                            <h2
+                                class="msp-co-card-title"
+                                id="msp-payment-pending-title"
                             >
-                                <h2
-                                    class="msp-co-card-title"
-                                    id="msp-review-title"
+                                @lang('manpleasure.checkout-page.payment-method')
+                            </h2>
+
+                            <p class="msp-co-muted">
+                                @lang('manpleasure.checkout-page.payment-pending')
+                            </p>
+                        </section>
+
+                        <x-shop::form
+                            v-slot="{ meta, errors, handleSubmit }"
+                            as="div"
+                        >
+                            <form
+                                ref="confirmForm"
+                                @submit="handleSubmit($event, placeOrderWithBilling)"
+                                novalidate
+                            >
+                                <section
+                                    class="msp-co-card"
+                                    aria-labelledby="msp-billing-title"
+                                    v-if="cart.is_guest && cart.have_stockable_items"
                                 >
-                                    @lang('manpleasure.checkout-page.review')
-                                </h2>
+                                    <h2
+                                        class="msp-co-card-title"
+                                        id="msp-billing-title"
+                                    >
+                                        @lang('manpleasure.checkout-page.billing-address')
+                                    </h2>
 
-                                <dl class="msp-co-review">
-                                    <div class="msp-co-review-row">
-                                        <dt>@lang('manpleasure.checkout-page.contact')</dt>
-
-                                        <dd>
-                                            <span v-text="cart.billing_address?.email"></span>
-
-                                            <span
-                                                class="msp-co-muted"
-                                                v-text="cart.billing_address?.phone"
-                                            ></span>
-                                        </dd>
-
-                                        <a
-                                            href="#msp-contact"
-                                            class="msp-co-link"
-                                            @click.prevent="goToDetails('msp-contact')"
+                                    <label class="msp-co-check">
+                                        <input
+                                            type="checkbox"
+                                            v-model="billingSame"
                                         >
-                                            @lang('manpleasure.checkout-page.change')
-                                        </a>
-                                    </div>
+
+                                        <span>@lang('manpleasure.checkout-page.billing-same')</span>
+                                    </label>
 
                                     <div
-                                        class="msp-co-review-row"
-                                        v-if="cart.shipping_address"
+                                        class="msp-co-billing"
+                                        v-if="! billingSame"
                                     >
-                                        <dt>@lang('manpleasure.checkout-page.ship-to')</dt>
-
-                                        <dd>
-                                            <span v-text="cart.shipping_address.first_name + ' ' + cart.shipping_address.last_name"></span>
-
-                                            <span
-                                                class="msp-co-muted"
-                                                v-text="addressLine(cart.shipping_address)"
-                                            ></span>
-                                        </dd>
-
-                                        <a
-                                            href="#msp-address-card"
-                                            class="msp-co-link"
-                                            @click.prevent="goToDetails('msp-address-card')"
-                                        >
-                                            @lang('manpleasure.checkout-page.change')
-                                        </a>
+                                        <v-msp-checkout-fields
+                                            control-name="billing"
+                                            part="all"
+                                            :address="billingDraft"
+                                        ></v-msp-checkout-fields>
                                     </div>
+                                </section>
 
-                                    <div
-                                        class="msp-co-review-row"
-                                        v-if="cart.have_stockable_items && cart.shipping_method"
+                                <div class="msp-co-actions">
+                                    <a
+                                        href="{{ route('shop.checkout.cart.index') }}"
+                                        class="msp-co-back"
                                     >
-                                        <dt>@lang('manpleasure.checkout-page.delivery')</dt>
+                                        <span aria-hidden="true">&larr;</span> @lang('manpleasure.checkout-page.back-to-cart')
+                                    </a>
 
-                                        <dd>
-                                            <span>
-                                                <span v-text="cart.shipping_method_title"></span>
-                                                &middot;
-                                                <span v-text="shippingPrice"></span>
-                                            </span>
-
-                                            <span class="msp-co-muted">
-                                                <template v-if="selectedRate?.method_description">
-                                                    <span v-text="selectedRate.method_description"></span> &middot;
-                                                </template>
-
-                                                @lang('manpleasure.checkout-page.discreet-box')
-                                            </span>
-                                        </dd>
-
-                                        <a
-                                            href="#msp-delivery"
-                                            class="msp-co-link"
-                                            v-if="rates.length > 1"
-                                            @click.prevent="goToDetails('msp-delivery')"
+                                    <div class="msp-co-cta">
+                                        <button
+                                            type="submit"
+                                            class="msp-co-primary msp-co-pay"
+                                            :class="{ 'is-off': ! canPlaceOrder, 'is-busy': isPlacingOrder }"
+                                            :aria-disabled="! canPlaceOrder || isPlacingOrder ? 'true' : 'false'"
+                                            aria-describedby="msp-place-legal"
                                         >
-                                            @lang('manpleasure.checkout-page.change')
-                                        </a>
-                                    </div>
-                                </dl>
-                            </section>
+                                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 
-                            <template v-if="['payment', 'review'].includes(currentStep)">
-                                @include('shop::checkout.onepage.payment')
-                            </template>
+                                            <span v-if="isPlacingOrder">@lang('manpleasure.checkout-page.placing')</span>
 
-                            <x-shop::form
-                                v-slot="{ meta, errors, handleSubmit }"
-                                as="div"
-                            >
-                                <form
-                                    ref="confirmForm"
-                                    @submit="handleSubmit($event, placeOrderWithBilling)"
-                                    novalidate
-                                >
-                                    <fieldset class="msp-co-card">
-                                        <legend class="msp-co-card-title">
-                                            @lang('manpleasure.checkout-page.confirmations')
-                                        </legend>
+                                            <span v-else>@lang('manpleasure.checkout-page.place-order') &middot; <span v-text="money(cart.grand_total)"></span></span>
+                                        </button>
 
-                                        <template v-if="cart.is_guest && cart.have_stockable_items">
-                                            <label class="msp-co-check">
-                                                <input
-                                                    type="checkbox"
-                                                    v-model="billingSame"
-                                                >
+                                        <p
+                                            class="msp-co-hint"
+                                            id="msp-place-hint"
+                                            role="status"
+                                            v-if="hint"
+                                        >
+                                            <template v-if="hint === 'delivery'">@lang('manpleasure.checkout-page.choose-delivery')</template>
 
-                                                <span>@lang('manpleasure.checkout-page.billing-same')</span>
-                                            </label>
+                                            <template v-else-if="hint === 'payment'">@lang('manpleasure.checkout-page.choose-payment')</template>
+                                        </p>
 
-                                            <div
-                                                class="msp-co-billing"
-                                                v-if="! billingSame"
-                                            >
-                                                <h3 class="msp-co-subtitle">
-                                                    @lang('manpleasure.checkout-page.billing-address')
-                                                </h3>
-
-                                                <v-msp-checkout-fields
-                                                    control-name="billing"
-                                                    part="all"
-                                                    :address="billingDraft"
-                                                ></v-msp-checkout-fields>
-                                            </div>
-                                        </template>
-
-                                        <label class="msp-co-check">
-                                            <input
-                                                type="checkbox"
-                                                id="msp-confirm-age"
-                                                v-model="confirmAge"
-                                                required
-                                            >
-
-                                            <span>@lang('manpleasure.checkout-page.confirm-age')</span>
-                                        </label>
-
-                                        <label class="msp-co-check">
-                                            <input
-                                                type="checkbox"
-                                                id="msp-accept-terms"
-                                                v-model="acceptTerms"
-                                                required
-                                            >
-
-                                            <span>{!! trans('manpleasure.checkout-page.accept-terms', [
+                                        <p
+                                            class="msp-co-legal"
+                                            id="msp-place-legal"
+                                        >
+                                            {!! trans('manpleasure.checkout-page.place-order-consent', [
                                                 'terms' => '<a class="msp-co-link" href="'.e(route('shop.cms.page', 'terms-conditions')).'" target="_blank" rel="noopener">'.e(trans('manpleasure.checkout-page.terms')).'</a>',
                                                 'privacy' => '<a class="msp-co-link" href="'.e(route('shop.cms.page', 'privacy-policy')).'" target="_blank" rel="noopener">'.e(trans('manpleasure.checkout-page.privacy')).'</a>',
-                                            ]) !!}</span>
-                                        </label>
-                                    </fieldset>
-
-                                    <div class="msp-co-actions">
-                                        <a
-                                            href="#msp-contact"
-                                            class="msp-co-back"
-                                            @click.prevent="goToDetails()"
-                                        >
-                                            <span aria-hidden="true">&larr;</span> @lang('manpleasure.checkout-page.back-to-details')
-                                        </a>
-
-                                        <div class="msp-co-cta">
-                                            <button
-                                                type="submit"
-                                                class="msp-co-primary msp-co-pay"
-                                                :class="{ 'is-off': ! confirmed || ! canPlaceOrder, 'is-busy': isPlacingOrder }"
-                                                :aria-disabled="! confirmed || ! canPlaceOrder || isPlacingOrder ? 'true' : 'false'"
-                                                aria-describedby="msp-confirm-hint"
-                                            >
-                                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-
-                                                <span v-if="isPlacingOrder">@lang('manpleasure.checkout-page.placing')</span>
-
-                                                <span v-else>@lang('manpleasure.checkout-page.place-order') &middot; <span v-text="money(cart.grand_total)"></span></span>
-                                            </button>
-
-                                            <p
-                                                class="msp-co-hint"
-                                                id="msp-confirm-hint"
-                                                role="status"
-                                                v-if="! confirmed"
-                                            >
-                                                @lang('manpleasure.checkout-page.confirm-required')
-                                            </p>
-                                        </div>
+                                            ]) !!}
+                                        </p>
                                     </div>
-                                </form>
-                            </x-shop::form>
-                        </div>
+                                </div>
+                            </form>
+                        </x-shop::form>
                     </div>
 
                     <aside class="msp-co-side">
@@ -363,15 +226,9 @@
                             shipping: "{{ core()->getConfigData('sales.taxes.shopping_cart.display_shipping_amount') }}",
                         },
 
-                        screen: 'details',
-
                         isPlacingOrder: false,
 
-                        isContinuing: false,
-
-                        continueRequested: false,
-
-                        deliveryHint: false,
+                        hint: null,
 
                         currentStep: 'address',
 
@@ -386,12 +243,6 @@
                         cartRequest: 0,
 
                         billingSame: true,
-
-                        confirmAge: false,
-
-                        acceptTerms: false,
-
-                        states: {},
 
                         paymentLabels: @json(trans('manpleasure.checkout-payment.labels')),
 
@@ -412,16 +263,8 @@
                         return this.cart.payment_method_label;
                     },
 
-                    confirmed() {
-                        return this.confirmAge && this.acceptTerms;
-                    },
-
                     rates() {
                         return Object.values(this.shippingMethods || {}).flatMap(method => method.rates || []);
-                    },
-
-                    selectedRate() {
-                        return this.rates.find(rate => rate.method === this.cart?.shipping_method) || null;
                     },
 
                     shippingPrice() {
@@ -465,8 +308,6 @@
 
                 mounted() {
                     this.getCart();
-
-                    this.getStates();
                 },
 
                 methods: {
@@ -475,26 +316,6 @@
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
                         });
-                    },
-
-                    stateName(country, code) {
-                        return (this.states[country] || []).find(state => state.code === code)?.default_name || code;
-                    },
-
-                    addressLine(address) {
-                        return [
-                            ...(address.address || []).filter(line => line),
-                            [address.postcode, address.city].filter(part => part).join(' '),
-                            this.stateName(address.country, address.state),
-                        ].filter(part => part).join(', ');
-                    },
-
-                    getStates() {
-                        this.$axios.get("{{ route('shop.api.core.states') }}")
-                            .then(response => {
-                                this.states = response.data.data;
-                            })
-                            .catch(() => {});
                     },
 
                     getCart() {
@@ -521,7 +342,7 @@
                         this.canPlaceOrder = false;
 
                         if (step === 'address') {
-                            this.deliveryHint = false;
+                            this.hint = null;
                         }
 
                         if (this.currentStep == 'shipping') {
@@ -534,55 +355,51 @@
                     stepProcessed(data) {
                         if (this.currentStep == 'shipping') {
                             this.shippingMethods = data;
-
-                            if (this.continueRequested && this.rates.length > 1) {
-                                this.continueRequested = false;
-
-                                this.isContinuing = false;
-
-                                this.deliveryHint = true;
-
-                                this.scrollTo('msp-delivery');
-                            }
                         } else if (this.currentStep == 'payment') {
                             this.paymentMethods = data;
 
-                            this.deliveryHint = false;
-
-                            if (this.continueRequested) {
-                                this.showPayment();
+                            if (this.hint === 'delivery') {
+                                this.hint = null;
                             }
                         } else if (this.currentStep == 'review') {
                             this.canPlaceOrder = true;
+
+                            this.hint = null;
                         }
 
                         this.getCart();
                     },
 
-                    continueToPayment() {
-                        if (['payment', 'review'].includes(this.currentStep) && this.paymentMethods) {
-                            this.showPayment();
+                    showMissingStep() {
+                        if (this.currentStep === 'shipping') {
+                            if (this.rates.length > 1) {
+                                this.hint = 'delivery';
+
+                                this.scrollTo('msp-delivery');
+                            }
 
                             return;
                         }
 
-                        if (this.currentStep === 'shipping' && this.shippingMethods) {
-                            this.deliveryHint = true;
+                        if (this.currentStep === 'payment') {
+                            this.hint = 'payment';
 
-                            this.scrollTo('msp-delivery');
+                            this.scrollTo('msp-payment');
 
+                            return;
+                        }
+
+                        if (this.currentStep !== 'address') {
                             return;
                         }
 
                         const form = document.querySelector('form#msp-address-card, #msp-address-card form');
 
                         if (! form) {
+                            this.scrollTo('msp-address-card');
+
                             return;
                         }
-
-                        this.continueRequested = true;
-
-                        this.isContinuing = true;
 
                         form.requestSubmit();
 
@@ -590,43 +407,11 @@
                             const invalid = document.querySelector('#steps-container [class*="border-red-500"]');
 
                             if (invalid) {
-                                this.continueRequested = false;
-
-                                this.isContinuing = false;
-
                                 invalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
                                 invalid.focus?.({ preventScroll: true });
                             }
                         }, 150);
-                    },
-
-                    showPayment() {
-                        this.continueRequested = false;
-
-                        this.isContinuing = false;
-
-                        this.screen = 'payment';
-
-                        this.$nextTick(() => {
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-                            this.$refs.title?.focus({ preventScroll: true });
-                        });
-                    },
-
-                    goToDetails(target = null) {
-                        this.screen = 'details';
-
-                        this.$nextTick(() => {
-                            if (target) {
-                                this.scrollTo(target);
-                            } else {
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-
-                                this.$refs.title?.focus({ preventScroll: true });
-                            }
-                        });
                     },
 
                     scrollTo(id) {
@@ -655,13 +440,13 @@
                     },
 
                     async placeOrderWithBilling(params, { setErrors }) {
-                        if (! this.confirmed) {
-                            document.getElementById(this.confirmAge ? 'msp-accept-terms' : 'msp-confirm-age')?.focus();
-
+                        if (this.isPlacingOrder) {
                             return;
                         }
 
-                        if (! this.canPlaceOrder || this.isPlacingOrder) {
+                        if (! this.canPlaceOrder) {
+                            this.showMissingStep();
+
                             return;
                         }
 
@@ -711,7 +496,7 @@
                     },
 
                     placeOrder() {
-                        if (! this.confirmed || ! this.canPlaceOrder || this.isPlacingOrder) {
+                        if (! this.canPlaceOrder || this.isPlacingOrder) {
                             return;
                         }
 

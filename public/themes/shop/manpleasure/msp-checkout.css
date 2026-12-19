@@ -146,6 +146,7 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
 .msp-co-primary.is-off{background:var(--msp-border);color:var(--msp-muted);cursor:not-allowed}
 .msp-co-primary.is-busy{opacity:.7;cursor:progress}
 .msp-co-hint{margin:0;color:var(--msp-error);font-size:13px;text-align:right}
+.msp-co-legal{max-width:420px;margin:0;color:var(--msp-muted);font-size:12px;line-height:1.5;text-align:right}
 .msp-co-outline{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 32px;background:transparent;border:1px solid var(--msp-border-strong);border-radius:999px;color:var(--msp-text);font-family:var(--msp-body);font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase;text-decoration:none;cursor:pointer}
 .msp-co-outline:hover{border-color:var(--msp-text-2)}
 .msp-co-outline-blue{border-color:var(--msp-blue);color:var(--msp-blue);min-height:46px}
@@ -268,7 +269,8 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
     .msp-co-actions{flex-direction:column-reverse;align-items:stretch}
     .msp-co-cta{justify-items:stretch}
     .msp-co-primary,.msp-co-outline{width:100%;padding:0 20px}
-    .msp-co-hint{text-align:center}
+    .msp-co-hint,.msp-co-legal{text-align:center}
+    .msp-co-legal{max-width:none}
     .msp-co-back{justify-content:center}
     .msp-co-option{gap:10px;padding:12px}
     .msp-co-option .mp-payment-icon{width:34px;height:34px}
