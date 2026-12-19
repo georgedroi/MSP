@@ -87,7 +87,7 @@ beforeEach(function () {
     cart()->setCart($this->cart);
 });
 
-it('lays out the checkout with the slim secure header, the steps and the contact, address, delivery and confirmation cards', function () {
+it('lays out the address, delivery, payment and place order button on one page with the consent line and no tick boxes', function () {
     $html = get(route('shop.checkout.onepage.index'))->assertOk()->getContent();
 
     expect($html)
@@ -96,21 +96,22 @@ it('lays out the checkout with the slim secure header, the steps and the contact
         ->toContain(trans('manpleasure.checkout-page.secure'))
         ->not->toContain('class="mp-header-shell')
         ->not->toContain('class="mp-side-rail"')
-        ->toContain(':aria-current="screen === \'details\' ? \'step\' : null"')
         ->toContain(trans('manpleasure.checkout-page.have-account'))
         ->toContain('href="'.route('shop.customer.session.index').'"')
         ->toContain(trans('manpleasure.checkout-page.mobile-placeholder'))
         ->toContain(trans('manpleasure.checkout-page.contact-help'))
         ->toContain('name="delivery_note"')
         ->toContain(trans('manpleasure.checkout-page.discreet-ship'))
-        ->toContain(trans('manpleasure.checkout-page.continue'))
-        ->toContain('id="msp-confirm-age"')
-        ->toContain('id="msp-accept-terms"')
+        ->toContain(trans('manpleasure.checkout-page.payment-pending'))
+        ->toContain(trans('manpleasure.checkout-page.place-order'))
+        ->toContain('id="msp-place-legal"')
         ->toContain('href="'.route('shop.cms.page', 'terms-conditions').'"')
         ->toContain('href="'.route('shop.cms.page', 'privacy-policy').'"')
-        ->toContain(trans('manpleasure.checkout-page.confirm-required'))
-        ->toContain('confirmAge: false')
-        ->toContain('acceptTerms: false');
+        ->not->toContain(trans('manpleasure.checkout-page.continue'))
+        ->not->toContain(trans('manpleasure.checkout-page.confirmations'))
+        ->not->toContain('id="msp-confirm-age"')
+        ->not->toContain('id="msp-accept-terms"')
+        ->not->toContain('screen ===');
 });
 
 it('links every contact and address label to its box so screen readers announce each field', function () {
