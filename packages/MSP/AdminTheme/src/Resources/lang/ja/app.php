@@ -33,7 +33,7 @@ return [
             'all-orders' => 'すべての注文',
             'payment-queue' => '振込控えの確認',
             'verify-payments' => '支払いを確認',
-            'to-ship' => '発送待ち',
+            'to-ship' => 'Manage Parcel',
             'shipping' => '配送',
             'returns' => '返品',
             'sales-figures' => '売上データ',

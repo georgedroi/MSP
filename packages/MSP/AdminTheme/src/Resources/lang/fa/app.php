@@ -33,7 +33,7 @@ return [
             'all-orders' => 'همه سفارش‌ها',
             'payment-queue' => 'بررسی رسیدهای پرداخت',
             'verify-payments' => 'تأیید پرداخت‌ها',
-            'to-ship' => 'آماده ارسال',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'ارسال',
             'returns' => 'مرجوعی‌ها',
             'sales-figures' => 'آمار فروش',

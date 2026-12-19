@@ -44,6 +44,8 @@ Route::middleware([
         Route::get('', 'index')->name('admin.seller_workspace.to_ship');
         Route::post('awb', 'storeAwb')->name('admin.seller_workspace.to_ship.awb');
         Route::post('generate', 'generate')->name('admin.seller_workspace.to_ship.generate');
+        Route::post('parcels/cancel', 'cancelParcels')->middleware('throttle:10,1')->name('admin.seller_workspace.to_ship.parcels.cancel');
+        Route::post('parcels/refresh', 'refreshParcels')->middleware('throttle:20,1')->name('admin.seller_workspace.to_ship.parcels.refresh');
     });
 
     Route::controller(TngPaymentController::class)->prefix(config('app.admin_url').'/orders/tng-payments')->group(function () {

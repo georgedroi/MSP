@@ -33,7 +33,7 @@ return [
             'all-orders' => 'Totes les comandes',
             'payment-queue' => 'Revisa comprovants',
             'verify-payments' => 'Verificar pagaments',
-            'to-ship' => 'Per enviar',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'Enviaments',
             'returns' => 'Devolucions',
             'sales-figures' => 'Xifres de vendes',

@@ -33,7 +33,7 @@ return [
             'all-orders' => 'සියලු ඇණවුම්',
             'payment-queue' => 'ගෙවීම් පත්‍රිකා පරීක්ෂාව',
             'verify-payments' => 'ගෙවීම් තහවුරු කරන්න',
-            'to-ship' => 'යැවීමට',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'නැව්ගත කිරීම',
             'returns' => 'ආපසු ලබාදීම්',
             'sales-figures' => 'විකුණුම් සංඛ්‍යා',

@@ -33,7 +33,7 @@ return [
             'all-orders' => '全部订单',
             'payment-queue' => '核对付款凭证',
             'verify-payments' => '核对付款',
-            'to-ship' => '待发货',
+            'to-ship' => '管理包裹',
             'shipping' => '物流',
             'returns' => '退货',
             'sales-figures' => '销售数据',

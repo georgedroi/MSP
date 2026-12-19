@@ -28,6 +28,22 @@ class EasyParcelBookingRepository extends Repository
     }
 
     /**
+     * The bookings of the given EasyParcel shipment numbers with their orders, by shipment number.
+     */
+    public function forParcels(array $parcelNos): Collection
+    {
+        if (! $parcelNos) {
+            return collect();
+        }
+
+        return $this->model->newQuery()
+            ->with('order')
+            ->whereIn('parcel_no', array_values($parcelNos))
+            ->get()
+            ->keyBy('parcel_no');
+    }
+
+    /**
      * The latest bookings with their orders, newest first, for the label list.
      */
     public function recent(int $limit): Collection

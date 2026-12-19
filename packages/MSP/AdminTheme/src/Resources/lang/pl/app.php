@@ -33,7 +33,7 @@ return [
             'all-orders' => 'Wszystkie zamówienia',
             'payment-queue' => 'Sprawdź potwierdzenia',
             'verify-payments' => 'Weryfikuj płatności',
-            'to-ship' => 'Do wysyłki',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'Wysyłka',
             'returns' => 'Zwroty',
             'sales-figures' => 'Dane sprzedaży',

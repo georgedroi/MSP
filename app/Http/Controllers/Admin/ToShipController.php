@@ -7,16 +7,20 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\RequireUpdateOwner;
 use App\Repositories\OrderQueueRepository;
 use App\Support\AdminMenu;
+use App\Support\EasyParcelClient;
+use App\Support\ParcelManager;
 use App\Support\ToShipQueue;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 /**
- * The Seller Workspace To ship (J&T) page: paid orders still to ship, shipped with the J&T AWB typed from the J&T VIP
- * portal or with one generated through EasyParcel or the J&T API, whichever is set up.
+ * The Manage Parcel page: paid orders still to ship, shipped with the J&T AWB typed from the J&T VIP portal or with one
+ * generated through EasyParcel or the J&T API, whichever is set up; and, with EasyParcel, the parcels in the EasyParcel
+ * account by status, with their tracking and labels, cancelled here and at EasyParcel in one step.
  */
 class ToShipController extends Controller
 {
@@ -36,24 +40,39 @@ class ToShipController extends Controller
     public function __construct(
         protected ToShipQueue $toShipQueue,
         protected AdminMenu $adminMenu,
-        protected OrderQueueRepository $orderQueueRepository
+        protected OrderQueueRepository $orderQueueRepository,
+        protected ParcelManager $parcelManager
     ) {}
 
     /**
-     * List the paid orders waiting to be shipped, oldest first.
+     * List the paid orders waiting to be shipped, oldest first, and one page of EasyParcel parcels with the status
+     * chosen.
      */
     public function index(Request $request): View
     {
-        $request->validate(['page' => ['nullable', 'integer', 'min:1']]);
+        $filters = $request->validate([
+            'page' => ['nullable', 'integer', 'min:1'],
+            'parcel_status' => ['nullable', 'integer', Rule::in(array_keys(EasyParcelClient::STATUSES))],
+            'parcel_before' => ['nullable', 'string', 'max:30', 'regex:/^[A-Z]{2}-\d{4}-[A-Z0-9]{3,10}$/'],
+        ]);
 
         $generator = $this->toShipQueue->generator();
+
+        $parcelStatus = isset($filters['parcel_status']) ? (int) $filters['parcel_status'] : null;
+
+        $connection = $generator === 'easyparcel' ? $this->toShipQueue->easyParcelConnection() : null;
+
+        $parcels = $connection ? $this->parcelManager->page($parcelStatus, $filters['parcel_before'] ?? null) : null;
 
         return view('manpleasure-admin::seller-workspace.page', [
             'page' => 'to_ship',
             'rows' => $this->toShipQueue->orders(self::PER_PAGE),
             'generator' => $generator,
-            'bookings' => $generator === 'easyparcel' ? $this->toShipQueue->easyParcelBookings(self::BOOKINGS) : collect(),
-            'easyParcelConnection' => $generator === 'easyparcel' ? $this->toShipQueue->easyParcelConnection() : null,
+            'bookings' => $generator === 'easyparcel' && (! $parcels || $parcels['error']) ? $this->toShipQueue->easyParcelBookings(self::BOOKINGS) : collect(),
+            'easyParcelConnection' => $connection,
+            'parcels' => $parcels,
+            'parcelStatus' => $parcelStatus,
+            'parcelBefore' => $filters['parcel_before'] ?? null,
             'overviewUrl' => $this->adminMenu->overviewUrl(),
             'queues' => $this->orderQueueRepository->queueCounts(),
             'admin' => auth()->guard('admin')->user(),
@@ -99,6 +118,55 @@ class ToShipController extends Controller
         ]);
 
         return $this->run(array_map('intval', $data['order_ids']), fn (int $orderId) => $this->toShipQueue->generate($orderId), $data['return_order'] ?? null);
+    }
+
+    /**
+     * Cancel the ticked parcels at EasyParcel, which refunds them to the EasyParcel credit, and put their orders back
+     * to Packing.
+     */
+    public function cancelParcels(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'parcels' => ['required', 'array', 'max:'.ParcelManager::PER_PAGE],
+            'parcels.*' => ['string', 'distinct', 'max:30', 'regex:/^[A-Z]{2}-\d{4}-[A-Z0-9]{3,10}$/'],
+            'remark' => ['required', 'string', 'min:3', 'max:200'],
+            'parcel_status' => ['nullable', 'integer', Rule::in(array_keys(EasyParcelClient::STATUSES))],
+        ]);
+
+        $back = redirect()->route('admin.seller_workspace.to_ship', array_filter(['parcel_status' => $data['parcel_status'] ?? null], fn ($value) => $value !== null));
+
+        if ($this->toShipQueue->generator() !== 'easyparcel') {
+            return $back->with('to-ship-error', trans('admin::seller-workspace.to-ship.errors.ep-not-connected'));
+        }
+
+        try {
+            $result = $this->parcelManager->cancel($data['parcels'], trim($data['remark']));
+        } catch (ShipmentRefusedException $exception) {
+            return $back->with('to-ship-error', $exception->getMessage());
+        }
+
+        if ($result['cancelled']) {
+            $back->with('to-ship-status', trans_choice('admin::seller-workspace.manage-parcel.cancelled', count($result['cancelled']), [
+                'count' => count($result['cancelled']),
+                'parcels' => implode(', ', $result['cancelled']),
+            ]));
+        }
+
+        return $result['errors'] ? $back->with('to-ship-errors', $result['errors'])->with('to-ship-errors-title', trans('admin::seller-workspace.manage-parcel.not-cancelled')) : $back;
+    }
+
+    /**
+     * Read the parcels, their tracking and the credit from EasyParcel again.
+     */
+    public function refreshParcels(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'parcel_status' => ['nullable', 'integer', Rule::in(array_keys(EasyParcelClient::STATUSES))],
+        ]);
+
+        $this->parcelManager->refresh();
+
+        return redirect()->route('admin.seller_workspace.to_ship', array_filter(['parcel_status' => $data['parcel_status'] ?? null], fn ($value) => $value !== null));
     }
 
     /**

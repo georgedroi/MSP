@@ -33,7 +33,7 @@ return [
             'all-orders' => 'كل الطلبات',
             'payment-queue' => 'مراجعة إيصالات الدفع',
             'verify-payments' => 'التحقق من المدفوعات',
-            'to-ship' => 'للشحن',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'الشحن',
             'returns' => 'المرتجعات',
             'sales-figures' => 'أرقام المبيعات',
