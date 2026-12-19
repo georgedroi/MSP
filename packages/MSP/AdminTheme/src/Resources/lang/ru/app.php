@@ -33,7 +33,7 @@ return [
             'all-orders' => 'Все заказы',
             'payment-queue' => 'Проверка чеков оплаты',
             'verify-payments' => 'Проверить оплаты',
-            'to-ship' => 'К отправке',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'Доставка',
             'returns' => 'Возвраты',
             'sales-figures' => 'Показатели продаж',

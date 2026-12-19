@@ -33,7 +33,7 @@ return [
             'all-orders' => 'כל ההזמנות',
             'payment-queue' => 'בדיקת אישורי תשלום',
             'verify-payments' => 'אימות תשלומים',
-            'to-ship' => 'למשלוח',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'משלוחים',
             'returns' => 'החזרות',
             'sales-figures' => 'נתוני מכירות',

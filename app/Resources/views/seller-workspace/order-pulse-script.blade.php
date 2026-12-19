@@ -23,7 +23,7 @@
 
         ['input', 'change'].forEach((type) => {
             document.addEventListener(type, (event) => {
-                if (event.target.closest?.('form, [data-msp-bulk]') && ! event.target.closest('.msp-orders-filters')) {
+                if ((event.target.form || event.target.closest?.('form, [data-msp-bulk]')) && ! event.target.closest?.('.msp-orders-filters')) {
                     edited = true;
                 }
             }, { capture: true });
@@ -39,7 +39,7 @@
             return edited
                 || Date.now() - touchedAt < quiet
                 || (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName))
-                || !! document.querySelector('input[type="checkbox"]:checked[data-msp-select], dialog[open], [role="dialog"]:not([hidden])');
+                || !! document.querySelector('input[type="checkbox"]:checked[data-msp-select], input[type="checkbox"]:checked[data-msp-select-row], details[open], dialog[open], [role="dialog"]:not([hidden])');
         };
 
         const refresh = async () => {

@@ -172,7 +172,7 @@ function epBooked(?string $awb = '630012345678'): array
  * Fake EasyParcel's Open API: J&T pickup is quoted among other services, the wallet holds the given balance, and
  * submissions and shipment details answer with the given answers in turn. An answer that is null drops the connection.
  */
-function fakeEasyParcel(array $submits = [], ?array $quotations = null, float $balance = 100, array $details = []): void
+function fakeEasyParcel(array $submits = [], ?array $quotations = null, float $balance = 100, array $details = [], ?Closure $more = null): void
 {
     $quotations ??= [
         epQuotation('EP-CS0A1', 'Ninja Van', true, 5.00),
@@ -181,7 +181,7 @@ function fakeEasyParcel(array $submits = [], ?array $quotations = null, float $b
         epQuotation('EP-CS0J1', 'J&T Express', true, 7.50),
     ];
 
-    Http::fake(function (HttpRequest $request) use (&$submits, &$details, $quotations, $balance) {
+    Http::fake(function (HttpRequest $request) use (&$submits, &$details, $quotations, $balance, $more) {
         $path = (string) parse_url($request->url(), PHP_URL_PATH);
 
         return match (true) {
@@ -191,7 +191,55 @@ function fakeEasyParcel(array $submits = [], ?array $quotations = null, float $b
             str_ends_with($path, '/wallet') => Http::response(['status_code' => 200, 'data' => ['wallet' => [['balance' => $balance, 'currency' => 'MYR']], 'free_credit_wallet' => [['balance' => 0, 'currency' => 'MYR']]]]),
             str_ends_with($path, '/shipment/submit_orders') => ($answer = array_shift($submits)) === null ? Http::failedConnection() : Http::response($answer),
             str_ends_with($path, '/shipment/details') => Http::response(['status_code' => 200, 'message' => 'success', 'data' => [['shipment_number' => 'ES-2612-XY34Z', 'shipment_details' => array_shift($details) ?? ['awb_number' => null]]]]),
-            default => Http::response([], 404),
+            default => ($more ? $more($path, $request) : null) ?? Http::response([], 404),
+        };
+    });
+}
+
+/**
+ * One parcel as EasyParcel's shipment list gives it.
+ */
+function epParcel(string $number, ?string $awb, int $status, string $receiver = 'Aiman Rahman'): array
+{
+    return [
+        'shipment_number' => $number,
+        'awb_number' => $awb,
+        'awb_url' => $awb ? 'https://app.easyparcel.com/portal/v2/public/label/'.$number.'/1?format=A4' : null,
+        'tracking_url' => $awb ? 'https://app.easyparcel.com/tools/easytrack/details?courier=JT&awb='.$awb : null,
+        'shipment_status_code' => $status,
+        'shipment_status' => 'Status '.$status,
+        'coll_date' => '2026-12-20 00:00:00',
+        'courier' => ['service_type' => 'J&T Express (Pick-Up)', 'courier_short_name' => 'J&T Express'],
+        'receiver_details' => ['name' => $receiver, 'postal_code' => '46000'],
+        'pricing' => ['currency_code' => 'MYR', 'price' => 7.5],
+    ];
+}
+
+/**
+ * Fake EasyParcel's Manage Parcel calls on top of the booking calls: the shipment list, the courier's tracking, and
+ * cancellation answering each parcel with the given answers, success by default.
+ */
+function fakeEasyParcelParcels(array $parcels, array $cancelAnswers = [], ?string $next = null, array $submits = []): void
+{
+    fakeEasyParcel($submits, null, 42.5, [], function (string $path, HttpRequest $request) use ($parcels, $cancelAnswers, $next) {
+        return match (true) {
+            str_ends_with($path, '/shipment/list') => Http::response(['status_code' => 200, 'message' => 'success', 'data' => $parcels, 'pagination' => ['has_more' => $next !== null, 'next_shipment_number' => $next]]),
+            str_ends_with($path, '/shipment/tracking_status') => Http::response(['status_code' => 200, 'data' => ['results' => collect($request['awb_numbers'])->map(fn ($awb) => [
+                'status' => 'success',
+                'awb_number' => $awb,
+                'latest_tracking_status' => 'Parcel picked up by courier',
+                'latest_event_date' => '2026-12-20 15:10:00',
+                'status_log' => [
+                    ['event_date' => '2026-12-20 15:10:00', 'shipment_status_code' => 3, 'tracking_status' => 'Parcel picked up by courier', 'location' => 'Ipoh Hub'],
+                    ['event_date' => '2026-12-20 09:00:00', 'shipment_status_code' => 7, 'tracking_status' => 'Schedule In Arrangement', 'location' => null],
+                ],
+            ])->all()]]),
+            str_ends_with($path, '/shipment/cancel') => Http::response(['status_code' => 200, 'message' => 'done', 'data' => collect($request['cancel_list'])->map(fn ($item) => [
+                'status' => ($cancelAnswers[$item['shipment_number']] ?? null) ? 'error' : 'success',
+                'message' => $cancelAnswers[$item['shipment_number']] ?? 'Shipment Cancelled',
+                'shipment_number' => $item['shipment_number'],
+            ])->all()]),
+            default => null,
         };
     });
 }
@@ -300,6 +348,8 @@ it('refuses every To ship action to an admin without the To ship permission', fu
     get(route('admin.seller_workspace.to_ship'))->assertUnauthorized();
     post(route('admin.seller_workspace.to_ship.awb'), ['awb' => [$order->id => 'JT900']])->assertUnauthorized();
     post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertUnauthorized();
+    post(route('admin.seller_workspace.to_ship.parcels.cancel'), ['parcels' => ['ES-2612-XY34Z'], 'remark' => 'Test'])->assertUnauthorized();
+    post(route('admin.seller_workspace.to_ship.parcels.refresh'))->assertUnauthorized();
     post(route('admin.seller_workspace.easyparcel.connect'), ['environment' => 'sandbox'])->assertUnauthorized();
     get(route('admin.seller_workspace.easyparcel.callback', ['code' => 'abc', 'state' => 'x']))->assertUnauthorized();
     post(route('admin.seller_workspace.easyparcel.disconnect'))->assertUnauthorized();
@@ -512,7 +562,7 @@ it('books the cheapest J&T pickup through EasyParcel, ships the order and lists 
         ->and($booking->request_body)->toBeNull()
         ->and($booking->label_url)->toBe('https://app.easyparcel.com/portal/v2/public/label/ES-2612-XY34Z/1?format=A4');
 
-    Http::assertSentCount(3);
+    expect(collect(Http::recorded())->reject(fn ($pair) => str_ends_with((string) parse_url($pair[0]->url(), PHP_URL_PATH), '/shipment/list')))->toHaveCount(3);
 
     $submit = epSent('/shipment/submit_orders')->sole();
     $shipmentRequest = $submit['shipment'][0];
@@ -715,4 +765,125 @@ it('lets only the store owner connect or disconnect EasyParcel, even among full 
     post(route('admin.seller_workspace.easyparcel.disconnect'))->assertForbidden();
 
     Http::assertNothingSent();
+});
+
+it('names the page Manage Parcel and lists the EasyParcel parcels by status with their order, tracking, label and the credit left', function () {
+    useEasyParcel();
+    fakeEasyParcelParcels([epParcel('ES-2612-XY34Z', '630012345678', 7), epParcel('ES-2612-OUT01', '630099999999', 4, 'Walk In')], [], 'ES-2612-OUT01', [epBooked()]);
+
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+
+    $html = get(route('admin.seller_workspace.to_ship'))->assertOk()->getContent();
+
+    expect($html)
+        ->toContain(e(trans('admin::seller-workspace.titles.to_ship')))
+        ->toContain('Manage Parcel')
+        ->toContain(e(trans('admin::seller-workspace.manage-parcel.parcels')))
+        ->toContain('data-msp-parcel="ES-2612-XY34Z"')
+        ->toContain('#'.$order->increment_id)
+        ->toContain(e(trans('admin::seller-workspace.manage-parcel.outside')))
+        ->toContain('Parcel picked up by courier')
+        ->toContain('Ipoh Hub')
+        ->toContain('href="https://app.easyparcel.com/portal/v2/public/label/ES-2612-XY34Z/1?format=A4"')
+        ->toContain(core()->formatBasePrice(42.5))
+        ->toContain('name="parcels[]" value="ES-2612-XY34Z"')
+        ->not->toContain('name="parcels[]" value="ES-2612-OUT01"')
+        ->toContain('parcel_before=ES-2612-OUT01')
+        ->not->toContain(e(trans('admin::seller-workspace.to-ship.ep-bookings')));
+
+    get(route('admin.seller_workspace.to_ship', ['parcel_status' => 4]))->assertOk();
+
+    expect(epSent('/shipment/list')->last()['shipment_status_code'])->toBe('4')
+        ->and(epSent('/shipment/tracking_status')->first()['awb_numbers'])->toBe(['630012345678', '630099999999']);
+
+    get(route('admin.seller_workspace.to_ship', ['parcel_status' => 9]))->assertSessionHasErrors('parcel_status');
+});
+
+it('keeps EasyParcel answers for a minute and reads them again on Refresh', function () {
+    useEasyParcel();
+    fakeEasyParcelParcels([epParcel('ES-2612-OUT01', null, 7)]);
+
+    $this->loginAsAdmin();
+
+    get(route('admin.seller_workspace.to_ship'))->assertOk();
+    get(route('admin.seller_workspace.to_ship'))->assertOk();
+
+    expect(epSent('/shipment/list'))->toHaveCount(1);
+
+    post(route('admin.seller_workspace.to_ship.parcels.refresh'))->assertRedirect(route('admin.seller_workspace.to_ship'));
+
+    get(route('admin.seller_workspace.to_ship'))->assertOk();
+
+    expect(epSent('/shipment/list'))->toHaveCount(2);
+});
+
+it('cancels a parcel at EasyParcel and puts its order back to packing with its shipment undone and stock returned, ready to book again', function () {
+    useEasyParcel();
+    fakeEasyParcelParcels([epParcel('ES-2612-XY34Z', '630012345678', 7)], [], null, [epBooked(), epBooked('630055555555')]);
+
+    $order = toShipOrder();
+    $productId = $order->items->first()->product_id;
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+
+    expect((int) ProductInventory::query()->where('product_id', $productId)->sum('qty'))->toBe(4)
+        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship');
+
+    post(route('admin.seller_workspace.to_ship.parcels.cancel'), ['parcels' => ['ES-2612-XY34Z'], 'remark' => 'Customer changed the address'])
+        ->assertRedirect(route('admin.seller_workspace.to_ship'))
+        ->assertSessionHas('to-ship-status', trans_choice('admin::seller-workspace.manage-parcel.cancelled', 1, ['count' => 1, 'parcels' => 'ES-2612-XY34Z']))
+        ->assertSessionMissing('to-ship-errors');
+
+    $cancel = epSent('/shipment/cancel')->sole();
+
+    expect($cancel['cancel_list'])->toBe([['shipment_number' => 'ES-2612-XY34Z', 'remark' => 'Customer changed the address']])
+        ->and($cancel->header('Authorization')[0])->toBe('Bearer token-1')
+        ->and(Shipment::query()->where('order_id', $order->id)->exists())->toBeFalse()
+        ->and(EasyParcelBooking::query()->where('order_id', $order->id)->exists())->toBeFalse()
+        ->and($order->fresh()->workflow_status)->toBe('packing')
+        ->and($order->fresh()->status)->toBe(Order::STATUS_PROCESSING)
+        ->and((int) $order->fresh()->items->first()->qty_shipped)->toBe(0)
+        ->and((int) ProductInventory::query()->where('product_id', $productId)->sum('qty'))->toBe(5)
+        ->and($order->comments()->latest('id')->first()->comment)->toContain('ES-2612-XY34Z')->toContain('Customer changed the address');
+
+    get(route('admin.seller_workspace.to_ship'))->assertOk()->assertSee('name="awb['.$order->id.']"', false);
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+
+    expect(Shipment::query()->where('order_id', $order->id)->sole()->track_number)->toBe('630055555555')
+        ->and(epSent('/shipment/submit_orders'))->toHaveCount(2);
+});
+
+it('cancels nothing for an order already handed to the courier and leaves the order as it is when EasyParcel refuses', function () {
+    useEasyParcel();
+    fakeEasyParcelParcels([epParcel('ES-2612-XY34Z', '630012345678', 7)], ['ES-2612-XY34Z' => 'The shipment cancellation period is over'], null, [epBooked()]);
+
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+
+    post(route('admin.seller_workspace.to_ship.parcels.cancel'), ['parcels' => ['ES-2612-XY34Z'], 'remark' => 'Wrong parcel'])
+        ->assertSessionHas('to-ship-errors', [trans('admin::seller-workspace.manage-parcel.errors.refused', ['parcel' => 'ES-2612-XY34Z', 'message' => 'The shipment cancellation period is over'])])
+        ->assertSessionMissing('to-ship-status');
+
+    expect(Shipment::query()->where('order_id', $order->id)->exists())->toBeTrue()
+        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship');
+
+    $order->forceFill(['workflow_status' => 'shipping'])->save();
+
+    post(route('admin.seller_workspace.to_ship.parcels.cancel'), ['parcels' => ['ES-2612-XY34Z'], 'remark' => 'Wrong parcel'])
+        ->assertSessionHas('to-ship-errors', [trans('admin::seller-workspace.manage-parcel.errors.handed-over', ['parcel' => 'ES-2612-XY34Z', 'order' => $order->increment_id])]);
+
+    expect(epSent('/shipment/cancel'))->toHaveCount(1)
+        ->and(Shipment::query()->where('order_id', $order->id)->exists())->toBeTrue();
+
+    post(route('admin.seller_workspace.to_ship.parcels.cancel'), ['parcels' => ['not-a-parcel'], 'remark' => 'x'])->assertSessionHasErrors(['parcels.0', 'remark']);
 });

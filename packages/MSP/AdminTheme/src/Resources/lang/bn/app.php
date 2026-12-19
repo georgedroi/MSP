@@ -33,7 +33,7 @@ return [
             'all-orders' => 'সব অর্ডার',
             'payment-queue' => 'পেমেন্ট স্লিপ যাচাই',
             'verify-payments' => 'পেমেন্ট যাচাই',
-            'to-ship' => 'পাঠাতে হবে',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'শিপিং',
             'returns' => 'রিটার্ন',
             'sales-figures' => 'বিক্রয়ের হিসাব',

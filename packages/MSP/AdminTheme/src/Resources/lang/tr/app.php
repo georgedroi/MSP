@@ -33,7 +33,7 @@ return [
             'all-orders' => 'Tüm siparişler',
             'payment-queue' => 'Ödeme dekontlarını kontrol et',
             'verify-payments' => 'Ödemeleri doğrula',
-            'to-ship' => 'Gönderilecek',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'Kargo',
             'returns' => 'İadeler',
             'sales-figures' => 'Satış rakamları',

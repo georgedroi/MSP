@@ -33,7 +33,7 @@ return [
             'all-orders' => 'All orders',
             'payment-queue' => 'Check payment slips',
             'verify-payments' => 'Verify payments',
-            'to-ship' => 'To ship',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'Shipping',
             'returns' => 'Returns',
             'sales-figures' => 'Sales figures',

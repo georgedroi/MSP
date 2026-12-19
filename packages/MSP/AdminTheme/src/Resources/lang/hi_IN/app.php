@@ -33,7 +33,7 @@ return [
             'all-orders' => 'सभी ऑर्डर',
             'payment-queue' => 'भुगतान पर्चियां जांचें',
             'verify-payments' => 'भुगतान जांचें',
-            'to-ship' => 'भेजना है',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'शिपिंग',
             'returns' => 'रिटर्न',
             'sales-figures' => 'बिक्री के आंकड़े',

@@ -33,7 +33,7 @@ return [
             'all-orders' => 'Toate comenzile',
             'payment-queue' => 'Verifică dovezile de plată',
             'verify-payments' => 'Verifică plățile',
-            'to-ship' => 'De expediat',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'Expediere',
             'returns' => 'Retururi',
             'sales-figures' => 'Cifre de vânzări',

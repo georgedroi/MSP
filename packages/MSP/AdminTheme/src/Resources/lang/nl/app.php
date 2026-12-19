@@ -33,7 +33,7 @@ return [
             'all-orders' => 'Alle bestellingen',
             'payment-queue' => 'Betaalbewijzen controleren',
             'verify-payments' => 'Betalingen controleren',
-            'to-ship' => 'Te verzenden',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'Verzending',
             'returns' => 'Retouren',
             'sales-figures' => 'Verkoopcijfers',

@@ -272,5 +272,5 @@ it('shows a J&T delivery as J&T and names the shipping queue To ship', function 
 
     expect($delivery()[0])->toBe('Self pickup - Self pickup');
 
-    get(route('admin.seller_workspace.to_ship'))->assertOk()->assertDontSee('To ship (J&amp;T)', false)->assertSeeText('To ship');
+    get(route('admin.seller_workspace.to_ship'))->assertOk()->assertDontSee('To ship (J&amp;T)', false)->assertSeeText(trans('admin::seller-workspace.titles.to_ship'));
 });

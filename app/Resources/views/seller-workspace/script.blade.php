@@ -585,7 +585,7 @@
 
     document.addEventListener('change', function (event) {
         if (event.target.matches('[data-msp-select-all]')) {
-            document.querySelectorAll('[data-msp-select-row]').forEach(function (box) {
+            document.querySelectorAll('[data-msp-select-row="' + (event.target.dataset.mspSelectAll || '') + '"]').forEach(function (box) {
                 box.checked = event.target.checked;
             });
         }

@@ -20,7 +20,7 @@
 
 @if (session('to-ship-errors'))
     <div class="msp-ship-flash is-error" role="alert">
-        {{ trans('admin::seller-workspace.to-ship.not-shipped') }}
+        {{ session('to-ship-errors-title', trans('admin::seller-workspace.to-ship.not-shipped')) }}
         <ul>
             @foreach ((array) session('to-ship-errors') as $message)
                 <li>{{ $message }}</li>
@@ -45,6 +45,10 @@
                 'environment' => trans('admin::seller-workspace.to-ship.ep-environments.'.$easyParcelConnection->environment),
                 'date' => core()->formatDate($easyParcelConnection->created_at, 'd M Y'),
             ]) }}</p>
+
+            @if ($parcels && $parcels['balance'] !== null)
+                <p class="msp-ep-credit">{{ trans('admin::seller-workspace.manage-parcel.credit') }} <strong>{{ core()->formatBasePrice($parcels['balance']) }}</strong></p>
+            @endif
 
             @if ($isOwner ?? false)
                 <form class="msp-ship-toolbar" method="post" action="{{ route('admin.seller_workspace.easyparcel.disconnect') }}">
@@ -153,6 +157,14 @@
 
 @if ($rows->lastPage() > 1)
     @include('manpleasure-admin::seller-workspace.pager')
+@endif
+
+@if ($parcels && ! $parcels['error'])
+    @include('manpleasure-admin::seller-workspace.pages.parcels')
+@endif
+
+@if ($parcels && $parcels['error'])
+    <p class="msp-ship-flash is-warning" role="status">{{ trans('admin::seller-workspace.manage-parcel.unavailable', ['message' => $parcels['error']]) }}</p>
 @endif
 
 @if ($generator === 'easyparcel' && $bookings->isNotEmpty())

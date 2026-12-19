@@ -15,8 +15,9 @@ use Webkul\Sales\Contracts\Order;
 
 /**
  * EasyParcel's Open API (OAuth 2.0, version 2026-09): the sign-in, shipment quotation, wallet balance, order
- * submission and shipment details. Submitting an order charges the connected account's wallet straight away and gives
- * back its shipment number, and usually its AWB, label and tracking links.
+ * submission, shipment details, and the Manage Parcel calls: shipment list, tracking and cancellation. Submitting an
+ * order charges the connected account's wallet straight away and gives back its shipment number, and usually its AWB,
+ * label and tracking links; cancelling a shipment the courier has not collected refunds it to the wallet at once.
  */
 class EasyParcelClient
 {
@@ -44,6 +45,21 @@ class EasyParcelClient
         'sarawak' => 'MY-13', 'kuala lumpur' => 'MY-14', 'w.p. kuala lumpur' => 'MY-14', 'labuan' => 'MY-15',
         'w.p. labuan' => 'MY-15', 'putrajaya' => 'MY-16', 'w.p. putrajaya' => 'MY-16',
     ];
+
+    /**
+     * EasyParcel's shipment status codes, as its Manage Parcel lists them, with their translation keys.
+     */
+    public const STATUSES = [7 => 'arranging', 2 => 'to-collect', 3 => 'collected', 4 => 'in-transit', 5 => 'delivered', 6 => 'returned', 0 => 'cancelled'];
+
+    /**
+     * The status codes of a shipment the courier has not collected, which EasyParcel can still cancel.
+     */
+    public const CANCELLABLE = [2, 7];
+
+    /**
+     * The most AWB numbers EasyParcel tracks in one request.
+     */
+    public const TRACK_LIMIT = 50;
 
     /**
      * Sender settings that must be filled before EasyParcel is called.
@@ -201,7 +217,7 @@ class EasyParcelClient
     /**
      * The wallet and free credit left in the connected account, in RM.
      */
-    public function balance(Order $order): float
+    public function balance(?Order $order = null): float
     {
         $json = $this->request('wallet', [], $order, 'get');
 
@@ -345,14 +361,127 @@ class EasyParcelClient
     }
 
     /**
+     * One page of the account's shipments, newest first, with the status filter and the page cursor given: the shipment
+     * number the page starts before.
+     *
+     * @return array{shipments: array<int, array>, next: ?string}
+     */
+    public function shipments(?int $status, ?string $before, int $limit): array
+    {
+        $json = $this->request('shipment/list', array_filter([
+            'limit' => max(1, min(250, $limit)),
+            'before_shipment_number' => $before,
+            'shipment_status_code' => $status === null ? null : (string) $status,
+        ], fn ($value) => $value !== null), null);
+
+        $shipments = collect($json['data'] ?? [])
+            ->filter(fn ($shipment) => is_array($shipment) && is_string($shipment['shipment_number'] ?? null))
+            ->map(fn (array $shipment) => [
+                'shipment_no' => mb_substr($shipment['shipment_number'], 0, 30),
+                'awb' => $this->awb($shipment['awb_number'] ?? null),
+                'label_url' => $this->link($shipment['awb_url'] ?? null),
+                'tracking_url' => $this->link($shipment['tracking_url'] ?? null),
+                'status_code' => is_numeric($shipment['shipment_status_code'] ?? null) ? (int) $shipment['shipment_status_code'] : null,
+                'status' => mb_substr((string) ($shipment['shipment_status'] ?? ''), 0, 120),
+                'collection_date' => $this->date($shipment['coll_date'] ?? null),
+                'courier' => mb_substr((string) ($shipment['courier']['service_type'] ?? $shipment['courier']['courier_short_name'] ?? ''), 0, 80),
+                'receiver' => mb_substr((string) ($shipment['receiver_details']['name'] ?? ''), 0, 120),
+                'receiver_postcode' => mb_substr((string) ($shipment['receiver_details']['postal_code'] ?? ''), 0, 12),
+                'price' => is_numeric($shipment['pricing']['price'] ?? null) ? round((float) $shipment['pricing']['price'], 2) : null,
+            ])
+            ->values()
+            ->all();
+
+        $hasMore = (bool) ($json['pagination']['has_more'] ?? false);
+
+        $next = $json['pagination']['next_shipment_number'] ?? null;
+
+        return [
+            'shipments' => $shipments,
+            'next' => $hasMore && is_string($next) && $this->shipmentNumber($next) ? $next : null,
+        ];
+    }
+
+    /**
+     * The courier's tracking of the given AWB numbers, by AWB: the latest status and every event, newest first.
+     *
+     * @return array<string, array{status: string, date: ?string, events: array<int, array{date: ?string, status: string, location: ?string}>}>
+     */
+    public function tracking(array $awbs): array
+    {
+        $awbs = array_values(array_slice(array_unique(array_filter(array_map(fn ($awb) => $this->awb($awb), $awbs))), 0, self::TRACK_LIMIT));
+
+        if (! $awbs) {
+            return [];
+        }
+
+        $json = $this->request('shipment/tracking_status', ['awb_numbers' => $awbs], null);
+
+        return collect($json['data']['results'] ?? [])
+            ->filter(fn ($result) => is_array($result) && ($result['status'] ?? '') === 'success' && $this->awb($result['awb_number'] ?? null))
+            ->mapWithKeys(fn (array $result) => [$this->awb($result['awb_number']) => [
+                'status' => mb_substr((string) ($result['latest_tracking_status'] ?? ''), 0, 200),
+                'date' => $this->date($result['latest_event_date'] ?? null),
+                'events' => collect($result['status_log'] ?? [])
+                    ->filter(fn ($event) => is_array($event))
+                    ->map(fn (array $event) => [
+                        'date' => $this->date($event['event_date'] ?? null),
+                        'status' => mb_substr((string) ($event['tracking_status'] ?? ''), 0, 200),
+                        'location' => is_string($event['location'] ?? null) && $event['location'] !== '' ? mb_substr($event['location'], 0, 150) : null,
+                    ])
+                    ->take(40)
+                    ->values()
+                    ->all(),
+            ]])
+            ->all();
+    }
+
+    /**
+     * Cancel shipments with the given reason. EasyParcel answers for each one: cancelled, and refunded to the wallet at
+     * once, or refused with its reason.
+     *
+     * @return array<string, array{cancelled: bool, message: string}>
+     */
+    public function cancel(array $shipmentNos, string $remark): array
+    {
+        $shipmentNos = array_values(array_unique(array_filter($shipmentNos, fn ($number) => is_string($number) && $this->shipmentNumber($number))));
+
+        if (! $shipmentNos) {
+            return [];
+        }
+
+        $json = $this->request('shipment/cancel', ['cancel_list' => array_map(fn (string $number) => [
+            'shipment_number' => $number,
+            'remark' => mb_substr($remark, 0, 200),
+        ], $shipmentNos)], null);
+
+        $answers = collect($json['data'] ?? [])
+            ->filter(fn ($answer) => is_array($answer) && is_string($answer['shipment_number'] ?? null))
+            ->keyBy('shipment_number');
+
+        return collect($shipmentNos)->mapWithKeys(fn (string $number) => [$number => [
+            'cancelled' => ($answers[$number]['status'] ?? '') === 'success',
+            'message' => mb_substr((string) ($answers[$number]['message'] ?? trans('admin::seller-workspace.manage-parcel.errors.no-answer-for')), 0, 200),
+        ]])->all();
+    }
+
+    /**
+     * Whether the text is an EasyParcel shipment number.
+     */
+    public function shipmentNumber(string $number): bool
+    {
+        return (bool) preg_match('/^[A-Z]{2}-\d{4}-[A-Z0-9]{3,10}$/', $number);
+    }
+
+    /**
      * Call an endpoint and give back its answer, or refuse when EasyParcel cannot be reached or reports an error.
      */
-    protected function request(string $path, array $payload, Order $order, string $method = 'post'): array
+    protected function request(string $path, array $payload, ?Order $order, string $method = 'post'): array
     {
         try {
             $response = $this->call($path, $payload, $order, $method);
         } catch (ConnectionException $exception) {
-            Log::warning('EasyParcel request got no answer', ['path' => $path, 'order' => $order->increment_id, 'error' => $exception->getMessage()]);
+            Log::warning('EasyParcel request got no answer', ['path' => $path, 'order' => $order?->increment_id, 'error' => $exception->getMessage()]);
 
             throw $this->refusal($order, trans('admin::seller-workspace.to-ship.errors.ep-no-answer'));
         }
@@ -373,7 +502,7 @@ class EasyParcelClient
     /**
      * Send one request with the access token, renewing the token once and sending again when EasyParcel refuses it.
      */
-    protected function call(string $path, array $payload, Order $order, string $method = 'post', array $headers = []): Response
+    protected function call(string $path, array $payload, ?Order $order, string $method = 'post', array $headers = []): Response
     {
         $connection = $this->activeConnection();
 
@@ -517,21 +646,27 @@ class EasyParcelClient
     /**
      * Log a failed request without its tokens.
      */
-    protected function logFailure(string $path, Order $order, Response $response): void
+    protected function logFailure(string $path, ?Order $order, Response $response): void
     {
         Log::warning('EasyParcel request failed', [
             'path' => $path,
-            'order' => $order->increment_id,
+            'order' => $order?->increment_id,
             'status' => $response->status(),
             'body' => mb_substr($response->body(), 0, 2000),
         ]);
     }
 
     /**
-     * A refusal naming EasyParcel's reason.
+     * A refusal naming EasyParcel's reason, and the order when there is one.
      */
-    protected function refusal(Order $order, string $message): ShipmentRefusedException
+    protected function refusal(?Order $order, string $message): ShipmentRefusedException
     {
+        if (! $order) {
+            return new ShipmentRefusedException(trans('admin::seller-workspace.manage-parcel.errors.easyparcel', [
+                'message' => mb_substr($message, 0, 200),
+            ]));
+        }
+
         return new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.easyparcel', [
             'order' => $order->increment_id,
             'message' => mb_substr($message, 0, 200),
@@ -668,6 +803,14 @@ class EasyParcelClient
     protected function awb(mixed $awb): ?string
     {
         return is_string($awb) && preg_match('/^[A-Za-z0-9-]{1,40}$/', $awb) ? strtoupper($awb) : null;
+    }
+
+    /**
+     * A date and time from EasyParcel as it was sent, or null when it is not one.
+     */
+    protected function date(mixed $date): ?string
+    {
+        return is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}/', $date) ? mb_substr($date, 0, 30) : null;
     }
 
     /**

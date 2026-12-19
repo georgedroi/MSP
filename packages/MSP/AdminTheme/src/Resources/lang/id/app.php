@@ -33,7 +33,7 @@ return [
             'all-orders' => 'Semua pesanan',
             'payment-queue' => 'Cek bukti bayar',
             'verify-payments' => 'Verifikasi pembayaran',
-            'to-ship' => 'Siap kirim',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'Pengiriman',
             'returns' => 'Retur',
             'sales-figures' => 'Angka penjualan',

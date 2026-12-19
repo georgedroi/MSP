@@ -33,7 +33,7 @@ return [
             'all-orders' => 'Усі замовлення',
             'payment-queue' => 'Перевірка квитанцій',
             'verify-payments' => 'Перевірити оплати',
-            'to-ship' => 'До відправки',
+            'to-ship' => 'Manage Parcel',
             'shipping' => 'Доставка',
             'returns' => 'Повернення',
             'sales-figures' => 'Показники продажів',

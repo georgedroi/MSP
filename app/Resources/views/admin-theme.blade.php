@@ -225,6 +225,28 @@
     .msp-awb::placeholder { color: var(--msp-muted); text-transform: none; }
     .msp-awb:focus { border-color: var(--msp-gold); outline: none; box-shadow: 0 0 0 3px rgba(201, 162, 75, .22); }
     .msp-ep-connect { align-items: flex-end; }
+    .msp-ep-credit { margin: 8px 0 0; color: var(--msp-muted); font-size: 13px; }
+    .msp-ep-credit strong { color: var(--msp-ink); font-size: 15px; }
+    .msp-parcels .msw-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .msp-parcels-refresh .msw-button { min-height: 40px; }
+    .msp-parcel-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+    .msp-parcel-tabs a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--msp-line-2); border-radius: 999px; color: var(--msp-ink); font-size: 13px; font-weight: 600; text-decoration: none; }
+    .msp-parcel-tabs a[aria-current="page"] { border-color: var(--msp-black); background: var(--msp-black); color: #fff; }
+    .msp-parcel-anchor { display: block; scroll-margin-top: 80px; }
+    .msp-parcel-cancel { align-items: flex-end; }
+    .msp-parcel-cancel .msp-ep-field { flex: 1 1 280px; }
+    .msp-parcel-cancel .msp-awb { width: 100%; text-transform: none; }
+    .msp-parcel-cancel-button { border-color: var(--msp-wine-line); color: var(--msp-bad); }
+    .msp-parcel-status { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--msp-row-line); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .msp-parcel-status.is-5 { background: var(--msp-ok-bg); color: var(--msp-ok); }
+    .msp-parcel-status.is-0, .msp-parcel-status.is-6 { background: var(--msp-bad-bg); color: var(--msp-bad); }
+    .msp-parcel-track { margin-top: 6px; font-size: 12px; }
+    .msp-parcel-track summary { cursor: pointer; color: var(--msp-ink); }
+    .msp-parcel-track ol { margin: 6px 0 0; padding-inline-start: 18px; }
+    .msp-parcel-track li { margin-bottom: 4px; }
+    .msp-parcel-track li small, .msp-parcel-track summary small { display: block; color: var(--msp-muted); }
+    .msp-parcel-pager { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .msp-parcel-pager .msw-button { min-height: 44px; }
     .msp-ep-field { display: grid; gap: 4px; color: var(--msp-muted); font-size: 12px; font-weight: 600; }
     .msp-ep-select { min-width: 200px; height: 44px; padding: 0 10px; border: 1px solid var(--msp-line-2); border-radius: 8px; background: #fff; color: var(--msp-ink); font: inherit; font-size: 14px; }
     .msp-ep-select:focus { border-color: var(--msp-gold); outline: none; box-shadow: 0 0 0 3px rgba(201, 162, 75, .22); }
