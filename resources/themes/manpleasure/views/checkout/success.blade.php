@@ -24,6 +24,10 @@
         ? route('shop.customers.account.orders.view', $order->id)
         : ($usesWorkflow ? \Illuminate\Support\Facades\URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDays(30), ['id' => $order->id]) : null);
     $canSaveDetails = $order->is_guest && ! $customer && (int) session(\App\Services\CheckoutAccount::ORDER_SESSION_KEY) === (int) $order->id;
+    $orderEvents = app(\App\Repositories\OrderEventRepository::class)->forOrder((int) $order->id);
+    $liveStage = $usesWorkflow ? $stage : (string) $order->status;
+    $liveVersion = $liveStage.':'.(int) $orderEvents->max('id');
+    $liveFinal = in_array($liveStage, \Webkul\Shop\Http\Controllers\OnepageController::FINAL_STAGES, true);
     $stateName = $address ? (app(\Webkul\Core\Repositories\CountryStateRepository::class)->findOneWhere(['country_code' => $address->country, 'code' => $address->state])?->default_name ?? $address->state) : null;
 @endphp
 
@@ -203,6 +207,40 @@
                             </li>
                         @endforeach
                     </ol>
+
+                    <div
+                        class="msp-co-updates"
+                        v-pre
+                    >
+                        <h3 class="msp-co-subtitle">@lang('manpleasure.order-events.title')</h3>
+
+                        <ol class="msp-co-events">
+                            <li class="msp-co-event">
+                                <span>@lang('manpleasure.order-events.placed')</span>
+
+                                <time datetime="{{ $order->created_at?->toIso8601String() }}">{{ core()->formatDate($order->created_at, 'd M Y, h:i:s A') }}</time>
+                            </li>
+
+                            @foreach ($orderEvents as $event)
+                                <li class="msp-co-event">
+                                    <span>{{ $event->label() }}</span>
+
+                                    <time datetime="{{ $event->created_at?->toIso8601String() }}">{{ core()->formatDate($event->created_at, 'd M Y, h:i:s A') }}</time>
+                                </li>
+                            @endforeach
+                        </ol>
+
+                        @unless ($liveFinal)
+                            <p
+                                class="msp-co-muted msp-co-live"
+                                data-msp-order-live
+                                data-url="{{ route('shop.checkout.onepage.success.status') }}"
+                                data-version="{{ $liveVersion }}"
+                            >
+                                @lang('manpleasure.order-events.live-note')
+                            </p>
+                        @endunless
+                    </div>
                 </section>
 
                 <div class="msp-co-info" v-pre>
@@ -492,6 +530,71 @@
             </script>
         @endPushOnce
     @endif
+
+    @unless ($liveFinal)
+        @pushOnce('scripts', 'msp-order-live')
+            <script>
+                (() => {
+                    const box = document.querySelector('[data-msp-order-live]');
+
+                    if (! box || ! window.fetch) {
+                        return;
+                    }
+
+                    const every = 15000;
+                    let timer = null;
+
+                    const busy = () => {
+                        const active = document.activeElement;
+
+                        if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) {
+                            return true;
+                        }
+
+                        return [...document.querySelectorAll('input[type="file"]')].some((input) => input.files && input.files.length)
+                            || [...document.querySelectorAll('input[type="password"], textarea')].some((input) => input.value);
+                    };
+
+                    const check = async () => {
+                        if (document.hidden) {
+                            return;
+                        }
+
+                        try {
+                            const response = await fetch(box.dataset.url, { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+
+                            if (! response.ok) {
+                                return;
+                            }
+
+                            const status = await response.json();
+
+                            if (status.version !== box.dataset.version && ! busy()) {
+                                window.clearInterval(timer);
+
+                                window.location.reload();
+
+                                return;
+                            }
+
+                            if (status.final) {
+                                window.clearInterval(timer);
+                            }
+                        } catch (error) {
+                        }
+                    };
+
+                    document.addEventListener('visibilitychange', () => {
+                        if (! document.hidden) {
+                            check();
+                        }
+                    });
+
+                    timer = window.setInterval(check, every);
+                })();
+            </script>
+        @endPushOnce
+    @endunless
 
     @pushOnce('scripts', 'msp-pay-qr')
         <script>

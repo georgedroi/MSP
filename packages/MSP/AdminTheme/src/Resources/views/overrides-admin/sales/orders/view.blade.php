@@ -308,6 +308,16 @@
                     @endif
                 </section>
 
+                <section class="msp-op-card" data-msp-order-events>
+                    <h2>{{ trans('manpleasure.order-events.title') }}</h2>
+                    <ol class="msp-op-notes">
+                        <li>{{ trans('manpleasure.order-events.placed') }}<small><time datetime="{{ $o->created_at?->toIso8601String() }}">{{ core()->formatDate($o->created_at, 'd M Y, h:i:s A') }}</time></small></li>
+                        @foreach ($studio['events'] as $event)
+                            <li>{{ $event->label() }}<small><time datetime="{{ $event->created_at?->toIso8601String() }}">{{ core()->formatDate($event->created_at, 'd M Y, h:i:s A') }}</time></small></li>
+                        @endforeach
+                    </ol>
+                </section>
+
                 <details class="msp-op-card msp-op-more">
                     <summary>{{ trans('msp-admin-theme::app.order.more.title') }}</summary>
                     @if ($studio['whatsapp']['reminder'])
@@ -332,6 +342,8 @@
             @endif
         </div>
     </div>
+
+    @include('manpleasure-admin::seller-workspace.order-pulse-admin', ['pulseOrderId' => $o->id])
 
     @pushOnce('scripts')
         <script>

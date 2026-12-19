@@ -51,12 +51,40 @@ it('refuses a since value that is not an order number', function () {
     getJson(route('admin.seller_workspace.pulse', ['since' => 'abc']))->assertUnprocessable();
 });
 
-it('watches for new orders and payments on the dashboard and the order list only', function () {
+it('watches for order, payment and shipment changes every 15 seconds on every order, payment and shipment page only', function () {
     $this->loginAsAdmin();
 
-    expect(get(route('admin.seller_workspace.overview'))->assertOk()->getContent())->toContain('data-msw-pulse')
-        ->and(get(route('admin.seller_workspace.orders'))->assertOk()->getContent())->toContain('data-msw-pulse')
-        ->and(get(route('admin.seller_workspace.shipping'))->assertOk()->getContent())->not->toContain('data-msw-pulse');
+    foreach (['overview', 'orders', 'shipping', 'returns', 'refunds', 'income', 'to_ship', 'tng_payments'] as $page) {
+        expect(get(route('admin.seller_workspace.'.$page))->assertOk()->getContent())
+            ->toContain('data-msw-pulse')
+            ->toContain('const every = 15000;');
+    }
+
+    foreach (['products', 'customers', 'reviews', 'settings'] as $page) {
+        expect(get(route('admin.seller_workspace.'.$page))->assertOk()->getContent())->not->toContain('data-msw-pulse');
+    }
+});
+
+it('reports the newest event of the order an order page watches', function () {
+    $this->loginAsAdmin();
+
+    $order = pulseOrder('pending', 'awaiting_payment');
+
+    $other = pulseOrder('pending', 'awaiting_payment');
+
+    $before = getJson(route('admin.seller_workspace.pulse', ['order' => $order->id]))->assertOk()->json('order_event');
+
+    expect(getJson(route('admin.seller_workspace.pulse'))->json('order_event'))->toBeNull();
+
+    $other->forceFill(['workflow_status' => 'awaiting_verification'])->save();
+
+    expect(getJson(route('admin.seller_workspace.pulse', ['order' => $order->id]))->json('order_event'))->toBe($before);
+
+    $order->forceFill(['workflow_status' => 'awaiting_verification'])->save();
+
+    expect(getJson(route('admin.seller_workspace.pulse', ['order' => $order->id]))->json('order_event'))->toBeGreaterThan($before);
+
+    getJson(route('admin.seller_workspace.pulse', ['order' => 'abc']))->assertUnprocessable();
 });
 
 it('updates the numbers in place instead of showing a popup when orders or payments change', function () {
