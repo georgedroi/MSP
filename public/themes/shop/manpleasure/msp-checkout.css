@@ -200,6 +200,12 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
 .msp-co-track.is-current .msp-co-track-dot{border-color:var(--msp-pink)}
 .msp-co-track-label{margin-top:6px;color:var(--msp-text);font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
 .msp-co-track.is-upcoming .msp-co-track-label{color:var(--msp-muted)}
+.msp-co-updates{margin-top:20px;padding-top:16px;border-top:1px solid var(--msp-border)}
+.msp-co-events{display:grid;gap:10px;margin:10px 0 0;padding:0;list-style:none}
+.msp-co-event{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding-left:12px;border-left:2px solid var(--msp-border-strong);color:var(--msp-text);font-size:14px}
+.msp-co-event time{color:var(--msp-muted);font-size:13px;font-variant-numeric:tabular-nums}
+.msp-co-live{margin:12px 0 0;font-size:12px}
+.msp-co-updates .msp-co-subtitle{margin-top:0}
 .msp-co-track-sub{color:var(--msp-muted);font-size:12px}
 
 .msp-co-info{display:grid;grid-template-columns:1fr 1fr;gap:20px}

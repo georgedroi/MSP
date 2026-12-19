@@ -4,7 +4,10 @@ namespace App\Providers;
 
 use App\Generators\OrderNumberSequencer;
 use App\Http\Requests\ManualPaymentConfigurationRequest;
+use App\Listeners\RecordOrderEvents;
 use App\Listeners\RecordProductPriceHistory;
+use App\Models\TngPaymentNotification;
+use App\Repositories\OrderEventRepository;
 use App\Support\OrderWorkflow;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -14,8 +17,10 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Webkul\Admin\Http\Requests\ConfigurationForm;
+use Webkul\Payment\Models\PaymentReceiptProxy;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
 use Webkul\Sales\Generators\OrderSequencer;
+use Webkul\Sales\Models\OrderProxy;
 use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Theme\ViewRenderEventManager;
 
@@ -83,6 +88,10 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
         Event::listen('catalog.product.update.after', [RecordProductPriceHistory::class, 'after']);
         Event::listen('catalog.product.create.after', [RecordProductPriceHistory::class, 'created']);
 
+        Event::listen('eloquent.updated: '.OrderProxy::modelClass(), [RecordOrderEvents::class, 'orderUpdated']);
+        Event::listen('eloquent.created: '.TngPaymentNotification::class, [RecordOrderEvents::class, 'notificationCreated']);
+        Event::listen('eloquent.created: '.PaymentReceiptProxy::modelClass(), [RecordOrderEvents::class, 'receiptCreated']);
+
         Event::listen('bagisto.admin.catalog.product.edit.form.after', function (ViewRenderEventManager $manager): void {
             $manager->addTemplate('manpleasure-admin::product-editor-actions');
         });
@@ -100,6 +109,11 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
 
                     $manager->addTemplate('manpleasure-admin::order-workflow', ['order' => $workflowOrder, 'receipts' => $receipts]);
                 }
+                $manager->addTemplate('manpleasure-admin::order-events', [
+                    'order' => $order,
+                    'events' => app(OrderEventRepository::class)->forOrder((int) $order->id),
+                ]);
+                $manager->addTemplate('manpleasure-admin::seller-workspace.order-pulse-admin', ['pulseOrderId' => (int) $order->id]);
                 $manager->addTemplate('manpleasure-admin::order-whatsapp');
             }
         });
@@ -122,6 +136,14 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
 
                     $manager->addTemplate('manpleasure-admin::customer-order-receipt', ['order' => $workflowOrder, 'receipts' => $receipts]);
                 }
+            }
+        });
+
+        Event::listen('bagisto.shop.customers.account.orders.list.after', function (ViewRenderEventManager $manager): void {
+            if ($customer = auth()->guard('customer')->user()) {
+                $manager->addTemplate('manpleasure-admin::order-live-watch', [
+                    'liveVersion' => (string) app(OrderEventRepository::class)->latestIdForCustomer((int) $customer->id),
+                ]);
             }
         });
 

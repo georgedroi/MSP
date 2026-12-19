@@ -24,7 +24,7 @@
             <h1 class="msp-orders-title">{{ trans('msp-admin-theme::app.orders.title') }}</h1>
 
             <div class="msp-orders-action-area">
-                <div class="msp-orders-kpi">
+                <div class="msp-orders-kpi" data-msw-live="kpis">
                     @foreach ($kpis as $key => $tone)
                         <a class="msp-orders-kpi-box" href="{{ route('admin.seller_workspace.orders', ['queue' => $key]) }}" data-kpi="{{ $key }}">
                             <span class="msp-orders-kpi-label">{{ trans('msp-admin-theme::app.orders.tabs.'.$key) }}</span>
@@ -147,7 +147,7 @@
             </div>
         </div>
 
-        <div class="msp-orders-body">
+        <div class="msp-orders-body" data-msw-live="list">
             @forelse ($rows as $order)
                 @php
                     $stage = $order->workspace_status;
@@ -255,14 +255,16 @@
         </div>
     </form>
 
-    @foreach ($handovers ?? [] as $order)
-        <form id="msp-ship-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.workflow.update', $order->id) }}" hidden>
-            @csrf
-            <input type="hidden" name="workflow_status" value="handed_to_courier">
-            <input type="hidden" name="expected_status" value="{{ $order->workspace_status }}">
-            <input type="hidden" name="return_list" value="1">
-        </form>
-    @endforeach
+    <div data-msw-live="handovers">
+        @foreach ($handovers ?? [] as $order)
+            <form id="msp-ship-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.workflow.update', $order->id) }}" hidden>
+                @csrf
+                <input type="hidden" name="workflow_status" value="handed_to_courier">
+                <input type="hidden" name="expected_status" value="{{ $order->workspace_status }}">
+                <input type="hidden" name="return_list" value="1">
+            </form>
+        @endforeach
+    </div>
 
     <nav class="msp-orders-foot" aria-label="{{ trans('msp-admin-theme::app.orders.pages') }}">
         <div class="msp-orders-pages">

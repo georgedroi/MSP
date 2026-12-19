@@ -8,9 +8,11 @@ use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Customer\Models\Customer;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Repositories\OrderRepository;
 use Webkul\Shop\Mail\Order\CreatedNotification;
 
 use function Pest\Laravel\get;
+use function Pest\Laravel\getJson;
 use function Pest\Laravel\postJson;
 
 /**
@@ -291,3 +293,41 @@ it('tracks an order through placed, packed, shipped and delivered from its workf
     'in transit' => ['in_transit', ['done', 'done', 'done', 'current']],
     'delivered' => ['delivered', ['done', 'done', 'done', 'done']],
 ]);
+
+it('keeps showing the order on a reload of the success page and tells the open page when the order moves on', function () {
+    checkoutFlowReady($this->cart);
+
+    postJson(route('shop.checkout.onepage.orders.store'), ['confirm_age' => 1, 'accept_terms' => 1])->assertOk();
+
+    $order = Order::query()->where('cart_id', $this->cart->id)->firstOrFail();
+
+    $first = get(route('shop.checkout.onepage.success'))->assertOk()->getContent();
+
+    $status = getJson(route('shop.checkout.onepage.success.status'))->assertOk()->json();
+
+    expect($first)
+        ->toContain(trans('manpleasure.order-events.title'))
+        ->toContain(trans('manpleasure.order-events.placed'))
+        ->toContain('data-msp-order-live')
+        ->toContain('data-version="'.$status['version'].'"')
+        ->toContain('data-url="'.route('shop.checkout.onepage.success.status').'"')
+        ->and($status['final'])->toBeFalse();
+
+    expect(get(route('shop.checkout.onepage.success'))->assertOk()->getContent())->toContain($order->increment_id);
+
+    app(OrderRepository::class)->update(['workflow_status' => 'awaiting_verification'], $order->id);
+
+    expect(getJson(route('shop.checkout.onepage.success.status'))->json('version'))->not->toBe($status['version'])
+        ->and(get(route('shop.checkout.onepage.success'))->assertOk()->getContent())->toContain(e(trans('admin::order-status.awaiting_verification')));
+
+    app(OrderRepository::class)->update(['status' => Order::STATUS_CANCELED], $order->id);
+
+    expect(getJson(route('shop.checkout.onepage.success.status'))->json('final'))->toBeTrue()
+        ->and(get(route('shop.checkout.onepage.success'))->assertOk()->getContent())->not->toContain('data-msp-order-live');
+});
+
+it('answers the success status check only for a browser that placed an order', function () {
+    getJson(route('shop.checkout.onepage.success.status'))->assertNotFound();
+
+    get(route('shop.checkout.onepage.success'))->assertRedirect(route('shop.checkout.cart.index'));
+});

@@ -570,4 +570,13 @@ for Your Best Self',
     'color-picker' => [
         'eyedropper' => '从屏幕上取色',
     ],
+
+    'order-events' => [
+        'title' => '订单动态',
+        'placed' => '订单已提交',
+        'payment_notification' => '已收到付款通知（:amount）',
+        'payment_matched' => '付款已匹配到此订单（:amount）',
+        'receipt_uploaded' => '已上传付款凭证',
+        'live-note' => '本页面每 15 秒自动检查更新。',
+    ],
 ];

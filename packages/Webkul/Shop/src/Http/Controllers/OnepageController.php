@@ -2,7 +2,9 @@
 
 namespace Webkul\Shop\Http\Controllers;
 
+use App\Repositories\OrderEventRepository;
 use App\Services\CheckoutAccount;
+use App\Support\OrderWorkflow;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,8 +14,22 @@ use Webkul\Checkout\Facades\Cart;
 use Webkul\MagicAI\Facades\MagicAI;
 use Webkul\Sales\Repositories\OrderRepository;
 
+/**
+ * The checkout page, the order success page (which keeps showing the order just placed when it is reloaded, and tells
+ * the open page when the order has moved on), and saving a guest's details as an account from it.
+ */
 class OnepageController extends Controller
 {
+    /**
+     * Session key holding the order the success page shows after its one-time flash is used up.
+     */
+    public const SUCCESS_ORDER_KEY = 'msp_success_order_id';
+
+    /**
+     * Stages after which the success page stops checking for news.
+     */
+    public const FINAL_STAGES = ['delivered', 'cancelled', 'to-return-refund'];
+
     /**
      * Display a listing of the resource.
      *
@@ -66,9 +82,11 @@ class OnepageController extends Controller
      */
     public function success(OrderRepository $orderRepository)
     {
-        if (! $order = $orderRepository->find(session('order_id'))) {
+        if (! $order = $orderRepository->find(session('order_id') ?? session(self::SUCCESS_ORDER_KEY))) {
             return redirect()->route('shop.checkout.cart.index');
         }
+
+        session()->put(self::SUCCESS_ORDER_KEY, $order->id);
 
         if (
             core()->getConfigData('magic_ai.general.settings.enabled')
@@ -85,6 +103,24 @@ class OnepageController extends Controller
         }
 
         return view('shop::checkout.success', compact('order'));
+    }
+
+    /**
+     * Where the order on the success page stands: a version that changes whenever its stage changes or something new
+     * happens to it, and whether the page can stop asking.
+     */
+    public function successStatus(OrderRepository $orderRepository, OrderEventRepository $orderEventRepository): JsonResponse
+    {
+        if (! $order = $orderRepository->with('payment')->find(session(self::SUCCESS_ORDER_KEY))) {
+            abort(404);
+        }
+
+        $stage = OrderWorkflow::supports($order) ? OrderWorkflow::current($order) : (string) $order->status;
+
+        return new JsonResponse([
+            'version' => $stage.':'.$orderEventRepository->latestIdFor((int) $order->id),
+            'final' => in_array($stage, self::FINAL_STAGES, true),
+        ]);
     }
 
     /**

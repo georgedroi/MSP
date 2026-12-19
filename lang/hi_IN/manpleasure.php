@@ -570,4 +570,13 @@ for Your Best Self',
     'color-picker' => [
         'eyedropper' => 'स्क्रीन से रंग लें',
     ],
+
+    'order-events' => [
+        'title' => 'Order updates',
+        'placed' => 'Order placed',
+        'payment_notification' => 'Payment notification received (:amount)',
+        'payment_matched' => 'Payment matched to this order (:amount)',
+        'receipt_uploaded' => 'Payment receipt uploaded',
+        'live-note' => 'This page checks for updates every 15 seconds.',
+    ],
 ];

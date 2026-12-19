@@ -3,6 +3,7 @@
 namespace MSP\AdminTheme\Http\ViewComposers;
 
 use App\Repositories\EasyParcelBookingRepository;
+use App\Repositories\OrderEventRepository;
 use App\Repositories\OrderQueueRepository;
 use App\Repositories\TngPaymentAmountRepository;
 use App\Support\OrderWorkflow;
@@ -14,7 +15,8 @@ use Webkul\Sales\Models\OrderAddress;
 
 /**
  * Gives the studio order page its data: where the order is in Verify payment → Pack → To ship → Delivered, the one next
- * step and the buttons the signed-in admin may use for it, and the previous and next orders in the same list.
+ * step and the buttons the signed-in admin may use for it, the timed order history, and the previous and next orders in
+ * the same list.
  */
 class OrderPageComposer
 {
@@ -49,7 +51,8 @@ class OrderPageComposer
         protected PaymentReceiptRepository $paymentReceiptRepository,
         protected TngPaymentAmountRepository $tngPaymentAmountRepository,
         protected ToShipQueue $toShipQueue,
-        protected EasyParcelBookingRepository $easyParcelBookingRepository
+        protected EasyParcelBookingRepository $easyParcelBookingRepository,
+        protected OrderEventRepository $orderEventRepository
     ) {}
 
     /**
@@ -96,6 +99,7 @@ class OrderPageComposer
             'awbUrl' => in_array($step, ['handover', 'shipped'], true) ? $this->awbUrl($order) : null,
             'customerOrders' => $this->customerOrders($order),
             'comments' => $order->comments->sortByDesc('id')->take(5)->values(),
+            'events' => $this->orderEventRepository->forOrder((int) $order->id),
             'whatsapp' => [
                 'phone' => WhatsAppMessage::phoneFor($order),
                 'reminder' => WhatsAppMessage::linkFor($order, WhatsAppMessage::RECEIVED),
