@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Admin\EasyParcelConnectionController;
 use App\Http\Controllers\Admin\OrderPulseController;
+use App\Http\Controllers\Admin\ParcelActionController;
 use App\Http\Controllers\Admin\ProductTagController;
 use App\Http\Controllers\Admin\SellerWorkspaceController;
 use App\Http\Controllers\Admin\TngPaymentController;
 use App\Http\Controllers\Admin\ToShipController;
 use App\Http\Controllers\TngForwarderController;
 use App\Http\Middleware\RequireUpdateOwner;
+use App\Support\ParcelActions;
 use Illuminate\Support\Facades\Route;
 use Webkul\Core\Http\Middleware\NoCacheMiddleware;
 use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
@@ -46,6 +48,16 @@ Route::middleware([
         Route::post('generate', 'generate')->name('admin.seller_workspace.to_ship.generate');
         Route::post('parcels/cancel', 'cancelParcels')->middleware('throttle:10,1')->name('admin.seller_workspace.to_ship.parcels.cancel');
         Route::post('parcels/refresh', 'refreshParcels')->middleware('throttle:20,1')->name('admin.seller_workspace.to_ship.parcels.refresh');
+    });
+
+    Route::controller(ParcelActionController::class)->prefix(config('app.admin_url').'/orders/to-ship')->where(['parcel' => '[A-Z]{2}-\d{4}-[A-Z0-9]{3,10}'])->group(function () {
+        Route::post('on-demand/{id}/cancel', 'cancelOnDemand')->whereNumber('id')->middleware('throttle:10,1')->name('admin.seller_workspace.to_ship.parcels.on_demand.cancel');
+        Route::get('parcels/{parcel}/{action}', 'show')->whereIn('action', ParcelActions::ACTIONS)->middleware('throttle:60,1')->name('admin.seller_workspace.to_ship.parcels.action');
+        Route::post('parcels/{parcel}/rebook', 'rebook')->middleware('throttle:10,1')->name('admin.seller_workspace.to_ship.parcels.rebook');
+        Route::post('parcels/{parcel}/return', 'bookReturn')->middleware('throttle:10,1')->name('admin.seller_workspace.to_ship.parcels.return');
+        Route::post('parcels/{parcel}/on-demand/quotes', 'onDemandQuotes')->middleware('throttle:20,1')->name('admin.seller_workspace.to_ship.parcels.on_demand.quotes');
+        Route::post('parcels/{parcel}/on-demand', 'bookOnDemand')->middleware('throttle:10,1')->name('admin.seller_workspace.to_ship.parcels.on_demand');
+        Route::post('parcels/{parcel}/report', 'report')->middleware('throttle:20,1')->name('admin.seller_workspace.to_ship.parcels.report');
     });
 
     Route::controller(TngPaymentController::class)->prefix(config('app.admin_url').'/orders/tng-payments')->group(function () {

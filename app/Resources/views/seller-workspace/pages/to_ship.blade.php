@@ -163,6 +163,10 @@
     @include('manpleasure-admin::seller-workspace.pages.parcels')
 @endif
 
+@if ($onDemand->isNotEmpty())
+    @include('manpleasure-admin::seller-workspace.pages.on_demand')
+@endif
+
 @if ($parcels && $parcels['error'])
     <p class="msp-ship-flash is-warning" role="status">{{ trans('admin::seller-workspace.manage-parcel.unavailable', ['message' => $parcels['error']]) }}</p>
 @endif
