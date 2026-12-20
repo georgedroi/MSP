@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'अवैतनिक',
-                'sub' => 'ग्राहक के भुगतान की प्रतीक्षा',
                 'action' => 'अवैतनिक देखें',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'अगला पेज',
 
         'status' => [
-            'awaiting-payment' => 'भुगतान की प्रतीक्षा',
             'awaiting-verification' => 'भुगतान सत्यापन की प्रतीक्षा',
             'awaiting-packing' => 'पैकिंग की प्रतीक्षा',
             'to-ship' => 'भेजना है',

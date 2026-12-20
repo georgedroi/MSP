@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'অপরিশোধিত',
-                'sub' => 'গ্রাহকের পেমেন্টের অপেক্ষায়',
                 'action' => 'অপরিশোধিত দেখুন',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'পরের পাতা',
 
         'status' => [
-            'awaiting-payment' => 'পেমেন্টের অপেক্ষায়',
             'awaiting-verification' => 'পেমেন্ট যাচাইয়ের অপেক্ষায়',
             'awaiting-packing' => 'প্যাকিংয়ের অপেক্ষায়',
             'to-ship' => 'পাঠানোর জন্য',

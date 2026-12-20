@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'Onbetaald',
-                'sub' => 'Wacht op betaling van de klant',
                 'action' => 'Onbetaalde bekijken',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'Volgende pagina',
 
         'status' => [
-            'awaiting-payment' => 'Wacht op betaling',
             'awaiting-verification' => 'Wacht op betalingscontrole',
             'awaiting-packing' => 'Wacht op inpakken',
             'to-ship' => 'Te verzenden',

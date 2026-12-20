@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'Neplătite',
-                'sub' => 'Se așteaptă plata clientului',
                 'action' => 'Vezi neplătite',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'Pagina următoare',
 
         'status' => [
-            'awaiting-payment' => 'Așteaptă plata',
             'awaiting-verification' => 'Așteaptă verificarea plății',
             'awaiting-packing' => 'Așteaptă împachetarea',
             'to-ship' => 'De expediat',

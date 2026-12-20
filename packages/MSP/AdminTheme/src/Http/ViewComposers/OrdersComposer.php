@@ -35,7 +35,6 @@ class OrdersComposer
      * Workflow stages shown in the list under the working name of their step instead of their full status.
      */
     public const LABELS = [
-        'awaiting_payment' => 'awaiting-payment',
         'awaiting_verification' => 'awaiting-verification',
         'confirmed' => 'awaiting-packing',
         'packing' => 'awaiting-packing',

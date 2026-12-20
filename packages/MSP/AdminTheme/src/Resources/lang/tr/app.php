@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'Ödenmemiş',
-                'sub' => 'Müşterinin ödemesi bekleniyor',
                 'action' => 'Ödenmemişleri gör',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'Sonraki sayfa',
 
         'status' => [
-            'awaiting-payment' => 'Ödeme bekleniyor',
             'awaiting-verification' => 'Ödeme doğrulaması bekleniyor',
             'awaiting-packing' => 'Paketleme bekleniyor',
             'to-ship' => 'Gönderilecek',

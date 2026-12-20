@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\TngPaymentAmount;
+use App\Support\UnpaidOrderStatus;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -76,7 +77,8 @@ class TngPaymentAmountRepository extends Repository
     /**
      * Give a new TnG, DuitNow QR or bank transfer order its exact amount, once: its total, or the highest amount below
      * it, a sen at a time and never under RM0.01, that no other waiting order has, and take the sen off the order as a
-     * payment code discount. Orders paid another way get none.
+     * payment code discount. Orders paid another way get none. The amount of an order cancelled for not being paid in
+     * time stays reserved too, so a late payment for it is never taken for another order's.
      */
     public function assign(OrderContract $order): ?TngPaymentAmount
     {
@@ -94,6 +96,7 @@ class TngPaymentAmountRepository extends Repository
                 ->where('orders.created_at', '>=', now()->subDays(self::RESERVED_DAYS))
                 ->where('orders.id', '!=', $order->id)
                 ->pluck('tng_payment_amounts.amount')
+                ->merge($this->autoCancelledAmounts())
                 ->map(fn ($amount) => (int) round((float) $amount * 100))
                 ->flip();
 
@@ -208,6 +211,18 @@ class TngPaymentAmountRepository extends Repository
     public function clearSenTakenOff(): int
     {
         return $this->model->newQuery()->where('extra_sen', '<', 0)->update(['extra_sen' => 0]);
+    }
+
+    /**
+     * Amounts of the orders placed within the reserved days that the store cancelled for not being paid in time.
+     */
+    protected function autoCancelledAmounts(): Collection
+    {
+        return $this->model->newQuery()
+            ->join('orders', 'orders.id', '=', 'tng_payment_amounts.order_id')
+            ->where('orders.workflow_status', UnpaidOrderStatus::AUTO_CANCELLED)
+            ->where('orders.created_at', '>=', now()->subDays(self::RESERVED_DAYS))
+            ->pluck('tng_payment_amounts.amount');
     }
 
     /**

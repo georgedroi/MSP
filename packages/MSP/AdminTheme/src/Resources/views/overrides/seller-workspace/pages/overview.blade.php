@@ -5,7 +5,7 @@
         'awaiting_payment' => 'gold', 'awaiting_verification' => 'gold', 'payment_clarification' => 'gold',
         'confirmed' => 'wine', 'packing' => 'wine', 'ready_to_ship' => 'wine',
         'delivered' => 'ok',
-    ];
+    ] + \App\Support\UnpaidOrderStatus::TONES;
 @endphp
 
 <div class="msp-today">
@@ -34,7 +34,15 @@
                     <a @class(['msp-today-task', 'is-urgent' => $task['urgent'] && $task['count'] > 0]) href="{{ $task['url'] }}" data-task="{{ $task['key'] }}">
                         <span class="msp-today-task-label">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.label') }}</span>
                         <span class="msp-today-task-count">{{ number_format($task['count']) }}</span>
-                        <span class="msp-today-task-sub">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.sub') }}</span>
+                        @isset ($task['ages'])
+                            <span class="msp-today-task-ages">
+                                @foreach ($task['ages'] as $age => $count)
+                                    <span data-age="{{ $age }}">{{ trans('admin::order-status.'.$age) }} <b>{{ number_format($count) }}</b></span>
+                                @endforeach
+                            </span>
+                        @else
+                            <span class="msp-today-task-sub">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.sub') }}</span>
+                        @endisset
                         <span class="msp-today-task-action">{{ $task['count'] ? trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.action') : trans('msp-admin-theme::app.today.all-clear') }} →</span>
                     </a>
                 @endforeach
@@ -70,11 +78,12 @@
                     <a class="msp-today-link" href="{{ route($orderRoute) }}">{{ trans('msp-admin-theme::app.today.all-orders') }} →</a>
                 </div>
                 @forelse ($recent as $order)
+                    @php $shown = \App\Support\UnpaidOrderStatus::key($order, $order->workspace_status) @endphp
                     <a class="msp-today-order" href="{{ $order->workspace_status === 'awaiting_verification' && in_array($order->payment?->method, \App\Repositories\TngPaymentAmountRepository::WALLET_METHODS, true) && bouncer()->hasPermission('sales.tng_payments') ? route('admin.seller_workspace.tng_payments') : (bouncer()->hasPermission('sales.orders.view') ? route('admin.sales.orders.view', $order->id) : route($orderRoute, ['search' => $order->increment_id])) }}" data-order="{{ $order->increment_id }}">
                         <span class="msp-today-order-no">#{{ $order->increment_id }}</span>
                         <span class="msp-today-order-name">{{ trim($order->customer_first_name.' '.$order->customer_last_name) }}</span>
                         <span class="msp-today-order-total">{{ core()->formatBasePrice($order->base_grand_total) }}</span>
-                        <span class="msp-today-pill is-{{ $tones[$order->workspace_status] ?? 'neutral' }}">{{ trans('admin::order-status.'.$order->workspace_status) }}</span>
+                        <span class="msp-today-pill is-{{ $tones[$shown] ?? 'neutral' }}">{{ trans('admin::order-status.'.$shown) }}</span>
                     </a>
                 @empty
                     <p class="msp-today-empty">{{ trans('msp-admin-theme::app.today.no-orders') }}</p>

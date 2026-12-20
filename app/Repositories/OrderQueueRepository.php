@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Support\OrderWorkflow;
+use App\Support\UnpaidOrderStatus;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -177,7 +178,78 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
-     * Apply operational stages while keeping invoice completion separate from delivery.
+     * Count the unpaid queue by age: Just in, Still Thinking and Cold.
+     *
+     * @return array<string, int>
+     */
+    public function unpaidAgeCounts(): array
+    {
+        $total = $this->constrainQueue($this->model->newQuery(), 'awaiting_payment')->count();
+        $thinking = $this->unpaidSince(UnpaidOrderStatus::hours('still_thinking'));
+        $cold = $this->unpaidSince(UnpaidOrderStatus::hours('cold'));
+
+        return [
+            UnpaidOrderStatus::JUST_IN => $total - $thinking,
+            UnpaidOrderStatus::STILL_THINKING => $thinking - $cold,
+            UnpaidOrderStatus::COLD => $cold,
+        ];
+    }
+
+    /**
+     * Ids of the manual payment orders placed at least the given number of hours ago that still await payment, oldest
+     * first.
+     *
+     * @return array<int, int>
+     */
+    public function unpaidIdsOlderThan(int $hours): array
+    {
+        return $this->constrainWorkflow($this->constrainQueue($this->model->newQuery(), 'awaiting_payment'), 'awaiting_payment')
+            ->where('orders.created_at', '<=', now()->subHours($hours))
+            ->orderBy('orders.id')
+            ->pluck('orders.id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    /**
+     * Cancel one order for not being paid within the given hours and mark it as cancelled by the store. The order is
+     * locked and checked again first, so a payment or slip that arrives at the same moment wins.
+     */
+    public function cancelUnpaid(int $orderId, int $hours): bool
+    {
+        return DB::transaction(function () use ($orderId, $hours) {
+            $order = $this->model->newQuery()->lockForUpdate()->with(['payment', 'items'])->find($orderId);
+
+            if (
+                ! $order
+                || ! in_array($order->status, [Order::STATUS_PENDING, Order::STATUS_PENDING_PAYMENT], true)
+                || ! OrderWorkflow::supports($order)
+                || OrderWorkflow::current($order) !== 'awaiting_payment'
+                || $order->created_at->gt(now()->subHours($hours))
+                || ! $order->canCancel()
+            ) {
+                return false;
+            }
+
+            $order->forceFill(['workflow_status' => UnpaidOrderStatus::AUTO_CANCELLED])->save();
+
+            return $this->cancel($order);
+        });
+    }
+
+    /**
+     * Count the unpaid queue's orders placed at least the given number of hours ago.
+     */
+    protected function unpaidSince(int $hours): int
+    {
+        return $this->constrainQueue($this->model->newQuery(), 'awaiting_payment')
+            ->where('orders.created_at', '<=', now()->subHours($hours))
+            ->count();
+    }
+
+    /**
+     * Apply operational stages while keeping invoice completion separate from delivery. Orders the store cancelled for
+     * not being paid in time need no work, so they are in no queue.
      */
     public function constrainQueue(Builder|EloquentBuilder $query, string $queue): Builder|EloquentBuilder
     {
@@ -187,7 +259,9 @@ class OrderQueueRepository extends OrderRepository
 
         if ($queue === 'returns') {
             return $query->where(fn ($query) => $query
-                ->whereIn('orders.status', [Order::STATUS_CANCELED, Order::STATUS_CLOSED])
+                ->where(fn ($query) => $query
+                    ->whereIn('orders.status', [Order::STATUS_CANCELED, Order::STATUS_CLOSED])
+                    ->where(fn ($query) => $query->whereNull('orders.workflow_status')->orWhere('orders.workflow_status', '!=', UnpaidOrderStatus::AUTO_CANCELLED)))
                 ->orWhereExists(fn ($query) => $query->selectRaw('1')->from('rma')
                     ->whereColumn('rma.order_id', 'orders.id')
                     ->whereNotIn('rma.rma_status_id', [

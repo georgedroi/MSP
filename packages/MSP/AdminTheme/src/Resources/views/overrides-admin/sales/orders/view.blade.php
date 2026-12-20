@@ -10,7 +10,8 @@
     $total = core()->formatBasePrice($o->base_grand_total);
     $method = $o->payment?->method_title ?: (core()->getConfigData('sales.payment_methods.'.$o->payment?->method.'.title') ?: $o->payment?->method);
     $queueQuery = $list['queue'] ? ['queue' => $list['queue']] : [];
-    $tones = \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES;
+    $tones = \App\Support\UnpaidOrderStatus::TONES + \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES;
+    $shown = \App\Support\UnpaidOrderStatus::key($o, $studio['stage']);
     $addressText = $address ? implode("\n", array_filter([trim($address->first_name.' '.$address->last_name), (string) $address->address, trim($address->postcode.' '.$address->city.', '.$address->state, ' ,'), $address->phone])) : '';
     $primary = null;
 @endphp
@@ -37,7 +38,7 @@
 
         <div class="msp-op-head">
             <div>
-                <h1>#{{ $o->increment_id }} <span class="msp-orders-pill is-{{ $tones[$studio['stage']] ?? 'neutral' }}">{{ trans('admin::order-status.'.$studio['stage']) }}</span></h1>
+                <h1>#{{ $o->increment_id }} <span class="msp-orders-pill is-{{ $tones[$shown] ?? 'neutral' }}">{{ trans('admin::order-status.'.$shown) }}</span></h1>
                 <p class="msp-op-muted">{{ core()->formatDate($o->created_at, 'd M Y, H:i') }} · {{ $method }} · {{ $total }}</p>
             </div>
             <a class="msp-orders-btn is-light" href="{{ route('admin.sales.orders.view', ['id' => $o->id, 'classic' => 1]) }}" data-classic>{{ trans('msp-admin-theme::app.order.full-details') }}</a>

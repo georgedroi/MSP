@@ -18,4 +18,21 @@ return [
 
     'number_length' => 4,
 
+    /*
+    |--------------------------------------------------------------------------
+    | Unpaid orders
+    |--------------------------------------------------------------------------
+    |
+    | Hours after an order is placed at which staff see it as Still Thinking
+    | and as Cold while it waits for payment; before that it is Just in. At
+    | the cancel hour the store cancels it; 0 turns that off.
+    |
+    */
+
+    'unpaid_hours' => [
+        'still_thinking' => 2,
+        'cold' => 8,
+        'cancel' => 24,
+    ],
+
 ];

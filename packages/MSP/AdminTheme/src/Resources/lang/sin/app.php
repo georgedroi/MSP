@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'නොගෙවූ',
-                'sub' => 'පාරිභෝගිකයා ගෙවන තෙක් රැඳී සිටී',
                 'action' => 'නොගෙවූ බලන්න',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'ඊළඟ පිටුව',
 
         'status' => [
-            'awaiting-payment' => 'ගෙවීම සඳහා රැඳී ඇත',
             'awaiting-verification' => 'ගෙවීම තහවුරු කිරීමට රැඳී ඇත',
             'awaiting-packing' => 'ඇසුරුම් කිරීමට රැඳී ඇත',
             'to-ship' => 'යැවීමට',

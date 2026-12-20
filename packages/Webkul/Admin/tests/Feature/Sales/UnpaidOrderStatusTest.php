@@ -1,0 +1,198 @@
+<?php
+
+use App\Models\OrderEvent;
+use App\Repositories\OrderQueueRepository;
+use App\Repositories\TngPaymentAmountRepository;
+use App\Support\OrderWorkflow;
+use App\Support\UnpaidOrderStatus;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
+use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
+use Webkul\Faker\Helpers\Product as ProductFaker;
+use Webkul\Payment\Repositories\PaymentReceiptRepository;
+use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\OrderAddress;
+use Webkul\Sales\Models\OrderItem;
+use Webkul\Sales\Models\OrderPayment;
+
+use function Pest\Laravel\artisan;
+use function Pest\Laravel\get;
+
+beforeEach(function () {
+    Mail::fake();
+
+    config(['responsecache.enabled' => false, 'msp-admin-theme.theme' => 'studio']);
+
+    AdminThemeServiceProvider::useStudioViews();
+
+    Cache::forget('msp-admin-theme.orders-badge');
+
+    $this->freezeTime();
+});
+
+/**
+ * A one-item order placed the given minutes ago, at the given stage and paid with the given method.
+ */
+function unpaidOrder(int $minutesAgo, ?string $workflow = 'awaiting_payment', string $method = 'duitnowqr_manual', float $total = 10): Order
+{
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+    $totals = ['grand_total' => $total, 'base_grand_total' => $total, 'sub_total' => $total, 'base_sub_total' => $total, 'grand_total_invoiced' => 0, 'base_grand_total_invoiced' => 0];
+    $order = Order::factory()->create(['status' => Order::STATUS_PENDING] + $totals);
+
+    $order->forceFill(['workflow_status' => $workflow, 'created_at' => now()->subMinutes($minutesAgo)])->save();
+
+    OrderPayment::factory()->create(['order_id' => $order->id, 'method' => $method]);
+
+    foreach ([OrderAddress::ADDRESS_TYPE_BILLING, OrderAddress::ADDRESS_TYPE_SHIPPING] as $type) {
+        OrderAddress::factory()->create(['order_id' => $order->id, 'address_type' => $type]);
+    }
+
+    OrderItem::factory()->create([
+        'order_id' => $order->id, 'product_id' => $product->id, 'sku' => $product->sku, 'type' => 'simple', 'qty_ordered' => 1,
+        'qty_canceled' => 0, 'qty_invoiced' => 0, 'qty_shipped' => 0, 'price' => $total, 'base_price' => $total, 'total' => $total, 'base_total' => $total,
+    ]);
+
+    $product->ordered_inventories()->updateOrCreate(['channel_id' => $order->channel_id], ['qty' => 1]);
+
+    return $order->fresh();
+}
+
+/**
+ * The trimmed text of the first node the query finds on a page.
+ */
+function unpaidText(string $html, string $query): string
+{
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="utf-8">'.$html);
+
+    return trim((string) (new DOMXPath($document))->query($query)->item(0)?->textContent);
+}
+
+it('names an unpaid order by its age on the dashboard, the order list and its own page', function (int $minutes, string $label) {
+    $this->loginAsAdmin();
+    $order = unpaidOrder($minutes);
+
+    $today = get(route('admin.dashboard.index'))->assertOk()->getContent();
+    $list = get(route('admin.seller_workspace.orders'))->assertOk()->getContent();
+    $page = get(route('admin.sales.orders.view', $order->id))->assertOk()->getContent();
+
+    expect(unpaidText($today, '//a[@data-order="'.$order->increment_id.'"]/span[contains(@class, "msp-today-pill")]'))->toBe($label)
+        ->and(unpaidText($list, '//article[@data-order="'.$order->increment_id.'"]//span[@data-stage="awaiting_payment"]'))->toBe($label)
+        ->and(unpaidText($page, '//h1/span[contains(@class, "msp-orders-pill")]'))->toBe($label);
+})->with([
+    'new' => [0, 'Just in'],
+    'before 2 hours' => [119, 'Just in'],
+    'at 2 hours' => [120, 'Still Thinking'],
+    'before 8 hours' => [479, 'Still Thinking'],
+    'at 8 hours' => [480, 'Cold'],
+    'before 24 hours' => [1439, 'Cold'],
+]);
+
+it('counts the unpaid orders by age in the Unpaid box, without the old phrase', function () {
+    $this->loginAsAdmin();
+
+    foreach ([5, 60, 180, 600] as $minutes) {
+        unpaidOrder($minutes);
+    }
+
+    unpaidOrder(600, 'awaiting_verification');
+
+    $html = get(route('admin.dashboard.index'))->assertOk()->getContent();
+    $count = fn (string $age) => unpaidText($html, '//a[@data-task="unpaid"]//span[@data-age="'.$age.'"]/b');
+
+    expect($html)->not->toContain('Waiting for the customer to pay')
+        ->and(unpaidText($html, '//a[@data-task="unpaid"]//span[contains(@class, "msp-today-task-count")]'))->toBe('4')
+        ->and($count(UnpaidOrderStatus::JUST_IN))->toBe('2')
+        ->and($count(UnpaidOrderStatus::STILL_THINKING))->toBe('1')
+        ->and($count(UnpaidOrderStatus::COLD))->toBe('1');
+});
+
+it('cancels an order unpaid for 24 hours, frees its stock and shows Auto-Cancelled', function () {
+    $this->loginAsAdmin();
+    $late = unpaidOrder(1440);
+    $legacy = unpaidOrder(3000, null);
+    $recent = unpaidOrder(1439);
+
+    artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
+
+    expect($late->fresh()->status)->toBe(Order::STATUS_CANCELED)
+        ->and($late->fresh()->workflow_status)->toBe(UnpaidOrderStatus::AUTO_CANCELLED)
+        ->and(OrderWorkflow::current($late->fresh()))->toBe('cancelled')
+        ->and($late->items()->first()->qty_canceled)->toEqual(1)
+        ->and((int) $late->items()->first()->product->ordered_inventories()->first()->qty)->toBe(0)
+        ->and(OrderEvent::query()->where('order_id', $late->id)->pluck('detail')->all())->toBe(['awaiting_payment', UnpaidOrderStatus::AUTO_CANCELLED])
+        ->and($legacy->fresh()->status)->toBe(Order::STATUS_CANCELED)
+        ->and($recent->fresh()->status)->toBe(Order::STATUS_PENDING);
+
+    $list = get(route('admin.seller_workspace.orders'))->assertOk()->getContent();
+    $page = get(route('admin.sales.orders.view', $late->id))->assertOk()->getContent();
+
+    expect(unpaidText($list, '//article[@data-order="'.$late->increment_id.'"]//span[@data-stage]'))->toBe('Auto-Cancelled')
+        ->and(unpaidText($page, '//h1/span[contains(@class, "msp-orders-pill")]'))->toBe('Auto-Cancelled');
+});
+
+it('never cancels an order with a payment to check, a paid one, or one outside the manual payment steps', function () {
+    $verify = unpaidOrder(3000, 'awaiting_verification');
+    $query = unpaidOrder(3000, 'payment_clarification');
+    $paid = unpaidOrder(3000, 'confirmed');
+    $other = unpaidOrder(3000, null, 'cashondelivery');
+    $slip = unpaidOrder(3000, null);
+
+    app(PaymentReceiptRepository::class)->create(['order_id' => $slip->id, 'receipt_path' => 'receipts/x.jpg', 'status' => 'pending']);
+
+    artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
+
+    foreach ([$verify, $query, $paid, $other, $slip] as $order) {
+        expect($order->fresh()->status)->toBe(Order::STATUS_PENDING);
+    }
+});
+
+it('checks the order again before cancelling, so a payment that just arrived wins', function () {
+    $order = unpaidOrder(1500);
+    $queue = app(OrderQueueRepository::class);
+
+    expect($queue->unpaidIdsOlderThan(24))->toContain($order->id);
+
+    $order->forceFill(['workflow_status' => 'confirmed'])->save();
+
+    expect($queue->cancelUnpaid($order->id, 24))->toBeFalse()
+        ->and($order->fresh()->status)->toBe(Order::STATUS_PENDING);
+});
+
+it('keeps an order cancelled by staff as Cancelled and, unlike an auto-cancelled one, under Returns', function () {
+    $order = unpaidOrder(60);
+    $late = unpaidOrder(1500);
+
+    app(OrderQueueRepository::class)->cancel($order);
+    app(OrderQueueRepository::class)->cancelUnpaid($late->id, 24);
+
+    expect(UnpaidOrderStatus::key($order->fresh(), OrderWorkflow::current($order->fresh())))->toBe('cancelled')
+        ->and(OrderEvent::query()->where('order_id', $order->id)->pluck('detail')->all())->toBe(['awaiting_payment', 'cancelled'])
+        ->and(app(OrderQueueRepository::class)->queueIds('returns'))->toContain($order->id)->not->toContain($late->id);
+});
+
+it('keeps the exact amount of an auto-cancelled order reserved, so its late payment matches no other order', function () {
+    $amounts = app(TngPaymentAmountRepository::class);
+    $late = unpaidOrder(1500, 'awaiting_payment', 'tngewallet', 12.34);
+
+    expect((string) $amounts->assign($late)->amount)->toBe('12.34');
+
+    artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
+
+    expect((string) $amounts->assign(unpaidOrder(0, 'awaiting_payment', 'tngewallet', 12.34))->amount)->toBe('12.33')
+        ->and($amounts->waiting('12.34'))->toHaveCount(0);
+});
+
+it('runs every five minutes, and cancels nothing when turned off', function () {
+    $event = collect(app(Schedule::class)->events())->first(fn ($event) => str_contains((string) $event->command, 'manpleasure:cancel-unpaid-orders'));
+
+    expect($event?->expression)->toBe('*/5 * * * *');
+
+    config(['manpleasure-orders.unpaid_hours.cancel' => 0]);
+    $order = unpaidOrder(5000);
+
+    artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
+
+    expect($order->fresh()->status)->toBe(Order::STATUS_PENDING);
+});
