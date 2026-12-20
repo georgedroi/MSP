@@ -672,7 +672,6 @@ return [
         'stock-action' => 'Open products',
         'reviews' => 'Reviews to approve',
         'reviews-action' => 'Moderate',
-        'all-clear' => 'All clear',
     ],
 
     'tng-payments' => [

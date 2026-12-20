@@ -145,3 +145,46 @@ it('opens the TnG payments page from a TnG or DuitNow QR order awaiting payment 
         ->and($href($bank))->toBe(route('admin.sales.orders.view', $bank->id))
         ->and($href($paid))->toBe(route('admin.sales.orders.view', $paid->id));
 });
+
+it('shows no action on an empty task and lists the unpaid statuses one per line', function () {
+    mspTodayStudio();
+    $this->loginAsAdmin();
+
+    mspTodayOrder('pending', 'awaiting_payment', 0);
+
+    $html = get(route('admin.dashboard.index'))->assertOk()->getContent();
+    $xpath = mspTodayXpath($html);
+
+    expect($html)->not->toContain('All clear')
+        ->and($xpath->query('//a[@data-task="unpaid"]//*[contains(@class, "msp-today-task-action")]')->length)->toBe(1);
+
+    foreach ($xpath->query('//a[contains(@class, "msp-today-task")]') as $task) {
+        $count = (int) str_replace(',', '', trim($xpath->query('.//*[contains(@class, "msp-today-task-count")]', $task)->item(0)->textContent));
+
+        expect($xpath->query('.//*[contains(@class, "msp-today-task-action")]', $task)->length)->toBe($count > 0 ? 1 : 0);
+    }
+
+    expect($xpath->query('//a[@data-task="unpaid"]//*[contains(@class, "msp-today-task-ages")]/span')->length)->toBe(3);
+
+    $styles = view('msp-admin-theme::today-styles')->render();
+
+    expect($styles)->toContain('.msp-today-task-ages { display: flex; flex-direction: column;');
+});
+
+it('leaves the action off an empty Needs attention tile on the classic dashboard', function () {
+    $this->loginAsAdmin();
+
+    $html = get(route('admin.seller_workspace.overview'))->assertOk()->getContent();
+
+    expect($html)->not->toContain('All clear');
+
+    $xpath = mspTodayXpath($html);
+
+    foreach ($xpath->query('//a[contains(@class, "msp-tile ")]') as $tile) {
+        $count = (int) str_replace(',', '', trim($xpath->query('.//*[contains(@class, "msp-tile__count")]', $tile)->item(0)->textContent));
+
+        expect($xpath->query('.//*[contains(@class, "msp-tile__action")]', $tile)->length)->toBe($count > 0 ? 1 : 0);
+    }
+
+    expect($xpath->query('//a[contains(@class, "msp-tile ")]')->length)->toBeGreaterThan(0);
+});

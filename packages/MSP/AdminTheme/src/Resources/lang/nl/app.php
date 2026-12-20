@@ -63,7 +63,6 @@ return [
         'add-product' => '+ Product toevoegen',
         'new-voucher' => '+ Nieuwe kortingsbon',
         'attention' => 'Vraagt je aandacht',
-        'all-clear' => 'Alles bijgewerkt',
 
         'tasks' => [
             'unpaid' => [

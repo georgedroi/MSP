@@ -29,7 +29,7 @@ class NeedsAttention
      * The tiles for the signed-in admin, given the order and product lists they may open, the queue counts and the
      * stock counts already worked out for the page.
      *
-     * @return array<int, array{key: string, count: int, label: string, action: string, url: string, tone: string}>
+     * @return array<int, array{key: string, count: int, label: string, action: ?string, url: string, tone: string}>
      */
     public function tiles(?string $orderRoute, ?string $productRoute, array $queues, ?array $stock): array
     {
@@ -57,7 +57,7 @@ class NeedsAttention
     }
 
     /**
-     * One tile, with the words for when something is waiting and for when nothing is.
+     * One tile, with an action only when something is waiting.
      */
     protected function tile(string $key, int $count, string $tone, string $url, array $replace = []): array
     {
@@ -65,7 +65,7 @@ class NeedsAttention
             'key' => $key,
             'count' => $count,
             'label' => trans('admin::seller-workspace.attention.'.$key, $replace),
-            'action' => $count ? trans('admin::seller-workspace.attention.'.$key.'-action') : trans('admin::seller-workspace.attention.all-clear'),
+            'action' => $count ? trans('admin::seller-workspace.attention.'.$key.'-action') : null,
             'url' => $url,
             'tone' => $count ? $tone : 'clear',
         ];

@@ -43,7 +43,9 @@
                         @else
                             <span class="msp-today-task-sub">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.sub') }}</span>
                         @endisset
-                        <span class="msp-today-task-action">{{ $task['count'] ? trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.action') : trans('msp-admin-theme::app.today.all-clear') }} →</span>
+                        @if ($task['count'])
+                            <span class="msp-today-task-action">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.action') }} →</span>
+                        @endif
                     </a>
                 @endforeach
             </div>

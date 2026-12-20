@@ -63,7 +63,6 @@ return [
         'add-product' => '+ 添加商品',
         'new-voucher' => '+ 新建优惠券',
         'attention' => '需要你处理',
-        'all-clear' => '都处理完了',
 
         'tasks' => [
             'unpaid' => [

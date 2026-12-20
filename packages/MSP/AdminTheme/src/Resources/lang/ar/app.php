@@ -63,7 +63,6 @@ return [
         'add-product' => '+ إضافة منتج',
         'new-voucher' => '+ قسيمة جديدة',
         'attention' => 'يحتاج إلى انتباهك',
-        'all-clear' => 'لا شيء معلق',
 
         'tasks' => [
             'unpaid' => [

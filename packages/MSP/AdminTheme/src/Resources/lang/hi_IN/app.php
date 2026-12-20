@@ -63,7 +63,6 @@ return [
         'add-product' => '+ उत्पाद जोड़ें',
         'new-voucher' => '+ नया वाउचर',
         'attention' => 'आपका ध्यान चाहिए',
-        'all-clear' => 'सब ठीक है',
 
         'tasks' => [
             'unpaid' => [

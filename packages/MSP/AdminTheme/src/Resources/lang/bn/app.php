@@ -63,7 +63,6 @@ return [
         'add-product' => '+ পণ্য যোগ করুন',
         'new-voucher' => '+ নতুন ভাউচার',
         'attention' => 'আপনার মনোযোগ দরকার',
-        'all-clear' => 'সব ঠিক আছে',
 
         'tasks' => [
             'unpaid' => [

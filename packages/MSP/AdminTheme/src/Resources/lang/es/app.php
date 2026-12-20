@@ -63,7 +63,6 @@ return [
         'add-product' => '+ Añadir producto',
         'new-voucher' => '+ Nuevo cupón',
         'attention' => 'Necesita tu atención',
-        'all-clear' => 'Todo al día',
 
         'tasks' => [
             'unpaid' => [

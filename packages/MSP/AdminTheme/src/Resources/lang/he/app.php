@@ -63,7 +63,6 @@ return [
         'add-product' => '+ הוספת מוצר',
         'new-voucher' => '+ שובר חדש',
         'attention' => 'דורש את תשומת לבך',
-        'all-clear' => 'הכול מטופל',
 
         'tasks' => [
             'unpaid' => [
