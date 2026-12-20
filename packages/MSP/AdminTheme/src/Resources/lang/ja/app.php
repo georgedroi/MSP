@@ -63,7 +63,6 @@ return [
         'add-product' => '+ 商品を追加',
         'new-voucher' => '+ 新しいクーポン',
         'attention' => '対応が必要',
-        'all-clear' => 'すべて完了',
 
         'tasks' => [
             'unpaid' => [

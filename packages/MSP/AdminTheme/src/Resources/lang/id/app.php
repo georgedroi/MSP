@@ -63,7 +63,6 @@ return [
         'add-product' => '+ Tambah produk',
         'new-voucher' => '+ Voucher baru',
         'attention' => 'Perlu perhatianmu',
-        'all-clear' => 'Semua beres',
 
         'tasks' => [
             'unpaid' => [

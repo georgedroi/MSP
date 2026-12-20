@@ -63,7 +63,6 @@ return [
         'add-product' => '+ Afegeix producte',
         'new-voucher' => '+ Nou val',
         'attention' => 'Necessita la teva atenció',
-        'all-clear' => 'Tot al dia',
 
         'tasks' => [
             'unpaid' => [

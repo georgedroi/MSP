@@ -17,7 +17,8 @@
     .msp-today-task-label { color: var(--msp-soft-text); font-size: 13px; font-weight: 500; }
     .msp-today-task-count { font-size: 30px; font-weight: 700; line-height: 1; }
     .msp-today-task-sub { color: var(--msp-muted); font-size: 12px; }
-    .msp-today-task-ages { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--msp-muted); font-size: 12px; }
+    .msp-today-task-ages { display: flex; flex-direction: column; gap: 4px; color: var(--msp-muted); font-size: 12px; }
+    .msp-today-task-ages span { display: flex; justify-content: space-between; gap: 12px; }
     .msp-today-task-ages b { color: var(--msp-ink); font-weight: 600; }
     .msp-today-task-action { margin-top: 4px; color: var(--msp-gold-text); font-size: 13px; font-weight: 600; }
     .msp-today-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }

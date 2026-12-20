@@ -63,7 +63,6 @@ return [
         'add-product' => '+ Adaugă produs',
         'new-voucher' => '+ Voucher nou',
         'attention' => 'Necesită atenția ta',
-        'all-clear' => 'Totul e la zi',
 
         'tasks' => [
             'unpaid' => [

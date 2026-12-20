@@ -672,7 +672,6 @@ return [
         'stock-action' => '打开商品',
         'reviews' => '待审核评价',
         'reviews-action' => '审核',
-        'all-clear' => '一切正常',
     ],
 
     'tng-payments' => [

@@ -63,7 +63,6 @@ return [
         'add-product' => '+ Ürün ekle',
         'new-voucher' => '+ Yeni kupon',
         'attention' => 'İlgini bekliyor',
-        'all-clear' => 'Her şey tamam',
 
         'tasks' => [
             'unpaid' => [

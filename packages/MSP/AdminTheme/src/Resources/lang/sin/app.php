@@ -63,7 +63,6 @@ return [
         'add-product' => '+ නිෂ්පාදනයක් එක් කරන්න',
         'new-voucher' => '+ නව වවුචරය',
         'attention' => 'ඔබේ අවධානය අවශ්‍යයි',
-        'all-clear' => 'සියල්ල හරි',
 
         'tasks' => [
             'unpaid' => [

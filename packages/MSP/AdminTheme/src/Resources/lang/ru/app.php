@@ -63,7 +63,6 @@ return [
         'add-product' => '+ Добавить товар',
         'new-voucher' => '+ Новый купон',
         'attention' => 'Требует внимания',
-        'all-clear' => 'Всё сделано',
 
         'tasks' => [
             'unpaid' => [

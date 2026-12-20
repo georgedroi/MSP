@@ -69,7 +69,9 @@
                     <a class="msp-tile msp-tile--{{ $tile['tone'] }}" href="{{ $tile['url'] }}" data-field="attention.{{ $tile['key'] }}">
                         <span class="msp-tile__count">{{ number_format($tile['count']) }}</span>
                         <span class="msp-tile__label">{{ $tile['label'] }}</span>
-                        <span class="msp-tile__action">{{ $tile['action'] }} <span aria-hidden="true">&rarr;</span></span>
+                        @if ($tile['action'])
+                            <span class="msp-tile__action">{{ $tile['action'] }} <span aria-hidden="true">&rarr;</span></span>
+                        @endif
                     </a>
                 @endforeach
             </div>

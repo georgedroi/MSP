@@ -63,7 +63,6 @@ return [
         'add-product' => '+ افزودن محصول',
         'new-voucher' => '+ کوپن جدید',
         'attention' => 'نیاز به توجه شما',
-        'all-clear' => 'همه انجام شده',
 
         'tasks' => [
             'unpaid' => [
