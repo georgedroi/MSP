@@ -151,6 +151,7 @@
             @forelse ($rows as $order)
                 @php
                     $stage = $order->workspace_status;
+                    $shown = \App\Support\UnpaidOrderStatus::key($order, $stage);
                     $action = $queue === 'returns' ? 'review' : (\MSP\AdminTheme\Http\ViewComposers\OrdersComposer::ACTIONS[$stage] ?? 'view');
                     $remind = $action === 'remind' ? \App\Support\WhatsAppMessage::linkFor($order, \App\Support\WhatsAppMessage::RECEIVED) : null;
                     $action = match (true) {
@@ -230,7 +231,7 @@
                         </div>
 
                         <div class="msp-orders-c-status">
-                            <span class="msp-orders-pill is-{{ \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES[$stage] ?? 'neutral' }}" data-stage="{{ $stage }}">{{ $label ? trans('msp-admin-theme::app.orders.status.'.$label) : trans('admin::order-status.'.$stage) }}</span>
+                            <span class="msp-orders-pill is-{{ \App\Support\UnpaidOrderStatus::TONES[$shown] ?? \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES[$shown] ?? 'neutral' }}" data-stage="{{ $stage }}">{{ $label ? trans('msp-admin-theme::app.orders.status.'.$label) : trans('admin::order-status.'.$shown) }}</span>
                             <span @class(['msp-orders-awb', 'is-done' => (bool) $shipment?->track_number])>{{ $shipment?->track_number ? trans('msp-admin-theme::app.orders.awb') : trans('msp-admin-theme::app.orders.no-awb') }}</span>
                         </div>
 

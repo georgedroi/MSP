@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => '未付款',
-                'sub' => '等待客户付款',
                 'action' => '查看未付款',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => '下一页',
 
         'status' => [
-            'awaiting-payment' => '待付款',
             'awaiting-verification' => '待核实付款',
             'awaiting-packing' => '待打包',
             'to-ship' => '待发货',

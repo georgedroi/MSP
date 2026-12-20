@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'לא שולם',
-                'sub' => 'ממתין לתשלום הלקוח',
                 'action' => 'הצג לא שולמו',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'עמוד הבא',
 
         'status' => [
-            'awaiting-payment' => 'ממתין לתשלום',
             'awaiting-verification' => 'ממתין לאימות תשלום',
             'awaiting-packing' => 'ממתין לאריזה',
             'to-ship' => 'למשלוח',

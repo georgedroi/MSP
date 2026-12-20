@@ -2,6 +2,7 @@
 
 namespace MSP\AdminTheme\Http\ViewComposers;
 
+use App\Repositories\OrderQueueRepository;
 use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use MSP\AdminTheme\Repositories\TodayFiguresRepository;
@@ -26,7 +27,8 @@ class TodayComposer
     public function __construct(
         protected TodayFiguresRepository $todayFiguresRepository,
         protected CustomerRepository $customerRepository,
-        protected RMARepository $rmaRepository
+        protected RMARepository $rmaRepository,
+        protected OrderQueueRepository $orderQueueRepository
     ) {}
 
     /**
@@ -59,9 +61,10 @@ class TodayComposer
     }
 
     /**
-     * The attention cards the admin may open, in design order, each with its count, link and tone.
+     * The attention cards the admin may open, in design order, each with its count, link and tone. The unpaid card also
+     * counts its orders by age.
      *
-     * @return array<int, array{key: string, count: int, url: string, urgent: bool}>
+     * @return array<int, array{key: string, count: int, url: string, urgent: bool, ages?: array<string, int>}>
      */
     protected function tasks(array $data): array
     {
@@ -71,7 +74,7 @@ class TodayComposer
         $tasks = [];
 
         if ($url = $this->firstAllowed([], $orderRoute, 'awaiting_payment')) {
-            $tasks[] = ['key' => 'unpaid', 'count' => (int) ($queues['awaiting_payment'] ?? 0), 'url' => $url, 'urgent' => false];
+            $tasks[] = ['key' => 'unpaid', 'count' => (int) ($queues['awaiting_payment'] ?? 0), 'url' => $url, 'urgent' => false, 'ages' => $this->orderQueueRepository->unpaidAgeCounts()];
         }
 
         if ($url = $this->firstAllowed([['sales.tng_payments', 'admin.seller_workspace.tng_payments', []]], $orderRoute, 'to_verify')) {

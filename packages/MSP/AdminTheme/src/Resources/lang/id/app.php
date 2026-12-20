@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'Belum dibayar',
-                'sub' => 'Menunggu pembayaran pelanggan',
                 'action' => 'Lihat belum dibayar',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'Halaman berikutnya',
 
         'status' => [
-            'awaiting-payment' => 'Menunggu pembayaran',
             'awaiting-verification' => 'Menunggu verifikasi pembayaran',
             'awaiting-packing' => 'Menunggu dikemas',
             'to-ship' => 'Siap dikirim',

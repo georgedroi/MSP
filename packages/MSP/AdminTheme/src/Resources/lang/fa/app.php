@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'پرداخت‌نشده',
-                'sub' => 'در انتظار پرداخت مشتری',
                 'action' => 'مشاهده پرداخت‌نشده‌ها',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'صفحه بعد',
 
         'status' => [
-            'awaiting-payment' => 'در انتظار پرداخت',
             'awaiting-verification' => 'در انتظار تأیید پرداخت',
             'awaiting-packing' => 'در انتظار بسته‌بندی',
             'to-ship' => 'آماده ارسال',

@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => '未払い',
-                'sub' => 'お客様の支払い待ち',
                 'action' => '未払いを見る',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => '次のページ',
 
         'status' => [
-            'awaiting-payment' => '支払い待ち',
             'awaiting-verification' => '支払い確認待ち',
             'awaiting-packing' => '梱包待ち',
             'to-ship' => '発送待ち',

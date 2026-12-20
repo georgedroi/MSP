@@ -10,6 +10,7 @@ use App\Models\TngPaymentNotification;
 use App\Repositories\OrderEventRepository;
 use App\Support\OrderWorkflow;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
@@ -83,6 +84,10 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(base_path('routes/manpleasure-admin-language.php'));
 
         $this->registerAuthenticationRateLimiters();
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('manpleasure:cancel-unpaid-orders')->everyFiveMinutes()->withoutOverlapping(10);
+        });
 
         Event::listen('catalog.product.update.before', [RecordProductPriceHistory::class, 'before']);
         Event::listen('catalog.product.update.after', [RecordProductPriceHistory::class, 'after']);

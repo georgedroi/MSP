@@ -68,7 +68,6 @@ return [
         'tasks' => [
             'unpaid' => [
                 'label' => 'Não pagos',
-                'sub' => 'Aguardando o pagamento do cliente',
                 'action' => 'Ver não pagos',
             ],
             'verify' => [
@@ -215,7 +214,6 @@ return [
         'next' => 'Próxima página',
 
         'status' => [
-            'awaiting-payment' => 'Aguardando pagamento',
             'awaiting-verification' => 'Aguardando verificação do pagamento',
             'awaiting-packing' => 'Aguardando embalagem',
             'to-ship' => 'A enviar',
