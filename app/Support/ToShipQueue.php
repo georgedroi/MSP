@@ -117,11 +117,12 @@ class ToShipQueue
 
     /**
      * Give an order its AWB, typed by hand or issued by J&T or EasyParcel, and give back its order number. The order then
-     * waits in To ship until the courier collects it and an admin presses Mark shipped.
+     * waits in To ship until the courier collects it and an admin presses Mark shipped. The carrier is J&T unless another
+     * one is named.
      */
-    public function shipWithAwb(int $orderId, string $awb, string $noteKey = 'history-note'): string
+    public function shipWithAwb(int $orderId, string $awb, string $noteKey = 'history-note', ?string $carrier = null): string
     {
-        return DB::transaction(function () use ($orderId, $awb, $noteKey) {
+        return DB::transaction(function () use ($orderId, $awb, $noteKey, $carrier) {
             $order = $this->lockedOrder($orderId);
 
             $plan = $this->plan($order);
@@ -133,7 +134,7 @@ class ToShipQueue
             $this->shipmentRepository->create([
                 'order_id' => $order->id,
                 'shipment' => [
-                    'carrier_title' => config('manpleasure-jnt.carrier_title', 'J&T Express'),
+                    'carrier_title' => $carrier ?: config('manpleasure-jnt.carrier_title', 'J&T Express'),
                     'track_number' => $awb,
                     'source' => $plan['source'],
                     'items' => $plan['items'],
@@ -184,15 +185,11 @@ class ToShipQueue
     }
 
     /**
-     * Book and ship an order through EasyParcel. EasyParcel charges its wallet when the parcel is submitted, so a
-     * booking is never submitted twice: a submission whose answer was lost is sent again with the same body and
-     * idempotency key, and a booking still waiting for its AWB only asks for the AWB. A sandbox account is refused on
-     * the live store, where its fake AWB numbers would be e-mailed to customers.
+     * The kind of EasyParcel account parcels are booked with, refused when none is connected or when it is a sandbox
+     * account on the live store.
      */
-    public function shipWithEasyParcel(int $orderId, string $noteKey = 'history-note-ep'): string
+    public function easyParcelEnvironment(): string
     {
-        $order = $this->orderQueueRepository->resetScope()->with(['payment', 'items', 'addresses', 'channel.inventory_sources'])->findOrFail($orderId);
-
         $environment = $this->easyParcelClient->environment();
 
         if (! $environment) {
@@ -202,6 +199,29 @@ class ToShipQueue
         if ($environment !== 'live' && app()->isProduction()) {
             throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-sandbox-live'));
         }
+
+        return $environment;
+    }
+
+    /**
+     * Refuse with the reason when the order cannot be shipped now.
+     */
+    public function ensureShippable(int $orderId): void
+    {
+        $this->plan($this->orderQueueRepository->resetScope()->with(['payment', 'items', 'addresses', 'channel.inventory_sources'])->findOrFail($orderId));
+    }
+
+    /**
+     * Book and ship an order through EasyParcel. EasyParcel charges its wallet when the parcel is submitted, so a
+     * booking is never submitted twice: a submission whose answer was lost is sent again with the same body and
+     * idempotency key, and a booking still waiting for its AWB only asks for the AWB. A sandbox account is refused on
+     * the live store, where its fake AWB numbers would be e-mailed to customers.
+     */
+    public function shipWithEasyParcel(int $orderId, string $noteKey = 'history-note-ep'): string
+    {
+        $order = $this->orderQueueRepository->resetScope()->with(['payment', 'items', 'addresses', 'channel.inventory_sources'])->findOrFail($orderId);
+
+        $environment = $this->easyParcelEnvironment();
 
         $this->plan($order);
 

@@ -1,5 +1,11 @@
 @php
     $paths = [
+        'printer' => '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
+        'cart' => '<path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="19" r="1.500"/><circle cx="16" cy="19" r="1.500"/>',
+        'car' => '<path d="m4 12 2-6h12l2 6"/><rect x="3" y="12" width="18" height="6" rx="1.500"/><path d="M6 18v2M18 18v2M7 15h1M16 15h1"/>',
+        'flag' => '<path d="M5 21V4"/><path d="M5 4c5-2 8 3 14 0v10c-6 3-9-2-14 0"/>',
+        'cancel' => '<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>',
+        'more' => '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
         'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
         'up' => '<path d="m6 15 6-6 6 6"/>',
         'down' => '<path d="m6 9 6 6 6-6"/>',

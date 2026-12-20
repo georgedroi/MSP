@@ -15,8 +15,8 @@ use Webkul\Sales\Contracts\Order;
 
 /**
  * EasyParcel's Open API (OAuth 2.0, version 2026-09): the sign-in, shipment quotation, wallet balance, order
- * submission, shipment details, and the Manage Parcel calls: shipment list, tracking and cancellation. Submitting an
- * order charges the connected account's wallet straight away and gives back its shipment number, and usually its AWB,
+ * submission, shipment details, the Manage Parcel calls (shipment list, tracking and cancellation) and on-demand
+ * deliveries. Submitting an order charges the connected account's wallet straight away and gives back its shipment number, and usually its AWB,
  * label and tracking links; cancelling a shipment the courier has not collected refunds it to the wallet at once.
  */
 class EasyParcelClient
@@ -55,6 +55,16 @@ class EasyParcelClient
      * The status codes of a shipment the courier has not collected, which EasyParcel can still cancel.
      */
     public const CANCELLABLE = [2, 7];
+
+    /**
+     * The on-demand status codes, pending and accepted, at which EasyParcel can still cancel a delivery.
+     */
+    public const ON_DEMAND_CANCELLABLE = [1, 2];
+
+    /**
+     * The paper sizes EasyParcel prints a label in; the first is the one offered on the button.
+     */
+    public const LABEL_FORMATS = ['A6', 'A5', 'A4'];
 
     /**
      * The most AWB numbers EasyParcel tracks in one request.
@@ -156,30 +166,35 @@ class EasyParcelClient
     }
 
     /**
-     * The cheapest pickup service of the configured courier for the order's parcel.
+     * The cheapest pickup service of the configured courier for the order's parcel; for an extra parcel every item
+     * counts, shipped or not, and a return travels from the customer to the store.
      *
      * @return array{service_id: string, courier: string, price: float}
      */
-    public function quote(Order $order): array
+    public function quote(Order $order, bool $extra = false, bool $return = false): array
     {
         $this->ensureSender();
 
         $address = $order->shipping_address;
 
+        $store = [
+            'postcode' => (string) $this->sender['postcode'],
+            'subdivision_code' => $this->subdivision($this->sender['state']),
+            'country' => 'MY',
+        ];
+
+        $customer = [
+            'postcode' => (string) $address?->postcode,
+            'subdivision_code' => $this->subdivision($address?->state),
+            'country' => 'MY',
+        ];
+
         $json = $this->request('shipment/quotations', ['shipment' => [[
-            'sender' => [
-                'postcode' => (string) $this->sender['postcode'],
-                'subdivision_code' => $this->subdivision($this->sender['state']),
-                'country' => 'MY',
-            ],
-            'receiver' => [
-                'postcode' => (string) $address?->postcode,
-                'subdivision_code' => $this->subdivision($address?->state),
-                'country' => 'MY',
-            ],
+            'sender' => $return ? $customer : $store,
+            'receiver' => $return ? $store : $customer,
             'parcel_value' => $this->value($order),
             'parcel_value_currency_code' => 'MYR',
-            'weight' => $this->weight($order),
+            'weight' => $this->weight($order, $extra),
             ...$this->dimensions(),
         ]]], $order);
 
@@ -228,24 +243,49 @@ class EasyParcelClient
 
     /**
      * The submission body for the order's parcel with the quoted service: one parcel, described neutrally, collected
-     * from the sender address today.
+     * from the sender address today. An extra parcel counts every item and is given its own reference and collection
+     * date; a return is collected from the customer and delivered to the store.
      */
-    public function payload(Order $order, array $quote): array
+    public function payload(Order $order, array $quote, bool $extra = false, bool $return = false, ?string $reference = null, ?string $date = null): array
     {
         $this->ensureSender();
 
         $address = $order->shipping_address;
 
-        $weight = $this->weight($order);
+        $weight = $this->weight($order, $extra);
 
         [$address1, $address2] = $this->addressLines((string) $address?->address);
 
         [$sender1, $sender2] = $this->addressLines((string) $this->sender['address']);
 
+        $store = [
+            'name' => (string) $this->sender['name'],
+            'phone_number_country_code' => 'MY',
+            'phone_number' => $this->phone($this->sender['phone']),
+            'address_1' => $sender1,
+            'address_2' => $sender2,
+            'postcode' => (string) $this->sender['postcode'],
+            'city' => (string) $this->sender['city'],
+            'subdivision_code' => $this->subdivision($this->sender['state']),
+            'country_code' => 'MY',
+        ];
+
+        $customer = [
+            'name' => trim($address?->first_name.' '.$address?->last_name),
+            'phone_number_country_code' => 'MY',
+            'phone_number' => $this->phone($address?->phone),
+            'address_1' => $address1,
+            'address_2' => $address2,
+            'postcode' => (string) $address?->postcode,
+            'city' => (string) $address?->city,
+            'subdivision_code' => $this->subdivision($address?->state),
+            'country_code' => 'MY',
+        ];
+
         return ['shipment' => [[
-            'reference' => 'MSP'.$order->increment_id,
+            'reference' => $reference ?? $this->reference($order),
             'service_id' => $quote['service_id'],
-            'collection_date' => now()->toDateString(),
+            'collection_date' => $date ?? now()->toDateString(),
             'weight' => $weight,
             ...$this->dimensions(),
             'item' => [[
@@ -256,28 +296,8 @@ class EasyParcelClient
                 'value' => $this->value($order),
                 'quantity' => 1,
             ]],
-            'sender' => [
-                'name' => (string) $this->sender['name'],
-                'phone_number_country_code' => 'MY',
-                'phone_number' => $this->phone($this->sender['phone']),
-                'address_1' => $sender1,
-                'address_2' => $sender2,
-                'postcode' => (string) $this->sender['postcode'],
-                'city' => (string) $this->sender['city'],
-                'subdivision_code' => $this->subdivision($this->sender['state']),
-                'country_code' => 'MY',
-            ],
-            'receiver' => [
-                'name' => trim($address?->first_name.' '.$address?->last_name),
-                'phone_number_country_code' => 'MY',
-                'phone_number' => $this->phone($address?->phone),
-                'address_1' => $address1,
-                'address_2' => $address2,
-                'postcode' => (string) $address?->postcode,
-                'city' => (string) $address?->city,
-                'subdivision_code' => $this->subdivision($address?->state),
-                'country_code' => 'MY',
-            ],
+            'sender' => $return ? $customer : $store,
+            'receiver' => $return ? $store : $customer,
             'feature' => [
                 'sms_tracking' => false,
                 'email_tracking' => false,
@@ -358,6 +378,214 @@ class EasyParcelClient
             'label_url' => $this->link($details['awb_url'] ?? null),
             'tracking_url' => $this->link($details['tracking_url'] ?? null),
         ];
+    }
+
+    /**
+     * The reference an order's parcels carry at EasyParcel.
+     */
+    public function reference(Order $order): string
+    {
+        return 'MSP'.$order->increment_id;
+    }
+
+    /**
+     * One shipment of the account as EasyParcel has it now, with the reference it was booked with.
+     *
+     * @return array{shipment_no: string, status_code: ?int, status: string, reference: ?string, awb: ?string, label_url: ?string, tracking_url: ?string, courier: string, receiver_postcode: string}
+     */
+    public function shipment(string $shipmentNo): array
+    {
+        $json = $this->request('shipment/details', ['shipment_number' => $shipmentNo], null);
+
+        $data = $json['data'][0] ?? [];
+
+        $details = $data['shipment_details'] ?? [];
+
+        return [
+            'shipment_no' => $shipmentNo,
+            'status_code' => is_numeric($details['shipment_status_code'] ?? null) ? (int) $details['shipment_status_code'] : null,
+            'status' => mb_substr((string) ($details['shipment_status'] ?? ''), 0, 120),
+            'reference' => is_string($details['reference'] ?? null) ? mb_substr($details['reference'], 0, 60) : null,
+            'awb' => $this->awb($details['awb_number'] ?? null),
+            'label_url' => $this->link($details['awb_url'] ?? null),
+            'tracking_url' => $this->link($details['tracking_url'] ?? null),
+            'courier' => mb_substr((string) ($data['courier']['service_types'] ?? $data['courier']['courier_name'] ?? ''), 0, 80),
+            'receiver_postcode' => mb_substr((string) ($data['receiver']['postal_code'] ?? ''), 0, 12),
+        ];
+    }
+
+    /**
+     * A label's link in each paper size EasyParcel prints, or none when the link is not one whose size can be chosen.
+     *
+     * @return array<string, string>
+     */
+    public function labelFormats(?string $url): array
+    {
+        if (! $url || ! preg_match('#^https://([a-z0-9-]+\.)*easyparcel\.com/[^?]*/label/#i', $url)) {
+            return [];
+        }
+
+        $parts = explode('?', $url, 2);
+
+        parse_str($parts[1] ?? '', $query);
+
+        return collect(self::LABEL_FORMATS)
+            ->mapWithKeys(fn (string $format) => [$format => $parts[0].'?'.http_build_query(['format' => $format] + $query)])
+            ->all();
+    }
+
+    /**
+     * The vehicles on-demand couriers offer now between the two points, cheapest first.
+     *
+     * @return array<int, array{service_id: string, courier: string, vehicle: string, weight_limit: string, price: float, quotation_id: ?string}>
+     */
+    public function onDemandQuotes(Order $order, array $pickup, array $dropoff): array
+    {
+        $json = $this->request('ondemand/quotation', ['waypoint' => [
+            ['type' => 'pickup', 'coordinates' => $pickup],
+            ['type' => 'dropoff', 'coordinates' => $dropoff],
+        ]], $order);
+
+        return collect($json['data'] ?? [])
+            ->flatMap(fn ($result) => is_array($result) ? ($result['quotations'] ?? []) : [])
+            ->filter(fn ($quotation) => is_array($quotation)
+                && ! empty($quotation['courier']['service_id'])
+                && is_numeric($quotation['pricing']['total_amount'] ?? null)
+                && strtoupper((string) ($quotation['pricing']['currency'] ?? 'MYR')) === 'MYR')
+            ->map(fn (array $quotation) => [
+                'service_id' => mb_substr((string) $quotation['courier']['service_id'], 0, 40),
+                'courier' => mb_substr((string) ($quotation['courier']['courier_name'] ?? ''), 0, 60),
+                'vehicle' => mb_substr((string) ($quotation['transport']['transportation_type'] ?? ''), 0, 30),
+                'weight_limit' => mb_substr((string) ($quotation['transport']['weight_limit'] ?? ''), 0, 20),
+                'price' => round((float) $quotation['pricing']['total_amount'], 2),
+                'quotation_id' => isset($quotation['metadata']['quotationId']) ? (string) $quotation['metadata']['quotationId'] : null,
+            ])
+            ->sortBy('price')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The on-demand submission body: the order's parcel from the store to the customer, described neutrally, collected
+     * as soon as a driver accepts it.
+     */
+    public function onDemandPayload(Order $order, array $quote, array $pickup, array $dropoff, ?string $remark): array
+    {
+        $this->ensureSender();
+
+        $address = $order->shipping_address;
+
+        $item = [[
+            'quantity' => '1',
+            'description' => mb_substr($this->parcelDescription, 0, 35),
+            'dimensions' => [...array_map('strval', $this->dimensions()), 'weight' => (string) $this->weight($order, true)],
+        ]];
+
+        return [
+            'origin_country' => 'MY',
+            'ondemand_service_id' => $quote['service_id'],
+            'metadata' => ['quotationId' => $quote['quotation_id']],
+            'waypoint' => [
+                [
+                    'point' => 0,
+                    'type' => 'pickup',
+                    'remark' => $this->reference($order),
+                    'coordinates' => $pickup,
+                    'item' => $item,
+                    'shipment_info' => [
+                        'name' => (string) $this->sender['name'],
+                        'phone_number_country_code' => 'MY',
+                        'phone_number' => $this->phone($this->sender['phone']),
+                        'address' => $this->fullAddress($this->sender['address'], $this->sender['postcode'], $this->sender['city'], $this->sender['state']),
+                    ],
+                ],
+                [
+                    'point' => 1,
+                    'type' => 'dropoff',
+                    'remark' => (string) $remark,
+                    'coordinates' => $dropoff,
+                    'item' => $item,
+                    'shipment_info' => [
+                        'name' => trim($address?->first_name.' '.$address?->last_name),
+                        'phone_number_country_code' => 'MY',
+                        'phone_number' => $this->phone($address?->phone),
+                        'address' => $this->fullAddress($address?->address, $address?->postcode, $address?->city, $address?->state),
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * Submit an on-demand delivery. EasyParcel keeps no idempotency key for these, so an unknown outcome must be checked
+     * in the EasyParcel account, never sent again blindly.
+     *
+     * @return array{state: string, message: string, shipment_no: ?string, courier: ?string, price: ?float, tracking_url: ?string}
+     */
+    public function submitOnDemand(Order $order, array $payload): array
+    {
+        $result = ['state' => 'unknown', 'message' => '', 'shipment_no' => null, 'courier' => null, 'price' => null, 'tracking_url' => null];
+
+        try {
+            $response = $this->call('ondemand/order', $payload, $order);
+        } catch (ConnectionException $exception) {
+            Log::warning('EasyParcel on-demand submission got no answer', ['order' => $order->increment_id, 'error' => $exception->getMessage()]);
+
+            return ['message' => trans('admin::seller-workspace.to-ship.errors.ep-no-answer')] + $result;
+        }
+
+        $json = $response->json();
+
+        $code = is_array($json) ? (int) ($json['status_code'] ?? $response->status()) : $response->status();
+
+        $bookingId = is_array($json) && is_string($json['data']['booking_id'] ?? null) ? $json['data']['booking_id'] : '';
+
+        if ($response->successful() && $code === 200 && $this->onDemandNumber($bookingId)) {
+            $paid = $json['data']['pricing_breakdown']['total_paid_amount'] ?? null;
+
+            return [
+                'state' => 'booked',
+                'message' => '',
+                'shipment_no' => $bookingId,
+                'courier' => mb_substr((string) ($json['data']['courier']['courier_name'] ?? ''), 0, 60) ?: null,
+                'price' => is_numeric($paid) ? round((float) $paid, 2) : null,
+                'tracking_url' => $this->link($json['data']['tracking_url'] ?? null, 2000),
+            ];
+        }
+
+        $this->logFailure('ondemand/order', $order, $response);
+
+        $message = is_array($json) ? $this->errors($json['data'] ?? null) ?: (string) ($json['message'] ?? '') : '';
+
+        $refused = is_array($json) && $code >= 400 && $code < 500 && $code !== 409 && ! $response->serverError();
+
+        return ['state' => $refused ? 'rejected' : 'unknown', 'message' => mb_substr($message ?: 'HTTP '.$response->status(), 0, 255)] + $result;
+    }
+
+    /**
+     * The latest on-demand deliveries' statuses, by booking number.
+     *
+     * @return array<string, array{code: ?int, text: string}>
+     */
+    public function onDemandStatuses(): array
+    {
+        $json = $this->request('ondemand/list', ['limit' => 100], null);
+
+        return collect($json['data'] ?? [])
+            ->filter(fn ($delivery) => is_array($delivery) && is_string($delivery['booking_id'] ?? null))
+            ->mapWithKeys(fn (array $delivery) => [$delivery['booking_id'] => [
+                'code' => is_numeric($delivery['status'] ?? null) ? (int) $delivery['status'] : null,
+                'text' => mb_substr((string) ($delivery['status_text'] ?? ''), 0, 60),
+            ]])
+            ->all();
+    }
+
+    /**
+     * Cancel an on-demand delivery, or refuse with EasyParcel's reason.
+     */
+    public function cancelOnDemand(string $bookingId): void
+    {
+        $this->request('ondemand/cancel', ['booking_id' => $bookingId], null);
     }
 
     /**
@@ -471,6 +699,14 @@ class EasyParcelClient
     public function shipmentNumber(string $number): bool
     {
         return (bool) preg_match('/^[A-Z]{2}-\d{4}-[A-Z0-9]{3,10}$/', $number);
+    }
+
+    /**
+     * Whether the text is an EasyParcel on-demand booking number.
+     */
+    public function onDemandNumber(string $number): bool
+    {
+        return (bool) preg_match('/^EOD-[A-Z0-9-]{1,26}$/', $number);
     }
 
     /**
@@ -744,16 +980,17 @@ class EasyParcelClient
     }
 
     /**
-     * Parcel weight in kg: each item's weight, or the default item weight when a product has none.
+     * Parcel weight in kg: each item's weight, or the default item weight when a product has none. Counts the items
+     * still to ship, or every item not cancelled for an extra parcel.
      */
-    protected function weight(Order $order): float
+    protected function weight(Order $order, bool $extra = false): float
     {
         $default = (float) ($this->config['default_item_weight'] ?? 0.5);
 
         $weight = 0.0;
 
         foreach ($order->items as $item) {
-            $qty = max(0, (int) $item->qty_to_ship);
+            $qty = max(0, $extra ? (int) $item->qty_ordered - (int) $item->qty_canceled : (int) $item->qty_to_ship);
 
             $weight += ((float) $item->weight > 0 ? (float) $item->weight : $default) * $qty;
         }
@@ -798,6 +1035,16 @@ class EasyParcelClient
     }
 
     /**
+     * An address on one line, with its postcode, city and state.
+     */
+    protected function fullAddress(?string $address, ?string $postcode, ?string $city, ?string $state): string
+    {
+        $lines = array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) $address) ?: []), fn ($line) => $line !== '');
+
+        return mb_substr(implode(', ', array_filter([...$lines, trim($postcode.' '.$city), trim((string) $state), 'Malaysia'])), 0, 500);
+    }
+
+    /**
      * An AWB number from EasyParcel, or null when it is missing or not one.
      */
     protected function awb(mixed $awb): ?string
@@ -816,8 +1063,8 @@ class EasyParcelClient
     /**
      * A web link from EasyParcel, or null when it is not one.
      */
-    protected function link(mixed $url): ?string
+    protected function link(mixed $url, int $limit = 300): ?string
     {
-        return is_string($url) && preg_match('#^https://#i', $url) && strlen($url) <= 300 ? $url : null;
+        return is_string($url) && preg_match('#^https://#i', $url) && strlen($url) <= $limit ? $url : null;
     }
 }

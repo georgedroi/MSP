@@ -82,6 +82,9 @@
                             @if ($parcel['courier'])
                                 <small>{{ $parcel['courier'] }}</small>
                             @endif
+                            @if ($parcel['kind'])
+                                <small class="msp-parcel-kind">{{ trans('admin::seller-workspace.manage-parcel.kinds.'.$parcel['kind']) }}</small>
+                            @endif
                         </td>
                         <td data-label="{{ trans('admin::seller-workspace.columns.order') }}">
                             @if ($parcel['order'])
@@ -126,11 +129,7 @@
                         </td>
                         <td data-label="{{ trans('admin::seller-workspace.to-ship.ep-price') }}">{{ $parcel['price'] !== null ? core()->formatBasePrice($parcel['price']) : '—' }}</td>
                         <td data-label="{{ trans('admin::seller-workspace.to-ship.ep-label') }}">
-                            @if ($parcel['label_url'] && $parcel['status_code'] !== 0)
-                                <a class="msw-button" href="{{ $parcel['label_url'] }}" target="_blank" rel="noopener noreferrer">{{ trans('admin::seller-workspace.to-ship.ep-print') }}</a>
-                            @else
-                                —
-                            @endif
+                            @include('manpleasure-admin::seller-workspace.pages.parcel_menu')
                         </td>
                     </tr>
                 @endforeach

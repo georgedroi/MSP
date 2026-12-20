@@ -20,7 +20,8 @@ use Throwable;
 /**
  * The Manage Parcel page: paid orders still to ship, shipped with the J&T AWB typed from the J&T VIP portal or with one
  * generated through EasyParcel or the J&T API, whichever is set up; and, with EasyParcel, the parcels in the EasyParcel
- * account by status, with their tracking and labels, cancelled here and at EasyParcel in one step.
+ * account by status, with their tracking and labels, cancelled here and at EasyParcel in one step, and the on-demand
+ * deliveries booked here.
  */
 class ToShipController extends Controller
 {
@@ -33,6 +34,11 @@ class ToShipController extends Controller
      * EasyParcel bookings listed with their labels.
      */
     protected const BOOKINGS = 20;
+
+    /**
+     * On-demand deliveries listed.
+     */
+    protected const ON_DEMAND = 20;
 
     /**
      * Create a controller instance.
@@ -71,6 +77,7 @@ class ToShipController extends Controller
             'bookings' => $generator === 'easyparcel' && (! $parcels || $parcels['error']) ? $this->toShipQueue->easyParcelBookings(self::BOOKINGS) : collect(),
             'easyParcelConnection' => $connection,
             'parcels' => $parcels,
+            'onDemand' => $connection ? $this->parcelManager->onDemand(self::ON_DEMAND) : collect(),
             'parcelStatus' => $parcelStatus,
             'parcelBefore' => $filters['parcel_before'] ?? null,
             'overviewUrl' => $this->adminMenu->overviewUrl(),

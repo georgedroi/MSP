@@ -4,7 +4,9 @@ namespace App\Support;
 
 use App\Exceptions\ShipmentRefusedException;
 use App\Models\EasyParcelBooking;
+use App\Models\EasyParcelExtraBooking;
 use App\Repositories\EasyParcelBookingRepository;
+use App\Repositories\EasyParcelExtraBookingRepository;
 use App\Repositories\OrderQueueRepository;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -50,6 +52,7 @@ class ParcelManager
     public function __construct(
         protected EasyParcelClient $easyParcelClient,
         protected EasyParcelBookingRepository $easyParcelBookingRepository,
+        protected EasyParcelExtraBookingRepository $easyParcelExtraBookingRepository,
         protected OrderQueueRepository $orderQueueRepository,
         protected OrderCommentRepository $orderCommentRepository,
         protected ShipmentReversal $shipmentReversal
@@ -79,14 +82,22 @@ class ParcelManager
             return ['error' => $exception->getMessage()] + $result;
         }
 
-        $bookings = $this->easyParcelBookingRepository->forParcels(array_column($list['shipments'], 'shipment_no'));
+        $parcelNos = array_column($list['shipments'], 'shipment_no');
 
-        $parcels = collect($list['shipments'])->map(function (array $parcel) use ($bookings, $tracking) {
+        $bookings = $this->easyParcelBookingRepository->forParcels($parcelNos);
+
+        $extras = $this->easyParcelExtraBookingRepository->forParcels($parcelNos);
+
+        $parcels = collect($list['shipments'])->map(function (array $parcel) use ($bookings, $extras, $tracking) {
             $booking = $bookings->get($parcel['shipment_no']);
+
+            $extra = $extras->get($parcel['shipment_no']);
 
             return $parcel + [
                 'booking' => $booking,
-                'order' => $booking?->order,
+                'order' => $booking?->order ?? $extra?->order,
+                'kind' => $extra?->kind,
+                'labels' => $this->easyParcelClient->labelFormats($parcel['label_url']),
                 'tracking' => $parcel['awb'] ? ($tracking[$parcel['awb']] ?? null) : null,
                 'cancellable' => in_array($parcel['status_code'], EasyParcelClient::CANCELLABLE, true) && $this->releasable($booking?->order),
             ];
@@ -98,6 +109,86 @@ class ParcelManager
             'balance' => $this->balance(),
             'error' => null,
         ];
+    }
+
+    /**
+     * The latest on-demand deliveries booked here, with the status EasyParcel gives them when it can be read, and
+     * whether they can still be cancelled.
+     */
+    public function onDemand(int $limit): Collection
+    {
+        $environment = $this->easyParcelClient->environment();
+
+        $deliveries = $environment ? $this->easyParcelExtraBookingRepository->recentOnDemand($environment, $limit) : collect();
+
+        if ($deliveries->isEmpty()) {
+            return collect();
+        }
+
+        try {
+            $statuses = $this->remember('on-demand', fn () => $this->easyParcelClient->onDemandStatuses());
+        } catch (ShipmentRefusedException) {
+            $statuses = [];
+        }
+
+        return $deliveries->toBase()->map(function (EasyParcelExtraBooking $delivery) use ($statuses) {
+            $status = $statuses[$delivery->parcel_no] ?? ['code' => null, 'text' => ''];
+
+            return [
+                'booking' => $delivery,
+                'status' => $status['text'],
+                'cancellable' => $delivery->status === EasyParcelExtraBooking::BOOKED
+                    && ($status['code'] === null || in_array($status['code'], EasyParcelClient::ON_DEMAND_CANCELLABLE, true)),
+            ];
+        });
+    }
+
+    /**
+     * Cancel an on-demand delivery at EasyParcel and give back its number. When it was the order's own shipment, the
+     * order is put back to Packing with its shipment undone.
+     */
+    public function cancelOnDemand(int $bookingId, string $remark): string
+    {
+        $delivery = $this->easyParcelExtraBookingRepository->with(['order.shipments'])->findOrFail($bookingId);
+
+        $number = (string) $delivery->parcel_no;
+
+        if ($delivery->kind !== EasyParcelExtraBooking::ON_DEMAND || $delivery->status !== EasyParcelExtraBooking::BOOKED || $delivery->mode !== $this->easyParcelClient->environment()) {
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.manage-parcel.errors.not-open', ['parcel' => $number]));
+        }
+
+        $shipsOrder = $delivery->order->shipments->contains('track_number', $number);
+
+        if ($shipsOrder && ! $this->releasable($delivery->order)) {
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.manage-parcel.errors.handed-over', ['parcel' => $number, 'order' => $delivery->order->increment_id]));
+        }
+
+        try {
+            $this->easyParcelClient->cancelOnDemand($number);
+        } finally {
+            $this->refresh();
+        }
+
+        $this->easyParcelExtraBookingRepository->update(['status' => EasyParcelExtraBooking::CANCELLED], $delivery->id);
+
+        if (! $shipsOrder) {
+            $this->noteCancelled($delivery, $remark);
+
+            return $number;
+        }
+
+        try {
+            DB::transaction(fn () => $this->releaseOrder($delivery->order_id, $number, $number, $remark));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            throw new ShipmentRefusedException(trans('admin::seller-workspace.manage-parcel.errors.release-failed', [
+                'parcel' => $number,
+                'order' => $delivery->order->increment_id,
+            ]), 0, $exception);
+        }
+
+        return $number;
     }
 
     /**
@@ -131,6 +222,8 @@ class ParcelManager
         $parcelNos = array_values(array_unique(array_filter($parcelNos, fn ($number) => is_string($number) && $this->easyParcelClient->shipmentNumber($number))));
 
         $bookings = $this->easyParcelBookingRepository->forParcels($parcelNos);
+
+        $extras = $this->easyParcelExtraBookingRepository->forParcels($parcelNos);
 
         $errors = [];
 
@@ -168,6 +261,12 @@ class ParcelManager
             $booking = $bookings->get($number);
 
             if (! $booking) {
+                if ($extra = $extras->get($number)) {
+                    $this->easyParcelExtraBookingRepository->update(['status' => EasyParcelExtraBooking::CANCELLED], $extra->id);
+
+                    $this->noteCancelled($extra, $remark);
+                }
+
                 continue;
             }
 
@@ -207,49 +306,74 @@ class ParcelManager
      * Undo the cancelled parcel's shipment, put its order back to Packing with a note in its history, and drop the
      * booking, so Generate AWB books the order afresh.
      */
-    protected function release(EasyParcelBooking $booking, string $parcelNo, string $remark): void
+    public function release(EasyParcelBooking $booking, string $parcelNo, string $remark): void
     {
         DB::transaction(function () use ($booking, $parcelNo, $remark) {
-            $order = $this->orderQueueRepository->resetScope()
-                ->scopeQuery(fn ($query) => $query->lockForUpdate())
-                ->with(['shipments', 'channel'])
-                ->find($booking->order_id);
-
-            $note = trans('admin::seller-workspace.manage-parcel.history-note', [
-                'parcel' => $parcelNo,
-                'awb' => $booking->awb ?: '—',
-                'reason' => $remark,
-            ]);
-
-            if ($order && $this->releasable($order)) {
-                $shipment = $booking->awb ? $order->shipments->firstWhere('track_number', $booking->awb) : null;
-
-                if ($shipment) {
-                    $this->shipmentReversal->reverse($shipment);
-                }
-
-                $comment = $note;
-
-                if (OrderWorkflow::supports($order) && ! in_array($order->status, [Order::STATUS_CANCELED, Order::STATUS_CLOSED], true)) {
-                    $from = OrderWorkflow::current($order);
-
-                    $this->orderQueueRepository->update(['workflow_status' => self::RELEASE_STAGE], $order->id);
-
-                    $comment = trans('admin::order-status.history-entry', [
-                        'from' => trans('admin::order-status.'.$from),
-                        'to' => trans('admin::order-status.'.self::RELEASE_STAGE),
-                    ]).' — '.$note;
-                }
-
-                $this->orderCommentRepository->create([
-                    'order_id' => $order->id,
-                    'comment' => $comment,
-                    'customer_notified' => false,
-                ]);
-            }
+            $this->releaseOrder($booking->order_id, $booking->awb, $parcelNo, $remark);
 
             $this->easyParcelBookingRepository->delete($booking->id);
         });
+    }
+
+    /**
+     * Undo the shipment with the given tracking number and put its order back to Packing with a note in its history,
+     * unless the order has been handed to the courier. Runs inside the caller's transaction.
+     */
+    protected function releaseOrder(int $orderId, ?string $awb, string $parcelNo, string $remark): void
+    {
+        $order = $this->orderQueueRepository->resetScope()
+            ->scopeQuery(fn ($query) => $query->lockForUpdate())
+            ->with(['shipments', 'channel'])
+            ->find($orderId);
+
+        if (! $order || ! $this->releasable($order)) {
+            return;
+        }
+
+        $shipment = $awb ? $order->shipments->firstWhere('track_number', $awb) : null;
+
+        if ($shipment) {
+            $this->shipmentReversal->reverse($shipment);
+        }
+
+        $comment = trans('admin::seller-workspace.manage-parcel.history-note', [
+            'parcel' => $parcelNo,
+            'awb' => $awb ?: '—',
+            'reason' => $remark,
+        ]);
+
+        if (OrderWorkflow::supports($order) && ! in_array($order->status, [Order::STATUS_CANCELED, Order::STATUS_CLOSED], true)) {
+            $from = OrderWorkflow::current($order);
+
+            $this->orderQueueRepository->update(['workflow_status' => self::RELEASE_STAGE], $order->id);
+
+            $comment = trans('admin::order-status.history-entry', [
+                'from' => trans('admin::order-status.'.$from),
+                'to' => trans('admin::order-status.'.self::RELEASE_STAGE),
+            ]).' — '.$comment;
+        }
+
+        $this->orderCommentRepository->create([
+            'order_id' => $order->id,
+            'comment' => $comment,
+            'customer_notified' => false,
+        ]);
+    }
+
+    /**
+     * Note in the order's history that an extra parcel was cancelled; the order itself stays as it is.
+     */
+    protected function noteCancelled(EasyParcelExtraBooking $extra, string $remark): void
+    {
+        $this->orderCommentRepository->create([
+            'order_id' => $extra->order_id,
+            'comment' => trans('admin::seller-workspace.manage-parcel.history-note', [
+                'parcel' => $extra->parcel_no,
+                'awb' => $extra->awb ?: '—',
+                'reason' => $remark,
+            ]),
+            'customer_notified' => false,
+        ]);
     }
 
     /**

@@ -245,6 +245,31 @@
     .msp-parcel-track ol { margin: 6px 0 0; padding-inline-start: 18px; }
     .msp-parcel-track li { margin-bottom: 4px; }
     .msp-parcel-track li small, .msp-parcel-track summary small { display: block; color: var(--msp-muted); }
+    .msp-parcel-kind { color: var(--msp-gold-text) !important; font-weight: 600; }
+    .msp-parcel-menu { display: grid; gap: 6px; width: max-content; min-width: 150px; }
+    .msp-parcel-menu .msw-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; }
+    .msp-parcel-menu .msw-more > button { width: 100%; min-height: 40px; margin: 0; padding: 0 14px; justify-content: center; gap: 6px; border: 1px solid var(--msp-line-2); border-radius: 8px; background: #fff; color: var(--msp-ink); font-size: 13px; }
+    .msp-parcel-menu svg { width: 18px; height: 18px; flex: none; }
+    .msp-parcel-menu .msw-more-menu { width: 230px; max-width: calc(100vw - 16px); }
+    .msw .msp-parcel-menu .msw-more-menu a, .msp-parcel-menu .msw-more-menu span { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; color: var(--msp-ink); font-size: 14px; }
+    .msp-parcel-menu .msw-more-menu span { color: var(--msp-muted); opacity: .6; cursor: not-allowed; }
+    .msp-parcel-facts { display: grid; gap: 10px; margin: 0 0 12px; }
+    .msp-parcel-facts dt { color: var(--msp-muted); font-size: 12px; font-weight: 600; }
+    .msp-parcel-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+    .msp-parcel-facts small { display: block; color: var(--msp-muted); font-size: 13px; }
+    .msp-parcel-action form { display: grid; gap: 12px; max-width: 560px; margin-top: 12px; }
+    .msp-plain { text-transform: none; }
+    .msp-parcel-text { height: auto; padding: 10px; }
+    .msp-parcel-map { display: inline-flex; align-items: center; min-height: 32px; margin-top: -8px; color: var(--msp-gold-text); font-size: 13px; text-decoration: underline; }
+    .msp-parcel-price, .msp-parcel-vehicles label { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; margin: 0; padding: 0 14px; border: 1px solid var(--msp-line-2); border-radius: 8px; }
+    .msp-parcel-vehicles { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+    .msp-parcel-vehicles legend { margin-bottom: 6px; color: var(--msp-muted); font-size: 12px; font-weight: 600; }
+    .msp-parcel-vehicles label { cursor: pointer; }
+    .msp-parcel-vehicles label:has(input:checked) { border-color: var(--msp-gold); background: var(--msp-gold-bg); }
+    .msp-parcel-vehicles label span { flex: 1; }
+    .msp-parcel-check { display: flex; align-items: flex-start; gap: 10px; }
+    .msp-parcel-check input { width: 20px; height: 20px; flex: none; }
+    .msp-parcel-report { max-width: 560px; margin: 12px 0 0; padding: 14px; border: 1px solid var(--msp-line); border-radius: 8px; background: var(--msp-head); font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
     .msp-parcel-pager { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     .msp-parcel-pager .msw-button { min-height: 44px; }
     .msp-ep-field { display: grid; gap: 4px; color: var(--msp-muted); font-size: 12px; font-weight: 600; }

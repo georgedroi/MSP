@@ -7,6 +7,8 @@
  * charges its wallet when the order is submitted. The client ID and secret come from the app made in the EasyParcel
  * Developer Hub, whose redirect URI must be <store URL>/<admin URL>/easyparcel/callback. The sender address is the one in
  * config/manpleasure-jnt.php. Labels carry the neutral parcel description, never product names.
+ * EasyParcel has no API for reporting a parcel, so Report writes a message for the support WhatsApp number EasyParcel
+ * publishes in its API docs.
  */
 return [
     'enabled' => (bool) env('MSP_EASYPARCEL_ENABLED', false),
@@ -32,4 +34,6 @@ return [
     ],
 
     'timeout' => 45,
+
+    'support_whatsapp' => env('MSP_EASYPARCEL_SUPPORT_WHATSAPP', '6042023160'),
 ];
