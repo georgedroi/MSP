@@ -120,3 +120,34 @@ it('draws a separate promo code line in the cart summary', function () {
         ->toContain('<dt>MSP Discount</dt>')
         ->toMatch('/is-promo"[\s\S]*?<dt>\s*Merchandise Discount/');
 });
+
+it('lets a Buy Now shopper enter a promo code on the checkout page', function () {
+    promoLineRule('BUYNOW10', 10, true);
+
+    $product = (new ProductFaker([
+        'attributes' => [11 => 'price', 26 => 'guest_checkout'],
+        'attribute_value' => ['price' => ['float_value' => 100], 'guest_checkout' => ['boolean_value' => true]],
+    ]))->getSimpleProductFactory()->create();
+
+    $redirect = postJson(route('shop.api.checkout.cart.store'), [
+        'product_id' => $product->id,
+        'quantity' => 1,
+        'is_buy_now' => 1,
+    ])->assertOk()->json('redirect');
+
+    expect($redirect)->toBe(route('shop.checkout.onepage.index'));
+
+    get($redirect)->assertOk()
+        ->assertSee('id="msp-co-promo-code"', false)
+        ->assertSee('@submit.prevent="applyCoupon"', false)
+        ->assertSee(route('shop.api.checkout.cart.coupon.apply'), false)
+        ->assertSee(route('shop.api.checkout.cart.coupon.remove'), false)
+        ->assertSeeText(trans('manpleasure.cart-page.promo'));
+
+    postJson(route('shop.api.checkout.cart.coupon.apply'), ['code' => 'BUYNOW10'])->assertOk();
+
+    $summary = getJson(route('shop.checkout.onepage.summary'))->assertOk()->json('data');
+
+    expect($summary['coupon_code'])->toBe('BUYNOW10')
+        ->and((float) $summary['coupon_discount_amount'])->toEqualWithDelta(10, 0.001);
+});

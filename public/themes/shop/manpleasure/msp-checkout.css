@@ -164,7 +164,9 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
 .msp-co-line-body{display:grid;gap:2px;flex:1 1 auto;min-width:0}
 .msp-co-line-name{color:var(--msp-text);font-size:14px;font-weight:600;overflow-wrap:anywhere}
 .msp-co-line-variant{color:var(--msp-muted);font-size:12px}
+.msp-co-line-qty{color:var(--msp-text-2);font-size:13px;font-weight:600}
 .msp-co-line-total{flex:none;color:var(--msp-text);font-size:14px;font-weight:700}
+.msp-co-promo{margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--msp-border)}
 .msp-co-selection{display:grid;gap:6px;margin:0 0 16px;padding:0 0 16px;border-bottom:1px solid var(--msp-border)}
 .msp-co-eyebrow{margin:0;color:var(--msp-muted);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
 .msp-co-totals{display:grid;gap:10px;margin:0}
@@ -235,6 +237,32 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
 .msp-co-qr-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:12px 0}
 .msp-co-qr-card .msp-co-qr{width:300px;margin:0;aspect-ratio:auto;padding:10px}
 .msp-co-qr-save{min-height:48px}
+.msp-co-title-tight{margin-bottom:16px}
+.msp-co-hero-compact{gap:4px;padding:0}
+.msp-co-hero-compact .msp-co-hero-eyebrow{margin:0}
+.msp-co-hero-compact .msp-co-hero-title{font-size:40px}
+.msp-co-hero-compact .msp-co-hero-text{font-size:14px}
+.msp-co-paybox{display:grid;gap:20px;margin:4px 0 16px}
+.msp-co-paybox.has-qr{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.msp-co-pay-key{display:grid;gap:12px;align-content:start}
+.msp-co-howto .msp-co-pay-key .msp-tng-exact{margin:0}
+.msp-co-pay-due,.msp-co-pay-order{padding:16px 20px;border:2px solid var(--m-gold,#c9a24b);border-radius:12px;background:linear-gradient(180deg,rgba(201,162,75,.18),rgba(201,162,75,.04));overflow-wrap:anywhere}
+.msp-co-pay-order{border-width:1px}
+.msp-co-pay-label{margin:0;color:var(--msp-text-2);font-size:12px;font-weight:700;letter-spacing:.16em;line-height:1.4;text-transform:uppercase}
+.msp-co-pay-figure{display:block;margin-top:6px;color:var(--m-gold,#c9a24b);font-size:46px;font-weight:800;line-height:1.05;font-variant-numeric:lining-nums tabular-nums}
+.msp-co-pay-order-no{display:block;margin-top:4px;color:var(--msp-text);font-size:34px;font-weight:800;line-height:1.1;letter-spacing:.04em;font-variant-numeric:lining-nums tabular-nums}
+.msp-co-pay-help{margin:6px 0 0;color:var(--msp-text-2);font-size:14px}
+.msp-co-pay-qr{display:grid;gap:4px;justify-items:center;text-align:center}
+.msp-co-pay-qr .msp-co-qr-card{margin:0;align-items:center}
+.msp-co-pay-qr .msp-co-qr-card .msp-co-qr{width:260px}
+.msp-co-pay-qr .msp-co-muted{max-width:260px;margin:0}
+.msp-co-pay-more{margin:0 0 12px;padding:12px 16px;border:1px solid var(--msp-border);border-radius:10px;background:var(--msp-surface-2)}
+.msp-co-pay-more summary{display:flex;align-items:center;min-height:44px;margin:0;cursor:pointer}
+.msp-co-pay-more summary::-webkit-details-marker{display:none}
+.msp-co-pay-more summary::after{content:"+";margin-left:auto;padding-left:12px;color:var(--msp-text-2);font-size:20px;font-weight:400;line-height:1}
+.msp-co-pay-more[open] summary::after{content:"\2212"}
+.msp-co-pay-more[open] summary{margin-bottom:6px}
+.msp-co-pay-more .msp-co-pay-details-text{margin:0}
 .msp-co-qr-save[hidden]{display:none}
 
 @media (max-width:1023px){
@@ -259,6 +287,16 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
     .msp-co-howto .msp-tng-exact-figure{font-size:40px}
     .msp-co-qr-card{align-items:stretch}
     .msp-co-qr-card .msp-co-qr{width:100%;max-width:340px;margin:0 auto}
+    .msp-co-paybox.has-qr{grid-template-columns:minmax(0,1fr)}
+    .msp-co-pay-qr .msp-co-qr-card .msp-co-qr{width:100%;max-width:300px}
+    .msp-co-hero-compact .msp-co-hero-title{font-size:32px}
+    .msp-co-pay-figure{font-size:40px}
+    .msp-co-pay-order-no{font-size:28px}
+    .msp-co-title-tight{display:none}
+    .msp-co-hero-compact .msp-co-hero-text{display:none}
+    .msp-co-pay-due,.msp-co-pay-order{padding:12px 16px}
+    .msp-co-howto .msp-co-pay-key .msp-tng-exact{padding:12px 16px}
+    .msp-co-pay-qr .msp-co-qr-card .msp-co-qr{max-width:260px}
     .msp-co-header-inner{padding:10px 16px;min-height:64px}
     .msp-co-logo-name{font-size:17px;letter-spacing:1.5px}
     .msp-co-logo small{font-size:7px;letter-spacing:3px}

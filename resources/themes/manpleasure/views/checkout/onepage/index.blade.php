@@ -247,6 +247,16 @@
                         paymentLabels: @json(trans('manpleasure.checkout-payment.labels')),
 
                         freeLabel: @json(trans('manpleasure.checkout-page.free')),
+
+                        promo: {
+                            code: '',
+
+                            message: '',
+
+                            success: true,
+
+                            isApplying: false,
+                        },
                     }
                 },
 
@@ -334,6 +344,60 @@
                                 }
                             })
                             .catch(() => {});
+                    },
+
+                    applyCoupon() {
+                        const code = this.promo.code.trim();
+
+                        if (! code || this.promo.isApplying) {
+                            return;
+                        }
+
+                        this.promo.isApplying = true;
+
+                        this.$axios.post("{{ route('shop.api.checkout.cart.coupon.apply') }}", { code })
+                            .then(response => {
+                                this.promo.success = true;
+
+                                this.promo.message = response.data.message;
+
+                                this.promo.code = '';
+
+                                this.getCart();
+                            })
+                            .catch(error => {
+                                this.promo.success = false;
+
+                                this.promo.message = error.response?.data?.message || error.message;
+                            })
+                            .finally(() => {
+                                this.promo.isApplying = false;
+                            });
+                    },
+
+                    removeCoupon() {
+                        if (this.promo.isApplying) {
+                            return;
+                        }
+
+                        this.promo.isApplying = true;
+
+                        this.$axios.delete("{{ route('shop.api.checkout.cart.coupon.remove') }}")
+                            .then(response => {
+                                this.promo.success = true;
+
+                                this.promo.message = response.data.message;
+
+                                this.getCart();
+                            })
+                            .catch(error => {
+                                this.promo.success = false;
+
+                                this.promo.message = error.response?.data?.message || error.message;
+                            })
+                            .finally(() => {
+                                this.promo.isApplying = false;
+                            });
                     },
 
                     stepForward(step) {

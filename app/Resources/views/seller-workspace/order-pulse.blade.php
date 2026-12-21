@@ -3,7 +3,7 @@
     data-url="{{ route('admin.seller_workspace.pulse') }}"
     data-follow-up="{{ ((int) config('msp-admin-theme.badge_ttl', 60) + 5) * 1000 }}"
     @isset($pulseOrderId) data-order="{{ $pulseOrderId }}" @endisset
-    @if (($page ?? null) === 'overview') data-always="1" @endif
+    data-always="1"
     hidden
 ></div>
 
