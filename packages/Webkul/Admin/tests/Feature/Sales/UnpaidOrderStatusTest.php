@@ -86,7 +86,7 @@ it('names an unpaid order by its age on the dashboard, the order list and its ow
     'at 2 hours' => [120, 'Still Thinking'],
     'before 8 hours' => [479, 'Still Thinking'],
     'at 8 hours' => [480, 'Cold'],
-    'before 24 hours' => [1439, 'Cold'],
+    'before 12 hours' => [719, 'Cold'],
 ]);
 
 it('counts the unpaid orders by age in the Unpaid box, without the old phrase', function () {
@@ -146,11 +146,11 @@ it('links each unpaid age on the dashboard to the order list shortlisted to that
     get(route('admin.seller_workspace.orders', ['age' => 'lukewarm']))->assertSessionHasErrors('age');
 });
 
-it('cancels an order unpaid for 24 hours, frees its stock and shows Auto-Cancelled', function () {
+it('cancels an order unpaid for 12 hours, the end of Cold, frees its stock and shows Auto-Cancelled', function () {
     $this->loginAsAdmin();
-    $late = unpaidOrder(1440);
+    $late = unpaidOrder(720);
     $legacy = unpaidOrder(3000, null);
-    $recent = unpaidOrder(1439);
+    $recent = unpaidOrder(719);
 
     artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
 

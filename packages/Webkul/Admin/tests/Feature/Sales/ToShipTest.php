@@ -451,7 +451,7 @@ it('shows the Needs attention tiles with what is waiting and where to deal with 
         ->assertOk()
         ->assertSeeText(trans('admin::seller-workspace.side.attention'))
         ->assertSeeText(trans('admin::seller-workspace.attention.to-ship'))
-        ->assertSeeText(trans('admin::seller-workspace.attention.unpaid', ['hours' => 24]))
+        ->assertSeeText(trans('admin::seller-workspace.attention.unpaid', ['hours' => 8]))
         ->assertSee('href="'.route('admin.seller_workspace.to_ship').'"', false)
         ->assertSee('href="'.route('admin.seller_workspace.reviews', ['status' => 'pending']).'"', false)
         ->getContent();
