@@ -189,7 +189,7 @@ it('leaves the action off an empty Needs attention tile on the classic dashboard
     expect($xpath->query('//a[contains(@class, "msp-tile ")]')->length)->toBeGreaterThan(0);
 });
 
-it('asks the dashboard, and only the dashboard, to redraw its numbers on every check', function () {
+it('asks the dashboard and the order pages to redraw on every check', function () {
     mspTodayStudio();
     $this->loginAsAdmin();
 
@@ -198,6 +198,21 @@ it('asks the dashboard, and only the dashboard, to redraw its numbers on every c
 
     expect($dashboard)->toMatch('/data-msw-pulse[^>]*data-always="1"/s')
         ->toContain('const every = 15000;')
-        ->and($orders)->toContain('data-msw-pulse')
-        ->not->toContain('data-always="1"');
+        ->and($orders)->toMatch('/data-msw-pulse[^>]*data-always="1"/s');
+
+    $order = mspTodayOrder('pending', 'awaiting_payment', 0);
+
+    foreach ([
+        route('admin.seller_workspace.to_ship'),
+        route('admin.seller_workspace.tng_payments'),
+        route('admin.seller_workspace.shipping'),
+        route('admin.seller_workspace.returns'),
+        route('admin.seller_workspace.refunds'),
+        route('admin.seller_workspace.income'),
+        route('admin.sales.orders.view', $order->id),
+    ] as $url) {
+        expect(get($url)->assertOk()->getContent())->toMatch('/data-msw-pulse[^>]*data-always="1"/s');
+    }
+
+    expect(get(route('admin.seller_workspace.products'))->assertOk()->getContent())->not->toContain('data-msw-pulse');
 });

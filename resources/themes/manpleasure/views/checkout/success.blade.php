@@ -43,7 +43,7 @@
     </x-slot>
 
     <div class="msp-co">
-        <div class="msp-co-title msp-co-title-end">
+        <div class="msp-co-title msp-co-title-end msp-co-title-tight">
             <nav aria-label="@lang('manpleasure.checkout-page.steps')">
                 <ol class="msp-co-steps">
                     @foreach (['step-cart', 'step-details', 'step-payment'] as $label)
@@ -67,11 +67,7 @@
             <div class="msp-co-main">
                 {{ view_render_event('bagisto.shop.checkout.success.image.before', ['order' => $order]) }}
 
-                <section class="msp-co-hero" v-pre>
-                    <span class="msp-co-ring" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                    </span>
-
+                <section class="msp-co-hero msp-co-hero-compact" v-pre>
                     <p @class(['msp-co-hero-eyebrow', 'is-pending' => ! $paid])>
                         {{ $paid ? trans('manpleasure.checkout-page.payment-successful') : trans('manpleasure.checkout-page.awaiting-payment') }}
                     </p>
@@ -105,51 +101,74 @@
                             @lang('payment::app.how-to-pay')
                         </h2>
 
-                        @if ($usesWorkflow)
-                            <p class="msp-co-stage" role="status">{{ trans('admin::order-status.current-order-stage') }}: {{ trans('admin::order-status.'.$stage) }}</p>
-                        @endif
+                        <div @class(['msp-co-paybox', 'has-qr' => (bool) $instructions['qr_image']])>
+                            <div class="msp-co-pay-key">
+                                @if ($exactAmount)
+                                    @include('manpleasure-admin::tng-exact-amount', ['order' => $order])
+                                @else
+                                    <div class="msp-co-pay-due">
+                                        <p class="msp-co-pay-label">@lang('manpleasure.checkout-page.amount-due')</p>
 
-                        @include('manpleasure-admin::tng-exact-amount', ['order' => $order])
+                                        <strong class="msp-co-pay-figure">{{ $money($order->grand_total) }}</strong>
+                                    </div>
+                                @endif
+
+                                <div class="msp-co-pay-order">
+                                    <p class="msp-co-pay-label">@lang('manpleasure.checkout-page.pay-order-label')</p>
+
+                                    <strong class="msp-co-pay-order-no">#{{ $order->increment_id }}</strong>
+
+                                    <p class="msp-co-pay-help">@lang('manpleasure.checkout-page.pay-order-help')</p>
+                                </div>
+                            </div>
+
+                            @if ($instructions['qr_image'])
+                                <div class="msp-co-pay-qr">
+                                    <figure
+                                        class="msp-co-qr-card"
+                                        data-msp-qr
+                                        data-caption="{{ trans('payment::app.tng-pay-exactly', ['amount' => $payText]) }}"
+                                        data-order="{{ trans('payment::app.qr-order', ['order' => $order->increment_id]) }}"
+                                        data-file="msp-order-{{ $order->increment_id }}-{{ str_replace('.', '-', $payText) }}.png"
+                                        data-key="msp-qr-saved-{{ $order->id }}"
+                                    >
+                                        <img
+                                            src="{{ $instructions['qr_image'] }}"
+                                            alt="{{ trans($isTng ? 'payment::app.tngewallet-details' : 'payment::app.duitnowqr-details') }}"
+                                            class="msp-co-qr"
+                                            width="220"
+                                            height="220"
+                                        >
+
+                                        <a
+                                            class="msp-co-outline msp-co-qr-save"
+                                            href="{{ $instructions['qr_image'] }}"
+                                            download
+                                            hidden
+                                            data-msp-qr-save
+                                        >
+                                            @lang('payment::app.qr-save')
+                                        </a>
+                                    </figure>
+
+                                    <p class="msp-co-muted">{{ trans($isTng ? 'payment::app.tngewallet-scan' : 'payment::app.duitnowqr-scan') }}</p>
+                                </div>
+                            @endif
+                        </div>
 
                         @if (! empty($instructions['details']))
-                            <p class="msp-co-pay-details-title">{{ $instructions['details']['title'] }}</p>
-
-                            <div class="msp-co-pay-details-text">
-                                @foreach (explode("\n", $instructions['details']['value']) as $line)
-                                    <p>{{ $line }}</p>
-                                @endforeach
-                            </div>
-                        @endif
-
-                        @if ($instructions['qr_image'])
-                            <figure
-                                class="msp-co-qr-card"
-                                data-msp-qr
-                                data-caption="{{ trans('payment::app.tng-pay-exactly', ['amount' => $payText]) }}"
-                                data-order="{{ trans('payment::app.qr-order', ['order' => $order->increment_id]) }}"
-                                data-file="msp-order-{{ $order->increment_id }}-{{ str_replace('.', '-', $payText) }}.png"
-                                data-key="msp-qr-saved-{{ $order->id }}"
+                            <details
+                                class="msp-co-pay-more"
+                                @unless ($instructions['qr_image']) open @endunless
                             >
-                                <img
-                                    src="{{ $instructions['qr_image'] }}"
-                                    alt="{{ trans($isTng ? 'payment::app.tngewallet-details' : 'payment::app.duitnowqr-details') }}"
-                                    class="msp-co-qr"
-                                    width="220"
-                                    height="220"
-                                >
+                                <summary class="msp-co-pay-details-title">{{ $instructions['details']['title'] }}</summary>
 
-                                <a
-                                    class="msp-co-outline msp-co-qr-save"
-                                    href="{{ $instructions['qr_image'] }}"
-                                    download
-                                    hidden
-                                    data-msp-qr-save
-                                >
-                                    @lang('payment::app.qr-save')
-                                </a>
-                            </figure>
-
-                            <p class="msp-co-muted">{{ trans($isTng ? 'payment::app.tngewallet-scan' : 'payment::app.duitnowqr-scan') }}</p>
+                                <div class="msp-co-pay-details-text">
+                                    @foreach (explode("\n", $instructions['details']['value']) as $line)
+                                        <p>{{ $line }}</p>
+                                    @endforeach
+                                </div>
+                            </details>
                         @endif
 
                         <p class="msp-co-muted">@lang('payment::app.payment-reference-note', ['order' => $order->increment_id])</p>
@@ -357,11 +376,6 @@
                                         height="52"
                                         loading="lazy"
                                     >
-
-                                    <span
-                                        class="msp-co-qty"
-                                        aria-label="{{ trans('manpleasure.checkout-page.quantity', ['qty' => (int) $item->qty_ordered]) }}"
-                                    >{{ (int) $item->qty_ordered }}</span>
                                 </span>
 
                                 <span class="msp-co-line-body">
@@ -370,6 +384,11 @@
                                     @if ($variant)
                                         <span class="msp-co-line-variant">{{ $variant }}</span>
                                     @endif
+
+                                    <span
+                                        class="msp-co-line-qty"
+                                        aria-label="{{ trans('manpleasure.checkout-page.quantity', ['qty' => (int) $item->qty_ordered]) }}"
+                                    >{{ trans('manpleasure.checkout-page.quantity-times', ['qty' => (int) $item->qty_ordered]) }}</span>
                                 </span>
 
                                 <span class="msp-co-line-total">{{ $money($item->total) }}</span>

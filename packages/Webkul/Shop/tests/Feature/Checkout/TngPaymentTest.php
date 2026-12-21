@@ -193,3 +193,64 @@ it('escapes the payment sentence around the large amount figure', function () {
     expect($html)->toContain('&lt;b&gt;Pay&lt;/b&gt; exactly <strong class="msp-tng-exact-figure">RM12.34</strong>')
         ->not->toContain('<b>Pay</b>');
 });
+
+it('puts the amount, the order number and the QR first and folds the account details away', function () {
+    foreach (['active' => '1', 'title' => 'DuitNow QR', 'account_name' => 'QA Store', 'account_number' => '0123456789', 'qr_image' => 'configuration/duitnow.png', 'instructions' => 'Pay the order total.', 'sort' => '1'] as $field => $value) {
+        app(CoreConfigRepository::class)->updateOrCreate(
+            ['code' => 'sales.payment_methods.duitnowqr_manual.'.$field, 'channel_code' => 'default', 'locale_code' => 'en'],
+            ['value' => $value],
+        );
+    }
+
+    postJson(route('shop.checkout.onepage.addresses.store'), ['billing' => [
+        'first_name' => 'Adam',
+        'last_name' => 'Lee',
+        'email' => 'adam@example.com',
+        'address' => ['12 Jalan Bunga'],
+        'city' => 'Ipoh',
+        'country' => 'MY',
+        'state' => core()->states('MY')->first()->code,
+        'postcode' => '30000',
+        'phone' => '0123456789',
+        'use_for_shipping' => 1,
+    ]])->assertOk();
+
+    $this->cart->refresh();
+
+    CartShippingRate::factory()->create([
+        'carrier' => 'free',
+        'carrier_title' => 'Free shipping',
+        'method' => 'free_free',
+        'method_title' => 'Free Shipping',
+        'method_description' => 'Free Shipping',
+        'cart_address_id' => $this->cart->shipping_address->id,
+        'cart_id' => $this->cart->id,
+    ]);
+
+    $this->cart->update(['shipping_method' => 'free_free']);
+
+    cart()->setCart($this->cart->fresh());
+
+    postJson(route('shop.checkout.onepage.payment_methods.store'), ['payment' => ['method' => 'duitnowqr_manual']])->assertOk();
+
+    postJson(route('shop.checkout.onepage.orders.store'), ['confirm_age' => 1, 'accept_terms' => 1])->assertOk();
+
+    $order = Order::query()->where('cart_id', $this->cart->id)->firstOrFail();
+
+    $html = get(route('shop.checkout.onepage.success'))->assertOk()->getContent();
+
+    $amountAt = strpos($html, 'class="msp-tng-exact-figure"');
+    $orderAt = strpos($html, '<strong class="msp-co-pay-order-no">#'.$order->increment_id.'</strong>');
+    $qrAt = strpos($html, 'data-msp-qr');
+    $detailsAt = strpos($html, '<details');
+
+    expect($amountAt)->toBeInt()
+        ->and($orderAt)->toBeGreaterThan($amountAt)
+        ->and($qrAt)->toBeGreaterThan($orderAt)
+        ->and($detailsAt)->toBeGreaterThan($qrAt)
+        ->and($html)->toContain(trans('manpleasure.checkout-page.pay-order-help'))
+        ->and(substr($html, $detailsAt, 120))->not->toContain(' open')
+        ->and($html)->not->toContain('msp-co-ring')
+        ->and($html)->not->toContain('class="msp-co-qty"')
+        ->and($html)->toContain('>'.trans('manpleasure.checkout-page.quantity-times', ['qty' => 1]).'</span>');
+});

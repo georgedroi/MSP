@@ -34,12 +34,6 @@
                     height="52"
                     loading="lazy"
                 >
-
-                <span
-                    class="msp-co-qty"
-                    :aria-label="@js(trans('manpleasure.checkout-page.quantity', ['qty' => '__QTY__'])).replace('__QTY__', item.quantity)"
-                    v-text="item.quantity"
-                ></span>
             </span>
 
             {!! view_render_event('bagisto.shop.checkout.onepage.summary.item_image.after') !!}
@@ -59,6 +53,12 @@
                     v-if="item.options?.length"
                     v-text="item.options.map(option => option.option_label).filter(label => label).join(' · ')"
                 ></span>
+
+                <span
+                    class="msp-co-line-qty"
+                    :aria-label="@js(trans('manpleasure.checkout-page.quantity', ['qty' => '__QTY__'])).replace('__QTY__', item.quantity)"
+                    v-text="@js(trans('manpleasure.checkout-page.quantity-times', ['qty' => '__QTY__'])).replace('__QTY__', item.quantity)"
+                ></span>
             </span>
 
             <span
@@ -67,6 +67,69 @@
             ></span>
         </li>
     </ul>
+
+    {!! view_render_event('bagisto.shop.checkout.onepage.summary.coupon.before') !!}
+
+    <div class="msp-promo msp-co-promo">
+        <label
+            class="msp-label"
+            for="msp-co-promo-code"
+        >
+            @lang('manpleasure.cart-page.promo')
+        </label>
+
+        <div
+            class="msp-promo-applied"
+            v-if="cart.coupon_code"
+        >
+            <span
+                class="msp-promo-code"
+                v-text="cart.coupon_code"
+            ></span>
+
+            <button
+                type="button"
+                class="msp-text-button"
+                :disabled="promo.isApplying"
+                @click="removeCoupon"
+            >
+                @lang('manpleasure.cart-page.remove-code')
+            </button>
+        </div>
+
+        <form
+            class="msp-promo-row"
+            v-else
+            @submit.prevent="applyCoupon"
+        >
+            <input
+                type="text"
+                id="msp-co-promo-code"
+                class="msp-input"
+                v-model="promo.code"
+                autocomplete="off"
+                placeholder="@lang('manpleasure.cart-page.promo-placeholder')"
+            >
+
+            <button
+                type="submit"
+                class="msp-pill msp-pill-outline"
+                :disabled="promo.isApplying || ! promo.code.trim()"
+            >
+                @lang('manpleasure.cart-page.apply')
+            </button>
+        </form>
+
+        <p
+            class="msp-promo-message"
+            :class="promo.success ? 'is-success' : 'is-error'"
+            role="status"
+            v-if="promo.message"
+            v-text="promo.message"
+        ></p>
+    </div>
+
+    {!! view_render_event('bagisto.shop.checkout.onepage.summary.coupon.after') !!}
 
     <div
         class="mp-checkout-selection msp-co-selection"
