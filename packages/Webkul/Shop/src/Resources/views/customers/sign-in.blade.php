@@ -52,7 +52,7 @@
                             class="px-6 py-4 max-md:py-3 max-sm:py-2"
                             name="email"
                             rules="required"
-                            value=""
+                            value="{{ old('email') }}"
                             autocomplete="username"
                             :label="trans('manpleasure.phone.login-field')"
                             :placeholder="trans('manpleasure.phone.login-placeholder')"
