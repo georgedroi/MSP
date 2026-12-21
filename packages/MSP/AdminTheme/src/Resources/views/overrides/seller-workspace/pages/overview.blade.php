@@ -31,22 +31,35 @@
             <h2 id="msp-today-attention" class="msp-today-kicker">{{ trans('msp-admin-theme::app.today.attention') }}</h2>
             <div class="msp-today-tasks" data-msw-live="tasks">
                 @foreach ($today['tasks'] as $task)
-                    <a @class(['msp-today-task', 'is-urgent' => $task['urgent'] && $task['count'] > 0]) href="{{ $task['url'] }}" data-task="{{ $task['key'] }}">
-                        <span class="msp-today-task-label">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.label') }}</span>
-                        <span class="msp-today-task-count">{{ number_format($task['count']) }}</span>
-                        @isset ($task['ages'])
+                    @isset ($task['ages'])
+                        <div @class(['msp-today-task', 'msp-today-task-split', 'is-urgent' => $task['urgent'] && $task['count'] > 0]) data-task-card="{{ $task['key'] }}">
+                            <a class="msp-today-task-main" href="{{ $task['url'] }}" data-task="{{ $task['key'] }}">
+                                <span class="msp-today-task-label">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.label') }}</span>
+                                <span class="msp-today-task-count">{{ number_format($task['count']) }}</span>
+                            </a>
                             <span class="msp-today-task-ages">
-                                @foreach ($task['ages'] as $age => $count)
-                                    <span data-age="{{ $age }}">{{ trans('admin::order-status.'.$age) }} <b>{{ number_format($count) }}</b></span>
+                                @foreach ($task['ages'] as $age => $shortlist)
+                                    @if ($shortlist['url'])
+                                        <a href="{{ $shortlist['url'] }}" data-age="{{ $age }}">{{ trans('admin::order-status.'.$age) }} <b>{{ number_format($shortlist['count']) }}</b></a>
+                                    @else
+                                        <span data-age="{{ $age }}">{{ trans('admin::order-status.'.$age) }} <b>{{ number_format($shortlist['count']) }}</b></span>
+                                    @endif
                                 @endforeach
                             </span>
-                        @else
+                            @if ($task['count'])
+                                <span class="msp-today-task-action">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.action') }} →</span>
+                            @endif
+                        </div>
+                    @else
+                        <a @class(['msp-today-task', 'is-urgent' => $task['urgent'] && $task['count'] > 0]) href="{{ $task['url'] }}" data-task="{{ $task['key'] }}">
+                            <span class="msp-today-task-label">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.label') }}</span>
+                            <span class="msp-today-task-count">{{ number_format($task['count']) }}</span>
                             <span class="msp-today-task-sub">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.sub') }}</span>
-                        @endisset
-                        @if ($task['count'])
-                            <span class="msp-today-task-action">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.action') }} →</span>
-                        @endif
-                    </a>
+                            @if ($task['count'])
+                                <span class="msp-today-task-action">{{ trans('msp-admin-theme::app.today.tasks.'.$task['key'].'.action') }} →</span>
+                            @endif
+                        </a>
+                    @endisset
                 @endforeach
             </div>
         </section>

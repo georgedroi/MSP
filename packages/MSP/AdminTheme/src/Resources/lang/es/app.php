@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Método de pago',
         'payment-all' => 'Todos los métodos de pago',
         'period-label' => 'Fecha',
+        'age-label' => 'Espera',
 
         'periods' => [
             'all' => 'Todo el tiempo',

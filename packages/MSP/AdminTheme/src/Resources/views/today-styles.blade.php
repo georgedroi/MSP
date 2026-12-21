@@ -18,8 +18,18 @@
     .msp-today-task-count { font-size: 30px; font-weight: 700; line-height: 1; }
     .msp-today-task-sub { color: var(--msp-muted); font-size: 12px; }
     .msp-today-task-ages { display: flex; flex-direction: column; gap: 4px; color: var(--msp-muted); font-size: 12px; }
-    .msp-today-task-ages span { display: flex; justify-content: space-between; gap: 12px; }
-    .msp-today-task-ages b { color: var(--msp-ink); font-weight: 600; }
+    .msp-today-task-ages > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
+    .msp-today-task-ages b { color: inherit; font-weight: 700; }
+    .msp-today-task-ages [data-age="unpaid_just_in"] { color: #5a9a0b; }
+    .msp-today-task-ages [data-age="unpaid_still_thinking"] { color: #c2187a; }
+    .msp-today-task-ages [data-age="unpaid_cold"] { color: #1e3a8a; }
+    .msp-today-task-ages a { position: relative; z-index: 1; min-height: 32px; margin: 0 -6px; padding: 0 6px; border-radius: 6px; text-decoration: none; }
+    .msp-today-task-ages a:hover { background: var(--msp-tile); text-decoration: underline; }
+    .msp-today-task-split { position: relative; }
+    .msp-today-task-main { display: flex; flex-direction: column; gap: 8px; color: inherit; text-decoration: none; }
+    .msp-today-task-main::after { content: ""; position: absolute; inset: 0; border-radius: var(--msp-radius); }
+    .msp-today .msp-today-task-main:focus-visible { outline: none; }
+    .msp-today-task-main:focus-visible::after { outline: 2px solid var(--msp-gold); outline-offset: 2px; }
     .msp-today-task-action { margin-top: 4px; color: var(--msp-gold-text); font-size: 13px; font-weight: 600; }
     .msp-today-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
     .msp-today-card { min-width: 0; padding: 20px; border: 1px solid var(--msp-line); border-radius: var(--msp-radius); background: #fff; }

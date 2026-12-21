@@ -64,7 +64,7 @@ class TodayComposer
      * The attention cards the admin may open, in design order, each with its count, link and tone. The unpaid card also
      * counts its orders by age.
      *
-     * @return array<int, array{key: string, count: int, url: string, urgent: bool, ages?: array<string, int>}>
+     * @return array<int, array{key: string, count: int, url: string, urgent: bool, ages?: array<string, array{count: int, url: ?string}>}>
      */
     protected function tasks(array $data): array
     {
@@ -74,7 +74,7 @@ class TodayComposer
         $tasks = [];
 
         if ($url = $this->firstAllowed([], $orderRoute, 'awaiting_payment')) {
-            $tasks[] = ['key' => 'unpaid', 'count' => (int) ($queues['awaiting_payment'] ?? 0), 'url' => $url, 'urgent' => false, 'ages' => $this->orderQueueRepository->unpaidAgeCounts()];
+            $tasks[] = ['key' => 'unpaid', 'count' => (int) ($queues['awaiting_payment'] ?? 0), 'url' => $url, 'urgent' => false, 'ages' => $this->unpaidAges($orderRoute)];
         }
 
         if ($url = $this->firstAllowed([['sales.tng_payments', 'admin.seller_workspace.tng_payments', []]], $orderRoute, 'to_verify')) {
@@ -113,6 +113,22 @@ class TodayComposer
         }
 
         return $orderRoute && $queue ? route($orderRoute, ['queue' => $queue]) : null;
+    }
+
+    /**
+     * The unpaid queue counted by age, each with a link to the order list shortlisted to that age when the admin works
+     * from the studio order list, which is the only list that filters by age.
+     *
+     * @return array<string, array{count: int, url: ?string}>
+     */
+    protected function unpaidAges(?string $orderRoute): array
+    {
+        return collect($this->orderQueueRepository->unpaidAgeCounts())
+            ->map(fn (int $count, string $age) => [
+                'count' => $count,
+                'url' => $orderRoute === 'admin.seller_workspace.orders' ? route($orderRoute, ['age' => $age]) : null,
+            ])
+            ->all();
     }
 
     /**

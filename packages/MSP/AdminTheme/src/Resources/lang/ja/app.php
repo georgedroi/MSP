@@ -145,6 +145,7 @@ return [
         'payment-label' => '支払い方法',
         'payment-all' => 'すべての支払い方法',
         'period-label' => '日付',
+        'age-label' => '待ち時間',
 
         'periods' => [
             'all' => '全期間',

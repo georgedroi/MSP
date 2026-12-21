@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Ödeme yöntemi',
         'payment-all' => 'Tüm ödeme yöntemleri',
         'period-label' => 'Tarih',
+        'age-label' => 'Bekleme',
 
         'periods' => [
             'all' => 'Tüm zamanlar',

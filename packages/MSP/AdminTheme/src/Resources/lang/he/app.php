@@ -145,6 +145,7 @@ return [
         'payment-label' => 'אמצעי תשלום',
         'payment-all' => 'כל אמצעי התשלום',
         'period-label' => 'תאריך',
+        'age-label' => 'זמן המתנה',
 
         'periods' => [
             'all' => 'כל הזמן',

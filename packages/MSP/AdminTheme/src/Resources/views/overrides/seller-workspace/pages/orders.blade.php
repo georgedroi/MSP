@@ -3,7 +3,7 @@
 @php
     $filters = array_filter(['search' => $search, 'payment' => $payment ?? null, 'period' => $period ?? null]);
     $bulk = $studioOrders['canGenerate'] || $studioOrders['canPrint'];
-    $here = array_filter(['queue' => $queue, 'workflow' => $workflow, 'search' => $search, 'period' => $period ?? null]);
+    $here = array_filter(['queue' => $queue, 'workflow' => $workflow, 'search' => $search, 'period' => $period ?? null, 'age' => $age ?? null]);
     $kpis = [
         'to_verify' => 'is-bad',
         'to_ship' => 'is-warn',
@@ -76,6 +76,21 @@
         @if ($payment ?? null)
             <input type="hidden" name="payment" value="{{ $payment }}">
         @endif
+        @if ($age ?? null)
+            <input type="hidden" name="age" value="{{ $age }}">
+        @endif
+
+        @if ($queue === 'awaiting_payment')
+            <div class="msp-orders-chip-row">
+                <span class="msp-orders-chip-label">{{ trans('msp-admin-theme::app.orders.age-label') }}</span>
+                <div class="msp-orders-chips">
+                    <a @class(['msp-orders-chip', 'is-on' => ! ($age ?? null)]) href="{{ route('admin.seller_workspace.orders', array_diff_key($here, ['age' => true]) + array_filter(['payment' => $payment ?? null])) }}" @if (! ($age ?? null)) aria-current="true" @endif>{{ trans('msp-admin-theme::app.orders.tabs.all') }}</a>
+                    @foreach (\App\Support\UnpaidOrderStatus::AGES as $unpaidAge)
+                        <a @class(['msp-orders-chip', 'is-on' => ($age ?? null) === $unpaidAge]) href="{{ route('admin.seller_workspace.orders', ['age' => $unpaidAge] + array_diff_key($here, ['queue' => true]) + array_filter(['payment' => $payment ?? null])) }}" @if (($age ?? null) === $unpaidAge) aria-current="true" @endif data-age="{{ $unpaidAge }}">{{ trans('admin::order-status.'.$unpaidAge) }}</a>
+                    @endforeach
+                </div>
+            </div>
+        @endif
 
         <div class="msp-orders-chip-row">
             <span class="msp-orders-chip-label">{{ trans('msp-admin-theme::app.orders.payment-label') }}</span>
@@ -101,7 +116,7 @@
                     @endforeach
                 </select>
             </label>
-            @if ($filters)
+            @if ($filters || ($age ?? null))
                 <a class="msp-orders-reset" href="{{ route('admin.seller_workspace.orders', array_filter(['queue' => $queue])) }}">{{ trans('msp-admin-theme::app.orders.clear-filters') }}</a>
             @endif
         </div>

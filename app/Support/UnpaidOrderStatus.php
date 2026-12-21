@@ -31,6 +31,11 @@ class UnpaidOrderStatus
     public const AUTO_CANCELLED = 'auto_cancelled';
 
     /**
+     * The ages an unpaid order goes through, youngest first; the order list can be filtered to each.
+     */
+    public const AGES = [self::JUST_IN, self::STILL_THINKING, self::COLD];
+
+    /**
      * Each status and the colour of its label.
      */
     public const TONES = [

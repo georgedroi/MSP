@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Payment method',
         'payment-all' => 'All payment methods',
         'period-label' => 'Date',
+        'age-label' => 'Waiting',
 
         'periods' => [
             'all' => 'All time',

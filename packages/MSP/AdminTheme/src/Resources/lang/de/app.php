@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Zahlungsart',
         'payment-all' => 'Alle Zahlungsarten',
         'period-label' => 'Datum',
+        'age-label' => 'Wartezeit',
 
         'periods' => [
             'all' => 'Gesamter Zeitraum',

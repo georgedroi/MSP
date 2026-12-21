@@ -145,6 +145,7 @@ return [
         'payment-label' => 'ගෙවීම් ක්‍රමය',
         'payment-all' => 'සියලු ගෙවීම් ක්‍රම',
         'period-label' => 'දිනය',
+        'age-label' => 'රැඳී සිටීම',
 
         'periods' => [
             'all' => 'සියලු කාලය',

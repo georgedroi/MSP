@@ -145,6 +145,7 @@ return [
         'payment-label' => 'भुगतान का तरीका',
         'payment-all' => 'सभी भुगतान तरीके',
         'period-label' => 'तारीख',
+        'age-label' => 'प्रतीक्षा',
 
         'periods' => [
             'all' => 'सारा समय',

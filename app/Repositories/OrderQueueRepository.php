@@ -38,6 +38,11 @@ class OrderQueueRepository extends OrderRepository
     ];
 
     /**
+     * Order list periods: key and the number of days before today the period starts.
+     */
+    public const PERIODS = ['today' => 0, '7d' => 6, '30d' => 29];
+
+    /**
      * Count each task list stage using the same constraints as the order list workflow filter.
      */
     public function workflowCounts(): array
@@ -66,11 +71,6 @@ class OrderQueueRepository extends OrderRepository
         return $query->whereNotIn('orders.status', [Order::STATUS_CANCELED, Order::STATUS_CLOSED, Order::STATUS_FRAUD])
             ->whereRaw($this->workflowStatusExpression().' = ?', [$stage]);
     }
-
-    /**
-     * Order list periods: key and the number of days before today the period starts.
-     */
-    public const PERIODS = ['today' => 0, '7d' => 6, '30d' => 29];
 
     /**
      * Narrow the order list by search text (order number, customer name, email, phone or AWB), payment method and period.
@@ -193,6 +193,27 @@ class OrderQueueRepository extends OrderRepository
             UnpaidOrderStatus::STILL_THINKING => $thinking - $cold,
             UnpaidOrderStatus::COLD => $cold,
         ];
+    }
+
+    /**
+     * Keep only the unpaid orders of one age, Just in, Still Thinking or Cold, counted as unpaidAgeCounts() counts them.
+     */
+    public function constrainUnpaidAge(Builder|EloquentBuilder $query, string $age): Builder|EloquentBuilder
+    {
+        if (! in_array($age, UnpaidOrderStatus::AGES, true)) {
+            return $query;
+        }
+
+        $thinking = now()->subHours(UnpaidOrderStatus::hours('still_thinking'));
+        $cold = now()->subHours(UnpaidOrderStatus::hours('cold'));
+
+        $this->constrainQueue($query, 'awaiting_payment');
+
+        return match ($age) {
+            UnpaidOrderStatus::JUST_IN => $query->where('orders.created_at', '>', $thinking),
+            UnpaidOrderStatus::STILL_THINKING => $query->where('orders.created_at', '<=', $thinking)->where('orders.created_at', '>', $cold),
+            UnpaidOrderStatus::COLD => $query->where('orders.created_at', '<=', $cold),
+        };
     }
 
     /**

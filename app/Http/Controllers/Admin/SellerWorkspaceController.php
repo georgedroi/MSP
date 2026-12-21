@@ -12,6 +12,7 @@ use App\Support\AdminMenu;
 use App\Support\NeedsAttention;
 use App\Support\OrderWorkflow;
 use App\Support\ProductEntryCatalog;
+use App\Support\UnpaidOrderStatus;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -199,18 +200,23 @@ class SellerWorkspaceController extends Controller
             'search' => ['nullable', 'string', 'max:255'],
             'payment' => ['nullable', 'string', 'max:100', 'in:'.implode(',', array_keys($this->paymentMethodTitles()))],
             'period' => ['nullable', 'string', 'in:'.implode(',', array_keys(OrderQueueRepository::PERIODS))],
+            'age' => ['nullable', 'string', 'in:'.implode(',', UnpaidOrderStatus::AGES)],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
+        $age = $data['age'] ?? null;
+        $queue = $age ? 'awaiting_payment' : ($data['queue'] ?? null);
+
         return $this->page('orders', [
-            'queue' => $data['queue'] ?? null,
+            'queue' => $queue,
             'workflow' => $data['workflow'] ?? null,
             'search' => $data['search'] ?? null,
             'payment' => $data['payment'] ?? null,
             'period' => $data['period'] ?? null,
+            'age' => $age,
             'paymentMethods' => $this->paymentMethodTitles(),
             'stages' => $this->orderQueueRepository->workflowCounts(),
-            'rows' => $this->orderList($data['queue'] ?? null, $data['search'] ?? null, self::PER_PAGE, $data['workflow'] ?? null, $data['payment'] ?? null, $data['period'] ?? null),
+            'rows' => $this->orderList($queue, $data['search'] ?? null, self::PER_PAGE, $data['workflow'] ?? null, $data['payment'] ?? null, $data['period'] ?? null, $age),
         ]);
     }
 
@@ -583,15 +589,19 @@ class SellerWorkspaceController extends Controller
     }
 
     /**
-     * Page through orders, optionally by queue, task list stage and order number or customer name.
+     * Page through orders, optionally by queue, task list stage, unpaid age and order number or customer name.
      */
-    protected function orderList(?string $queue, ?string $search, int $perPage, ?string $workflow = null, ?string $payment = null, ?string $period = null)
+    protected function orderList(?string $queue, ?string $search, int $perPage, ?string $workflow = null, ?string $payment = null, ?string $period = null, ?string $age = null)
     {
         $rows = $this->orderQueueRepository->resetScope()
             ->with(['payment', 'shipments', 'addresses', 'items.product.images'])
-            ->scopeQuery(function ($query) use ($queue, $search, $workflow, $payment, $period) {
+            ->scopeQuery(function ($query) use ($queue, $search, $workflow, $payment, $period, $age) {
                 if ($queue) {
                     $this->orderQueueRepository->constrainQueue($query, $queue);
+                }
+
+                if ($age) {
+                    $this->orderQueueRepository->constrainUnpaidAge($query, $age);
                 }
 
                 if ($workflow) {

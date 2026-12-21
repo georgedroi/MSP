@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Способ оплаты',
         'payment-all' => 'Все способы оплаты',
         'period-label' => 'Дата',
+        'age-label' => 'Ожидание',
 
         'periods' => [
             'all' => 'За всё время',

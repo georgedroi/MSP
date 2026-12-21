@@ -156,19 +156,22 @@ it('shows no action on an empty task and lists the unpaid statuses one per line'
     $xpath = mspTodayXpath($html);
 
     expect($html)->not->toContain('All clear')
-        ->and($xpath->query('//a[@data-task="unpaid"]//*[contains(@class, "msp-today-task-action")]')->length)->toBe(1);
+        ->and($xpath->query('//*[@data-task-card="unpaid"]//*[contains(@class, "msp-today-task-action")]')->length)->toBe(1);
 
-    foreach ($xpath->query('//a[contains(@class, "msp-today-task")]') as $task) {
+    foreach ($xpath->query('//*[contains(concat(" ", @class, " "), " msp-today-task ")]') as $task) {
         $count = (int) str_replace(',', '', trim($xpath->query('.//*[contains(@class, "msp-today-task-count")]', $task)->item(0)->textContent));
 
         expect($xpath->query('.//*[contains(@class, "msp-today-task-action")]', $task)->length)->toBe($count > 0 ? 1 : 0);
     }
 
-    expect($xpath->query('//a[@data-task="unpaid"]//*[contains(@class, "msp-today-task-ages")]/span')->length)->toBe(3);
+    expect($xpath->query('//*[@data-task-card="unpaid"]//*[contains(@class, "msp-today-task-ages")]/a[@data-age]')->length)->toBe(3);
 
     $styles = view('msp-admin-theme::today-styles')->render();
 
-    expect($styles)->toContain('.msp-today-task-ages { display: flex; flex-direction: column;');
+    expect($styles)->toContain('.msp-today-task-ages { display: flex; flex-direction: column;')
+        ->toContain('[data-age="unpaid_just_in"] { color: #5a9a0b; }')
+        ->toContain('[data-age="unpaid_still_thinking"] { color: #c2187a; }')
+        ->toContain('[data-age="unpaid_cold"] { color: #1e3a8a; }');
 });
 
 it('leaves the action off an empty Needs attention tile on the classic dashboard', function () {
