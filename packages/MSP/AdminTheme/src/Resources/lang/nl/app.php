@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Betaalmethode',
         'payment-all' => 'Alle betaalmethoden',
         'period-label' => 'Datum',
+        'age-label' => 'Wachttijd',
 
         'periods' => [
             'all' => 'Alle tijd',

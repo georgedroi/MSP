@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Metodă de plată',
         'payment-all' => 'Toate metodele de plată',
         'period-label' => 'Dată',
+        'age-label' => 'Așteptare',
 
         'periods' => [
             'all' => 'Tot timpul',

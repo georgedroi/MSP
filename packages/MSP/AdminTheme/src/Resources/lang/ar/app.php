@@ -145,6 +145,7 @@ return [
         'payment-label' => 'طريقة الدفع',
         'payment-all' => 'كل طرق الدفع',
         'period-label' => 'التاريخ',
+        'age-label' => 'مدة الانتظار',
 
         'periods' => [
             'all' => 'كل الأوقات',

@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Metoda płatności',
         'payment-all' => 'Wszystkie metody płatności',
         'period-label' => 'Data',
+        'age-label' => 'Oczekiwanie',
 
         'periods' => [
             'all' => 'Cały okres',

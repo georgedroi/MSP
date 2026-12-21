@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Metode pembayaran',
         'payment-all' => 'Semua metode pembayaran',
         'period-label' => 'Tanggal',
+        'age-label' => 'Menunggu',
 
         'periods' => [
             'all' => 'Semua waktu',

@@ -145,6 +145,7 @@ return [
         'payment-label' => 'روش پرداخت',
         'payment-all' => 'همه روش‌های پرداخت',
         'period-label' => 'تاریخ',
+        'age-label' => 'مدت انتظار',
 
         'periods' => [
             'all' => 'همه زمان‌ها',

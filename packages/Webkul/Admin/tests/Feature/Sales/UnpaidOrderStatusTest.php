@@ -99,13 +99,51 @@ it('counts the unpaid orders by age in the Unpaid box, without the old phrase', 
     unpaidOrder(600, 'awaiting_verification');
 
     $html = get(route('admin.dashboard.index'))->assertOk()->getContent();
-    $count = fn (string $age) => unpaidText($html, '//a[@data-task="unpaid"]//span[@data-age="'.$age.'"]/b');
+    $count = fn (string $age) => unpaidText($html, '//*[@data-task-card="unpaid"]//a[@data-age="'.$age.'"]/b');
 
     expect($html)->not->toContain('Waiting for the customer to pay')
         ->and(unpaidText($html, '//a[@data-task="unpaid"]//span[contains(@class, "msp-today-task-count")]'))->toBe('4')
         ->and($count(UnpaidOrderStatus::JUST_IN))->toBe('2')
         ->and($count(UnpaidOrderStatus::STILL_THINKING))->toBe('1')
         ->and($count(UnpaidOrderStatus::COLD))->toBe('1');
+});
+
+it('links each unpaid age on the dashboard to the order list shortlisted to that age', function () {
+    $this->loginAsAdmin();
+
+    $orders = [
+        UnpaidOrderStatus::JUST_IN => unpaidOrder(5),
+        UnpaidOrderStatus::STILL_THINKING => unpaidOrder(180),
+        UnpaidOrderStatus::COLD => unpaidOrder(600),
+    ];
+    $verify = unpaidOrder(600, 'awaiting_verification');
+
+    $document = new DOMDocument;
+    @$document->loadHTML('<?xml encoding="utf-8">'.get(route('admin.dashboard.index'))->assertOk()->getContent());
+    $xpath = new DOMXPath($document);
+
+    expect($xpath->query('//a[@data-task="unpaid"]//a')->length)->toBe(0);
+
+    foreach ($orders as $age => $order) {
+        $href = $xpath->query('//*[@data-task-card="unpaid"]//a[@data-age="'.$age.'"]')->item(0)?->getAttribute('href');
+
+        expect($href)->toBe(route('admin.seller_workspace.orders', ['age' => $age]));
+
+        $list = get($href)->assertOk()->getContent();
+        $shown = [];
+
+        foreach ($orders + ['verify' => $verify] as $key => $other) {
+            if (str_contains($list, 'data-order="'.$other->increment_id.'"')) {
+                $shown[] = $key;
+            }
+        }
+
+        expect($shown)->toBe([$age])
+            ->and(unpaidText($list, '//nav[contains(@class, "msp-orders-tabs")]//a[@aria-current="page"]/@data-tab'))->toBe('awaiting_payment')
+            ->and(unpaidText($list, '//a[@data-age="'.$age.'"][@aria-current="true"]'))->toBe(trans('admin::order-status.'.$age));
+    }
+
+    get(route('admin.seller_workspace.orders', ['age' => 'lukewarm']))->assertSessionHasErrors('age');
 });
 
 it('cancels an order unpaid for 24 hours, frees its stock and shows Auto-Cancelled', function () {

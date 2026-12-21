@@ -145,6 +145,7 @@ return [
         'payment-label' => 'পেমেন্ট পদ্ধতি',
         'payment-all' => 'সব পেমেন্ট পদ্ধতি',
         'period-label' => 'তারিখ',
+        'age-label' => 'অপেক্ষার সময়',
 
         'periods' => [
             'all' => 'সব সময়',

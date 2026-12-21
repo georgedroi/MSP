@@ -145,6 +145,7 @@ return [
         'payment-label' => 'Moyen de paiement',
         'payment-all' => 'Tous les moyens de paiement',
         'period-label' => 'Date',
+        'age-label' => 'Attente',
 
         'periods' => [
             'all' => 'Toute la période',
