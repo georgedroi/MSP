@@ -88,3 +88,22 @@ it('fails to log in a customer if the password is invalid', function () {
         ->assertRedirectToRoute('shop.home.index')
         ->assertSessionHas('error');
 });
+
+it('keeps the typed sign-in identifier but not the password after a failed login', function () {
+    // Arrange.
+    $customer = (new CustomerFaker)->factory()->create();
+
+    // Act and Assert.
+    post(route('shop.customer.session.create'), [
+        'email' => $customer->email,
+        'password' => 'WRONG_PASSWORD',
+    ])
+        ->assertSessionHas('error')
+        ->assertSessionHasInput('email', $customer->email)
+        ->assertSessionMissing('_old_input.password');
+
+    get(route('shop.customer.session.index'))
+        ->assertOk()
+        ->assertSee('value="'.e($customer->email).'"', false)
+        ->assertDontSee('WRONG_PASSWORD');
+});

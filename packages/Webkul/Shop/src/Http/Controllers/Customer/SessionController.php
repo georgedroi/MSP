@@ -39,7 +39,7 @@ class SessionController extends Controller
         if (! $credentials || ! auth()->guard('customer')->attempt($credentials + ['channel_id' => core()->getCurrentChannel()->id])) {
             session()->flash('error', trans('shop::app.customers.login-form.invalid-credentials'));
 
-            return redirect()->back();
+            return redirect()->back()->withInput($loginRequest->only('email'));
         }
 
         if (! auth()->guard('customer')->user()->status) {
@@ -47,7 +47,7 @@ class SessionController extends Controller
 
             session()->flash('warning', trans('shop::app.customers.login-form.not-activated'));
 
-            return redirect()->back();
+            return redirect()->back()->withInput($loginRequest->only('email'));
         }
 
         if (! auth()->guard('customer')->user()->is_verified) {
