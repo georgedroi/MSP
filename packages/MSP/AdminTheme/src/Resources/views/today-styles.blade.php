@@ -17,13 +17,13 @@
     .msp-today-task-label { color: var(--msp-soft-text); font-size: 13px; font-weight: 500; }
     .msp-today-task-count { font-size: 30px; font-weight: 700; line-height: 1; }
     .msp-today-task-sub { color: var(--msp-muted); font-size: 12px; }
-    .msp-today-task-ages { display: flex; flex-direction: column; gap: 4px; color: var(--msp-muted); font-size: 12px; }
+    .msp-today-task-ages { display: flex; flex-direction: column; gap: 0; color: var(--msp-muted); font-size: 12px; }
     .msp-today-task-ages > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; }
     .msp-today-task-ages b { color: inherit; font-weight: 700; }
-    .msp-today-task-ages [data-age="unpaid_just_in"] { color: #5a9a0b; }
-    .msp-today-task-ages [data-age="unpaid_still_thinking"] { color: #c2187a; }
-    .msp-today-task-ages [data-age="unpaid_cold"] { color: #1e3a8a; }
-    .msp-today-task-ages a { position: relative; z-index: 1; min-height: 32px; margin: 0 -6px; padding: 0 6px; border-radius: 6px; text-decoration: none; }
+    .msp-today-task-ages [data-age="unpaid_just_in"] { color: #15803d; }
+    .msp-today-task-ages [data-age="unpaid_still_thinking"] { color: #dc2626; }
+    .msp-today-task-ages [data-age="unpaid_cold"] { color: #555555; }
+    .msp-today-task-ages a { position: relative; z-index: 1; margin: 0 -6px; padding: 0 6px; line-height: 1.5; border-radius: 6px; text-decoration: none; }
     .msp-today-task-ages a:hover { background: var(--msp-tile); text-decoration: underline; }
     .msp-today-task-split { position: relative; }
     .msp-today-task-main { display: flex; flex-direction: column; gap: 8px; color: inherit; text-decoration: none; }

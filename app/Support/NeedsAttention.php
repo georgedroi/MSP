@@ -6,17 +6,12 @@ use App\Repositories\OrderQueueRepository;
 use Webkul\Product\Repositories\ProductReviewRepository;
 
 /**
- * The Overview page's Needs attention tiles: paid orders to ship, orders unpaid for over a day, products low on or
- * out of stock, and reviews waiting for approval. Each tile opens the list it counts and only shows to an admin who
- * may open that list.
+ * The Overview page's Needs attention tiles: paid orders to ship, unpaid orders that have turned Cold, products low
+ * on or out of stock, and reviews waiting for approval. Each tile opens the list it counts and only shows to an admin
+ * who may open that list.
  */
 class NeedsAttention
 {
-    /**
-     * Hours after which an unpaid order is flagged.
-     */
-    public const UNPAID_HOURS = 24;
-
     /**
      * Create the tiles' source.
      */
@@ -42,7 +37,9 @@ class NeedsAttention
         }
 
         if ($orderRoute) {
-            $tiles[] = $this->tile('unpaid', $this->orderQueueRepository->awaitingPaymentOlderThan(self::UNPAID_HOURS), 'neutral', route($orderRoute, ['queue' => 'awaiting_payment']), ['hours' => self::UNPAID_HOURS]);
+            $hours = UnpaidOrderStatus::hours('cold');
+
+            $tiles[] = $this->tile('unpaid', $this->orderQueueRepository->awaitingPaymentOlderThan($hours), 'neutral', route($orderRoute, ['queue' => 'awaiting_payment']), ['hours' => $hours]);
         }
 
         if ($productRoute && $stock !== null) {

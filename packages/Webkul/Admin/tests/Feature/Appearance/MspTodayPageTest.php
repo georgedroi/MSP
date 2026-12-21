@@ -168,10 +168,10 @@ it('shows no action on an empty task and lists the unpaid statuses one per line'
 
     $styles = view('msp-admin-theme::today-styles')->render();
 
-    expect($styles)->toContain('.msp-today-task-ages { display: flex; flex-direction: column;')
-        ->toContain('[data-age="unpaid_just_in"] { color: #5a9a0b; }')
-        ->toContain('[data-age="unpaid_still_thinking"] { color: #c2187a; }')
-        ->toContain('[data-age="unpaid_cold"] { color: #1e3a8a; }');
+    expect($styles)->toContain('.msp-today-task-ages { display: flex; flex-direction: column; gap: 0;')
+        ->toContain('[data-age="unpaid_just_in"] { color: #15803d; }')
+        ->toContain('[data-age="unpaid_still_thinking"] { color: #dc2626; }')
+        ->toContain('[data-age="unpaid_cold"] { color: #555555; }');
 });
 
 it('leaves the action off an empty Needs attention tile on the classic dashboard', function () {
