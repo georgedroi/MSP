@@ -10,6 +10,7 @@
         const quiet = 8000;
         const followUp = parseInt(pulseBox.dataset.followUp, 10) || 65000;
         const order = pulseBox.dataset.order || null;
+        const always = pulseBox.dataset.always === '1';
         let primed = false;
         let since = null;
         let seen = null;
@@ -86,6 +87,12 @@
 
         const check = async () => {
             if (document.hidden) {
+                return;
+            }
+
+            if (always) {
+                await update();
+
                 return;
             }
 

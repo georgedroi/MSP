@@ -188,3 +188,16 @@ it('leaves the action off an empty Needs attention tile on the classic dashboard
 
     expect($xpath->query('//a[contains(@class, "msp-tile ")]')->length)->toBeGreaterThan(0);
 });
+
+it('asks the dashboard, and only the dashboard, to redraw its numbers on every check', function () {
+    mspTodayStudio();
+    $this->loginAsAdmin();
+
+    $dashboard = get(route('admin.dashboard.index'))->assertOk()->getContent();
+    $orders = get(route('admin.seller_workspace.orders'))->assertOk()->getContent();
+
+    expect($dashboard)->toMatch('/data-msw-pulse[^>]*data-always="1"/s')
+        ->toContain('const every = 15000;')
+        ->and($orders)->toContain('data-msw-pulse')
+        ->not->toContain('data-always="1"');
+});
