@@ -4,7 +4,6 @@ namespace Webkul\Theme;
 
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Vite;
-use Illuminate\Support\Str;
 use Webkul\Theme\Exceptions\ViterNotFound;
 
 class Themes
@@ -97,7 +96,23 @@ class Themes
     }
 
     /**
-     * Prepare all themes.
+     * Whether the current request is for the admin panel: its path is the admin URL or starts with it.
+     * A storefront URL that merely contains "admin/" (such as /wp-admin/install.html) is not. Without a
+     * request context (Octane safety) it is not an admin request.
+     */
+    public function isAdminRequest(): bool
+    {
+        $adminUrl = trim((string) config('app.admin_url'), '/');
+
+        try {
+            return (bool) request()?->is($adminUrl, $adminUrl.'/*');
+        } catch (\Exception $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Prepare all themes: the admin themes for an admin request, otherwise the shop themes.
      *
      * @return void
      */
@@ -105,25 +120,7 @@ class Themes
     {
         $parentThemes = [];
 
-        /**
-         * Octane safety: Handle request context more safely.
-         */
-        $isAdmin = false;
-
-        try {
-            $currentRequest = request();
-
-            if ($currentRequest && $currentRequest->url()) {
-                $isAdmin = Str::contains($currentRequest->url(), config('app.admin_url').'/');
-            }
-        } catch (\Exception $e) {
-            /**
-             * Fallback if request context is not available.
-             */
-            $isAdmin = false;
-        }
-
-        if ($isAdmin) {
+        if ($this->isAdminRequest()) {
             $themes = config('themes.admin', []);
         } else {
             $themes = config('themes.shop', []);
@@ -238,22 +235,18 @@ class Themes
     /**
      * Return the asset URL of the current theme if a theme is found; otherwise, check from the namespace.
      *
+     * Without a namespace the current theme's Vite assets are used, initialising the theme first when
+     * none is set (Octane safety). With a namespace the `bagisto-vite.viters` registry must hold it.
+     *
      * @return string
      */
     public function url(string $filename, ?string $namespace = null)
     {
         $url = trim($filename, '/');
 
-        /**
-         * If the namespace is null, it means the theming system is activated. We use the request URI to
-         * detect the theme and provide Vite assets based on the current theme.
-         */
         if (empty($namespace)) {
             $currentTheme = $this->current();
 
-            /**
-             * Octane safety: Initialize theme if not set.
-             */
             if (! $currentTheme) {
                 $this->ensureThemeInitialized();
 
@@ -263,10 +256,6 @@ class Themes
             return $currentTheme->url($url);
         }
 
-        /**
-         * If a namespace is provided, it means the developer knows what they are doing and must create the
-         * registry in the provided configuration. We will analyze based on that.
-         */
         $viters = config('bagisto-vite.viters');
 
         if (empty($viters[$namespace])) {
@@ -283,21 +272,17 @@ class Themes
     /**
      * Set bagisto vite in current theme.
      *
+     * Without a namespace the current theme's Vite entry points are used, initialising the theme first
+     * when none is set (Octane safety). With a namespace the `bagisto-vite.viters` registry must hold it.
+     *
      * @param  mixed  $entryPoints
      * @return mixed
      */
     public function setBagistoVite($entryPoints, ?string $namespace = null)
     {
-        /**
-         * If the namespace is null, it means the theming system is activated. We use the request URI to
-         * detect the theme and provide Vite assets based on the current theme.
-         */
         if (empty($namespace)) {
             $currentTheme = $this->current();
 
-            /**
-             * Octane safety: Initialize theme if not set.
-             */
             if (! $currentTheme) {
                 $this->ensureThemeInitialized();
 
@@ -307,10 +292,6 @@ class Themes
             return $currentTheme->setBagistoVite($entryPoints);
         }
 
-        /**
-         * If a namespace is provided, it means the developer knows what they are doing and must create the
-         * registry in the provided configuration. We will analyze based on that.
-         */
         $viters = config('bagisto-vite.viters');
 
         if (empty($viters[$namespace])) {
@@ -323,21 +304,16 @@ class Themes
     }
 
     /**
-     * Ensure theme is properly initialized (Octane Safety).
+     * Ensure theme is properly initialized (Octane Safety): reload the themes for the current request
+     * and fall back to the first one when none is set.
      *
      * @return void
      */
     protected function ensureThemeInitialized()
     {
         if (! $this->activeTheme) {
-            /**
-             * Reload themes based on current request context.
-             */
             $this->loadThemes();
 
-            /**
-             * Set default theme if no theme is set.
-             */
             if (! $this->activeTheme && ! empty($this->themes)) {
                 $defaultTheme = $this->themes[0];
 

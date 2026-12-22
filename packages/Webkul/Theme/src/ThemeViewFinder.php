@@ -33,7 +33,7 @@ class ThemeViewFinder extends FileViewFinder
     {
         [$namespace, $view] = $this->parseNamespaceSegments($name);
 
-        $isAdmin = Str::contains(request()->url(), config('app.admin_url').'/');
+        $isAdmin = themes()->isAdminRequest();
 
         $this->setActiveTheme($isAdmin);
 

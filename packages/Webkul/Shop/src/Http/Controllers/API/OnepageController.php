@@ -5,6 +5,7 @@ namespace Webkul\Shop\Http\Controllers\API;
 use App\Services\CheckoutAccount;
 use App\Services\CheckoutAddressBook;
 use App\Services\CheckoutDeliveryNote;
+use App\Support\LoginReturn;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
 use Webkul\CartRule\Exceptions\CouponUsageLimitExceededException;
@@ -53,7 +54,7 @@ class OnepageController extends APIController
             ! auth()->guard('customer')->check()
             && ! Cart::getCart()->hasGuestCheckoutItems()
         ) {
-            session()->put('shop.url.intended', route('shop.checkout.onepage.index'));
+            LoginReturn::pin(route('shop.checkout.onepage.index'));
 
             return new JsonResource([
                 'redirect' => true,

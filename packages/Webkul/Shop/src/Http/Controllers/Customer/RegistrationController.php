@@ -7,6 +7,7 @@ use App\Models\PhoneVerification;
 use App\Repositories\PhoneVerificationRepository;
 use App\Services\PhoneVerificationService;
 use App\Support\DeliveryCountries;
+use App\Support\LoginReturn;
 use Cookie;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -55,6 +56,8 @@ class RegistrationController extends Controller
      */
     public function index()
     {
+        LoginReturn::remember(request());
+
         return view('shop::customers.sign-up', [
             'verifies' => $this->phoneVerification->enabled(),
         ]);
@@ -162,6 +165,10 @@ class RegistrationController extends Controller
         $this->phoneVerification->signIn($customer->id);
 
         session()->flash('success', trans('manpleasure.register.welcome'));
+
+        if ($intended = LoginReturn::pull()) {
+            return redirect()->to($intended);
+        }
 
         return core()->getConfigData('customer.settings.login_options.redirected_to_page') === 'account'
             ? redirect()->route('shop.customers.account.profile.index')
