@@ -2,8 +2,10 @@
 
 use App\Repositories\TngPaymentAmountRepository;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Mail;
 use MSP\AdminTheme\Database\Seeders\MspStaffRolesSeeder;
 use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
+use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderAddress;
 use Webkul\Sales\Models\OrderItem;
@@ -55,6 +57,19 @@ function mspListOrder(string $status, ?string $workflow, string $method, string 
 }
 
 /**
+ * One cancellable simple-product line on the given order.
+ */
+function mspListItem(Order $order): OrderItem
+{
+    $product = (new ProductFaker)->getSimpleProductFactory()->create();
+
+    return OrderItem::factory()->create([
+        'order_id' => $order->id, 'product_id' => $product->id, 'sku' => $product->sku, 'type' => 'simple', 'qty_ordered' => 1,
+        'qty_canceled' => 0, 'qty_invoiced' => 0, 'qty_shipped' => 0, 'qty_refunded' => 0, 'price' => 10, 'base_price' => 10, 'total' => 10, 'base_total' => 10,
+    ]);
+}
+
+/**
  * Order numbers listed on the studio order page for the given query.
  */
 function mspListNumbers(array $query = []): array
@@ -92,12 +107,12 @@ it('shows the status tabs in working order with counts and one action per row', 
         ->and(trim($xpath->query('//a[@data-tab="shipping"]')->item(0)->firstChild->textContent))->toBe('Shipping')
         ->and(trim($xpath->query('//a[@data-tab="to_verify"]/span')->item(0)->textContent))->toBe('1')
         ->and($xpath->query('//article[@data-order="'.$verify->increment_id.'"]//a[@data-action="verify"]')->length)->toBe(1)
-        ->and($xpath->query('//article[@data-order="'.$ship->increment_id.'"]//a[@data-action="ship"]')->length)->toBe(1)
+        ->and($xpath->query('//article[@data-order="'.$ship->increment_id.'"]//button[@data-action="packed"]')->length)->toBe(1)
         ->and($html)->toContain('Kuala Lumpur')
         ->toContain('Tngewallet');
 });
 
-it('names each step and offers its one action: remind, verify, ship, then mark shipped', function () {
+it('names each step and offers its one action: remind, verify, packed, then mark shipped', function () {
     mspListStudio();
     $this->loginAsAdmin();
 
@@ -121,7 +136,8 @@ it('names each step and offers its one action: remind, verify, ship, then mark s
         ->and(trim($row($paid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-verification'))
         ->and($row($paid, '//a[@data-action="verify"]')->length)->toBe(1)
         ->and(trim($row($verified, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-packing'))
-        ->and(trim($row($verified, '//a[@data-action="ship"]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.ship'))
+        ->and(trim($row($verified, '//button[@data-action="packed"]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.packed'))
+        ->and($row($verified, '//button[@data-action="packed"]')->item(0)->hasAttribute('disabled'))->toBeTrue()
         ->and(trim($row($packed, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.to-ship'))
         ->and($row($packed, '//button[@data-action="mark-shipped"]')->item(0)->getAttribute('form'))->toBe('msp-ship-'.$packed->id)
         ->and($xpath->query('//form[@id="msp-ship-'.$packed->id.'"]//input[@name="workflow_status"][@value="handed_to_courier"]')->length)->toBe(1)
@@ -274,4 +290,134 @@ it('shows a J&T delivery as J&T and names the shipping queue To ship', function 
     expect($delivery()[0])->toBe('Self pickup - Self pickup');
 
     get(route('admin.seller_workspace.to_ship'))->assertOk()->assertDontSee('To ship (J&amp;T)', false)->assertSeeText(trans('admin::seller-workspace.titles.to_ship'));
+});
+
+it('gives an unpaid order a More menu with payment slips, unmatched incoming payments and cancel instead of View', function () {
+    mspListStudio();
+    $this->loginAsAdmin();
+
+    $unpaid = mspListOrder(Order::STATUS_PENDING, 'awaiting_payment', 'duitnowqr_manual', '0121231234');
+    $bank = mspListOrder(Order::STATUS_PENDING, 'awaiting_payment', 'banktransfer', '0121231235');
+    $paid = mspListOrder(Order::STATUS_PROCESSING, 'confirmed', 'banktransfer', '0121231236');
+
+    foreach ([$unpaid, $bank] as $order) {
+        mspListItem($order);
+    }
+
+    app(TngPaymentAmountRepository::class)->create(['order_id' => $unpaid->id, 'amount' => '12.34', 'extra_sen' => 0]);
+
+    $document = new DOMDocument;
+    @$document->loadHTML(get(route('admin.seller_workspace.orders'))->assertOk()->getContent());
+    $xpath = new DOMXPath($document);
+    $row = fn (Order $order, string $path) => $xpath->query('//article[@data-order="'.$order->increment_id.'"]'.$path);
+    $more = '//details[@data-msp-more]';
+
+    expect($row($unpaid, '//a[@data-action="view"]')->length)->toBe(0)
+        ->and($row($unpaid, '//a[contains(@class, "is-light")][.="'.trans('msp-admin-theme::app.orders.actions.view').'"]')->length)->toBe(0)
+        ->and(trim($row($unpaid, $more.'/summary')->item(0)?->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.more'))
+        ->and($row($unpaid, $more.'//a[@data-more="slips"]')->item(0)?->getAttribute('href'))->toBe(route('admin.msp_studio.payments', ['order' => $unpaid->id]))
+        ->and(trim($row($unpaid, $more.'//a[@data-more="slips"]')->item(0)?->textContent))->toBe(trans('msp-admin-theme::app.menu.links.payment-queue'))
+        ->and($row($unpaid, $more.'//a[@data-more="verify"]')->item(0)?->getAttribute('href'))->toBe(route('admin.seller_workspace.tng_payments').'#unmatched')
+        ->and(trim($row($unpaid, $more.'//a[@data-more="verify"]')->item(0)?->textContent))->toBe(trans('msp-admin-theme::app.menu.links.verify-payments'))
+        ->and($row($unpaid, $more.'//button[@data-more="cancel"]')->item(0)?->getAttribute('form'))->toBe('msp-cancel-'.$unpaid->id)
+        ->and($row($unpaid, $more.'//button[@data-more="cancel"]')->item(0)?->getAttribute('data-confirm'))->toBe(trans('msp-admin-theme::app.orders.cancel-confirm', ['order' => $unpaid->increment_id]))
+        ->and($xpath->query('//form[@id="msp-cancel-'.$unpaid->id.'"]')->item(0)?->getAttribute('action'))->toBe(route('admin.sales.orders.cancel', $unpaid->id))
+        ->and($xpath->query('//form[@id="msp-cancel-'.$unpaid->id.'"]/ancestor::form')->length)->toBe(0)
+        ->and($row($bank, $more.'//a[@data-more="verify"]')->item(0)?->getAttribute('href'))->toBe(route('admin.seller_workspace.tng_payments').'#unmatched')
+        ->and($row($paid, $more.'//*[@data-more="slips" or @data-more="verify" or @data-more="cancel"]')->length)->toBe(0);
+
+    Mail::fake();
+
+    $unpaid->forceFill(['customer_email' => 'aiman@example.test'])->save();
+
+    post(route('admin.sales.orders.cancel', $unpaid->id))->assertRedirect(route('admin.sales.orders.view', $unpaid->id));
+
+    expect($unpaid->fresh()->status)->toBe(Order::STATUS_CANCELED);
+});
+
+it('shows each More menu item only to roles allowed to use it, and View when none is allowed', function () {
+    mspListStudio();
+
+    $unpaid = mspListOrder(Order::STATUS_PENDING, 'awaiting_payment', 'banktransfer', '0121231237');
+
+    mspListItem($unpaid);
+    $roles = [
+        'slips' => ['sales', 'sales.workspace', 'sales.orders', 'sales.orders.view', 'sales.orders.workflow'],
+        'verify' => ['sales', 'sales.workspace', 'sales.orders', 'sales.orders.view', 'sales.tng_payments'],
+        'cancel' => ['sales', 'sales.workspace', 'sales.orders', 'sales.orders.view', 'sales.orders.cancel'],
+        'none' => ['sales', 'sales.workspace', 'sales.orders', 'sales.orders.view'],
+    ];
+
+    foreach ($roles as $item => $permissions) {
+        $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => $permissions]);
+
+        $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+        $document = new DOMDocument;
+        @$document->loadHTML(get(route('admin.seller_workspace.orders'))->assertOk()->getContent());
+        $xpath = new DOMXPath($document);
+        $base = '//article[@data-order="'.$unpaid->increment_id.'"]';
+        $shown = collect(iterator_to_array($xpath->query($base.'//details[@data-msp-more]//*[@data-more]')))->map(fn (DOMElement $node) => $node->getAttribute('data-more'))->all();
+
+        expect($shown)->toBe($item === 'none' ? [] : [$item])
+            ->and($xpath->query($base.'//a[contains(@class, "is-light")][.="'.trans('msp-admin-theme::app.orders.actions.view').'"]')->length)->toBe($item === 'none' ? 1 : 0)
+            ->and($xpath->query('//form[@id="msp-cancel-'.$unpaid->id.'"]')->length)->toBe($item === 'cancel' ? 1 : 0);
+    }
+});
+
+it('shows a paid order as Awaiting packing with Packed greyed until its AWB, then Packed sends it to To ship', function () {
+    mspListStudio();
+    $this->loginAsAdmin();
+
+    $paid = mspListOrder(Order::STATUS_PROCESSING, 'confirmed', 'banktransfer', '0121231240');
+    $booked = mspListOrder(Order::STATUS_PROCESSING, 'packing', 'banktransfer', '0121231241');
+
+    Shipment::factory()->create(['order_id' => $booked->id])->forceFill(['track_number' => 'JT880011', 'carrier_title' => 'J&T Express'])->save();
+
+    $document = new DOMDocument;
+    @$document->loadHTML(get(route('admin.seller_workspace.orders'))->assertOk()->getContent());
+    $xpath = new DOMXPath($document);
+    $row = fn (Order $order, string $path) => $xpath->query('//article[@data-order="'.$order->increment_id.'"]'.$path);
+    $more = '//details[@data-msp-more]';
+    $packingList = fn (Order $order) => route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]);
+
+    foreach ([$paid, $booked] as $order) {
+        expect(trim($row($order, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-packing'))
+            ->and($row($order, '//span[@data-stage]')->item(0)->getAttribute('class'))->toBe('msp-orders-pill is-ok')
+            ->and($row($order, '//a[contains(@class, "is-light")][.="'.trans('msp-admin-theme::app.orders.actions.view').'"]')->length)->toBe(0)
+            ->and(trim($row($order, $more.'/summary')->item(0)?->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.more'))
+            ->and($row($order, $more.'//a[@data-more="pl"]')->item(0)?->getAttribute('href'))->toBe($packingList($order))
+            ->and(trim($row($order, $more.'//a[@data-more="pl"]')->item(0)?->textContent))->toBe('Print P/L')
+            ->and($row($order, $more.'//a[@data-more="refund"]')->item(0)?->getAttribute('href'))->toBe(route('admin.sales.orders.view', ['id' => $order->id, 'classic' => 1]))
+            ->and(trim($row($order, $more.'//a[@data-more="refund"]')->item(0)?->textContent))->toBe('Cancel');
+    }
+
+    expect($row($paid, '//button[@data-action="packed"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
+        ->and($row($paid, '//button[@data-action="packed"]')->item(0)?->getAttribute('title'))->toBe('Book the AWB first')
+        ->and($row($paid, $more.'//button[@data-more="awb"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
+        ->and($row($paid, $more.'//button[@data-more="awb-pl"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
+        ->and($xpath->query('//form[@id="msp-pack-'.$paid->id.'"]')->length)->toBe(0)
+        ->and(trim($row($booked, '//button[@data-action="packed"]')->item(0)?->textContent))->toBe('Packed')
+        ->and($row($booked, '//button[@data-action="packed"]')->item(0)?->hasAttribute('disabled'))->toBeFalse()
+        ->and($row($booked, '//button[@data-action="packed"]')->item(0)?->getAttribute('form'))->toBe('msp-pack-'.$booked->id)
+        ->and($xpath->query('//form[@id="msp-pack-'.$booked->id.'"]//input[@name="workflow_status"][@value="ready_to_ship"]')->length)->toBe(1)
+        ->and($xpath->query('//form[@id="msp-pack-'.$booked->id.'"]//input[@name="expected_status"][@value="packing"]')->length)->toBe(1)
+        ->and($xpath->query('//form[@id="msp-pack-'.$booked->id.'"]/ancestor::form')->length)->toBe(0)
+        ->and($row($booked, $more.'//a[@data-more="awb"]')->item(0)?->getAttribute('href'))->toBe(route('admin.msp_studio.orders.labels', ['ids' => [$booked->id]]))
+        ->and($row($booked, $more.'//button[@data-more="awb-pl"]')->item(0)?->getAttribute('data-awb'))->toBe(route('admin.msp_studio.orders.labels', ['ids' => [$booked->id]]))
+        ->and($row($booked, $more.'//button[@data-more="awb-pl"]')->item(0)?->getAttribute('data-pl'))->toBe($packingList($booked));
+
+    $this->from(route('admin.seller_workspace.orders'))
+        ->post(route('admin.sales.orders.workflow.update', $booked->id), ['workflow_status' => 'ready_to_ship', 'expected_status' => 'packing', 'return_list' => 1])
+        ->assertRedirect(route('admin.seller_workspace.orders'));
+
+    expect($booked->fresh()->workflow_status)->toBe('ready_to_ship');
+
+    $unbooked = mspListOrder(Order::STATUS_PROCESSING, 'packing', 'banktransfer', '0121231242');
+
+    post(route('admin.sales.orders.workflow.update', $unbooked->id), ['workflow_status' => 'ready_to_ship', 'expected_status' => 'packing', 'return_list' => 1])->assertStatus(422);
+    post(route('admin.sales.orders.workflow.update', $paid->id), ['workflow_status' => 'ready_to_ship', 'expected_status' => 'confirmed', 'return_list' => 1])->assertStatus(422);
+
+    expect($unbooked->fresh()->workflow_status)->toBe('packing')
+        ->and($paid->fresh()->workflow_status)->toBe('confirmed');
 });

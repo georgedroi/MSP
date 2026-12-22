@@ -47,6 +47,18 @@
     .msp-orders-c-status .msp-orders-pill.is-ok[data-unpaid-age="unpaid_just_in"], .msp-op-head h1 .msp-orders-pill.is-ok[data-unpaid-age="unpaid_just_in"] { color: #39ff14; }
     .msp-orders-c-status .msp-orders-pill.is-gold[data-unpaid-age="unpaid_still_thinking"], .msp-op-head h1 .msp-orders-pill.is-gold[data-unpaid-age="unpaid_still_thinking"] { color: #ffee00; }
     .msp-orders-c-status .msp-orders-pill.is-wine[data-unpaid-age="unpaid_cold"], .msp-op-head h1 .msp-orders-pill.is-wine[data-unpaid-age="unpaid_cold"] { color: #ff2020; }
+    .msp-orders-c-status .msp-orders-pill[data-stage="confirmed"], .msp-orders-c-status .msp-orders-pill[data-stage="packing"], .msp-op-head h1 .msp-orders-pill[data-stage="confirmed"], .msp-op-head h1 .msp-orders-pill[data-stage="packing"] { color: #39ff14; }
+    .msp-orders-more-menu button[disabled] { color: var(--msp-muted); cursor: not-allowed; background: none; }
+    .msp-orders-item:has(details[data-msp-more][open]) { position: relative; z-index: 5; overflow: visible; }
+    .msp-orders-item:has(details[data-msp-more][open]) .msp-orders-item-head { border-radius: calc(var(--msp-radius) - 1px) calc(var(--msp-radius) - 1px) 0 0; }
+    .msp-orders-more { position: relative; }
+    .msp-orders-more > summary { list-style: none; cursor: pointer; }
+    .msp-orders-more > summary::-webkit-details-marker { display: none; }
+    .msp-orders-more > summary::after { content: "▾"; margin-left: 6px; font-size: 11px; }
+    .msp-orders-more-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: flex; flex-direction: column; min-width: 200px; padding: 6px; border: 1px solid var(--msp-line); border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
+    .msp-orders-more-menu a, .msp-orders-more-menu button { display: block; width: 100%; min-height: 40px; padding: 10px 12px; border: 0; border-radius: 6px; background: none; color: var(--msp-ink); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
+    .msp-orders-more-menu a:hover, .msp-orders-more-menu button:hover { background: var(--msp-row-line); }
+    .msp-orders-more-menu .is-danger { color: var(--msp-bad); }
     .msp-orders-empty { padding: 28px 12px; color: var(--msp-muted); text-align: center; }
     .msp-orders-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--msp-line); color: var(--msp-muted); font-size: 13px; }
     .msp-orders-pages { display: flex; gap: 6px; }

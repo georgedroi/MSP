@@ -32,9 +32,9 @@ class ToShipQueue
     public const STAGES = ['confirmed', 'packing', 'ready_to_ship'];
 
     /**
-     * The stage an order moves to once it has its AWB: packed and waiting for the courier.
+     * The stage an order moves to once it has its AWB: waiting for an admin to pack it and press Packed.
      */
-    public const AWB_STAGE = 'ready_to_ship';
+    public const AWB_STAGE = 'packing';
 
     /**
      * Seconds an EasyParcel submission is left to finish before Generate may send it again.
@@ -58,6 +58,26 @@ class ToShipQueue
         protected EasyParcelClient $easyParcelClient,
         protected EasyParcelBookingRepository $easyParcelBookingRepository
     ) {}
+
+    /**
+     * Whether the order has its AWB: a shipment with a tracking number, or an AWB picture an admin uploaded.
+     */
+    public function hasAwb($order): bool
+    {
+        return (bool) $order->workflow_awb_path || $order->shipments->contains(fn ($shipment) => filled(trim((string) $shipment->track_number)));
+    }
+
+    /**
+     * Where to print the AWB of an order that has one: the courier's own label from EasyParcel, the AWB picture an admin
+     * uploaded, or else the store's plain shipping label.
+     */
+    public function awbUrl($order): string
+    {
+        return $this->easyParcelBookingRepository->forOrder($order->id)?->label_url
+            ?: ($order->workflow_awb_path
+                ? route('admin.sales.orders.awb.print', $order->id)
+                : route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]));
+    }
 
     /**
      * Which service Generate AWB uses: easyparcel, jnt, or null when AWBs are only typed by hand.
@@ -117,8 +137,8 @@ class ToShipQueue
 
     /**
      * Give an order its AWB, typed by hand or issued by J&T or EasyParcel, and give back its order number. The order then
-     * waits in To ship until the courier collects it and an admin presses Mark shipped. The carrier is J&T unless another
-     * one is named.
+     * waits in To ship for an admin to pack it and press Packed, and then for the courier and Mark shipped. The carrier is
+     * J&T unless another one is named.
      */
     public function shipWithAwb(int $orderId, string $awb, string $noteKey = 'history-note', ?string $carrier = null): string
     {
@@ -141,9 +161,7 @@ class ToShipQueue
                 ],
             ]);
 
-            if (OrderWorkflow::supports($order)) {
-                $from = OrderWorkflow::current($order);
-
+            if (OrderWorkflow::supports($order) && ($from = OrderWorkflow::current($order)) !== self::AWB_STAGE) {
                 $this->orderQueueRepository->update(['workflow_status' => self::AWB_STAGE], $order->id);
 
                 $this->orderCommentRepository->create([

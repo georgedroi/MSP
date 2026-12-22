@@ -2,7 +2,6 @@
 
 namespace MSP\AdminTheme\Http\ViewComposers;
 
-use App\Repositories\EasyParcelBookingRepository;
 use App\Repositories\OrderEventRepository;
 use App\Repositories\OrderQueueRepository;
 use App\Repositories\TngPaymentAmountRepository;
@@ -27,14 +26,15 @@ class OrderPageComposer
 
     /**
      * Workflow stages, the next step they show and how far along the progress bar they are. A paid order goes straight
-     * to the AWB step, which prints the packing list with it.
+     * to the AWB step, which prints the packing list with it; once it has its AWB it shows the pack step, where Packed
+     * sends it to wait for the courier.
      */
     public const STAGES = [
         'awaiting_payment' => ['verify', 1],
         'awaiting_verification' => ['verify', 1],
         'payment_clarification' => ['verify', 1],
         'confirmed' => ['ship', 2],
-        'packing' => ['ship', 3],
+        'packing' => ['ship', 2],
         'ready_to_ship' => ['handover', 3],
         'handed_to_courier' => ['shipped', 4],
         'in_transit' => ['shipped', 4],
@@ -51,7 +51,6 @@ class OrderPageComposer
         protected PaymentReceiptRepository $paymentReceiptRepository,
         protected TngPaymentAmountRepository $tngPaymentAmountRepository,
         protected ToShipQueue $toShipQueue,
-        protected EasyParcelBookingRepository $easyParcelBookingRepository,
         protected OrderEventRepository $orderEventRepository
     ) {}
 
@@ -70,6 +69,10 @@ class OrderPageComposer
 
         if ($step === 'handover' && $order->shipments->isEmpty()) {
             $step = 'ship';
+        }
+
+        if ($stage === 'packing' && $this->toShipQueue->hasAwb($order)) {
+            $step = 'pack';
         }
 
         $queue = request('queue');
@@ -96,7 +99,7 @@ class OrderPageComposer
                 : null,
             'weight' => round((float) $order->items->sum(fn ($item) => (float) $item->weight * (float) $item->qty_ordered), 2),
             'shipment' => $order->shipments->sortByDesc('id')->first(),
-            'awbUrl' => in_array($step, ['handover', 'shipped'], true) ? $this->awbUrl($order) : null,
+            'awbUrl' => in_array($step, ['pack', 'handover', 'shipped'], true) ? $this->toShipQueue->awbUrl($order) : null,
             'customerOrders' => $this->customerOrders($order),
             'comments' => $order->comments->sortByDesc('id')->take(5)->values(),
             'events' => $this->orderEventRepository->forOrder((int) $order->id),
@@ -115,18 +118,6 @@ class OrderPageComposer
                 'manage' => bouncer()->hasPermission('sales.orders.cancel') || bouncer()->hasPermission('sales.refunds.create'),
             ],
         ]);
-    }
-
-    /**
-     * Where to print the AWB of an order that has one: the courier's own label from EasyParcel, the AWB picture an admin uploaded,
-     * or else the store's plain shipping label.
-     */
-    protected function awbUrl($order): string
-    {
-        return $this->easyParcelBookingRepository->forOrder($order->id)?->label_url
-            ?: ($order->workflow_awb_path
-                ? route('admin.sales.orders.awb.print', $order->id)
-                : route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]));
     }
 
     /**

@@ -172,6 +172,10 @@ return [
         'selected' => ':count ausgewählt',
         'generate' => 'J&T-AWB erstellen',
         'generate-confirm' => 'J&T-AWBs für die ausgewählten Bestellungen erstellen? Jeder AWB wird dem Kurierkonto belastet.',
+        'cancel-confirm' => 'Bestellung #:order stornieren? Das kann nicht rückgängig gemacht werden.',
+        'print-pl' => 'P/L drucken',
+        'print-both' => 'AWB & P/L drucken',
+        'awb-first' => 'Zuerst AWB buchen',
         'print' => 'Einfache Etiketten drucken',
         'clear' => 'Aufheben',
 
@@ -183,6 +187,9 @@ return [
             'ship' => 'Versenden',
             'review' => 'Prüfen',
             'view' => 'Ansehen',
+            'more' => 'Mehr',
+            'cancel' => 'Stornieren',
+            'packed' => 'Verpackt',
         ],
 
         'breadcrumb' => 'Brotkrümelnavigation',
@@ -279,7 +286,6 @@ return [
             'count' => ':done von :total Artikeln verpackt.',
             'all' => 'Alle Artikel verpackt.',
             'print-list' => 'Packliste drucken',
-            'continue' => 'Verpackt · weiter',
         ],
         'ship' => [
             'title' => 'Mit :carrier versenden',

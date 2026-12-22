@@ -9,7 +9,8 @@ use Illuminate\View\View;
 
 /**
  * Adds the studio order list's data to the workspace Orders view: the status tabs in working order, which bulk actions
- * the signed-in admin may use, and where Verify goes for a Touch 'n Go order: the TnG payments page at its exact amount.
+ * and More menu items the signed-in admin may use, where each paid order's AWB prints from, and where Verify goes for a
+ * Touch 'n Go order: the TnG payments page at its exact amount.
  */
 class OrdersComposer
 {
@@ -19,15 +20,15 @@ class OrdersComposer
     public const TABS = ['awaiting_payment', 'to_verify', 'to_ship', 'shipping', 'delivered', 'returns', 'failed_delivery', null];
 
     /**
-     * Workflow stages grouped by the one action their row offers: remind the customer to pay, verify the payment, pack
-     * and print, or mark a packed order with its AWB as handed to the courier.
+     * Workflow stages grouped by the one action their row offers: remind the customer to pay, verify the payment, mark
+     * a paid order with its AWB as packed, or mark a packed order as handed to the courier.
      */
     public const ACTIONS = [
         'awaiting_payment' => 'remind',
         'awaiting_verification' => 'verify',
         'payment_clarification' => 'verify',
-        'confirmed' => 'ship',
-        'packing' => 'ship',
+        'confirmed' => 'packed',
+        'packing' => 'packed',
         'ready_to_ship' => 'mark-shipped',
     ];
 
@@ -48,8 +49,8 @@ class OrdersComposer
         'awaiting_payment' => 'gold',
         'awaiting_verification' => 'gold',
         'payment_clarification' => 'gold',
-        'confirmed' => 'wine',
-        'packing' => 'wine',
+        'confirmed' => 'ok',
+        'packing' => 'ok',
         'ready_to_ship' => 'wine',
         'failed_to_deliver' => 'wine',
         'delivered' => 'ok',
@@ -73,8 +74,26 @@ class OrdersComposer
             'canGenerate' => bouncer()->hasPermission('sales.to_ship') && $this->toShipQueue->generator() !== null,
             'canPrint' => bouncer()->hasPermission('sales.orders.workflow'),
             'canView' => bouncer()->hasPermission('sales.orders.view'),
+            'canSlips' => bouncer()->hasPermission('sales.orders.workflow'),
+            'canVerify' => bouncer()->hasPermission('sales.tng_payments'),
+            'canCancel' => bouncer()->hasPermission('sales.orders.cancel'),
+            'canManage' => bouncer()->hasPermission('sales.orders.cancel') || bouncer()->hasPermission('sales.refunds.create'),
+            'awb' => $this->awbUrls($view->getData()['rows'] ?? []),
             'tngVerify' => $this->tngVerify($view->getData()['rows'] ?? []),
         ]);
+    }
+
+    /**
+     * Where to print the AWB of each listed paid order waiting to be packed that has one, by order id.
+     *
+     * @return array<int, string>
+     */
+    protected function awbUrls(iterable $rows): array
+    {
+        return collect($rows instanceof AbstractPaginator ? $rows->items() : $rows)
+            ->filter(fn ($order) => (self::ACTIONS[$order->workspace_status] ?? null) === 'packed' && $this->toShipQueue->hasAwb($order))
+            ->mapWithKeys(fn ($order) => [$order->id => $this->toShipQueue->awbUrl($order)])
+            ->all();
     }
 
     /**

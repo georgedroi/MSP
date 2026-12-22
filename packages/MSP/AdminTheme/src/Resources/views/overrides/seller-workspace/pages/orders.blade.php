@@ -260,10 +260,67 @@
                             @elseif ($action === 'mark-shipped')
                                 <button type="submit" class="msp-orders-btn is-dark" form="msp-ship-{{ $order->id }}" data-action="mark-shipped">{{ trans('msp-admin-theme::app.orders.actions.mark-shipped') }}</button>
                                 @php $handovers[] = $order @endphp
-                            @elseif ($actionUrl && $action !== 'view')
+                            @elseif ($action === 'packed' && $studioOrders['canPrint'])
+                                @if ($stage === 'packing' && isset($studioOrders['awb'][$order->id]))
+                                    <button type="submit" class="msp-orders-btn is-dark" form="msp-pack-{{ $order->id }}" data-action="packed">{{ trans('msp-admin-theme::app.orders.actions.packed') }}</button>
+                                    @php $packs[] = $order @endphp
+                                @else
+                                    <button type="button" class="msp-orders-btn is-dark" disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" data-action="packed">{{ trans('msp-admin-theme::app.orders.actions.packed') }}</button>
+                                @endif
+                            @elseif ($actionUrl && ! in_array($action, ['view', 'packed'], true))
                                 <a class="msp-orders-btn is-dark" href="{{ $actionUrl }}" data-action="{{ $action }}">{{ trans('msp-admin-theme::app.orders.actions.'.$action) }}</a>
                             @endif
-                            @if ($url)
+                            @php
+                                $awb = $studioOrders['awb'][$order->id] ?? null;
+                                $more = match (true) {
+                                    $queue === 'returns' => [],
+                                    $stage === 'awaiting_payment' => array_filter([
+                                        'slips' => $studioOrders['canSlips'],
+                                        'verify' => $studioOrders['canVerify'],
+                                        'cancel' => $studioOrders['canCancel'] && $order->canCancel(true),
+                                    ]),
+                                    $action === 'packed' => array_filter([
+                                        'awb' => $studioOrders['canPrint'],
+                                        'pl' => $studioOrders['canPrint'],
+                                        'awb-pl' => $studioOrders['canPrint'],
+                                        'refund' => $studioOrders['canManage'] && $url,
+                                    ]),
+                                    default => [],
+                                };
+                            @endphp
+                            @if ($more)
+                                <details class="msp-orders-more" data-msp-more>
+                                    <summary class="msp-orders-btn is-light">{{ trans('msp-admin-theme::app.orders.actions.more') }}</summary>
+                                    <div class="msp-orders-more-menu">
+                                        @isset($more['slips'])
+                                            <a href="{{ route('admin.msp_studio.payments', ['order' => $order->id]) }}" data-more="slips">{{ trans('msp-admin-theme::app.menu.links.payment-queue') }}</a>
+                                        @endisset
+                                        @isset($more['verify'])
+                                            <a href="{{ route('admin.seller_workspace.tng_payments') }}#unmatched" data-more="verify">{{ trans('msp-admin-theme::app.menu.links.verify-payments') }}</a>
+                                        @endisset
+                                        @isset($more['awb'])
+                                            @if ($awb)
+                                                <a href="{{ $awb }}" target="_blank" rel="noopener" data-more="awb">{{ trans('msp-admin-theme::app.order.shipped.print') }}</a>
+                                            @else
+                                                <button type="button" disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" data-more="awb">{{ trans('msp-admin-theme::app.order.shipped.print') }}</button>
+                                            @endif
+                                        @endisset
+                                        @isset($more['pl'])
+                                            <a href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" target="_blank" rel="noopener" data-more="pl">{{ trans('msp-admin-theme::app.orders.print-pl') }}</a>
+                                        @endisset
+                                        @isset($more['awb-pl'])
+                                            <button type="button" @if ($awb) data-msp-print-both data-awb="{{ $awb }}" data-pl="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" @else disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" @endif data-more="awb-pl">{{ trans('msp-admin-theme::app.orders.print-both') }}</button>
+                                        @endisset
+                                        @isset($more['refund'])
+                                            <a href="{{ route('admin.sales.orders.view', ['id' => $order->id, 'classic' => 1]) }}" class="is-danger" data-more="refund">{{ trans('msp-admin-theme::app.orders.actions.cancel') }}</a>
+                                        @endisset
+                                        @isset($more['cancel'])
+                                            <button type="submit" form="msp-cancel-{{ $order->id }}" class="is-danger" onclick="return confirm(this.dataset.confirm)" data-confirm="{{ trans('msp-admin-theme::app.orders.cancel-confirm', ['order' => $order->increment_id]) }}" data-more="cancel">{{ trans('msp-admin-theme::app.orders.actions.cancel') }}</button>
+                                            @php $cancels[] = $order @endphp
+                                        @endisset
+                                    </div>
+                                </details>
+                            @elseif ($url)
                                 <a class="msp-orders-btn is-light" href="{{ $url }}" @if ($action === 'view') data-action="view" @endif>{{ trans('msp-admin-theme::app.orders.actions.view') }}</a>
                             @endif
                         </div>
@@ -286,6 +343,25 @@
         @endforeach
     </div>
 
+    <div data-msw-live="packs">
+        @foreach ($packs ?? [] as $order)
+            <form id="msp-pack-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.workflow.update', $order->id) }}" hidden>
+                @csrf
+                <input type="hidden" name="workflow_status" value="ready_to_ship">
+                <input type="hidden" name="expected_status" value="{{ $order->workspace_status }}">
+                <input type="hidden" name="return_list" value="1">
+            </form>
+        @endforeach
+    </div>
+
+    <div data-msw-live="cancels">
+        @foreach ($cancels ?? [] as $order)
+            <form id="msp-cancel-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.cancel', $order->id) }}" hidden>
+                @csrf
+            </form>
+        @endforeach
+    </div>
+
     <nav class="msp-orders-foot" aria-label="{{ trans('msp-admin-theme::app.orders.pages') }}">
         <div class="msp-orders-pages">
             <a @if ($rows->previousPageUrl()) href="{{ $rows->previousPageUrl() }}" @else aria-disabled="true" @endif aria-label="{{ trans('msp-admin-theme::app.orders.previous') }}">‹</a>
@@ -302,6 +378,21 @@
     (function () {
         document.querySelector('[data-msp-notice-close]')?.addEventListener('click', (event) => {
             event.currentTarget.closest('[data-msp-notice]').hidden = true;
+        });
+
+        document.addEventListener('click', (event) => {
+            const both = event.target.closest('[data-msp-print-both]');
+
+            if (both) {
+                window.open(both.dataset.pl, '_blank', 'noopener');
+                window.open(both.dataset.awb, '_blank', 'noopener');
+            }
+
+            document.querySelectorAll('details[data-msp-more][open]').forEach((menu) => {
+                if (! menu.contains(event.target)) {
+                    menu.open = false;
+                }
+            });
         });
 
         const form = document.querySelector('[data-msp-bulk]');

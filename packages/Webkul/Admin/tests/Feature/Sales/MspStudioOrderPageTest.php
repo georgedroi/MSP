@@ -182,7 +182,7 @@ it('confirms a TnG payment by its exact amount and comes back to the order page'
     expect($order->fresh()->workflow_status)->toBe('confirmed');
 });
 
-it('goes from a paid order straight to the AWB with its packing list, waits in To ship, then marks it shipped', function () {
+it('goes from a paid order to the AWB with its packing list, then Packed, waits in To ship, then marks it shipped', function () {
     mspPageStudio();
     $this->loginAsAdmin();
 
@@ -201,17 +201,29 @@ it('goes from a paid order straight to the AWB with its packing list, waits in T
 
     $xpath = mspPageXpath($order->fresh());
 
-    expect($order->fresh()->workflow_status)->toBe('ready_to_ship')
-        ->and($xpath->query('//section[@data-next="handover"]')->length)->toBe(1)
+    expect($order->fresh()->workflow_status)->toBe('packing')
+        ->and($xpath->query('//section[@data-next="pack"]')->length)->toBe(1)
+        ->and($xpath->query('//ul[@data-msp-pack]')->length)->toBe(1)
         ->and(trim($xpath->query('//strong[@data-awb]')->item(0)->textContent))->toBe('JT630099')
         ->and($xpath->query('//a[@data-print-awb]')->item(0)->getAttribute('href'))->toBe(route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]))
         ->and($xpath->query('//a[@data-packing-list]')->item(0)->getAttribute('href'))->toBe(route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]))
-        ->and($xpath->query('//form[@id="msp-op-primary"]//input[@name="workflow_status"][@value="handed_to_courier"]')->length)->toBe(1)
-        ->and(trim($xpath->query('//button[@data-primary]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.order.handover.mark'));
+        ->and($xpath->query('//form[@id="msp-op-primary"]//input[@name="workflow_status"][@value="ready_to_ship"]')->length)->toBe(1)
+        ->and(trim($xpath->query('//button[@data-primary]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.packed'));
 
     app(EasyParcelBookingRepository::class)->create(['order_id' => $order->id, 'mode' => 'demo', 'status' => 'shipped', 'awb' => 'JT630099', 'label_url' => 'https://connect.easyparcel.my/awb/JT630099.pdf']);
 
     expect(mspPageXpath($order->fresh())->query('//a[@data-print-awb]')->item(0)->getAttribute('href'))->toBe('https://connect.easyparcel.my/awb/JT630099.pdf');
+
+    post(route('admin.sales.orders.workflow.update', $order->id), ['workflow_status' => 'ready_to_ship', 'expected_status' => 'packing'])
+        ->assertRedirect(route('admin.sales.orders.view', $order->id));
+
+    $xpath = mspPageXpath($order->fresh());
+
+    expect($order->fresh()->workflow_status)->toBe('ready_to_ship')
+        ->and($xpath->query('//section[@data-next="handover"]')->length)->toBe(1)
+        ->and($xpath->query('//a[@data-print-awb]')->item(0)->getAttribute('href'))->toBe('https://connect.easyparcel.my/awb/JT630099.pdf')
+        ->and($xpath->query('//form[@id="msp-op-primary"]//input[@name="workflow_status"][@value="handed_to_courier"]')->length)->toBe(1)
+        ->and(trim($xpath->query('//button[@data-primary]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.order.handover.mark'));
 
     post(route('admin.sales.orders.workflow.update', $order->id), ['workflow_status' => 'handed_to_courier', 'expected_status' => 'ready_to_ship'])
         ->assertRedirect(route('admin.sales.orders.view', $order->id));

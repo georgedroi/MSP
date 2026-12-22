@@ -172,6 +172,10 @@ return [
         'selected' => ':count selected',
         'generate' => 'Generate J&T AWB',
         'generate-confirm' => 'Generate J&T AWBs for the selected orders? Each AWB is charged to the courier account.',
+        'cancel-confirm' => 'Cancel order #:order? This cannot be undone.',
+        'print-pl' => 'Print P/L',
+        'print-both' => 'Print AWB & P/L',
+        'awb-first' => 'Book the AWB first',
         'print' => 'Print plain labels',
         'clear' => 'Clear',
 
@@ -183,6 +187,9 @@ return [
             'ship' => 'Ship',
             'review' => 'Review',
             'view' => 'View',
+            'more' => 'More',
+            'cancel' => 'Cancel',
+            'packed' => 'Packed',
         ],
 
         'breadcrumb' => 'Breadcrumb',
@@ -279,7 +286,6 @@ return [
             'count' => ':done of :total items packed.',
             'all' => 'All items packed.',
             'print-list' => 'Print packing list',
-            'continue' => 'Packed · continue',
         ],
         'ship' => [
             'title' => 'Ship with :carrier',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Support\OrderWorkflow;
+use App\Support\ToShipQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -22,7 +23,8 @@ class OrderWorkflowController extends Controller
     public function __construct(
         protected OrderRepository $orderRepository,
         protected OrderCommentRepository $orderCommentRepository,
-        protected PaymentReceiptRepository $paymentReceiptRepository
+        protected PaymentReceiptRepository $paymentReceiptRepository,
+        protected ToShipQueue $toShipQueue
     ) {}
 
     /**
@@ -77,7 +79,7 @@ class OrderWorkflowController extends Controller
             abort_unless(in_array($data['workflow_status'], OrderWorkflow::next($order), true), 422, trans('admin::order-status.invalid-transition'));
 
             if ($data['workflow_status'] === 'ready_to_ship') {
-                abort_unless($order->workflow_awb_path, 422, trans('admin::order-status.awb-required'));
+                abort_unless($this->toShipQueue->hasAwb($order), 422, trans('admin::order-status.awb-required'));
             }
 
             if ($data['workflow_status'] === 'handed_to_courier') {
