@@ -10,13 +10,14 @@ use Illuminate\Container\Container;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
 use Webkul\Sales\Repositories\OrderCommentRepository;
 use Webkul\Sales\Repositories\OrderRepository;
 
 /**
- * Touch 'n Go notifications forwarded by the owner's phone. Only payments received for the store's TnG payee are kept;
+ * Touch 'n Go notifications forwarded by the owner's phone. Only payments received for the store's TnG payees are kept;
  * each is read for one "RM" amount and matched to the one waiting TnG order with that exact amount. A matched order is
  * confirmed as paid and invoiced at once, and its AWB is booked in the background; with automatic confirmation off, or
  * when the order cannot be invoiced, it moves to payment verification for the owner's one-tap confirm instead.
@@ -60,8 +61,8 @@ class TngPaymentNotificationRepository extends Repository
     }
 
     /**
-     * Whether a forwarded notification is a payment received for the store: it names the configured TnG payee and
-     * has one "RM" amount. Without a configured payee every notification with an amount counts.
+     * Whether a forwarded notification is a payment received for the store: it names the primary TnG payee or an
+     * alias and has one "RM" amount. Without a primary payee every notification with an amount counts.
      */
     public function isStorePayment(?string $title, string $text): bool
     {
@@ -77,9 +78,10 @@ class TngPaymentNotificationRepository extends Repository
             return true;
         }
 
-        $normalize = fn (string $value) => mb_strtolower((string) preg_replace('/\s+/u', ' ', $value));
+        $normalize = fn (string $value) => mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $value)));
+        $payees = array_map($normalize, [$payee, ...config('manpleasure-tng.payee_aliases', [])]);
 
-        return str_contains($normalize($content), $normalize($payee));
+        return Str::contains($normalize($content), $payees);
     }
 
     /**

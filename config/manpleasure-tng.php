@@ -4,17 +4,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Touch 'n Go payee
+    | Touch 'n Go payees
     |--------------------------------------------------------------------------
     |
-    | The name a Touch 'n Go "payment received" notification shows for this
-    | store. Notifications the owner's phone forwards are kept only when they
-    | name this payee and carry an RM amount; anything else is ignored. Leave
-    | it empty to keep every notification that has an amount.
+    | Notifications the owner's phone forwards are kept only when they name
+    | the primary payee or an alias and carry an RM amount. The aliases can
+    | be configured as a comma-separated list. Leaving the primary payee
+    | empty retains the existing option to accept any notification with an amount.
     |
     */
 
     'payee' => env('MSP_TNG_PAYEE', 'ClickBiz ENTERPRISE'),
+
+    'payee_aliases' => explode(',', (string) env('MSP_TNG_PAYEE_ALIASES', 'Four Gems Marketplace')),
 
     /*
     |--------------------------------------------------------------------------
