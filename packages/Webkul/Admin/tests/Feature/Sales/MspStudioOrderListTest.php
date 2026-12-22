@@ -114,7 +114,8 @@ it('names each step and offers its one action: remind, verify, ship, then mark s
     $xpath = new DOMXPath($document);
     $row = fn (Order $order, string $path) => $xpath->query('//article[@data-order="'.$order->increment_id.'"]'.$path);
 
-    expect(trim($row($unpaid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('admin::order-status.unpaid_just_in'))
+    expect(trim($row($unpaid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.tabs.awaiting_payment'))
+        ->and($row($unpaid, '//span[@data-stage]')->item(0)->getAttribute('title'))->toBe(trans('admin::order-status.unpaid_just_in'))
         ->and($row($unpaid, '//a[@data-action="remind"]')->item(0)->getAttribute('href'))->toStartWith('https://wa.me/60121111111?text=')
         ->and($row($unpaid, '//a[@data-action="remind"]')->item(0)->getAttribute('target'))->toBe('_blank')
         ->and(trim($row($paid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-verification'))

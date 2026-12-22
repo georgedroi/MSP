@@ -246,7 +246,11 @@
                         </div>
 
                         <div class="msp-orders-c-status">
-                            <span class="msp-orders-pill is-{{ \App\Support\UnpaidOrderStatus::TONES[$shown] ?? \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES[$shown] ?? 'neutral' }}" data-stage="{{ $stage }}">{{ $label ? trans('msp-admin-theme::app.orders.status.'.$label) : trans('admin::order-status.'.$shown) }}</span>
+                            @if (in_array($shown, \App\Support\UnpaidOrderStatus::AGES, true))
+                                <span class="msp-orders-pill is-{{ \App\Support\UnpaidOrderStatus::TONES[$shown] }}" data-stage="{{ $stage }}" data-unpaid-age="{{ $shown }}" title="{{ trans('admin::order-status.'.$shown) }}">{{ trans('msp-admin-theme::app.orders.tabs.awaiting_payment') }}</span>
+                            @else
+                                <span class="msp-orders-pill is-{{ \App\Support\UnpaidOrderStatus::TONES[$shown] ?? \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES[$shown] ?? 'neutral' }}" data-stage="{{ $stage }}">{{ $label ? trans('msp-admin-theme::app.orders.status.'.$label) : trans('admin::order-status.'.$shown) }}</span>
+                            @endif
                             <span @class(['msp-orders-awb', 'is-done' => (bool) $shipment?->track_number])>{{ $shipment?->track_number ? trans('msp-admin-theme::app.orders.awb') : trans('msp-admin-theme::app.orders.no-awb') }}</span>
                         </div>
 
