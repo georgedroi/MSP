@@ -172,6 +172,10 @@ return [
         'selected' => ':count seçildi',
         'generate' => 'J&T AWB oluştur',
         'generate-confirm' => 'Seçilen siparişler için J&T AWB oluşturulsun mu? Her AWB kargo hesabından ücretlendirilir.',
+        'cancel-confirm' => '#:order numaralı sipariş iptal edilsin mi? Bu işlem geri alınamaz.',
+        'print-pl' => 'P/L yazdır',
+        'print-both' => 'AWB ve P/L yazdır',
+        'awb-first' => 'Önce AWB oluşturun',
         'print' => 'Sade etiket yazdır',
         'clear' => 'Temizle',
 
@@ -183,6 +187,9 @@ return [
             'ship' => 'Gönder',
             'review' => 'İncele',
             'view' => 'Görüntüle',
+            'more' => 'Daha fazla',
+            'cancel' => 'İptal et',
+            'packed' => 'Paketlendi',
         ],
 
         'breadcrumb' => 'İçerik yolu',
@@ -279,7 +286,6 @@ return [
             'count' => ':total üründen :done paketlendi.',
             'all' => 'Tüm ürünler paketlendi.',
             'print-list' => 'Paketleme listesini yazdır',
-            'continue' => 'Paketlendi · devam',
         ],
         'ship' => [
             'title' => ':carrier ile gönder',

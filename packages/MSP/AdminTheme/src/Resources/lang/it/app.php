@@ -172,6 +172,10 @@ return [
         'selected' => ':count selezionati',
         'generate' => 'Genera AWB J&T',
         'generate-confirm' => 'Generare gli AWB J&T per gli ordini selezionati? Ogni AWB viene addebitato sull\'account del corriere.',
+        'cancel-confirm' => 'Annullare l\'ordine #:order? L\'operazione non può essere annullata.',
+        'print-pl' => 'Stampa P/L',
+        'print-both' => 'Stampa AWB e P/L',
+        'awb-first' => 'Prenota prima l\'AWB',
         'print' => 'Stampa etichette semplici',
         'clear' => 'Annulla',
 
@@ -183,6 +187,9 @@ return [
             'ship' => 'Spedisci',
             'review' => 'Esamina',
             'view' => 'Vedi',
+            'more' => 'Altro',
+            'cancel' => 'Annulla',
+            'packed' => 'Imballato',
         ],
 
         'breadcrumb' => 'Percorso di navigazione',
@@ -279,7 +286,6 @@ return [
             'count' => ':done di :total articoli imballati.',
             'all' => 'Tutti gli articoli imballati.',
             'print-list' => 'Stampa distinta di imballaggio',
-            'continue' => 'Imballato · continua',
         ],
         'ship' => [
             'title' => 'Spedisci con :carrier',

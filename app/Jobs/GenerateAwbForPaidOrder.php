@@ -14,7 +14,7 @@ use Webkul\Sales\Repositories\OrderCommentRepository;
 
 /**
  * Book the AWB of an order the phone's payment notification confirmed as paid, through the To ship page's service
- * (EasyParcel or the J&T API), so it waits on To ship packed and ready for the courier. It runs once only, because a
+ * (EasyParcel or the J&T API), so it waits on To ship with its AWB for an admin to pack it. It runs once only, because a
  * repeated EasyParcel booking is charged again; when the AWB cannot be made, the reason is noted on the order and the
  * order stays on To ship for Generate AWB or a typed AWB.
  */

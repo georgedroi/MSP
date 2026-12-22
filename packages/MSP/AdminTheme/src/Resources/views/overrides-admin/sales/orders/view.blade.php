@@ -38,7 +38,7 @@
 
         <div class="msp-op-head">
             <div>
-                <h1>#{{ $o->increment_id }} @if (in_array($shown, \App\Support\UnpaidOrderStatus::AGES, true))<span class="msp-orders-pill is-{{ $tones[$shown] }}" data-unpaid-age="{{ $shown }}" title="{{ trans('admin::order-status.'.$shown) }}">{{ trans('msp-admin-theme::app.orders.tabs.awaiting_payment') }}</span>@else<span class="msp-orders-pill is-{{ $tones[$shown] ?? 'neutral' }}">{{ trans('admin::order-status.'.$shown) }}</span>@endif</h1>
+                <h1>#{{ $o->increment_id }} @if (in_array($shown, \App\Support\UnpaidOrderStatus::AGES, true))<span class="msp-orders-pill is-{{ $tones[$shown] }}" data-unpaid-age="{{ $shown }}" title="{{ trans('admin::order-status.'.$shown) }}">{{ trans('msp-admin-theme::app.orders.tabs.awaiting_payment') }}</span>@else<span class="msp-orders-pill is-{{ $tones[$shown] ?? 'neutral' }}" data-stage="{{ $studio['stage'] }}">{{ trans('admin::order-status.'.$shown) }}</span>@endif</h1>
                 <p class="msp-op-muted">{{ core()->formatDate($o->created_at, 'd M Y, H:i') }} · {{ $method }} · {{ $total }}</p>
             </div>
             <a class="msp-orders-btn is-light" href="{{ route('admin.sales.orders.view', ['id' => $o->id, 'classic' => 1]) }}" data-classic>{{ trans('msp-admin-theme::app.order.full-details') }}</a>
@@ -111,6 +111,9 @@
 
                         @case ('pack')
                             <h2>2 · {{ trans('msp-admin-theme::app.order.pack.title') }}</h2>
+                            @if ($studio['shipment'])
+                                <p>{{ trans('msp-admin-theme::app.order.shipped.awb') }} <strong data-awb>{{ $studio['shipment']->track_number }}</strong> · {{ $studio['shipment']->carrier_title }}</p>
+                            @endif
                             <p>{{ trans('msp-admin-theme::app.order.pack.help') }}</p>
                             <ul class="msp-op-pack" data-msp-pack>
                                 @foreach ($o->items as $item)
@@ -126,14 +129,13 @@
                             <p class="msp-op-muted" data-msp-pack-note data-template="{{ trans('msp-admin-theme::app.order.pack.count', ['done' => '__DONE__', 'total' => '__TOTAL__']) }}" data-done="{{ trans('msp-admin-theme::app.order.pack.all') }}"></p>
                             @if ($can['workflow'])
                                 <div class="msp-op-actions">
+                                    <a class="msp-orders-btn is-dark" href="{{ $studio['awbUrl'] }}" target="_blank" rel="noopener" data-print-awb>{{ trans('msp-admin-theme::app.order.shipped.print') }}</a>
                                     <a class="msp-orders-btn is-light" href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$o->id]]) }}" target="_blank" rel="noopener" data-packing-list>{{ trans('msp-admin-theme::app.order.pack.print-list') }}</a>
                                 </div>
-                            @endif
-                            @if ($can['workflow'])
-                                @php $primary = ['form' => 'msp-op-primary', 'label' => trans('msp-admin-theme::app.order.pack.continue'), 'hint' => 'pack', 'pack' => true] @endphp
+                                @php $primary = ['form' => 'msp-op-primary', 'label' => trans('msp-admin-theme::app.orders.actions.packed'), 'hint' => 'pack', 'pack' => true] @endphp
                                 <form id="msp-op-primary" method="post" action="{{ route('admin.sales.orders.workflow.update', $o->id) }}">
                                     @csrf
-                                    <input type="hidden" name="workflow_status" value="packing">
+                                    <input type="hidden" name="workflow_status" value="ready_to_ship">
                                     <input type="hidden" name="expected_status" value="{{ $studio['stage'] }}">
                                 </form>
                             @endif

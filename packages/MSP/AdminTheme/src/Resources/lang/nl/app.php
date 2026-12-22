@@ -172,6 +172,10 @@ return [
         'selected' => ':count geselecteerd',
         'generate' => 'J&T-AWB aanmaken',
         'generate-confirm' => 'J&T-AWB\'s aanmaken voor de geselecteerde bestellingen? Elke AWB wordt op het koeriersaccount gerekend.',
+        'cancel-confirm' => 'Bestelling #:order annuleren? Dit kan niet ongedaan worden gemaakt.',
+        'print-pl' => 'P/L afdrukken',
+        'print-both' => 'AWB & P/L afdrukken',
+        'awb-first' => 'Boek eerst de AWB',
         'print' => 'Eenvoudige labels afdrukken',
         'clear' => 'Wissen',
 
@@ -183,6 +187,9 @@ return [
             'ship' => 'Verzenden',
             'review' => 'Bekijken',
             'view' => 'Bekijken',
+            'more' => 'Meer',
+            'cancel' => 'Annuleren',
+            'packed' => 'Ingepakt',
         ],
 
         'breadcrumb' => 'Kruimelpad',
@@ -279,7 +286,6 @@ return [
             'count' => ':done van :total artikelen ingepakt.',
             'all' => 'Alle artikelen ingepakt.',
             'print-list' => 'Paklijst afdrukken',
-            'continue' => 'Ingepakt · verder',
         ],
         'ship' => [
             'title' => 'Verzenden met :carrier',

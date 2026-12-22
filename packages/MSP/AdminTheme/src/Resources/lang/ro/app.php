@@ -172,6 +172,10 @@ return [
         'selected' => ':count selectate',
         'generate' => 'Generează AWB J&T',
         'generate-confirm' => 'Generezi AWB J&T pentru comenzile selectate? Fiecare AWB se taxează din contul curierului.',
+        'cancel-confirm' => 'Anulezi comanda #:order? Acțiunea nu poate fi anulată.',
+        'print-pl' => 'Tipărește P/L',
+        'print-both' => 'Tipărește AWB și P/L',
+        'awb-first' => 'Rezervă întâi AWB-ul',
         'print' => 'Tipărește etichete simple',
         'clear' => 'Șterge',
 
@@ -183,6 +187,9 @@ return [
             'ship' => 'Expediază',
             'review' => 'Analizează',
             'view' => 'Vezi',
+            'more' => 'Mai mult',
+            'cancel' => 'Anulează',
+            'packed' => 'Ambalată',
         ],
 
         'breadcrumb' => 'Fir de navigare',
@@ -279,7 +286,6 @@ return [
             'count' => ':done din :total produse ambalate.',
             'all' => 'Toate produsele ambalate.',
             'print-list' => 'Tipărește lista de împachetare',
-            'continue' => 'Ambalată · continuă',
         ],
         'ship' => [
             'title' => 'Expediază cu :carrier',

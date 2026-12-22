@@ -278,7 +278,7 @@ it('lists paid orders still to ship, oldest first, and leaves unpaid and shipped
     expect(strpos($html, 'awb['.$older->id.']'))->toBeLessThan(strpos($html, 'awb['.$newer->id.']'));
 });
 
-it('ships an order with the typed AWB, deducts stock and moves it to handed over to courier', function () {
+it('ships an order with the typed AWB, deducts stock and moves it to packing with its AWB', function () {
     $order = toShipOrder('ready_to_ship');
     $productId = $order->items->first()->product_id;
 
@@ -294,7 +294,7 @@ it('ships an order with the typed AWB, deducts stock and moves it to handed over
     expect($shipment->track_number)->toBe('JT0001234567')
         ->and($shipment->carrier_title)->toBe('J&T Express')
         ->and((int) $shipment->total_qty)->toBe(1)
-        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship')
+        ->and($order->fresh()->workflow_status)->toBe('packing')
         ->and((int) $order->fresh()->items->first()->qty_shipped)->toBe(1)
         ->and((int) ProductInventory::query()->where('product_id', $productId)->sum('qty'))->toBe(4)
         ->and($order->comments()->latest('id')->first()->comment)->toContain('JT0001234567');
@@ -555,7 +555,7 @@ it('books the cheapest J&T pickup through EasyParcel, ships the order and lists 
     $booking = EasyParcelBooking::query()->where('order_id', $order->id)->sole();
 
     expect($shipment->track_number)->toBe('630012345678')
-        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship')
+        ->and($order->fresh()->workflow_status)->toBe('packing')
         ->and($booking->status)->toBe(EasyParcelBooking::SHIPPED)
         ->and($booking->mode)->toBe('sandbox')
         ->and($booking->ep_order_no)->toBe('EI-2612-AB12C')
@@ -836,7 +836,7 @@ it('cancels a parcel at EasyParcel and puts its order back to packing with its s
     post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
 
     expect((int) ProductInventory::query()->where('product_id', $productId)->sum('qty'))->toBe(4)
-        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship');
+        ->and($order->fresh()->workflow_status)->toBe('packing');
 
     post(route('admin.seller_workspace.to_ship.parcels.cancel'), ['parcels' => ['ES-2612-XY34Z'], 'remark' => 'Customer changed the address'])
         ->assertRedirect(route('admin.seller_workspace.to_ship'))
@@ -878,7 +878,7 @@ it('cancels nothing for an order already handed to the courier and leaves the or
         ->assertSessionMissing('to-ship-status');
 
     expect(Shipment::query()->where('order_id', $order->id)->exists())->toBeTrue()
-        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship');
+        ->and($order->fresh()->workflow_status)->toBe('packing');
 
     $order->forceFill(['workflow_status' => 'shipping'])->save();
 
@@ -1046,7 +1046,7 @@ it('rebooks a live parcel as an additional one, once, and leaves the order as it
         ->and($sent['receiver']['name'])->toBe('Aiman Rahman')
         ->and($extra->parcel_no)->toBe('ES-2612-EXTR1')
         ->and($extra->status)->toBe('booked')
-        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship')
+        ->and($order->fresh()->workflow_status)->toBe('packing')
         ->and(Shipment::query()->where('order_id', $order->id)->sole()->track_number)->toBe('630012345678')
         ->and($order->comments()->latest('id')->first()->comment)->toContain('ES-2612-EXTR1');
 });
@@ -1068,7 +1068,7 @@ it('rebooks a parcel cancelled on EasyParcel as the order\'s new shipment, and a
     expect(epSent('/shipment/submit_orders'))->toHaveCount(1)
         ->and(Shipment::query()->where('order_id', $order->id)->sole()->track_number)->toBe('630088888888')
         ->and(EasyParcelBooking::query()->where('order_id', $order->id)->sole()->parcel_no)->toBe('ES-2612-NEW01')
-        ->and($order->fresh()->workflow_status)->toBe('ready_to_ship')
+        ->and($order->fresh()->workflow_status)->toBe('packing')
         ->and((int) ProductInventory::query()->where('product_id', $productId)->sum('qty'))->toBe(4);
 });
 

@@ -172,6 +172,10 @@ return [
         'selected' => ':count dipilih',
         'generate' => 'Buat AWB J&T',
         'generate-confirm' => 'Buat AWB J&T untuk pesanan yang dipilih? Setiap AWB ditagihkan ke akun kurir.',
+        'cancel-confirm' => 'Batalkan pesanan #:order? Ini tidak dapat diurungkan.',
+        'print-pl' => 'Cetak P/L',
+        'print-both' => 'Cetak AWB & P/L',
+        'awb-first' => 'Pesan AWB dulu',
         'print' => 'Cetak label polos',
         'clear' => 'Hapus',
 
@@ -183,6 +187,9 @@ return [
             'ship' => 'Kirim',
             'review' => 'Tinjau',
             'view' => 'Lihat',
+            'more' => 'Lainnya',
+            'cancel' => 'Batalkan',
+            'packed' => 'Sudah dikemas',
         ],
 
         'breadcrumb' => 'Navigasi jejak',
@@ -279,7 +286,6 @@ return [
             'count' => ':done dari :total barang dikemas.',
             'all' => 'Semua barang dikemas.',
             'print-list' => 'Cetak daftar kemas',
-            'continue' => 'Sudah dikemas · lanjut',
         ],
         'ship' => [
             'title' => 'Kirim dengan :carrier',

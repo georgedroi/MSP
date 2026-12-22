@@ -643,7 +643,7 @@ it('marks a matched order paid but books no AWB when automatic AWB is off', func
     Queue::assertNotPushed(GenerateAwbForPaidOrder::class);
 });
 
-it('ships a phone-paid order with the AWB J&T issues, packed and ready for the courier', function () {
+it('ships a phone-paid order with the AWB J&T issues, waiting in To ship to be packed', function () {
     useFakeJnt();
 
     Http::fake(['jnt.example.test/*' => Http::response(['code' => '1', 'msg' => 'success', 'data' => ['billCode' => 'jtauto123']])]);
@@ -659,7 +659,7 @@ it('ships a phone-paid order with the AWB J&T issues, packed and ready for the c
     $order = $matched->order->fresh();
 
     expect(Shipment::query()->where('order_id', $order->id)->sole()->track_number)->toBe('JTAUTO123')
-        ->and(OrderWorkflow::current($order))->toBe('ready_to_ship')
+        ->and(OrderWorkflow::current($order))->toBe('packing')
         ->and(OrderComment::query()->where('order_id', $order->id)->pluck('comment')->implode("\n"))->toContain(trans('admin::seller-workspace.to-ship.history-note-auto', ['awb' => 'JTAUTO123']));
 
     Http::assertSentCount(1);

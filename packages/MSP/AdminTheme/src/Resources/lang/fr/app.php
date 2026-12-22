@@ -172,6 +172,10 @@ return [
         'selected' => ':count sélectionnées',
         'generate' => 'Générer l\'AWB J&T',
         'generate-confirm' => 'Générer les AWB J&T des commandes sélectionnées ? Chaque AWB est facturé au compte transporteur.',
+        'cancel-confirm' => 'Annuler la commande #:order ? Cette action est irréversible.',
+        'print-pl' => 'Imprimer la P/L',
+        'print-both' => 'Imprimer AWB et P/L',
+        'awb-first' => 'Réservez d\'abord l\'AWB',
         'print' => 'Imprimer des étiquettes simples',
         'clear' => 'Effacer',
 
@@ -183,6 +187,9 @@ return [
             'ship' => 'Expédier',
             'review' => 'Examiner',
             'view' => 'Voir',
+            'more' => 'Plus',
+            'cancel' => 'Annuler',
+            'packed' => 'Emballée',
         ],
 
         'breadcrumb' => 'Fil d\'Ariane',
@@ -279,7 +286,6 @@ return [
             'count' => ':done sur :total articles emballés.',
             'all' => 'Tous les articles sont emballés.',
             'print-list' => 'Imprimer la liste de colisage',
-            'continue' => 'Emballée · continuer',
         ],
         'ship' => [
             'title' => 'Expédier avec :carrier',

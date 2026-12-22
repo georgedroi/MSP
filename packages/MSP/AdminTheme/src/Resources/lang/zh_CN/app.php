@@ -172,6 +172,10 @@ return [
         'selected' => ':count 张已选',
         'generate' => '生成 J&T 运单',
         'generate-confirm' => '为所选订单生成 J&T 运单？每张运单都会从快递账户扣费。',
+        'cancel-confirm' => '取消订单 #:order？此操作无法撤销。',
+        'print-pl' => '打印装箱单',
+        'print-both' => '打印 AWB 和装箱单',
+        'awb-first' => '请先生成 AWB',
         'print' => '打印普通面单',
         'clear' => '取消选择',
 
@@ -183,6 +187,9 @@ return [
             'ship' => '发货',
             'review' => '处理',
             'view' => '查看',
+            'more' => '更多',
+            'cancel' => '取消',
+            'packed' => '已打包',
         ],
 
         'breadcrumb' => '面包屑导航',
@@ -279,7 +286,6 @@ return [
             'count' => '已打包 :done / :total 件。',
             'all' => '全部商品已打包。',
             'print-list' => '打印装箱单',
-            'continue' => '已打包 · 继续',
         ],
         'ship' => [
             'title' => '用 :carrier 发货',
