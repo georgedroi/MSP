@@ -382,14 +382,19 @@ it('lets only the store owner create or turn off the phone key, and shows the ke
     postJson(route('tng.payment_notifications.store'), ['text' => 'You have received RM10.00'], ['Authorization' => 'Bearer '.$key])->assertUnauthorized();
 });
 
-it('keeps only payments received for the store payee and ignores every other phone notification', function () {
+it('keeps only payments received for the store payees and ignores every other phone notification', function () {
+    Queue::fake();
+
     $order = placeTngOrder(10);
+    $otherOrder = placeTngOrder(11);
     $headers = ['Authorization' => 'Bearer '.app(TngForwarderRepository::class)->issue(null)];
 
     foreach ([
         ['TNG eWallet', 'DuitNow Transfer is successful! You have successfully transferred RM100.00 to ALI.'],
         ['TNG eWallet', 'Ka-ching! You just got paid RM10.00 received for OTHER SHOP.'],
         ['TNG eWallet', 'Your eWallet balance is low. Reload now for CLICKBIZ ENTERPRISE.'],
+        ['TNG eWallet', 'Your eWallet balance is low. Reload now for Four Gems Marketplace.'],
+        ['TNG eWallet', 'Four Gems Marketplace received RM11.00. Balance RM100.00.'],
     ] as [$title, $text]) {
         postJson(route('tng.payment_notifications.store'), ['title' => $title, 'text' => $text], $headers)
             ->assertOk()
@@ -397,17 +402,28 @@ it('keeps only payments received for the store payee and ignores every other pho
     }
 
     expect(TngPaymentNotification::query()->count())->toBe(0)
-        ->and(OrderWorkflow::current($order->order->fresh()))->toBe('awaiting_payment');
+        ->and(OrderWorkflow::current($order->order->fresh()))->toBe('awaiting_payment')
+        ->and(OrderWorkflow::current($otherOrder->order->fresh()))->toBe('awaiting_payment');
 
     postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM'.$order->amount.' received for clickbiz   enterprise.'], $headers)
         ->assertCreated()
         ->assertJson(['matched' => true]);
 
+    postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'Ka-ching! You just got paid RM'.$otherOrder->amount.' received for FOUR  GEMS marketplace.'], $headers)
+        ->assertCreated()
+        ->assertJson(['matched' => true]);
+
+    config(['manpleasure-tng.payee_aliases' => [' ', '']]);
+
+    postJson(route('tng.payment_notifications.store'), ['text' => 'Ka-ching! You just got paid RM12.00 received for Four Gems Marketplace.'], $headers)
+        ->assertOk()
+        ->assertExactJson(['ignored' => true]);
+
     config(['manpleasure-tng.payee' => '']);
 
     postJson(route('tng.payment_notifications.store'), ['title' => 'TNG eWallet', 'text' => 'You have received RM55.55 from AIMAN'], $headers)->assertCreated();
 
-    expect(TngPaymentNotification::query()->count())->toBe(2);
+    expect(TngPaymentNotification::query()->count())->toBe(3);
 });
 
 it('moves the order a phone payment matched into payment verification when automatic confirmation is off', function () {
