@@ -69,42 +69,6 @@
                                 <span class="msp-cart-title-count">(@{{ itemCount }})</span>
                             </h1>
                         </div>
-
-                        <ol
-                            class="msp-steps"
-                            aria-label="@lang('manpleasure.cart-page.steps')"
-                        >
-                            <li
-                                class="msp-step is-active"
-                                aria-current="step"
-                            >
-                                <span class="msp-step-dot">1</span>
-
-                                <span class="msp-step-label">@lang('manpleasure.cart-page.step-cart')</span>
-                            </li>
-
-                            <li
-                                class="msp-step-line"
-                                aria-hidden="true"
-                            ></li>
-
-                            <li class="msp-step">
-                                <span class="msp-step-dot">2</span>
-
-                                <span class="msp-step-label">@lang('manpleasure.cart-page.step-details')</span>
-                            </li>
-
-                            <li
-                                class="msp-step-line"
-                                aria-hidden="true"
-                            ></li>
-
-                            <li class="msp-step">
-                                <span class="msp-step-dot">3</span>
-
-                                <span class="msp-step-label">@lang('manpleasure.cart-page.step-payment')</span>
-                            </li>
-                        </ol>
                     </div>
 
                     <p

@@ -98,6 +98,8 @@ it('lays out the address, delivery, payment and place order button on one page w
         ->toContain(trans('manpleasure.checkout-page.secure'))
         ->not->toContain('class="mp-header-shell')
         ->not->toContain('class="mp-side-rail"')
+        ->not->toContain('class="msp-co-steps"')
+        ->not->toContain('aria-label="'.trans('manpleasure.checkout-page.steps').'"')
         ->toContain(trans('manpleasure.checkout-page.have-account'))
         ->toContain('href="'.route('shop.customer.session.index').'"')
         ->toContain(trans('manpleasure.checkout-page.mobile-placeholder'))
@@ -239,6 +241,9 @@ it('shows the order confirmed page with the tracker, the payment still due and a
         ->toContain(trans('manpleasure.checkout-page.total-due'))
         ->toContain('RM90.00')
         ->toContain(trans('manpleasure.checkout-page.order-number', ['order' => $order->increment_id]))
+        ->toContain('class="msp-co-summary-title msp-co-order-number"')
+        ->not->toContain('class="msp-co-steps"')
+        ->not->toContain('aria-label="'.trans('manpleasure.checkout-page.steps').'"')
         ->toContain('<v-msp-save-details>')
         ->toContain(trans('manpleasure.checkout-page.discreet'));
 

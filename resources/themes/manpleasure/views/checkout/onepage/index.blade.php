@@ -47,36 +47,6 @@
                     >
                         @lang('shop::app.checkout.onepage.index.checkout')
                     </h1>
-
-                    <nav aria-label="@lang('manpleasure.checkout-page.steps')">
-                        <ol class="msp-co-steps">
-                            <li class="is-done">
-                                <a
-                                    href="{{ route('shop.checkout.cart.index') }}"
-                                    class="msp-co-step"
-                                >
-                                    <span class="msp-co-dot" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                                    </span>
-
-                                    <span>@lang('manpleasure.checkout-page.step-cart')</span>
-
-                                    <span class="sr-only">@lang('manpleasure.checkout-page.step-done')</span>
-                                </a>
-                            </li>
-
-                            <li
-                                class="is-current"
-                                aria-current="step"
-                            >
-                                <span class="msp-co-step">
-                                    <span class="msp-co-dot" aria-hidden="true">2</span>
-
-                                    <span>@lang('shop::app.checkout.onepage.index.checkout')</span>
-                                </span>
-                            </li>
-                        </ol>
-                    </nav>
                 </div>
 
                 <div class="msp-co-cols">

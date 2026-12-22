@@ -31,11 +31,6 @@
 .msp-cart-title-count{font-size:28px;color:var(--msp-muted)}
 
 .msp-steps{display:flex;align-items:center;gap:10px;margin:0;padding:0;list-style:none}
-.msp-step{display:flex;align-items:center;gap:8px;color:var(--msp-muted);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
-.msp-step-dot{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid var(--msp-border-strong);border-radius:999px;font-size:13px;letter-spacing:0}
-.msp-step.is-active{color:var(--msp-text)}
-.msp-step.is-active .msp-step-dot{border-color:var(--msp-pink);background:var(--msp-pink);color:var(--msp-bg)}
-.msp-step-line{width:28px;height:1px;background:var(--msp-border-strong)}
 
 .msp-cart-layout{display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px}
 .msp-cart-list{display:flex;flex:999 1 560px;flex-direction:column;gap:16px;min-width:0}
@@ -149,8 +144,6 @@
     .msp-cart-title{font-size:40px}
     .msp-cart-title-count{font-size:22px}
     .msp-cart-head{margin-bottom:24px}
-    .msp-step-label{display:none}
-    .msp-step.is-active .msp-step-label{display:inline}
     .msp-summary{padding:20px}
 }
 
