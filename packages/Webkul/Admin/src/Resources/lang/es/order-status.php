@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'Recién llegado',
     'unpaid_still_thinking' => 'Aún lo piensa',
     'unpaid_cold' => 'Frío',
-    'auto_cancelled' => 'Cancelado automáticamente',
+    'auto_cancelled' => 'Caducado',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

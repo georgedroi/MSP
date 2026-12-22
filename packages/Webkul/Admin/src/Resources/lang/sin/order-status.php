@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'දැන් ලැබුණා',
     'unpaid_still_thinking' => 'තවම සිතමින්',
     'unpaid_cold' => 'සීතල',
-    'auto_cancelled' => 'ස්වයංක්‍රීයව අවලංගු විය',
+    'auto_cancelled' => 'කල් ඉකුත් වූ',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

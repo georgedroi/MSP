@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'Baru masuk',
     'unpaid_still_thinking' => 'Masih Berpikir',
     'unpaid_cold' => 'Dingin',
-    'auto_cancelled' => 'Dibatalkan Otomatis',
+    'auto_cancelled' => 'Kedaluwarsa',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

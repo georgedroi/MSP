@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'Yeni geldi',
     'unpaid_still_thinking' => 'Hâlâ düşünüyor',
     'unpaid_cold' => 'Soğuk',
-    'auto_cancelled' => 'Otomatik iptal edildi',
+    'auto_cancelled' => 'Süresi doldu',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

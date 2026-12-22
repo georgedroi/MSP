@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'Acabada d’arribar',
     'unpaid_still_thinking' => 'Encara s’ho pensa',
     'unpaid_cold' => 'Freda',
-    'auto_cancelled' => 'Cancel·lada automàticament',
+    'auto_cancelled' => 'Caducada',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

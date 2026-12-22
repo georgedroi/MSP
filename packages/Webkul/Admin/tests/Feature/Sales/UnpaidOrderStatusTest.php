@@ -153,7 +153,7 @@ it('links each unpaid age on the dashboard to the order list shortlisted to that
     get(route('admin.seller_workspace.orders', ['age' => 'lukewarm']))->assertSessionHasErrors('age');
 });
 
-it('cancels an order unpaid for 12 hours, the end of Cold, frees its stock and shows Auto-Cancelled', function () {
+it('cancels an order unpaid for 12 hours, the end of Cold, frees its stock and shows Expired', function () {
     $this->loginAsAdmin();
     $late = unpaidOrder(720);
     $legacy = unpaidOrder(3000, null);
@@ -173,8 +173,8 @@ it('cancels an order unpaid for 12 hours, the end of Cold, frees its stock and s
     $list = get(route('admin.seller_workspace.orders'))->assertOk()->getContent();
     $page = get(route('admin.sales.orders.view', $late->id))->assertOk()->getContent();
 
-    expect(unpaidText($list, '//article[@data-order="'.$late->increment_id.'"]//span[@data-stage]'))->toBe('Auto-Cancelled')
-        ->and(unpaidText($page, '//h1/span[contains(@class, "msp-orders-pill")]'))->toBe('Auto-Cancelled');
+    expect(unpaidText($list, '//article[@data-order="'.$late->increment_id.'"]//span[@data-stage]'))->toBe('Expired')
+        ->and(unpaidText($page, '//h1/span[contains(@class, "msp-orders-pill")]'))->toBe('Expired');
 });
 
 it('never cancels an order with a payment to check, a paid one, or one outside the manual payment steps', function () {

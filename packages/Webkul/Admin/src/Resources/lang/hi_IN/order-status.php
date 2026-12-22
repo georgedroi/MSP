@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'अभी आया',
     'unpaid_still_thinking' => 'अभी सोच रहे हैं',
     'unpaid_cold' => 'ठंडा',
-    'auto_cancelled' => 'स्वतः रद्द',
+    'auto_cancelled' => 'समाप्त',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

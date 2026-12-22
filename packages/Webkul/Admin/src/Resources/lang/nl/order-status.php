@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'Net binnen',
     'unpaid_still_thinking' => 'Denkt nog na',
     'unpaid_cold' => 'Koud',
-    'auto_cancelled' => 'Automatisch geannuleerd',
+    'auto_cancelled' => 'Verlopen',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

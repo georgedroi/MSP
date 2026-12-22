@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'Tocmai a sosit',
     'unpaid_still_thinking' => 'Încă se gândește',
     'unpaid_cold' => 'Rece',
-    'auto_cancelled' => 'Anulată automat',
+    'auto_cancelled' => 'Expirată',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

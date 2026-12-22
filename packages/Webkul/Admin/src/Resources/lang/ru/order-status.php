@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'Только что поступил',
     'unpaid_still_thinking' => 'Ещё думает',
     'unpaid_cold' => 'Холодный',
-    'auto_cancelled' => 'Отменён автоматически',
+    'auto_cancelled' => 'Просрочен',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

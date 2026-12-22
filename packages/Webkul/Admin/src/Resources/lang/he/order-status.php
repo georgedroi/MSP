@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'הגיעה עכשיו',
     'unpaid_still_thinking' => 'עדיין חושבים',
     'unpaid_cold' => 'קרה',
-    'auto_cancelled' => 'בוטלה אוטומטית',
+    'auto_cancelled' => 'פג תוקף',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

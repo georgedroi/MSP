@@ -5,7 +5,7 @@ namespace App\Support;
 use Webkul\Sales\Contracts\Order as OrderContract;
 
 /**
- * The staff-only status of an unpaid order by its age: Just in, Still Thinking, then Cold, and Auto-Cancelled once the
+ * The staff-only status of an unpaid order by its age: Just in, Still Thinking, then Cold, and Expired once the
  * store has cancelled it for not being paid in time. Customers keep seeing the order's own stage.
  */
 class UnpaidOrderStatus
