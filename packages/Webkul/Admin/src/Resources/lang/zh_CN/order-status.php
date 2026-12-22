@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => '刚下单',
     'unpaid_still_thinking' => '考虑中',
     'unpaid_cold' => '冷单',
-    'auto_cancelled' => '自动取消',
+    'auto_cancelled' => '已过期',
     'awaiting_verification' => '待核实付款',
     'payment_clarification' => '付款待说明',
     'confirmed' => '订单已确认',

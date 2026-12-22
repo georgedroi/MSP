@@ -33,7 +33,7 @@ class RecordOrderEvents
 
     /**
      * Record a new workflow stage, or a cancellation or closing, after an order is saved. An order the store cancels
-     * for not being paid already has its Auto-Cancelled stage recorded, so its cancellation is not recorded twice.
+     * for not being paid already has its Expired (auto_cancelled) stage recorded, so its cancellation is not recorded twice.
      */
     public function orderUpdated(Order $order): void
     {

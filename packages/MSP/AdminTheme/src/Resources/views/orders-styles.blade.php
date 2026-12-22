@@ -45,6 +45,8 @@
     .msp-orders-c-status .msp-orders-pill.is-wine, .msp-op-head h1 .msp-orders-pill.is-wine { color: #ff8f8f; }
     .msp-orders-c-status .msp-orders-pill.is-ok, .msp-op-head h1 .msp-orders-pill.is-ok { color: #6ee7a0; }
     .msp-orders-c-status .msp-orders-pill.is-ok[data-unpaid-age="unpaid_just_in"], .msp-op-head h1 .msp-orders-pill.is-ok[data-unpaid-age="unpaid_just_in"] { color: #39ff14; }
+    .msp-orders-c-status .msp-orders-pill.is-gold[data-unpaid-age="unpaid_still_thinking"], .msp-op-head h1 .msp-orders-pill.is-gold[data-unpaid-age="unpaid_still_thinking"] { color: #ffee00; }
+    .msp-orders-c-status .msp-orders-pill.is-wine[data-unpaid-age="unpaid_cold"], .msp-op-head h1 .msp-orders-pill.is-wine[data-unpaid-age="unpaid_cold"] { color: #ff2020; }
     .msp-orders-empty { padding: 28px 12px; color: var(--msp-muted); text-align: center; }
     .msp-orders-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--msp-line); color: var(--msp-muted); font-size: 13px; }
     .msp-orders-pages { display: flex; gap: 6px; }

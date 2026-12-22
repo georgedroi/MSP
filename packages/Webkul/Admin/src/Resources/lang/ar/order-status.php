@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => 'وصل للتو',
     'unpaid_still_thinking' => 'ما زال يفكر',
     'unpaid_cold' => 'بارد',
-    'auto_cancelled' => 'أُلغي تلقائيًا',
+    'auto_cancelled' => 'منتهي الصلاحية',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',

@@ -13,7 +13,7 @@ return [
     'unpaid_just_in' => '新着',
     'unpaid_still_thinking' => '検討中',
     'unpaid_cold' => 'コールド',
-    'auto_cancelled' => '自動キャンセル',
+    'auto_cancelled' => '期限切れ',
     'awaiting_verification' => 'Awaiting payment verification',
     'payment_clarification' => 'Payment clarification required',
     'confirmed' => 'Order confirmed',
