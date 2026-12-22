@@ -1,5 +1,3 @@
-@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:300 700;font-display:swap;src:url("fonts/cormorant-garamond-latin.woff2") format("woff2")}
-@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:300 700;font-display:swap;src:url("fonts/cormorant-garamond-italic-latin.woff2") format("woff2")}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("fonts/inter-latin.woff2") format("woff2")}
 
 .mp-store.msp-theme{
@@ -18,7 +16,6 @@
     --m-wine:#3a1016;
     --m-wine-badge:#6b1e2a;
     --m-wine-deep:#1a1011;
-    --m-serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
     --m-sans:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
     --m-width:1280px;
     --m-pad:32px;
@@ -44,7 +41,7 @@
     --msp-pink:var(--m-gold);
     --msp-blue:var(--m-gold);
     --msp-error:#e8a3a3;
-    --msp-heading:var(--m-serif);
+    --msp-heading:var(--m-sans);
     --msp-body:var(--m-sans);
 
     background:var(--m-bg);
@@ -62,8 +59,9 @@
 .msp-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .msp-eyebrow{margin:0;color:var(--m-gold);font-family:var(--m-sans);font-size:12px;font-weight:500;letter-spacing:.3em;text-transform:uppercase}
-.msp-heading{margin:0;color:var(--m-text);font-family:var(--m-serif);font-weight:400;line-height:1.02;letter-spacing:0}
-.msp-heading em,.msp-heading i{color:var(--m-gold);font-style:italic}
+.msp-heading{margin:0;color:var(--m-text);font-family:var(--m-sans);font-weight:400;line-height:1.02;letter-spacing:0}
+.msp-theme .font-dmserif{font-family:var(--m-sans)}
+.msp-heading em,.msp-heading i{color:var(--m-gold);font-style:normal}
 .msp-diamond{display:inline-block;flex:none;width:8px;height:8px;background:var(--m-gold);transform:rotate(45deg)}
 
 .msp-btn,
@@ -100,7 +98,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-header-row{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:20px 32px;max-width:var(--m-width);margin:0 auto;padding:20px var(--m-pad)}
 
 .msp-wordmark{display:flex;flex-direction:column;flex:none;color:var(--m-text);line-height:1;text-decoration:none}
-.msp-wordmark-name{margin:0;font-family:var(--m-serif);font-size:26px;font-weight:500;letter-spacing:.28em}
+.msp-wordmark-name{margin:0;font-family:var(--m-sans);font-size:26px;font-weight:500;letter-spacing:.28em}
 .msp-wordmark-sub{margin:6px 0 0;color:var(--m-gold);font-size:10px;letter-spacing:.62em}
 .msp-wordmark:hover .msp-wordmark-name{color:var(--m-text)}
 
@@ -207,9 +205,9 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(220px,calc(25% - 1px)),1fr));border-top:1px solid var(--m-line);border-left:1px solid var(--m-line)}
 .msp-category-card{display:flex;flex-direction:column;justify-content:space-between;min-height:180px;padding:26px;border-right:1px solid var(--m-line);border-bottom:1px solid var(--m-line);color:var(--m-text);text-decoration:none;transition:background-color .15s}
 .msp-category-card:hover{background:var(--m-surface)}
-.msp-category-number{color:var(--m-gold);font-family:var(--m-serif);font-size:18px;font-style:italic}
+.msp-category-number{color:var(--m-gold);font-family:var(--m-sans);font-size:18px}
 .msp-category-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;color:var(--m-muted)}
-.msp-category-name{color:var(--m-text);font-family:var(--m-serif);font-size:27px;line-height:1.1}
+.msp-category-name{color:var(--m-text);font-family:var(--m-sans);font-size:27px;line-height:1.1}
 .msp-category-card:hover .msp-category-foot{color:var(--m-gold)}
 
 .msp-tabs{display:flex;flex-wrap:wrap;gap:8px}
@@ -240,7 +238,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-discreet-copy p:not(.msp-eyebrow){max-width:440px;margin:22px 0 0;color:var(--m-text-soft)}
 .msp-section .msp-discreet .msp-steps{display:grid;flex:1 1 520px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;min-width:0;margin:0;padding:0;list-style:none}
 .msp-section .msp-discreet .msp-steps li{display:flex;flex-direction:column;padding:26px 22px;border:1px solid var(--m-line);border-radius:2px;background:var(--m-bg)}
-.msp-step-number{color:var(--m-gold);font-family:var(--m-serif);font-size:40px;font-style:italic;line-height:1}
+.msp-step-number{color:var(--m-gold);font-family:var(--m-sans);font-size:40px;line-height:1}
 .msp-step-title{margin:18px 0 6px;font-weight:600}
 .msp-step-text{color:var(--m-muted);font-size:14px}
 
@@ -401,7 +399,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-auth-tabs{display:flex;margin-bottom:28px;border-bottom:1px solid var(--m-line)}
 .msp-auth-tabs a{display:grid;flex:1;place-items:center;height:52px;margin-bottom:-1px;color:var(--m-muted);font-size:14px;letter-spacing:.08em;text-decoration:none}
 .msp-auth-tabs a[aria-current=page]{border-bottom:2px solid var(--m-gold);color:var(--m-text);font-weight:600}
-.msp-auth-form h1{margin:0 0 8px;color:var(--m-text);font-family:var(--m-serif);font-size:34px;font-weight:400;line-height:1.1}
+.msp-auth-form h1{margin:0 0 8px;color:var(--m-text);font-family:var(--m-sans);font-size:34px;font-weight:400;line-height:1.1}
 .msp-auth-form h1+p,.msp-auth-form .mp-register-intro{margin-top:0;color:var(--m-muted);font-size:15px}
 .msp-auth-form .mt-14{margin-top:24px}
 .msp-auth-form label{color:var(--m-text-soft);font-size:13px}
@@ -421,7 +419,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-account-nav a,.msp-account-signout button{display:block;width:100%;padding:12px 0 12px 14px;border:0;border-bottom:1px solid var(--m-line);background:none;color:var(--m-muted);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
 .msp-account-nav a:hover,.msp-account-signout button:hover{color:var(--m-text)}
 .msp-account-nav a[aria-current=page]{box-shadow:inset 2px 0 0 var(--m-gold);color:var(--m-text)}
-.msp-account-body h2{color:var(--m-text);font-family:var(--m-serif);font-size:32px;font-weight:400}
+.msp-account-body h2{color:var(--m-text);font-family:var(--m-sans);font-size:32px;font-weight:400}
 .msp-account-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:24px;border-bottom:1px solid var(--m-line)}
 .msp-account-h{font-size:40px}
 .msp-account-sub{margin:8px 0 0;color:var(--m-muted)}
