@@ -558,10 +558,25 @@ it('sets product names on cards, home page tabs and the wishlist in the sans ser
         preg_match_all('/\.'.$class.'\{([^}]*)\}/', $css, $rules);
 
         expect($rules[1])->not->toBeEmpty()
-            ->and(implode(';', $rules[1]))->not->toContain('--m-serif')
             ->and($rules[1][0])->toContain('font-family:var(--m-sans)')
             ->toContain('font-variant-numeric:lining-nums');
     }
+});
+
+it('uses no serif font anywhere in the msp theme', function () {
+    core()->getCurrentChannel()->theme = 'msp';
+
+    expect(get(route('shop.home.index'))->assertOk()->getContent())->not->toContain('cormorant');
+
+    $css = file_get_contents(public_path('themes/shop/msp/msp.css'));
+
+    expect($css)->not->toContain('--m-serif')
+        ->not->toContain('Cormorant')
+        ->not->toMatch('/font-style:italic/')
+        ->toContain('--msp-heading:var(--m-sans)')
+        ->toContain('.msp-theme .font-dmserif{font-family:var(--m-sans)}')
+        ->and(file_exists(public_path('themes/shop/msp/fonts/cormorant-garamond-latin.woff2')))->toBeFalse()
+        ->and(file_exists(public_path('themes/shop/msp/fonts/cormorant-garamond-italic-latin.woff2')))->toBeFalse();
 });
 
 it('keeps the msp buy card pinned under the header on wide screens, with the fold-out panels beside it', function () {

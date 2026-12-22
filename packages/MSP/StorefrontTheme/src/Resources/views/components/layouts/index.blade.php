@@ -69,8 +69,6 @@
 
         <link rel="preload" href="{{ asset('themes/shop/msp/fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
 
-        <link rel="preload" href="{{ asset('themes/shop/msp/fonts/cormorant-garamond-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-
         <link rel="stylesheet" href="{{ asset('themes/shop/msp/msp.css') }}?v={{ filemtime(public_path('themes/shop/msp/msp.css')) }}">
 
         @stack('styles')
