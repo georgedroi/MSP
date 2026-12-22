@@ -4,6 +4,7 @@ namespace Webkul\Shop\Http\Controllers;
 
 use App\Repositories\OrderEventRepository;
 use App\Services\CheckoutAccount;
+use App\Support\LoginReturn;
 use App\Support\OrderWorkflow;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -162,7 +163,7 @@ class OnepageController extends Controller
      */
     protected function redirectToSignIn()
     {
-        session()->put('shop.url.intended', route('shop.checkout.onepage.index'));
+        LoginReturn::pin(route('shop.checkout.onepage.index'));
 
         return redirect()->route('shop.customer.session.index');
     }

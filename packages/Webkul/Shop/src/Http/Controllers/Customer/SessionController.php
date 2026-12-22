@@ -3,6 +3,7 @@
 namespace Webkul\Shop\Http\Controllers\Customer;
 
 use App\Support\CustomerLogin;
+use App\Support\LoginReturn;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cookie;
@@ -24,11 +25,14 @@ class SessionController extends Controller
             return redirect()->route('shop.home.index');
         }
 
+        LoginReturn::remember(request());
+
         return view('shop::customers.sign-in');
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Sign the customer in and send them back to the page they were on, prepare their cart through
+     * the customer.after.login event, and fall back to the account page or home when there is none.
      *
      * @return Response
      */
@@ -64,12 +68,9 @@ class SessionController extends Controller
             return redirect()->back();
         }
 
-        /**
-         * Event passed to prepare cart after login.
-         */
         Event::dispatch('customer.after.login', auth()->guard()->user());
 
-        if ($intended = session()->pull('shop.url.intended')) {
+        if ($intended = LoginReturn::pull()) {
             return redirect()->to($intended);
         }
 

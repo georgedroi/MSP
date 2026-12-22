@@ -2,6 +2,7 @@
 
 namespace Webkul\Shop\Http\Middleware;
 
+use App\Support\LoginReturn;
 use Closure;
 use Illuminate\Http\Request;
 
@@ -21,6 +22,10 @@ class AuthenticateCustomer
                 return response()->json([
                     'message' => '',
                 ], 401);
+            }
+
+            if ($request->isMethod('GET')) {
+                LoginReturn::pin($request->fullUrl());
             }
 
             return redirect()->route('shop.customer.session.index');
