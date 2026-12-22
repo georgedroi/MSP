@@ -77,7 +77,7 @@ beforeEach(function () {
     }
 });
 
-it('lays out the cart page with the title, steps, item cards, summary and only the payment methods the store takes', function () {
+it('lays out the cart page with the title and no steps bar, item cards, summary and only the payment methods the store takes', function () {
     cartPageCartWith(120);
 
     $html = get(route('shop.checkout.cart.index'))->assertOk()->getContent();
@@ -85,8 +85,9 @@ it('lays out the cart page with the title, steps, item cards, summary and only t
     expect($html)
         ->toContain('href="'.asset('themes/shop/manpleasure/msp-cart.css'))
         ->toContain(trans('manpleasure.cart-page.eyebrow'))
-        ->toContain('aria-current="step"')
-        ->toContain(trans('manpleasure.cart-page.step-details'))
+        ->not->toContain('aria-current="step"')
+        ->not->toContain('class="msp-steps"')
+        ->not->toContain('aria-label="'.trans('manpleasure.cart-page.steps').'"')
         ->toContain('class="msp-card msp-item"')
         ->toContain('aria-label="'.trans('manpleasure.cart-page.increase').'"')
         ->toContain('aria-label="'.trans('manpleasure.cart-page.decrease').'"')

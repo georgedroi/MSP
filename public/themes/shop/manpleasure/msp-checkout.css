@@ -35,23 +35,9 @@
 .msp-co .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .msp-co-title{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:32px}
-.msp-co-title-end{justify-content:flex-end}
 .msp-co-h1{margin:0;font-family:var(--msp-heading);font-size:52px;font-weight:400;line-height:1;letter-spacing:1px;text-transform:uppercase;color:var(--msp-text)}
 .msp-co-h1:focus{outline:none}
 
-.msp-co-steps{display:flex;align-items:center;gap:0;margin:0;padding:0;list-style:none}
-.msp-co-steps li{display:flex;align-items:center}
-.msp-co-steps li+li::before{content:"";display:block;width:36px;height:1px;margin:0 12px;background:var(--msp-border-strong)}
-.msp-co-steps li.is-done+li::before,.msp-co-steps li.is-done+li.is-done::before{background:var(--msp-blue)}
-.msp-co-step{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--msp-muted);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-decoration:none}
-.msp-co-dot{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1px solid var(--msp-border-strong);border-radius:50%;font-size:12px;letter-spacing:0;color:var(--msp-muted)}
-.msp-co-dot svg{width:14px;height:14px}
-.msp-co-steps .is-done .msp-co-step{color:var(--msp-text-2)}
-.msp-co-steps .is-done .msp-co-dot{background:var(--msp-blue);border-color:var(--msp-blue);color:var(--msp-bg)}
-.msp-co-steps .is-current .msp-co-step{color:var(--msp-text)}
-.msp-co-steps .is-current .msp-co-dot{background:var(--msp-pink);border-color:var(--msp-pink);color:var(--msp-bg);font-weight:700}
-a.msp-co-step:hover span:not(.msp-co-dot){color:var(--msp-blue)}
-a.msp-co-step:focus-visible{outline:2px solid var(--msp-pink);outline-offset:4px;border-radius:6px}
 
 .msp-co-cols{display:flex;flex-wrap:wrap;align-items:flex-start;gap:32px}
 .msp-co-main{flex:999 1 560px;min-width:0;display:grid;gap:20px}
@@ -155,6 +141,7 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
 .msp-co-summary{padding:24px;background:var(--msp-surface);border:1px solid var(--msp-border);border-radius:16px}
 .msp-co-summary-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
 .msp-co-summary-title{margin:0;font-family:var(--msp-heading);font-size:24px;font-weight:400;letter-spacing:1px;text-transform:uppercase;color:var(--msp-text)}
+.msp-co-order-number{font-family:var(--msp-body);font-size:18px;font-weight:700;letter-spacing:1.5px}
 .msp-co-summary-head .msp-co-link{min-height:44px}
 .msp-co-lines{display:grid;gap:14px;margin:0 0 16px;padding:0 0 16px;list-style:none;border-bottom:1px solid var(--msp-border)}
 .msp-co-line{display:flex;align-items:center;gap:12px}
@@ -237,7 +224,6 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
 .msp-co-qr-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:12px 0}
 .msp-co-qr-card .msp-co-qr{width:300px;margin:0;aspect-ratio:auto;padding:10px}
 .msp-co-qr-save{min-height:48px}
-.msp-co-title-tight{margin-bottom:16px}
 .msp-co-hero-compact{gap:4px;padding:0}
 .msp-co-hero-compact .msp-co-hero-eyebrow{margin:0}
 .msp-co-hero-compact .msp-co-hero-title{font-size:40px}
@@ -273,8 +259,6 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
     .msp-co{padding:24px 16px 48px}
     .msp-co-h1{font-size:40px}
     .msp-co-hero-title{font-size:44px}
-    .msp-co-steps li+li::before{width:16px;margin:0 6px}
-    .msp-co-step{gap:6px;font-size:11px;letter-spacing:1.2px}
     .msp-co-grid-3{grid-template-columns:1fr 1fr}
     .msp-co-grid-3>:last-child{grid-column:1 / -1}
     .msp-co-info{grid-template-columns:1fr}
@@ -292,7 +276,6 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
     .msp-co-hero-compact .msp-co-hero-title{font-size:32px}
     .msp-co-pay-figure{font-size:40px}
     .msp-co-pay-order-no{font-size:28px}
-    .msp-co-title-tight{display:none}
     .msp-co-hero-compact .msp-co-hero-text{display:none}
     .msp-co-pay-due,.msp-co-pay-order{padding:12px 16px}
     .msp-co-howto .msp-co-pay-key .msp-tng-exact{padding:12px 16px}
@@ -303,8 +286,6 @@ fieldset.msp-co-card>legend+*,.msp-co-fieldset>legend+*{clear:both}
     .msp-co-secure{font-size:11px;letter-spacing:1px}
     .msp-co-h1{font-size:34px}
     .msp-co-title{gap:12px}
-    .msp-co-steps .msp-co-step>span:nth-child(2){display:none}
-    .msp-co-steps .is-current .msp-co-step>span:nth-child(2){display:inline}
     .msp-co-grid-2{grid-template-columns:1fr}
     .msp-co-review-row{grid-template-columns:1fr auto}
     .msp-co-review-row dt{grid-column:1 / -1}

@@ -43,26 +43,6 @@
     </x-slot>
 
     <div class="msp-co">
-        <div class="msp-co-title msp-co-title-end msp-co-title-tight">
-            <nav aria-label="@lang('manpleasure.checkout-page.steps')">
-                <ol class="msp-co-steps">
-                    @foreach (['step-cart', 'step-details', 'step-payment'] as $label)
-                        <li class="is-done">
-                            <span class="msp-co-step">
-                                <span class="msp-co-dot" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
-                                </span>
-
-                                <span>@lang('manpleasure.checkout-page.'.$label)</span>
-
-                                <span class="sr-only">@lang('manpleasure.checkout-page.step-done')</span>
-                            </span>
-                        </li>
-                    @endforeach
-                </ol>
-            </nav>
-        </div>
-
         <div class="msp-co-cols">
             <div class="msp-co-main">
                 {{ view_render_event('bagisto.shop.checkout.success.image.before', ['order' => $order]) }}
@@ -353,7 +333,7 @@
                 >
                     <div class="msp-co-summary-head">
                         <h2
-                            class="msp-co-summary-title"
+                            class="msp-co-summary-title msp-co-order-number"
                             id="msp-order-title"
                         >
                             @lang('manpleasure.checkout-page.order-number', ['order' => $order->increment_id])
