@@ -38,7 +38,7 @@
 
         <div class="msp-op-head">
             <div>
-                <h1>#{{ $o->increment_id }} <span class="msp-orders-pill is-{{ $tones[$shown] ?? 'neutral' }}">{{ trans('admin::order-status.'.$shown) }}</span></h1>
+                <h1>#{{ $o->increment_id }} @if (in_array($shown, \App\Support\UnpaidOrderStatus::AGES, true))<span class="msp-orders-pill is-{{ $tones[$shown] }}" data-unpaid-age="{{ $shown }}" title="{{ trans('admin::order-status.'.$shown) }}">{{ trans('msp-admin-theme::app.orders.tabs.awaiting_payment') }}</span>@else<span class="msp-orders-pill is-{{ $tones[$shown] ?? 'neutral' }}">{{ trans('admin::order-status.'.$shown) }}</span>@endif</h1>
                 <p class="msp-op-muted">{{ core()->formatDate($o->created_at, 'd M Y, H:i') }} · {{ $method }} · {{ $total }}</p>
             </div>
             <a class="msp-orders-btn is-light" href="{{ route('admin.sales.orders.view', ['id' => $o->id, 'classic' => 1]) }}" data-classic>{{ trans('msp-admin-theme::app.order.full-details') }}</a>

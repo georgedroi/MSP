@@ -69,24 +69,31 @@ function unpaidText(string $html, string $query): string
     return trim((string) (new DOMXPath($document))->query($query)->item(0)?->textContent);
 }
 
-it('names an unpaid order by its age on the dashboard, the order list and its own page', function (int $minutes, string $label) {
+it('names an unpaid order by its age on the dashboard, and as Unpaid coloured by its age on the order list and its own page', function (int $minutes, string $label, string $age, string $tone) {
     $this->loginAsAdmin();
     $order = unpaidOrder($minutes);
 
     $today = get(route('admin.dashboard.index'))->assertOk()->getContent();
     $list = get(route('admin.seller_workspace.orders'))->assertOk()->getContent();
     $page = get(route('admin.sales.orders.view', $order->id))->assertOk()->getContent();
+    $listPill = '//article[@data-order="'.$order->increment_id.'"]//span[@data-stage="awaiting_payment"]';
+    $pagePill = '//h1/span[contains(@class, "msp-orders-pill")]';
 
-    expect(unpaidText($today, '//a[@data-order="'.$order->increment_id.'"]/span[contains(@class, "msp-today-pill")]'))->toBe($label)
-        ->and(unpaidText($list, '//article[@data-order="'.$order->increment_id.'"]//span[@data-stage="awaiting_payment"]'))->toBe($label)
-        ->and(unpaidText($page, '//h1/span[contains(@class, "msp-orders-pill")]'))->toBe($label);
+    expect(unpaidText($today, '//a[@data-order="'.$order->increment_id.'"]/span[contains(@class, "msp-today-pill")]'))->toBe($label);
+
+    foreach ([[$list, $listPill], [$page, $pagePill]] as [$html, $pill]) {
+        expect(unpaidText($html, $pill))->toBe('Unpaid')
+            ->and(unpaidText($html, $pill.'/@data-unpaid-age'))->toBe($age)
+            ->and(unpaidText($html, $pill.'/@title'))->toBe($label)
+            ->and(unpaidText($html, $pill.'/@class'))->toBe('msp-orders-pill is-'.$tone);
+    }
 })->with([
-    'new' => [0, 'Just in'],
-    'before 2 hours' => [119, 'Just in'],
-    'at 2 hours' => [120, 'Still Thinking'],
-    'before 8 hours' => [479, 'Still Thinking'],
-    'at 8 hours' => [480, 'Cold'],
-    'before 12 hours' => [719, 'Cold'],
+    'new' => [0, 'Just in', UnpaidOrderStatus::JUST_IN, 'ok'],
+    'before 2 hours' => [119, 'Just in', UnpaidOrderStatus::JUST_IN, 'ok'],
+    'at 2 hours' => [120, 'Still Thinking', UnpaidOrderStatus::STILL_THINKING, 'gold'],
+    'before 8 hours' => [479, 'Still Thinking', UnpaidOrderStatus::STILL_THINKING, 'gold'],
+    'at 8 hours' => [480, 'Cold', UnpaidOrderStatus::COLD, 'wine'],
+    'before 12 hours' => [719, 'Cold', UnpaidOrderStatus::COLD, 'wine'],
 ]);
 
 it('counts the unpaid orders by age in the Unpaid box, without the old phrase', function () {
