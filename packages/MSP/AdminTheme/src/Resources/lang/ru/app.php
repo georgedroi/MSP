@@ -200,7 +200,6 @@ return [
         'order-number' => 'Номер заказа',
         'placed' => 'Оформлен',
         'sku' => 'SKU',
-        'tracking' => 'Трек-номер',
         'awb' => 'Накладная',
         'no-awb' => 'Накладной пока нет',
         'per-page' => ':count на странице',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'Ожидает проверки оплаты',
-            'awaiting-packing' => 'Ожидает упаковки',
+            'awaiting-packing' => 'Упаковка',
             'to-ship' => 'К передаче курьеру',
         ],
 

@@ -200,7 +200,6 @@ return [
         'order-number' => 'Nomor pesanan',
         'placed' => 'Dibuat',
         'sku' => 'SKU',
-        'tracking' => 'No. resi',
         'awb' => 'AWB',
         'no-awb' => 'Belum ada AWB',
         'per-page' => ':count per halaman',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'Menunggu verifikasi pembayaran',
-            'awaiting-packing' => 'Menunggu dikemas',
+            'awaiting-packing' => 'Dikemas',
             'to-ship' => 'Siap diserahkan',
         ],
 

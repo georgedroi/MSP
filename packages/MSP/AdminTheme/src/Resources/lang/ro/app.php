@@ -200,7 +200,6 @@ return [
         'order-number' => 'Număr comandă',
         'placed' => 'Plasată',
         'sku' => 'SKU',
-        'tracking' => 'Nr. de urmărire',
         'awb' => 'AWB',
         'no-awb' => 'Încă fără AWB',
         'per-page' => ':count pe pagină',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'Așteaptă verificarea plății',
-            'awaiting-packing' => 'Așteaptă împachetarea',
+            'awaiting-packing' => 'Împachetare',
             'to-ship' => 'De predat',
         ],
 

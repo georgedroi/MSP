@@ -149,10 +149,9 @@
     .msp-orders-line-text { display: flex; flex: 1; flex-direction: column; gap: 4px; min-width: 0; }
     .msp-orders-line-name { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
     .msp-orders-line-price { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 80px; white-space: nowrap; }
-    .msp-orders-copy { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 13px; }
     .msp-orders-item-body .msp-orders-pill { align-self: flex-start; white-space: normal; }
     .msp-orders-awb { color: var(--msp-muted); font-size: 12px; }
-    .msp-orders-awb.is-done { color: var(--msp-ok); font-weight: 600; }
+    .msp-orders-awb.is-done { color: var(--msp-ok); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
     .msp-orders-awb.is-done::before { content: "✓ "; }
     .msp-orders-item-body .msp-orders-action { align-items: stretch; text-align: left; }
     .msp-orders-item-body .msp-orders-action .msp-orders-btn { width: 100%; }

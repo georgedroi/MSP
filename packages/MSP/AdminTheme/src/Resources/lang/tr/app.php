@@ -200,7 +200,6 @@ return [
         'order-number' => 'Sipariş numarası',
         'placed' => 'Verildi',
         'sku' => 'SKU',
-        'tracking' => 'Takip no.',
         'awb' => 'AWB',
         'no-awb' => 'Henüz AWB yok',
         'per-page' => 'Sayfa başına :count',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'Ödeme doğrulaması bekleniyor',
-            'awaiting-packing' => 'Paketleme bekleniyor',
+            'awaiting-packing' => 'Paketleniyor',
             'to-ship' => 'Teslim edilecek',
         ],
 

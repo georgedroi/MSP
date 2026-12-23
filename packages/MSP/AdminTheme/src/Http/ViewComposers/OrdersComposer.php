@@ -79,10 +79,9 @@ class OrdersComposer
             'canSlips' => bouncer()->hasPermission('sales.orders.workflow'),
             'canVerify' => bouncer()->hasPermission('sales.tng_payments'),
             'canCancel' => bouncer()->hasPermission('sales.orders.cancel'),
-            'canManage' => bouncer()->hasPermission('sales.orders.cancel') || bouncer()->hasPermission('sales.refunds.create'),
             'canBook' => bouncer()->hasPermission('sales.to_ship'),
             'canVoid' => bouncer()->hasPermission('sales.orders.workflow') && bouncer()->hasPermission('sales.to_ship') && bouncer()->hasPermission('sales.refunds.create'),
-            'bookings' => $this->bookingUrls($view->getData()['rows'] ?? []),
+            'parcels' => $this->parcelNumbers($view->getData()['rows'] ?? []),
             'awb' => $this->awbUrls($view->getData()['rows'] ?? []),
             'tngVerify' => $this->tngVerify($view->getData()['rows'] ?? []),
         ]);
@@ -102,18 +101,17 @@ class OrdersComposer
     }
 
     /**
-     * Manage Parcel's cancel page for each listed order waiting for the courier whose parcel was booked through
-     * EasyParcel, by order id.
+     * The EasyParcel shipment number of each listed order waiting to be packed or handed over whose parcel was booked
+     * through EasyParcel, by order id, for its Rebook and Cancel Booking pages on Manage Parcel.
      *
      * @return array<int, string>
      */
-    protected function bookingUrls(iterable $rows): array
+    protected function parcelNumbers(iterable $rows): array
     {
         return collect($rows instanceof AbstractPaginator ? $rows->items() : $rows)
-            ->filter(fn ($order) => $order->workspace_status === 'ready_to_ship')
+            ->filter(fn ($order) => in_array(self::ACTIONS[$order->workspace_status] ?? null, ['packed', 'mark-shipped'], true))
             ->mapWithKeys(fn ($order) => [$order->id => $this->easyParcelBookingRepository->forOrder($order->id)?->parcel_no])
             ->filter()
-            ->map(fn (string $parcelNo) => route('admin.seller_workspace.to_ship.parcels.action', [$parcelNo, 'cancel']))
             ->all();
     }
 

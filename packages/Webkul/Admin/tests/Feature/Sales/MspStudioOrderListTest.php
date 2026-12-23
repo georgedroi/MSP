@@ -366,7 +366,7 @@ it('shows each More menu item only to roles allowed to use it, and View when non
     }
 });
 
-it('shows a paid order as Awaiting packing with Packed greyed until its AWB, then Packed sends it to To ship', function () {
+it('shows a paid order as Packing with Packed greyed until its AWB, then Packed sends it to To ship', function () {
     mspListStudio();
     $this->loginAsAdmin();
 
@@ -389,9 +389,19 @@ it('shows a paid order as Awaiting packing with Packed greyed until its AWB, the
             ->and(trim($row($order, $more.'/summary')->item(0)?->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.more'))
             ->and($row($order, $more.'//a[@data-more="pl"]')->item(0)?->getAttribute('href'))->toBe($packingList($order))
             ->and(trim($row($order, $more.'//a[@data-more="pl"]')->item(0)?->textContent))->toBe('Print P/L')
-            ->and($row($order, $more.'//a[@data-more="refund"]')->item(0)?->getAttribute('href'))->toBe(route('admin.sales.orders.view', ['id' => $order->id, 'classic' => 1]))
-            ->and(trim($row($order, $more.'//a[@data-more="refund"]')->item(0)?->textContent))->toBe('Cancel');
+            ->and(collect(iterator_to_array($row($order, $more.'//*[@data-more]')))->map(fn (DOMElement $item) => $item->getAttribute('data-more'))->all())->toBe(['awb', 'pl', 'awb-pl', 'rebook', 'booking', 'void'])
+            ->and(trim($row($order, $more.'//button[@data-more="void"]')->item(0)?->textContent))->toBe('Void Order')
+            ->and($xpath->query('//form[@id="msp-void-'.$order->id.'"]')->length)->toBe(1)
+            ->and(trim($row($order, $more.'//*[@data-more="rebook"]')->item(0)?->textContent))->toBe('Rebook');
     }
+
+    expect(trans('msp-admin-theme::app.orders.status.awaiting-packing', [], 'en'))->toBe('Packing')
+        ->and(trim($row($paid, '//div[contains(@class, "msp-orders-c-delivery")]//span[contains(@class, "msp-orders-awb")]')->item(0)?->textContent))->toBe('No AWB yet')
+        ->and(trim($row($booked, '//div[contains(@class, "msp-orders-c-delivery")]//span[contains(@class, "is-done")]')->item(0)?->textContent))->toBe('AWB: JT880011')
+        ->and($row($paid, '//div[contains(@class, "msp-orders-c-status")]//span[contains(@class, "msp-orders-awb")]')->length)->toBe(0)
+        ->and($row($paid, $more.'//a[@data-more="rebook"]')->item(0)?->getAttribute('href'))->toBe(route('admin.sales.orders.view', $paid->id))
+        ->and($row($booked, $more.'//button[@data-more="rebook"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
+        ->and($row($booked, $more.'//button[@data-more="booking"]')->item(0)?->hasAttribute('disabled'))->toBeTrue();
 
     expect($row($paid, '//button[@data-action="packed"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
         ->and($row($paid, '//button[@data-action="packed"]')->item(0)?->getAttribute('title'))->toBe('Book the AWB first')
@@ -447,13 +457,15 @@ it('shows a packed order as To Handover in green with Handover and a menu to pri
         expect(trim($row($order, '//span[@data-stage]')->item(0)->textContent))->toBe('To Handover')
             ->and($row($order, '//span[@data-stage]')->item(0)->getAttribute('class'))->toBe('msp-orders-pill is-ok')
             ->and(trim($row($order, '//button[@data-action="mark-shipped"]')->item(0)->textContent))->toBe('Handover')
-            ->and(collect(iterator_to_array($row($order, $more.'//*[@data-more]')))->map(fn (DOMElement $item) => $item->getAttribute('data-more'))->all())->toBe(['awb', 'pl', 'void', 'booking'])
+            ->and(collect(iterator_to_array($row($order, $more.'//*[@data-more]')))->map(fn (DOMElement $item) => $item->getAttribute('data-more'))->all())->toBe(['awb', 'pl', 'rebook', 'booking', 'void'])
             ->and(trim($row($order, $more.'//*[@data-more="void"]')->item(0)->textContent))->toBe('Void Order')
             ->and($xpath->query('//form[@id="msp-void-'.$order->id.'"][@action="'.route('admin.sales.orders.void', $order->id).'"]')->length)->toBe(1)
             ->and($xpath->query('//form[@id="msp-void-'.$order->id.'"]/ancestor::form')->length)->toBe(0);
     }
 
     expect($row($booked, $more.'//a[@data-more="booking"]')->item(0)?->getAttribute('href'))->toBe(route('admin.seller_workspace.to_ship.parcels.action', ['ES-2612-AB12C', 'cancel']))
+        ->and($row($booked, $more.'//a[@data-more="rebook"]')->item(0)?->getAttribute('href'))->toBe(route('admin.seller_workspace.to_ship.parcels.action', ['ES-2612-AB12C', 'rebook']))
+        ->and($row($typed, $more.'//button[@data-more="rebook"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
         ->and($row($booked, $more.'//a[@data-more="awb"]')->item(0)?->getAttribute('href'))->toBe('https://label.example.test/a4')
         ->and($row($typed, $more.'//button[@data-more="booking"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
         ->and(trim($xpath->query('//a[@data-tab="to_ship"]')->item(0)->firstChild->textContent))->toBe('To Handover')
