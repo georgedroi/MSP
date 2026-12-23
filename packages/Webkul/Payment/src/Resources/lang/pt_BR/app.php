@@ -53,8 +53,6 @@ return [
     'qr-save' => 'Save QR with amount',
     'qr-order' => 'Order #:order',
     'payment-instructions-heading' => 'Payment instructions',
-    'send-proof-whatsapp' => 'Send proof of payment on WhatsApp',
-    'whatsapp-proof-message' => 'Hello, I would like to send my proof of payment for order :order.',
     'tng-number' => "Touch 'n Go eWallet number",
     'tng-qr-image' => "Touch 'n Go eWallet QR Code Image",
     'tngewallet-details' => "Touch 'n Go eWallet details",

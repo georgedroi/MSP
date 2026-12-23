@@ -2248,6 +2248,8 @@
                                 </div>
                             @endif
 
+                            @include('manpleasure-admin::order-pay-qr')
+
                             {!! view_render_event('bagisto.shop.customers.account.orders.view.payment_method_details.after', ['order' => $order]) !!}
 
                         </div>
@@ -2332,6 +2334,8 @@
                             <label>{{ $additionalDetails['title'] }}</label>
                         </div>
                     @endif
+
+                    @include('manpleasure-admin::order-pay-qr')
 
                     {!! view_render_event('bagisto.shop.customers.account.orders.view.payment_method_details.after', ['order' => $order]) !!}
                 </div>

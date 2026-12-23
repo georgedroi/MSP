@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'מה הבעיה?',
             'details' => 'פרטים',
             'prepare' => 'כתיבת הדיווח',
-            'ready' => 'הדיווח מוכן אך עדיין לא נשלח. פתחו את WhatsApp ולחצו על שליחה.',
-            'send' => 'שליחה ל-EasyParcel ב-WhatsApp',
+            'ready' => 'הדיווח מוכן אך עדיין לא נשלח. העתיקו אותו ושלחו למספר ה-WhatsApp שלמטה.',
             'history-note' => 'נכתב דיווח ל-EasyParcel על חבילה :parcel. :type: :details',
             'message' => "שלום EasyParcel, אני מבקש לדווח על חבילה.\nמספר משלוח: :parcel\nAWB: :awb\nחברת שילוח: :courier\nסטטוס: :status\nבעיה: :type\nפרטים: :details",
             'types' => [

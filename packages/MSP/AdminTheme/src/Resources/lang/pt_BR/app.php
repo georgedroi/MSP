@@ -180,7 +180,6 @@ return [
         'clear' => 'Limpar',
 
         'actions' => [
-            'remind' => 'Lembrar',
             'verify' => 'Verificar',
             'pack' => 'Embalar',
             'mark-shipped' => 'Entregar',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Marcar como problema',
             'save-slip' => 'Salvar comprovante',
             'slip-from-whatsapp' => 'Comprovante recebido no WhatsApp (JPG, PNG ou WEBP)',
-            'remind' => 'Ainda não · enviar lembrete no WhatsApp',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'Imprimir AWB',
             'reprint' => 'Imprimir etiqueta simples',
-            'send-tracking' => 'Enviar rastreio no WhatsApp',
             'update' => 'Atualização de entrega',
             'note' => 'Nota (obrigatória se a entrega falhar)',
             'save' => 'Salvar atualização',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'Mais ações',
-            'resend' => 'Reenviar instruções de pagamento no WhatsApp',
             'full' => 'Reembolso, cancelamento, faturas e envios (detalhes completos)',
             'manager-help' => 'Para mudar um pedido, cancele e faça um novo.',
             'need-manager' => 'Reembolsos e cancelamentos precisam de um gerente.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'Ainda sem comprovante. Confira o valor na conta ou lembre o cliente.',
         'found' => 'Encontrado · mover para A entregar ao courier',
         'problem' => 'Problema com este pagamento…',
-        'remind' => 'Ainda não chegou · lembrar no WhatsApp',
         'reasons' => [
             'wrong-amount' => 'Valor errado',
             'not-found' => 'Não encontro este pagamento',

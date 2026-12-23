@@ -5,25 +5,10 @@ namespace App\Support;
 use Webkul\Sales\Contracts\Order;
 
 /**
- * Build discreet manual WhatsApp handoffs with payment and shipment guards.
+ * The WhatsApp numbers shown to customers and staff. MSP shows a number to message; it never opens WhatsApp itself.
  */
 class WhatsAppMessage
 {
-    /**
-     * Supported administrator message types.
-     */
-    public const RECEIVED = 'received';
-
-    /**
-     * Payment confirmation message.
-     */
-    public const PAID = 'paid';
-
-    /**
-     * Shipment confirmation message.
-     */
-    public const SHIPPED = 'shipped';
-
     /**
      * Get the customer's phone number as digits with a country code, or null when none can be used.
      */
@@ -59,48 +44,19 @@ class WhatsAppMessage
     }
 
     /**
-     * Build a wa.me link that opens WhatsApp with the message already written for the given order.
-     */
-    public static function linkFor(Order $order, string $type): ?string
-    {
-        if (! in_array($type, [static::RECEIVED, static::PAID, static::SHIPPED], true)
-            || ($type === static::PAID && ! static::paymentReceived($order))
-            || ($type === static::SHIPPED && ! static::isShipped($order))) {
-            return null;
-        }
-
-        $phone = static::phoneFor($order);
-
-        if (! $phone) {
-            return null;
-        }
-
-        return 'https://wa.me/'.$phone.'?text='.rawurlencode(static::messageFor($order, $type));
-    }
-
-    /**
-     * Prepare a customer receipt handoff without product names or automatic sending.
-     */
-    public static function proofLinkFor(Order $order): ?string
-    {
-        $phone = config('manpleasure-contact.whatsapp');
-
-        if (! is_string($phone) || ! preg_match('/\A[1-9][0-9]{8,14}\z/', $phone)
-            || ! in_array($order->payment?->method, ManualPaymentPolicy::METHODS, true)) {
-            return null;
-        }
-
-        return 'https://wa.me/'.$phone.'?text='.rawurlencode(trans('payment::app.whatsapp-proof-message', ['order' => '#'.$order->increment_id]));
-    }
-
-    /**
      * The store's WhatsApp number written for people to read and dial, such as +60 11-3073 1060, or null
      * when no valid number is configured.
      */
     public static function displayNumber(): ?string
     {
-        $phone = config('manpleasure-contact.whatsapp');
+        return static::format(config('manpleasure-contact.whatsapp'));
+    }
 
+    /**
+     * A number given as digits with its country code, written for people to read, or null when it is not one.
+     */
+    public static function format(mixed $phone): ?string
+    {
         if (! is_string($phone) || ! preg_match('/\A[1-9][0-9]{8,14}\z/', $phone)) {
             return null;
         }
@@ -113,7 +69,7 @@ class WhatsAppMessage
     }
 
     /**
-     * Require verified manual payment or a fully invoiced standard order before messaging.
+     * Whether a manual payment is verified, or a standard order is fully invoiced.
      */
     public static function paymentReceived(Order $order): bool
     {
@@ -124,39 +80,5 @@ class WhatsAppMessage
         return OrderWorkflow::supports($order)
             ? OrderWorkflow::paymentVerified($order)
             : $order->base_grand_total_invoiced > 0 && $order->base_total_due <= 0.01;
-    }
-
-    /**
-     * Build the message text. It never names the products that were bought.
-     */
-    public static function messageFor(Order $order, string $type): string
-    {
-        $parameters = [
-            'name' => trim((string) $order->customer_first_name) ?: trans('admin::whatsapp.customer'),
-            'order' => '#'.$order->increment_id,
-            'store' => trans('admin::whatsapp.store'),
-        ];
-
-        if ($type === static::SHIPPED) {
-            $shipment = $order->shipments->sortByDesc('id')->first();
-
-            $parameters['carrier'] = $shipment?->carrier_title ?: trans('admin::whatsapp.carrier');
-
-            $tracking = trim((string) $shipment?->track_number);
-
-            return $tracking !== ''
-                ? trans('admin::whatsapp.message-shipped-tracking', $parameters + ['tracking' => $tracking])
-                : trans('admin::whatsapp.message-shipped', $parameters);
-        }
-
-        return trans('admin::whatsapp.message-'.$type, $parameters);
-    }
-
-    /**
-     * Whether the order has been shipped at least once.
-     */
-    public static function isShipped(Order $order): bool
-    {
-        return $order->shipments->isNotEmpty();
     }
 }

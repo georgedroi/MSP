@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'ගැටලුව කුමක්ද?',
             'details' => 'විස්තර',
             'prepare' => 'වාර්තාව ලියන්න',
-            'ready' => 'වාර්තාව සූදානම්, නමුත් තවම යවා නැත. WhatsApp විවෘත කර send ඔබන්න.',
-            'send' => 'EasyParcel වෙත WhatsApp මගින් යවන්න',
+            'ready' => 'වාර්තාව සූදානම්, නමුත් තවම යවා නැත. එය පිටපත් කර පහත WhatsApp අංකයට යවන්න.',
             'history-note' => 'පාර්සලය :parcel ගැන EasyParcel සඳහා වාර්තාවක් ලියන ලදී. :type: :details',
             'message' => "හෙලෝ EasyParcel, මට පාර්සලයක් ගැන වාර්තා කිරීමට අවශ්‍යයි.\nෂිප්මන්ට් අංකය: :parcel\nAWB: :awb\nකුරියර්: :courier\nතත්ත්වය: :status\nගැටලුව: :type\nවිස්තර: :details",
             'types' => [

@@ -103,11 +103,7 @@ class OrderPageComposer
             'customerOrders' => $this->customerOrders($order),
             'comments' => $order->comments->sortByDesc('id')->take(5)->values(),
             'events' => $this->orderEventRepository->forOrder((int) $order->id),
-            'whatsapp' => [
-                'phone' => WhatsAppMessage::phoneFor($order),
-                'reminder' => WhatsAppMessage::linkFor($order, WhatsAppMessage::RECEIVED),
-                'shipped' => WhatsAppMessage::isShipped($order) ? WhatsAppMessage::linkFor($order, WhatsAppMessage::SHIPPED) : null,
-            ],
+            'whatsapp' => WhatsAppMessage::format(WhatsAppMessage::phoneFor($order)),
             'sender' => config('manpleasure-jnt.sender.name'),
             'carrier' => config('manpleasure-jnt.carrier_title', 'J&T Express'),
             'can' => [

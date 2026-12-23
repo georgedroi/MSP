@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'Apa masalahnya?',
             'details' => 'Detail',
             'prepare' => 'Tulis laporan',
-            'ready' => 'Laporan sudah siap tetapi belum dikirim. Buka WhatsApp dan tekan kirim.',
-            'send' => 'Kirim ke EasyParcel lewat WhatsApp',
+            'ready' => 'Laporan sudah siap tetapi belum terkirim. Salin dan kirim ke nomor WhatsApp di bawah.',
             'history-note' => 'Laporan untuk EasyParcel tentang paket :parcel telah ditulis. :type: :details',
             'message' => "Halo EasyParcel, saya ingin melaporkan sebuah paket.\nNo. pengiriman: :parcel\nAWB: :awb\nKurir: :courier\nStatus: :status\nMasalah: :type\nDetail: :details",
             'types' => [

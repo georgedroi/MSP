@@ -21,11 +21,11 @@ class OrdersComposer
     public const TABS = ['awaiting_payment', 'to_verify', 'to_ship', 'shipping', 'delivered', 'returns', 'failed_delivery', null];
 
     /**
-     * Workflow stages grouped by the one action their row offers: remind the customer to pay, verify the payment, mark
+     * Workflow stages grouped by the one action their row offers: contact the customer who has not paid, verify the payment, mark
      * a paid order with its AWB as packed, or mark a packed order as handed to the courier.
      */
     public const ACTIONS = [
-        'awaiting_payment' => 'remind',
+        'awaiting_payment' => 'contact',
         'awaiting_verification' => 'verify',
         'payment_clarification' => 'verify',
         'confirmed' => 'packed',

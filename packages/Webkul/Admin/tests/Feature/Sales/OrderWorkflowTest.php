@@ -145,6 +145,7 @@ it('shows the signed order page in the storefront theme with the WhatsApp number
         ->assertSee('data-whatsapp-proof-number', false)
         ->assertSee('+60 11-3073 1060')
         ->assertDontSee('name="receipt"', false)
+        ->assertDontSee('wa.me', false)
         ->assertDontSee('data:image/svg+xml', false);
 });
 
@@ -356,7 +357,7 @@ it('confirms a payment from a WhatsApp slip without storing any file and keeps a
         ->and((bool) $order->fresh()->comments->first()->customer_notified)->toBeFalse();
     post(route('admin.sales.orders.receipt.whatsapp', $order->id), ['expected_status' => 'awaiting_payment'])->assertSessionHas('error', trans('payment::workflow.whatsapp-not-confirmed'));
     expect($order->fresh()->invoices)->toHaveCount(1)
-        ->and(WhatsAppMessage::linkFor($order->fresh(), WhatsAppMessage::PAID))->not->toBeNull();
+        ->and(WhatsAppMessage::paymentReceived($order->fresh()))->toBeTrue();
 })->with(['duitnowqr_manual', 'banktransfer']);
 
 it('refuses unauthorized, stale and terminal WhatsApp payment confirmation', function (string $method) {
@@ -407,33 +408,30 @@ it('rolls back receipt approval when invoice creation fails', function (string $
         ->and($order->fresh()->invoices)->toHaveCount(0);
 })->with(['duitnowqr_manual', 'banktransfer']);
 
-it('withholds paid WhatsApp messages until verification and shows the store WhatsApp number for the proof', function () {
+it('counts no payment as received until verification and shows the store WhatsApp number without a link for the proof', function () {
     $order = createDuitNowWorkflowOrder();
     core()->getCurrentChannel()->theme = 'manpleasure';
     app(CoreConfigRepository::class)->create(['channel' => core()->getCurrentChannelCode(), 'locale' => 'en', 'sales' => ['payment_methods' => ['duitnowqr_manual' => ['instructions' => 'QA payment details']]]]);
-    expect(WhatsAppMessage::linkFor($order, WhatsAppMessage::PAID))->toBeNull();
-    $link = WhatsAppMessage::proofLinkFor($order);
-    expect($link)->toStartWith('https://wa.me/')
-        ->and(urldecode($link))->toContain('#'.$order->increment_id)
-        ->and(urldecode($link))->not->toContain($order->items->first()->name);
+    expect(WhatsAppMessage::paymentReceived($order))->toBeFalse();
     config(['manpleasure-contact.whatsapp' => '601130731060']);
     expect(WhatsAppMessage::displayNumber())->toBe('+60 11-3073 1060');
     $this->withSession(['order_id' => $order->id])->get(route('shop.checkout.onepage.success'))->assertOk()
         ->assertSee('data-whatsapp-proof-number', false)
         ->assertSee('+60 11-3073 1060')
+        ->assertDontSee('wa.me', false)
         ->assertDontSee('data:image/svg+xml', false);
 });
 
-it('refuses payment confirmation links for partial or terminal manual orders', function (string $method) {
+it('counts no payment as received for partial or terminal manual orders', function (string $method) {
     $order = createDuitNowWorkflowOrder();
     $order->payment->update(['method' => $method]);
-    expect(WhatsAppMessage::linkFor($order->fresh(), WhatsAppMessage::PAID))->toBeNull();
+    expect(WhatsAppMessage::paymentReceived($order->fresh()))->toBeFalse();
     $order->update(['grand_total_invoiced' => 5, 'base_grand_total_invoiced' => 5]);
-    expect(WhatsAppMessage::linkFor($order->fresh(), WhatsAppMessage::PAID))->toBeNull();
+    expect(WhatsAppMessage::paymentReceived($order->fresh()))->toBeFalse();
     $order->update(['grand_total_invoiced' => 10, 'base_grand_total_invoiced' => 10]);
-    expect(WhatsAppMessage::linkFor($order->fresh(), WhatsAppMessage::PAID))->not->toBeNull();
+    expect(WhatsAppMessage::paymentReceived($order->fresh()))->toBeTrue();
     $order->update(['status' => Order::STATUS_CANCELED]);
-    expect(WhatsAppMessage::linkFor($order->fresh(), WhatsAppMessage::PAID))->toBeNull();
+    expect(WhatsAppMessage::paymentReceived($order->fresh()))->toBeFalse();
 })->with(['duitnowqr_manual', 'banktransfer', 'cryptotransfer']);
 
 it('counts an order whose earlier slip waits for the owner under To verify', function (string $method) {
@@ -460,4 +458,26 @@ it('moves an order confirmed from a WhatsApp slip straight from Unpaid to To shi
 
     Mail::assertNotQueued(ReceiptUploadedNotification::class);
     expect(app(OrderQueueRepository::class)->queueCounts())->toMatchArray(['awaiting_payment' => 0, 'to_verify' => 0, 'to_ship' => 1]);
+});
+
+it('shows the payment QR on the customer order page only while the order waits for payment', function () {
+    $order = createDuitNowWorkflowOrder();
+    $customer = Customer::factory()->create();
+    $order->update(['customer_id' => $customer->id, 'customer_type' => Customer::class, 'is_guest' => 0]);
+    core()->getCurrentChannel()->theme = 'msp';
+    app(CoreConfigRepository::class)->getModel()->newInstance()->forceFill([
+        'code' => 'sales.payment_methods.duitnowqr_manual.qr_image',
+        'value' => 'configuration/qa-order-qr.png',
+        'channel_code' => 'default',
+    ])->save();
+    $page = fn () => $this->actingAs($customer, 'customer')->get(route('shop.customers.account.orders.view', $order->id))->assertOk();
+
+    $page()->assertSee('data-order-pay-qr', false)
+        ->assertSee('configuration/qa-order-qr.png', false)
+        ->assertSee('data-whatsapp-proof-number', false)
+        ->assertDontSee('wa.me', false);
+
+    $order->update(['workflow_status' => 'confirmed']);
+
+    $page()->assertDontSee('data-order-pay-qr', false);
 });

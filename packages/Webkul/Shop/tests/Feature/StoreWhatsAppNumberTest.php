@@ -71,6 +71,7 @@ it('restores the store number in the top bar setting and the saved MSP sections,
     config(['manpleasure-contact.whatsapp' => '601130731060']);
 
     app(HomeSections::class)->install();
+    app(HomeSections::class)->restoreWhatsAppLinks();
     app(HomeSections::class)->replaceWhatsAppNumber('601130731060', '601161899002');
 
     $sections = fn () => app(SectionRepository::class)->findWhere(['theme_code' => HomeSections::THEME])

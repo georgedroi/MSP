@@ -180,7 +180,6 @@ return [
         'clear' => 'Esborra',
 
         'actions' => [
-            'remind' => 'Recorda',
             'verify' => 'Verifica',
             'pack' => 'Empaqueta',
             'mark-shipped' => 'Lliura',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Marca com a problema',
             'save-slip' => 'Desa el comprovant',
             'slip-from-whatsapp' => 'Comprovant rebut per WhatsApp (JPG, PNG o WEBP)',
-            'remind' => 'Encara no · envia un recordatori per WhatsApp',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'Imprimeix l\'AWB',
             'reprint' => 'Imprimeix l\'etiqueta simple',
-            'send-tracking' => 'Envia el seguiment per WhatsApp',
             'update' => 'Actualització del lliurament',
             'note' => 'Nota (cal si el lliurament falla)',
             'save' => 'Desa l\'actualització',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'Més accions',
-            'resend' => 'Reenvia les instruccions de pagament per WhatsApp',
             'full' => 'Reemborsament, cancel·lació, factures i enviaments (detalls complets)',
             'manager-help' => 'Per canviar una comanda, cancel·la-la i fes-ne una de nova.',
             'need-manager' => 'Els reemborsaments i les cancel·lacions necessiten un gerent.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'Encara no hi ha comprovant. Mira l\'import al compte o recorda-ho al client.',
         'found' => 'Trobat · passa a Per lliurar al missatger',
         'problem' => 'Problema amb aquest pagament…',
-        'remind' => 'Encara no ha arribat · recorda per WhatsApp',
         'reasons' => [
             'wrong-amount' => 'Import incorrecte',
             'not-found' => 'No trobo aquest pagament',

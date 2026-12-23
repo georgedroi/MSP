@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'Co jest nie tak?',
             'details' => 'Szczegóły',
             'prepare' => 'Przygotuj zgłoszenie',
-            'ready' => 'Zgłoszenie jest gotowe, ale jeszcze nie wysłane. Otwórz WhatsApp i naciśnij wyślij.',
-            'send' => 'Wyślij do EasyParcel przez WhatsApp',
+            'ready' => 'Zgłoszenie jest gotowe, ale jeszcze niewysłane. Skopiuj je i wyślij na poniższy numer WhatsApp.',
             'history-note' => 'Przygotowano zgłoszenie do EasyParcel dotyczące paczki :parcel. :type: :details',
             'message' => "Dzień dobry, EasyParcel, chciałbym zgłosić problem z paczką.\nNr przesyłki: :parcel\nAWB: :awb\nKurier: :courier\nStatus: :status\nProblem: :type\nSzczegóły: :details",
             'types' => [

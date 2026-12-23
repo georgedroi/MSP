@@ -3,7 +3,7 @@
 return [
     'header' => [
         'announcement' => 'Discreet delivery across Malaysia · Plain parcel, no product names',
-        'whatsapp' => 'Ask us on WhatsApp →',
+        'whatsapp' => 'WhatsApp :number',
         'home' => 'ManSecretPleasure home',
         'search-label' => 'Search products',
         'search-placeholder' => 'Search products, quietly…',
@@ -108,7 +108,6 @@ return [
         'help-topics' => 'Help topics',
         'ask-title' => 'Ask us, *privately.*',
         'ask-text' => 'Real people on WhatsApp. No judgement.',
-        'chat' => 'Chat on WhatsApp',
         'my-orders' => 'My orders',
         'policies' => 'Policies',
         'updated' => 'Last updated :date',

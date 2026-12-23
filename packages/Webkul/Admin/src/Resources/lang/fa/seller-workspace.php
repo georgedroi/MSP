@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'مشکل چیست؟',
             'details' => 'جزئیات',
             'prepare' => 'نوشتن گزارش',
-            'ready' => 'گزارش آماده است اما هنوز ارسال نشده. WhatsApp را باز کنید و ارسال را بزنید.',
-            'send' => 'ارسال به EasyParcel در WhatsApp',
+            'ready' => 'گزارش آماده است اما هنوز ارسال نشده. آن را کپی کنید و به شماره WhatsApp زیر بفرستید.',
             'history-note' => 'گزارشی برای EasyParcel درباره بسته :parcel نوشته شد. :type: :details',
             'message' => "سلام EasyParcel، می‌خواهم درباره یک بسته گزارش بدهم.\nشماره مرسوله: :parcel\nAWB: :awb\nپیک: :courier\nوضعیت: :status\nمشکل: :type\nجزئیات: :details",
             'types' => [

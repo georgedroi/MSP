@@ -103,8 +103,8 @@
                                         <input type="hidden" name="expected_status" value="{{ $studio['stage'] }}">
                                     </form>
                                 @endif
-                                @if ($studio['whatsapp']['reminder'])
-                                    <a class="msp-orders-btn is-light" href="{{ $studio['whatsapp']['reminder'] }}" target="_blank" rel="noopener noreferrer" data-reminder>{{ trans('msp-admin-theme::app.order.verify.remind') }}</a>
+                                @if ($studio['whatsapp'])
+                                    <p class="msp-op-muted" data-customer-whatsapp>WhatsApp: <strong>{{ $studio['whatsapp'] }}</strong></p>
                                 @endif
                             </div>
                             @break
@@ -220,9 +220,6 @@
                                         <a class="msp-orders-btn is-light" href="{{ route('admin.sales.orders.awb.print', $o->id) }}" target="_blank" rel="noopener">{{ trans('admin::order-status.awb-print') }}</a>
                                     @endif
                                 @endif
-                                @if ($studio['whatsapp']['shipped'])
-                                    <a class="msp-orders-btn is-light" href="{{ $studio['whatsapp']['shipped'] }}" target="_blank" rel="noopener noreferrer">{{ trans('msp-admin-theme::app.order.shipped.send-tracking') }}</a>
-                                @endif
                             </div>
                             @if ($can['workflow'] && ($next = \App\Support\OrderWorkflow::next($o)))
                                 <form class="msp-op-status" method="post" action="{{ route('admin.sales.orders.workflow.update', $o->id) }}">
@@ -273,7 +270,7 @@
                     <p><strong>{{ trim($o->customer_first_name.' '.$o->customer_last_name) }}</strong> · {{ trans_choice('msp-admin-theme::app.order.customer.orders', $studio['customerOrders'], ['count' => $studio['customerOrders']]) }}</p>
                     <p class="msp-op-muted">{{ $o->customer_email }}</p>
                     @if ($address?->phone)
-                        <p>{{ $address->phone }}@if ($studio['whatsapp']['phone']) · <a href="https://wa.me/{{ $studio['whatsapp']['phone'] }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>@endif</p>
+                        <p>{{ $address->phone }}@if ($studio['whatsapp']) · WhatsApp: {{ $studio['whatsapp'] }}@endif</p>
                     @endif
                 </section>
 
@@ -323,9 +320,6 @@
 
                 <details class="msp-op-card msp-op-more">
                     <summary>{{ trans('msp-admin-theme::app.order.more.title') }}</summary>
-                    @if ($studio['whatsapp']['reminder'])
-                        <a href="{{ $studio['whatsapp']['reminder'] }}" target="_blank" rel="noopener noreferrer">{{ trans('msp-admin-theme::app.order.more.resend') }}</a>
-                    @endif
                     <a href="{{ route('admin.sales.orders.view', ['id' => $o->id, 'classic' => 1]) }}">{{ trans('msp-admin-theme::app.order.more.full') }}</a>
                     <p class="msp-op-muted">{{ trans($can['manage'] ? 'msp-admin-theme::app.order.more.manager-help' : 'msp-admin-theme::app.order.more.need-manager') }}</p>
                 </details>

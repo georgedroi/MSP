@@ -9,7 +9,7 @@
 
     $links = $policyPage->links($isHelp ? $policyPage::HELP_PAGES : $policyPage::LEGAL_PAGES, $page->url_key);
 
-    $whatsappUrl = $storefront->whatsappUrl();
+    $whatsappNumber = $storefront->whatsappNumber();
 
     $contactPage = $policyPage->links(['customer-service'], null)[0] ?? null;
 @endphp
@@ -75,18 +75,13 @@
                 </div>
 
                 <aside class="msp-help-aside">
-                    @if ($whatsappUrl)
+                    @if ($whatsappNumber)
                         <div class="msp-help-ask">
                             <p class="msp-heading">{!! $storefront->emphasis(trans('msp-storefront::app.cms.ask-title')) !!}</p>
 
                             <p>@lang('msp-storefront::app.cms.ask-text')</p>
 
-                            <a
-                                class="msp-btn"
-                                href="{{ $whatsappUrl }}"
-                                target="_blank"
-                                rel="noopener"
-                            >@lang('msp-storefront::app.cms.chat')</a>
+                            <p class="msp-help-number">{{ $whatsappNumber }}</p>
                         </div>
                     @endif
 

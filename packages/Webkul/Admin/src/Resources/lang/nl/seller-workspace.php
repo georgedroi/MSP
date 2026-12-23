@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'Wat is er mis?',
             'details' => 'Details',
             'prepare' => 'Melding opstellen',
-            'ready' => 'De melding is klaar maar nog niet verzonden. Open WhatsApp en druk op verzenden.',
-            'send' => 'Verstuur naar EasyParcel via WhatsApp',
+            'ready' => 'De melding is klaar maar nog niet verzonden. Kopieer deze en stuur die naar het WhatsApp-nummer hieronder.',
             'history-note' => 'Melding voor EasyParcel opgesteld over pakket :parcel. :type: :details',
             'message' => "Hallo EasyParcel, ik wil graag een pakket melden.\nZendingnr.: :parcel\nAWB: :awb\nKoerier: :courier\nStatus: :status\nProbleem: :type\nDetails: :details",
             'types' => [

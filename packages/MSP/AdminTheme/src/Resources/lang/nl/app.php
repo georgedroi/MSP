@@ -180,7 +180,6 @@ return [
         'clear' => 'Wissen',
 
         'actions' => [
-            'remind' => 'Herinneren',
             'verify' => 'Controleren',
             'pack' => 'Inpakken',
             'mark-shipped' => 'Overdragen',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Als probleem markeren',
             'save-slip' => 'Bewijs opslaan',
             'slip-from-whatsapp' => 'Betaalbewijs via WhatsApp ontvangen (JPG, PNG of WEBP)',
-            'remind' => 'Nog niet · stuur WhatsApp-herinnering',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'AWB afdrukken',
             'reprint' => 'Eenvoudig label afdrukken',
-            'send-tracking' => 'Track & trace via WhatsApp sturen',
             'update' => 'Bezorgupdate',
             'note' => 'Notitie (nodig bij mislukte bezorging)',
             'save' => 'Update opslaan',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'Meer acties',
-            'resend' => 'Betaalinstructies opnieuw via WhatsApp sturen',
             'full' => 'Terugbetaling, annuleren, facturen en zendingen (alle details)',
             'manager-help' => 'Om een bestelling te wijzigen: annuleer en plaats een nieuwe.',
             'need-manager' => 'Terugbetalingen en annuleren vereisen een manager.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'Nog geen bewijs. Kijk het bedrag na op de rekening of herinner de klant.',
         'found' => 'Gevonden · naar Over te dragen',
         'problem' => 'Probleem met deze betaling…',
-        'remind' => 'Nog niet ontvangen · herinneren via WhatsApp',
         'reasons' => [
             'wrong-amount' => 'Verkeerd bedrag',
             'not-found' => 'Betaling niet te vinden',

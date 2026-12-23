@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'Was ist das Problem?',
             'details' => 'Details',
             'prepare' => 'Meldung verfassen',
-            'ready' => 'Die Meldung ist fertig, aber noch nicht gesendet. Öffnen Sie WhatsApp und tippen Sie auf Senden.',
-            'send' => 'Per WhatsApp an EasyParcel senden',
+            'ready' => 'Die Meldung ist fertig, aber noch nicht gesendet. Kopieren Sie sie und senden Sie sie an die WhatsApp-Nummer unten.',
             'history-note' => 'Meldung für EasyParcel zu Paket :parcel verfasst. :type: :details',
             'message' => "Hallo EasyParcel, ich möchte ein Paket melden.\nSendungsnr.: :parcel\nAWB: :awb\nKurier: :courier\nStatus: :status\nProblem: :type\nDetails: :details",
             'types' => [

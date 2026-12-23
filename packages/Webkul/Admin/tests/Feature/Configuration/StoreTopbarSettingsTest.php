@@ -102,10 +102,10 @@ it('saves the welcome text and every social link', function () {
     expect($topbar->welcome())->toBe('Hello night owls')
         ->and(collect($topbar->links())->map(fn ($link) => $link['url'])->all())->toBe([
             'facebook' => 'https://facebook.com/example',
-            'whatsapp' => 'https://wa.me/60123456789',
             'email' => 'mailto:hello@example.com',
             'x' => 'https://x.com/example',
-        ]);
+        ])
+        ->and($topbar->whatsappNumber())->toBe('+60 12-345 6789');
 });
 
 it('saves the scrolling messages and the scroll speed', function () {

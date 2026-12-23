@@ -137,6 +137,8 @@
     .msp-orders-avatar { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--msp-black); color: var(--msp-ivory); font-size: 12px; font-weight: 700; }
     .msp-orders-customer { font-weight: 600; }
     .msp-orders-muted { color: var(--msp-muted); font-size: 12px; }
+    .msp-orders-contact { color: var(--msp-muted); font-size: 12px; line-height: 1.5; text-align: center; }
+    .msp-orders-contact strong { font-size: 13px; white-space: nowrap; }
     .msp-orders-tag { padding: 1px 8px; border: 1px solid var(--msp-gold); border-radius: 4px; color: var(--msp-gold-text); font-size: 11px; font-weight: 600; }
     .msp-orders-item-body { padding: 14px 16px; }
     .msp-orders-item-body > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }

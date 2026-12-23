@@ -1233,7 +1233,7 @@ it('writes a report for EasyParcel support without the customer\'s details and n
 
     $report = $response->getSession()->get('parcel-report');
 
-    expect($report['link'])->toStartWith('https://wa.me/6042023160?text=')
+    expect($report['number'])->toBe('+6042023160')
         ->and($report['message'])->toContain('ES-2612-XY34Z')->toContain('Box was crushed')->toContain('Parcel damaged')
         ->and($report['message'])->not->toContain('Aiman')
         ->and($order->comments()->latest('id')->first()->comment)->toContain('Box was crushed');

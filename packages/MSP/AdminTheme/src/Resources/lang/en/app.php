@@ -180,7 +180,6 @@ return [
         'clear' => 'Clear',
 
         'actions' => [
-            'remind' => 'Remind',
             'verify' => 'Verify',
             'pack' => 'Pack',
             'mark-shipped' => 'Handover',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Mark as a problem',
             'save-slip' => 'Save slip',
             'slip-from-whatsapp' => 'Payment slip received on WhatsApp (JPG, PNG or WEBP)',
-            'remind' => 'Not yet · send WhatsApp reminder',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'Print AWB',
             'reprint' => 'Print plain label',
-            'send-tracking' => 'Send tracking on WhatsApp',
             'update' => 'Delivery update',
             'note' => 'Note (needed for a failed delivery)',
             'save' => 'Save update',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'More actions',
-            'resend' => 'Resend payment instructions on WhatsApp',
             'full' => 'Refund, cancel, invoices and shipments (full details)',
             'manager-help' => 'To change an order, cancel it and place a new one.',
             'need-manager' => 'Refunds and cancelling need a manager.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'No slip yet. Check your account for the amount, or remind the customer.',
         'found' => 'Found it · move to To Handover',
         'problem' => 'Problem with this payment…',
-        'remind' => 'Not received yet · remind on WhatsApp',
         'reasons' => [
             'wrong-amount' => 'Wrong amount',
             'not-found' => 'Can\'t find this payment',

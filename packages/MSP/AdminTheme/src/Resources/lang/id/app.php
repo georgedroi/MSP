@@ -180,7 +180,6 @@ return [
         'clear' => 'Hapus',
 
         'actions' => [
-            'remind' => 'Ingatkan',
             'verify' => 'Verifikasi',
             'pack' => 'Kemas',
             'mark-shipped' => 'Serahkan',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Tandai bermasalah',
             'save-slip' => 'Simpan bukti',
             'slip-from-whatsapp' => 'Bukti bayar dari WhatsApp (JPG, PNG, atau WEBP)',
-            'remind' => 'Belum · kirim pengingat WhatsApp',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'Cetak AWB',
             'reprint' => 'Cetak label polos',
-            'send-tracking' => 'Kirim pelacakan lewat WhatsApp',
             'update' => 'Update pengiriman',
             'note' => 'Catatan (wajib jika gagal kirim)',
             'save' => 'Simpan update',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'Aksi lain',
-            'resend' => 'Kirim ulang instruksi bayar lewat WhatsApp',
             'full' => 'Refund, batal, faktur, dan pengiriman (detail lengkap)',
             'manager-help' => 'Untuk mengubah pesanan, batalkan lalu buat pesanan baru.',
             'need-manager' => 'Refund dan pembatalan perlu manajer.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'Belum ada bukti. Cek jumlahnya di rekening atau ingatkan pelanggan.',
         'found' => 'Ketemu · pindah ke Siap diserahkan',
         'problem' => 'Ada masalah dengan pembayaran ini…',
-        'remind' => 'Belum masuk · ingatkan lewat WhatsApp',
         'reasons' => [
             'wrong-amount' => 'Jumlah salah',
             'not-found' => 'Pembayaran tidak ditemukan',

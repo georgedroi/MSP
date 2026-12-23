@@ -13,7 +13,7 @@ return [
 
     'zonerate' => [
         'code' => 'zonerate',
-        'title' => 'Standard',
+        'title' => 'Standard Delivery',
         'description' => 'Delivery fee by destination and order subtotal',
         'active' => false,
         'zones' => "east: MY: 87000-91999, 93000-98999, Sabah, Sarawak, Labuan\nwest: MY",

@@ -5,7 +5,7 @@
 
     $announcements = $storefront->announcements();
 
-    $whatsappUrl = $storefront->whatsappUrl();
+    $whatsappNumber = $storefront->whatsappNumber();
 
     $categoryMenu = $storefront->categoryMenu(url()->current());
 
@@ -24,15 +24,8 @@
         @endforeach
     </p>
 
-    @if ($whatsappUrl)
-        <a
-            class="msp-announce-link"
-            href="{{ $whatsappUrl }}"
-            target="_blank"
-            rel="noopener noreferrer"
-        >
-            @lang('msp-storefront::app.header.whatsapp')
-        </a>
+    @if ($whatsappNumber)
+        <span class="msp-announce-link">@lang('msp-storefront::app.header.whatsapp', ['number' => $whatsappNumber])</span>
     @endif
 </div>
 

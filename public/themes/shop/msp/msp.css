@@ -90,8 +90,7 @@
 .msp-announce{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 24px;padding:9px 24px;background:var(--m-wine);color:#ead9c6;font-size:13px;line-height:1.5;text-align:center}
 .msp-announce-text{display:flex;flex-wrap:wrap;justify-content:center;gap:0 8px;margin:0}
 .msp-announce-text span+span::before{content:"·";margin-right:8px}
-.msp-announce-link{color:var(--m-gold);font-weight:500;text-decoration:none}
-.msp-announce-link:hover{color:var(--m-gold-hover);text-decoration:underline}
+.msp-announce-link{color:var(--m-gold);font-weight:500;white-space:nowrap}
 
 html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-header{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--m-line);background:var(--m-bg);color:var(--m-text)}
@@ -244,6 +243,7 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 
 .msp-help-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px;padding:56px 48px;border:1px solid #3a2a22;border-radius:2px;background:var(--m-wine-deep)}
 .msp-help-copy{max-width:620px}
+.msp-help-number{margin:0;color:var(--m-gold);font-size:28px;font-weight:600;white-space:nowrap}
 .msp-help-copy p{margin:14px 0 0;color:var(--m-text-soft)}
 .msp-home .msp-section:last-child{padding-bottom:0}
 
@@ -476,8 +476,8 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-help-aside{display:flex;flex:1 1 280px;flex-direction:column;gap:16px;min-width:0}
 .msp-help-ask{padding:26px;border:1px solid #3a2a22;background:var(--m-wine-deep)}
 .msp-help-ask .msp-heading{font-size:28px;line-height:1.1}
-.msp-help-ask p:not(.msp-heading){margin:10px 0 18px;color:var(--m-text-soft);font-size:14px}
-.msp-help-ask .msp-btn{width:100%;box-sizing:border-box}
+.msp-help-ask p:not(.msp-heading):not(.msp-help-number){margin:10px 0 18px;color:var(--m-text-soft);font-size:14px}
+.msp-help-ask .msp-help-number{font-size:22px}
 .msp-help-link{display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 22px;border:1px solid var(--m-line);color:var(--m-text);text-decoration:none}
 .msp-help-link span{color:var(--m-gold)}
 .msp-help-link:hover{border-color:var(--m-gold)}

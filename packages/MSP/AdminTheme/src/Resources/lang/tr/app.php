@@ -180,7 +180,6 @@ return [
         'clear' => 'Temizle',
 
         'actions' => [
-            'remind' => 'Hatırlat',
             'verify' => 'Doğrula',
             'pack' => 'Paketle',
             'mark-shipped' => 'Kuryeye teslim et',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Sorunlu olarak işaretle',
             'save-slip' => 'Dekontu kaydet',
             'slip-from-whatsapp' => 'WhatsApp\'tan gelen dekont (JPG, PNG veya WEBP)',
-            'remind' => 'Henüz değil · WhatsApp hatırlatması gönder',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'AWB yazdır',
             'reprint' => 'Sade etiket yazdır',
-            'send-tracking' => 'Takip bilgisini WhatsApp\'tan gönder',
             'update' => 'Teslimat güncellemesi',
             'note' => 'Not (başarısız teslimatta gerekli)',
             'save' => 'Güncellemeyi kaydet',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'Diğer işlemler',
-            'resend' => 'Ödeme talimatlarını WhatsApp\'tan yeniden gönder',
             'full' => 'İade, iptal, faturalar ve gönderiler (tüm ayrıntılar)',
             'manager-help' => 'Siparişi değiştirmek için iptal edip yenisini oluşturun.',
             'need-manager' => 'İade ve iptal için yönetici gerekir.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'Henüz dekont yok. Tutarı hesapta kontrol edin ya da müşteriye hatırlatın.',
         'found' => 'Bulundu · Teslim edilecek’e taşı',
         'problem' => 'Bu ödemede sorun var…',
-        'remind' => 'Henüz gelmedi · WhatsApp\'tan hatırlat',
         'reasons' => [
             'wrong-amount' => 'Yanlış tutar',
             'not-found' => 'Bu ödemeyi bulamıyorum',

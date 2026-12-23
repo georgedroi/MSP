@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'Ce nu este în regulă?',
             'details' => 'Detalii',
             'prepare' => 'Scrie raportul',
-            'ready' => 'Raportul este gata, dar nu a fost trimis încă. Deschideți WhatsApp și apăsați pe trimite.',
-            'send' => 'Trimite la EasyParcel pe WhatsApp',
+            'ready' => 'Raportul este gata, dar încă netrimis. Copiați-l și trimiteți-l la numărul WhatsApp de mai jos.',
             'history-note' => 'Raport scris pentru EasyParcel despre coletul :parcel. :type: :details',
             'message' => "Bună ziua, EasyParcel, aș dori să raportez un colet.\nNr. expediere: :parcel\nAWB: :awb\nCurier: :courier\nStare: :status\nProblemă: :type\nDetalii: :details",
             'types' => [

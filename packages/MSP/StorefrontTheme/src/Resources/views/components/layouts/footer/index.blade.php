@@ -7,8 +7,6 @@
 
     $storefront = app(\MSP\StorefrontTheme\Support\Storefront::class);
 
-    $whatsappUrl = $storefront->whatsappUrl();
-
     $section = $sectionRepository->findOneOfType(
         \Webkul\Theme\Enums\SectionTypeEnum::FOOTER_LINKS->value,
         $channel->id,
@@ -31,7 +29,7 @@
                 ['title' => trans('msp-storefront::app.footer.shipping'), 'url' => route('shop.cms.page', 'shipping-policy')],
                 ['title' => trans('msp-storefront::app.footer.returns'), 'url' => route('shop.cms.page', 'return-policy')],
                 ['title' => trans('msp-storefront::app.footer.track-order'), 'url' => route('shop.customers.account.orders.index')],
-                ['title' => trans('msp-storefront::app.footer.support'), 'url' => $whatsappUrl ?? route('shop.cms.page', 'customer-service')],
+                ['title' => trans('msp-storefront::app.footer.support'), 'url' => route('shop.cms.page', 'customer-service')],
             ],
             [
                 ['title' => trans('msp-storefront::app.footer.sign-in'), 'url' => route('shop.customer.session.create')],

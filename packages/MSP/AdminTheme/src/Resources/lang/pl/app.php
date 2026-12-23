@@ -180,7 +180,6 @@ return [
         'clear' => 'Wyczyść',
 
         'actions' => [
-            'remind' => 'Przypomnij',
             'verify' => 'Weryfikuj',
             'pack' => 'Spakuj',
             'mark-shipped' => 'Przekaż',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Oznacz jako problem',
             'save-slip' => 'Zapisz potwierdzenie',
             'slip-from-whatsapp' => 'Potwierdzenie z WhatsApp (JPG, PNG lub WEBP)',
-            'remind' => 'Jeszcze nie · wyślij przypomnienie WhatsApp',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'Drukuj AWB',
             'reprint' => 'Drukuj prostą etykietę',
-            'send-tracking' => 'Wyślij śledzenie przez WhatsApp',
             'update' => 'Status dostawy',
             'note' => 'Notatka (wymagana przy nieudanej dostawie)',
             'save' => 'Zapisz status',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'Więcej działań',
-            'resend' => 'Wyślij ponownie instrukcje płatności przez WhatsApp',
             'full' => 'Zwrot, anulowanie, faktury i przesyłki (pełne szczegóły)',
             'manager-help' => 'Aby zmienić zamówienie, anuluj je i złóż nowe.',
             'need-manager' => 'Zwroty i anulowanie wymagają kierownika.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'Brak potwierdzenia. Sprawdź kwotę na koncie lub przypomnij klientowi.',
         'found' => 'Znaleziono · do przekazania',
         'problem' => 'Problem z tą płatnością…',
-        'remind' => 'Jeszcze nie ma · przypomnij na WhatsApp',
         'reasons' => [
             'wrong-amount' => 'Zła kwota',
             'not-found' => 'Nie mogę znaleźć płatności',
