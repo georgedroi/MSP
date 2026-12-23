@@ -43,6 +43,27 @@
                 || !! document.querySelector('input[type="checkbox"]:checked[data-msp-select], input[type="checkbox"]:checked[data-msp-select-row], details[open], dialog[open], [role="dialog"]:not([hidden])');
         };
 
+        const inUse = (block) => {
+            const active = document.activeElement;
+
+            return Date.now() - touchedAt < 1000
+                || (block.contains(active) && active.matches('input:not([type="checkbox"]):not([type="radio"]), textarea, select'))
+                || !! block.querySelector('input[type="checkbox"]:checked, details[data-msp-more][open]');
+        };
+
+        const focusPath = (block) => {
+            const active = document.activeElement;
+            const row = block.contains(active) ? active.closest('[data-order]') : null;
+
+            return row ? { order: row.dataset.order, index: [...row.querySelectorAll('a, button, input, summary')].indexOf(active) } : null;
+        };
+
+        const restoreFocus = (block, path) => {
+            const row = path && [...block.querySelectorAll('[data-order]')].find((item) => item.dataset.order === path.order);
+
+            row?.querySelectorAll('a, button, input, summary')[path.index]?.focus({ preventScroll: true });
+        };
+
         const refresh = async () => {
             try {
                 const response = await fetch(window.location.href, { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' } });
@@ -56,11 +77,15 @@
                 fresh.querySelectorAll('[data-msw-live]').forEach((block) => {
                     const current = document.querySelector('[data-msw-live="' + block.dataset.mswLive + '"]');
 
-                    if (! current || current.contains(document.activeElement) || current.querySelector('input[type="checkbox"]:checked')) {
+                    if (! current || inUse(current)) {
                         return;
                     }
 
-                    current.replaceWith(document.importNode(block, true));
+                    const path = focusPath(current);
+                    const next = document.importNode(block, true);
+
+                    current.replaceWith(next);
+                    restoreFocus(next, path);
                 });
             } catch (error) {
             }
