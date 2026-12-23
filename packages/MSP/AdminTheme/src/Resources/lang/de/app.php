@@ -172,7 +172,7 @@ return [
         'selected' => ':count ausgewählt',
         'generate' => 'J&T-AWB erstellen',
         'generate-confirm' => 'J&T-AWBs für die ausgewählten Bestellungen erstellen? Jeder AWB wird dem Kurierkonto belastet.',
-        'cancel-confirm' => 'Bestellung #:order stornieren? Das kann nicht rückgängig gemacht werden.',
+        'cancel-confirm' => 'Bestellung #:order ungültig machen? Das kann nicht rückgängig gemacht werden.',
         'print-pl' => 'P/L drucken',
         'print-both' => 'AWB & P/L drucken',
         'awb-first' => 'Zuerst AWB buchen',
@@ -187,7 +187,7 @@ return [
             'review' => 'Prüfen',
             'view' => 'Ansehen',
             'more' => 'Mehr',
-            'cancel' => 'Stornieren',
+            'cancel' => 'Bestellung ungültig machen',
             'packed' => 'Verpackt',
         ],
 

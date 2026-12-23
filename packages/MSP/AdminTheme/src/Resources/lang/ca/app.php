@@ -172,7 +172,7 @@ return [
         'selected' => ':count seleccionades',
         'generate' => 'Genera l\'AWB de J&T',
         'generate-confirm' => 'Generar AWB de J&T per a les comandes seleccionades? Cada AWB es cobra al compte del transportista.',
-        'cancel-confirm' => 'Vols cancel·lar la comanda #:order? No es pot desfer.',
+        'cancel-confirm' => 'Vols anul·lar la comanda #:order? No es pot desfer.',
         'print-pl' => 'Imprimeix P/L',
         'print-both' => 'Imprimeix AWB i P/L',
         'awb-first' => 'Primer reserva l\'AWB',
@@ -187,7 +187,7 @@ return [
             'review' => 'Revisa',
             'view' => 'Mostra',
             'more' => 'Més',
-            'cancel' => 'Cancel·la',
+            'cancel' => 'Anul·la la comanda',
             'packed' => 'Empaquetada',
         ],
 

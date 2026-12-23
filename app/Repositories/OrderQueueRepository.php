@@ -259,6 +259,25 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
+     * Cancel one unpaid order for staff and mark it as void. The order is locked and checked again first, so a payment
+     * or slip that arrives at the same moment wins.
+     */
+    public function voidUnpaid(int $orderId): bool
+    {
+        return DB::transaction(function () use ($orderId) {
+            $order = $this->model->newQuery()->lockForUpdate()->with(['payment', 'items'])->find($orderId);
+
+            if (! $order || OrderWorkflow::current($order) !== 'awaiting_payment' || ! $order->canCancel(true)) {
+                return false;
+            }
+
+            $order->forceFill(['workflow_status' => OrderWorkflow::VOID])->save();
+
+            return $this->cancel($order, true);
+        });
+    }
+
+    /**
      * Count the unpaid queue's orders placed at least the given number of hours ago.
      */
     protected function unpaidSince(int $hours): int

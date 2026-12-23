@@ -172,7 +172,7 @@ return [
         'selected' => ':count selected',
         'generate' => 'Generate J&T AWB',
         'generate-confirm' => 'Generate J&T AWBs for the selected orders? Each AWB is charged to the courier account.',
-        'cancel-confirm' => 'Cancel order #:order? This cannot be undone.',
+        'cancel-confirm' => 'Void order #:order? This cannot be undone.',
         'print-pl' => 'Print P/L',
         'print-both' => 'Print AWB & P/L',
         'awb-first' => 'Book the AWB first',
@@ -187,7 +187,7 @@ return [
             'review' => 'Review',
             'view' => 'View',
             'more' => 'More',
-            'cancel' => 'Cancel',
+            'cancel' => 'Void Order',
             'packed' => 'Packed',
         ],
 

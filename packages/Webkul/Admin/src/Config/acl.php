@@ -72,7 +72,7 @@ return [
     ], [
         'key' => 'sales.orders.cancel',
         'name' => 'admin::app.acl.cancel',
-        'route' => 'admin.sales.orders.cancel',
+        'route' => ['admin.sales.orders.cancel', 'admin.sales.orders.void_unpaid'],
         'sort' => 3,
     ], [
         'key' => 'sales.invoices',

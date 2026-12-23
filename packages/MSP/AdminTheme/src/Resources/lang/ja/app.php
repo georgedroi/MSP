@@ -172,7 +172,7 @@ return [
         'selected' => ':count 件選択中',
         'generate' => 'J&T 送り状を作成',
         'generate-confirm' => '選択した注文の J&T 送り状を作成しますか？送り状ごとに配送業者のアカウントに請求されます。',
-        'cancel-confirm' => '注文 #:order をキャンセルしますか？元に戻せません。',
+        'cancel-confirm' => '注文 #:order を無効にしますか？元に戻せません。',
         'print-pl' => 'P/Lを印刷',
         'print-both' => 'AWBとP/Lを印刷',
         'awb-first' => '先にAWBを手配してください',
@@ -187,7 +187,7 @@ return [
             'review' => '対応',
             'view' => '表示',
             'more' => 'その他',
-            'cancel' => 'キャンセル',
+            'cancel' => '注文を無効にする',
             'packed' => '梱包済み',
         ],
 

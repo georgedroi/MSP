@@ -17,7 +17,7 @@ class OrderWorkflow
     public const PAYMENT_METHODS = ['duitnowqr_manual', 'banktransfer', 'tngewallet'];
 
     /**
-     * Workflow stage kept on a paid order staff voided and refunded before the courier collected it.
+     * Workflow stage kept on an order staff voided: unpaid, or paid and refunded before the courier collected it.
      */
     public const VOID = 'void';
 
@@ -40,7 +40,7 @@ class OrderWorkflow
     public static function current(OrderContract $order): string
     {
         return match ($order->status) {
-            Order::STATUS_CANCELED => 'cancelled',
+            Order::STATUS_CANCELED => $order->workflow_status === self::VOID ? self::VOID : 'cancelled',
             Order::STATUS_CLOSED => $order->workflow_status === self::VOID ? self::VOID : 'to-return-refund',
             Order::STATUS_FRAUD => 'on-hold',
             default => $order->workflow_status ?: self::inferred($order),

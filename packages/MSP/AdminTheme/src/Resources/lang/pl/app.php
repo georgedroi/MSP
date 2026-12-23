@@ -172,7 +172,7 @@ return [
         'selected' => 'Zaznaczono: :count',
         'generate' => 'Utwórz AWB J&T',
         'generate-confirm' => 'Utworzyć AWB J&T dla zaznaczonych zamówień? Każdy AWB jest pobierany z konta kuriera.',
-        'cancel-confirm' => 'Anulować zamówienie #:order? Tej operacji nie można cofnąć.',
+        'cancel-confirm' => 'Unieważnić zamówienie #:order? Tej operacji nie można cofnąć.',
         'print-pl' => 'Drukuj P/L',
         'print-both' => 'Drukuj AWB i P/L',
         'awb-first' => 'Najpierw zarezerwuj AWB',
@@ -187,7 +187,7 @@ return [
             'review' => 'Sprawdź',
             'view' => 'Zobacz',
             'more' => 'Więcej',
-            'cancel' => 'Anuluj',
+            'cancel' => 'Unieważnij zamówienie',
             'packed' => 'Spakowane',
         ],
 
