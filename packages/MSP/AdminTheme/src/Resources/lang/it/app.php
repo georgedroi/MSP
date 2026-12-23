@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Verifica pagamento',
-            'to_ship' => 'Da spedire',
+            'to_ship' => 'Da consegnare al corriere',
             'shipping' => 'In spedizione',
             'delivered' => 'Consegnati',
             'returns' => 'Resi',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Ricorda',
             'verify' => 'Verifica',
             'pack' => 'Imballa',
-            'mark-shipped' => 'Segna come spedito',
+            'mark-shipped' => 'Consegna',
             'ship' => 'Spedisci',
             'review' => 'Esamina',
             'view' => 'Vedi',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'In attesa di verifica del pagamento',
             'awaiting-packing' => 'In attesa di imballaggio',
-            'to-ship' => 'Da spedire',
+            'to-ship' => 'Da consegnare al corriere',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'Salva AWB e spedisci',
         ],
         'handover' => [
-            'title' => 'Da spedire',
-            'help' => 'Attacca l\'AWB sul pacco. Premi Segna come spedito quando il corriere lo ritira.',
-            'mark' => 'Segna come spedito',
+            'title' => 'Da consegnare al corriere',
+            'help' => 'Attacca la lettera di vettura al pacco. Premi Consegna quando il corriere lo ritira.',
+            'mark' => 'Consegna',
         ],
         'shipped' => [
             'title' => 'Spedito',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Nessuna ricevuta qui: cerca questo importo esatto nella tua app TnG.',
         'tng-reported' => 'Il tuo telefono ha segnalato questo pagamento :time',
         'no-slip' => 'Ancora nessuna ricevuta. Controlla l\'importo sul conto o ricordalo al cliente.',
-        'found' => 'Trovato · passa a Da spedire',
+        'found' => 'Trovato · passa a Da consegnare al corriere',
         'problem' => 'Problema con questo pagamento…',
         'remind' => 'Non ancora arrivato · ricorda su WhatsApp',
         'reasons' => [

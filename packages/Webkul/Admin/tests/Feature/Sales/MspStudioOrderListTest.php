@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\EasyParcelBooking;
 use App\Repositories\TngPaymentAmountRepository;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
@@ -420,4 +421,41 @@ it('shows a paid order as Awaiting packing with Packed greyed until its AWB, the
 
     expect($unbooked->fresh()->workflow_status)->toBe('packing')
         ->and($paid->fresh()->workflow_status)->toBe('confirmed');
+});
+
+it('shows a packed order as To Handover in green with Handover and a menu to print, void and cancel its booking', function () {
+    mspListStudio();
+    $this->loginAsAdmin();
+
+    $typed = mspListOrder(Order::STATUS_PROCESSING, 'ready_to_ship', 'banktransfer', '0121231250');
+    $booked = mspListOrder(Order::STATUS_PROCESSING, 'ready_to_ship', 'banktransfer', '0121231251');
+
+    foreach ([[$typed, 'JT770011'], [$booked, 'JT770012']] as [$order, $awb]) {
+        Shipment::factory()->create(['order_id' => $order->id])->forceFill(['track_number' => $awb, 'carrier_title' => 'J&T Express'])->save();
+    }
+
+    EasyParcelBooking::query()->create(['order_id' => $booked->id, 'mode' => 'sandbox', 'status' => EasyParcelBooking::SHIPPED, 'parcel_no' => 'ES-2612-AB12C', 'awb' => 'JT770012', 'label_url' => 'https://label.example.test/a4']);
+
+    $html = get(route('admin.seller_workspace.orders'))->assertOk()->getContent();
+    $document = new DOMDocument;
+    @$document->loadHTML($html);
+    $xpath = new DOMXPath($document);
+    $row = fn (Order $order, string $path) => $xpath->query('//article[@data-order="'.$order->increment_id.'"]'.$path);
+    $more = '//details[@data-msp-more]';
+
+    foreach ([$typed, $booked] as $order) {
+        expect(trim($row($order, '//span[@data-stage]')->item(0)->textContent))->toBe('To Handover')
+            ->and($row($order, '//span[@data-stage]')->item(0)->getAttribute('class'))->toBe('msp-orders-pill is-ok')
+            ->and(trim($row($order, '//button[@data-action="mark-shipped"]')->item(0)->textContent))->toBe('Handover')
+            ->and(collect(iterator_to_array($row($order, $more.'//*[@data-more]')))->map(fn (DOMElement $item) => $item->getAttribute('data-more'))->all())->toBe(['awb', 'pl', 'void', 'booking'])
+            ->and(trim($row($order, $more.'//*[@data-more="void"]')->item(0)->textContent))->toBe('Void Order')
+            ->and($xpath->query('//form[@id="msp-void-'.$order->id.'"][@action="'.route('admin.sales.orders.void', $order->id).'"]')->length)->toBe(1)
+            ->and($xpath->query('//form[@id="msp-void-'.$order->id.'"]/ancestor::form')->length)->toBe(0);
+    }
+
+    expect($row($booked, $more.'//a[@data-more="booking"]')->item(0)?->getAttribute('href'))->toBe(route('admin.seller_workspace.to_ship.parcels.action', ['ES-2612-AB12C', 'cancel']))
+        ->and($row($booked, $more.'//a[@data-more="awb"]')->item(0)?->getAttribute('href'))->toBe('https://label.example.test/a4')
+        ->and($row($typed, $more.'//button[@data-more="booking"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
+        ->and(trim($xpath->query('//a[@data-tab="to_ship"]')->item(0)->firstChild->textContent))->toBe('To Handover')
+        ->and($html)->toContain('.msp-orders-c-status .msp-orders-pill[data-stage="ready_to_ship"]');
 });

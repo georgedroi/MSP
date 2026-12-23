@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Verificar pago',
-            'to_ship' => 'Por enviar',
+            'to_ship' => 'Por entregar al mensajero',
             'shipping' => 'En envío',
             'delivered' => 'Entregados',
             'returns' => 'Devoluciones',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Recordar',
             'verify' => 'Verificar',
             'pack' => 'Empacar',
-            'mark-shipped' => 'Marcar como enviado',
+            'mark-shipped' => 'Entregar',
             'ship' => 'Enviar',
             'review' => 'Revisar',
             'view' => 'Ver',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Pendiente de verificar el pago',
             'awaiting-packing' => 'Pendiente de empacar',
-            'to-ship' => 'Por enviar',
+            'to-ship' => 'Por entregar al mensajero',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'Guardar AWB y enviar',
         ],
         'handover' => [
-            'title' => 'Por enviar',
-            'help' => 'Pega la AWB en el paquete. Pulsa Marcar como enviado cuando el mensajero lo recoja.',
-            'mark' => 'Marcar como enviado',
+            'title' => 'Por entregar al mensajero',
+            'help' => 'Pega la guía en el paquete. Pulsa Entregar cuando el mensajero lo recoja.',
+            'mark' => 'Entregar',
         ],
         'shipped' => [
             'title' => 'Enviado',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Aquí no hay comprobante: busque este importe exacto en su app TnG.',
         'tng-reported' => 'Tu teléfono informó de este pago :time',
         'no-slip' => 'Aún no hay comprobante. Revisa el importe en la cuenta o recuérdaselo al cliente.',
-        'found' => 'Encontrado · pasar a Por enviar',
+        'found' => 'Encontrado · pasar a Por entregar al mensajero',
         'problem' => 'Problema con este pago…',
         'remind' => 'Aún no llega · recordar por WhatsApp',
         'reasons' => [

@@ -697,7 +697,7 @@ return [
         'no-receipt' => '暂无',
         'confirm' => '确认已付款',
         'confirm-for' => '确认订单 #:order 已付款 :amount',
-        'confirmed' => '订单 #:order 已确认付款（:amount）并已开票，现在进入待发货。',
+        'confirmed' => '订单 #:order 已确认付款（:amount）并已开票，现在进入待交接。',
         'not-confirmed' => '未确认任何付款：该订单已不在等待此付款，或金额已变更。请刷新页面后再检查。',
         'history-note' => '金额 :amount 已在 TnG 应用中核对，并由 :admin 在 TnG 付款页面确认',
         'phone-note' => '你的手机报告了一笔 :amount 的 TnG 付款。订单已转入付款核实，请在 TnG 应用中核对金额并确认。',

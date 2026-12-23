@@ -44,6 +44,12 @@
         </div>
     </div>
 
+    @foreach (['success' => 'status', 'error' => 'alert'] as $key => $role)
+        @if (session($key))
+            <p @class(['msp-ship-flash', 'is-error' => $key === 'error']) role="{{ $role }}" data-msp-flash="{{ $key }}">{{ session($key) }}</p>
+        @endif
+    @endforeach
+
     @if ($queues['to_verify'] ?? 0)
         <div class="msp-orders-notice" role="status" data-msp-notice>
             <span class="msp-orders-notice-icon" aria-hidden="true">i</span>
@@ -285,6 +291,12 @@
                                         'awb-pl' => $studioOrders['canPrint'],
                                         'refund' => $studioOrders['canManage'] && $url,
                                     ]),
+                                    $stage === 'ready_to_ship' => array_filter([
+                                        'awb' => $studioOrders['canPrint'],
+                                        'pl' => $studioOrders['canPrint'],
+                                        'void' => $studioOrders['canVoid'],
+                                        'booking' => $studioOrders['canBook'],
+                                    ]),
                                     default => [],
                                 };
                             @endphp
@@ -310,6 +322,17 @@
                                         @endisset
                                         @isset($more['awb-pl'])
                                             <button type="button" @if ($awb) data-msp-print-both data-awb="{{ $awb }}" data-pl="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" @else disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" @endif data-more="awb-pl">{{ trans('msp-admin-theme::app.orders.print-both') }}</button>
+                                        @endisset
+                                        @isset($more['void'])
+                                            <button type="submit" form="msp-void-{{ $order->id }}" class="is-danger" onclick="return confirm(this.dataset.confirm)" data-confirm="{{ trans('admin::order-status.void-confirm', ['order' => $order->increment_id, 'amount' => core()->formatBasePrice($order->base_grand_total_invoiced - $order->base_grand_total_refunded)]) }}" data-more="void">{{ trans('admin::order-status.void-order') }}</button>
+                                            @php $voids[] = $order @endphp
+                                        @endisset
+                                        @isset($more['booking'])
+                                            @if ($bookingUrl = $studioOrders['bookings'][$order->id] ?? null)
+                                                <a href="{{ $bookingUrl }}" class="is-danger" data-more="booking">{{ trans('admin::order-status.cancel-booking') }}</a>
+                                            @else
+                                                <button type="button" disabled title="{{ trans('admin::order-status.no-booking') }}" data-more="booking">{{ trans('admin::order-status.cancel-booking') }}</button>
+                                            @endif
                                         @endisset
                                         @isset($more['refund'])
                                             <a href="{{ route('admin.sales.orders.view', ['id' => $order->id, 'classic' => 1]) }}" class="is-danger" data-more="refund">{{ trans('msp-admin-theme::app.orders.actions.cancel') }}</a>
@@ -357,6 +380,14 @@
     <div data-msw-live="cancels">
         @foreach ($cancels ?? [] as $order)
             <form id="msp-cancel-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.cancel', $order->id) }}" hidden>
+                @csrf
+            </form>
+        @endforeach
+    </div>
+
+    <div data-msw-live="voids">
+        @foreach ($voids ?? [] as $order)
+            <form id="msp-void-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.void', $order->id) }}" hidden>
                 @csrf
             </form>
         @endforeach

@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Betaling controleren',
-            'to_ship' => 'Te verzenden',
+            'to_ship' => 'Over te dragen',
             'shipping' => 'Onderweg',
             'delivered' => 'Bezorgd',
             'returns' => 'Retouren',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Herinneren',
             'verify' => 'Controleren',
             'pack' => 'Inpakken',
-            'mark-shipped' => 'Markeer als verzonden',
+            'mark-shipped' => 'Overdragen',
             'ship' => 'Verzenden',
             'review' => 'Bekijken',
             'view' => 'Bekijken',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Wacht op betalingscontrole',
             'awaiting-packing' => 'Wacht op inpakken',
-            'to-ship' => 'Te verzenden',
+            'to-ship' => 'Over te dragen',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'AWB opslaan & verzenden',
         ],
         'handover' => [
-            'title' => 'Te verzenden',
-            'help' => 'Plak de AWB op het pakket. Druk op Markeer als verzonden wanneer de koerier het ophaalt.',
-            'mark' => 'Markeer als verzonden',
+            'title' => 'Over te dragen',
+            'help' => 'Plak de vrachtbrief op het pakket. Druk op Overdragen wanneer de koerier het ophaalt.',
+            'mark' => 'Overdragen',
         ],
         'shipped' => [
             'title' => 'Verzonden',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Hier is geen bewijs: zoek dit exacte bedrag in uw TnG-app.',
         'tng-reported' => 'Je telefoon meldde deze betaling :time',
         'no-slip' => 'Nog geen bewijs. Kijk het bedrag na op de rekening of herinner de klant.',
-        'found' => 'Gevonden · naar Te verzenden',
+        'found' => 'Gevonden · naar Over te dragen',
         'problem' => 'Probleem met deze betaling…',
         'remind' => 'Nog niet ontvangen · herinneren via WhatsApp',
         'reasons' => [

@@ -47,7 +47,7 @@
     .msp-orders-c-status .msp-orders-pill.is-ok[data-unpaid-age="unpaid_just_in"], .msp-op-head h1 .msp-orders-pill.is-ok[data-unpaid-age="unpaid_just_in"] { color: #39ff14; }
     .msp-orders-c-status .msp-orders-pill.is-gold[data-unpaid-age="unpaid_still_thinking"], .msp-op-head h1 .msp-orders-pill.is-gold[data-unpaid-age="unpaid_still_thinking"] { color: #ffee00; }
     .msp-orders-c-status .msp-orders-pill.is-wine[data-unpaid-age="unpaid_cold"], .msp-op-head h1 .msp-orders-pill.is-wine[data-unpaid-age="unpaid_cold"] { color: #ff2020; }
-    .msp-orders-c-status .msp-orders-pill[data-stage="confirmed"], .msp-orders-c-status .msp-orders-pill[data-stage="packing"], .msp-op-head h1 .msp-orders-pill[data-stage="confirmed"], .msp-op-head h1 .msp-orders-pill[data-stage="packing"] { color: #39ff14; }
+    .msp-orders-c-status .msp-orders-pill[data-stage="confirmed"], .msp-orders-c-status .msp-orders-pill[data-stage="packing"], .msp-orders-c-status .msp-orders-pill[data-stage="ready_to_ship"], .msp-op-head h1 .msp-orders-pill[data-stage="confirmed"], .msp-op-head h1 .msp-orders-pill[data-stage="packing"], .msp-op-head h1 .msp-orders-pill[data-stage="ready_to_ship"] { color: #39ff14; }
     .msp-orders-more-menu button[disabled] { color: var(--msp-muted); cursor: not-allowed; background: none; }
     .msp-orders-item:has(details[data-msp-more][open]) { position: relative; z-index: 5; overflow: visible; }
     .msp-orders-item:has(details[data-msp-more][open]) .msp-orders-item-head { border-radius: calc(var(--msp-radius) - 1px) calc(var(--msp-radius) - 1px) 0 0; }

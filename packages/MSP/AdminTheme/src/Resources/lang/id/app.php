@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Verifikasi pembayaran',
-            'to_ship' => 'Siap kirim',
+            'to_ship' => 'Siap diserahkan',
             'shipping' => 'Dalam pengiriman',
             'delivered' => 'Terkirim',
             'returns' => 'Retur',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Ingatkan',
             'verify' => 'Verifikasi',
             'pack' => 'Kemas',
-            'mark-shipped' => 'Tandai dikirim',
+            'mark-shipped' => 'Serahkan',
             'ship' => 'Kirim',
             'review' => 'Tinjau',
             'view' => 'Lihat',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Menunggu verifikasi pembayaran',
             'awaiting-packing' => 'Menunggu dikemas',
-            'to-ship' => 'Siap dikirim',
+            'to-ship' => 'Siap diserahkan',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'Simpan AWB & kirim',
         ],
         'handover' => [
-            'title' => 'Siap dikirim',
-            'help' => 'Tempel AWB di paket. Tekan Tandai dikirim saat kurir mengambilnya.',
-            'mark' => 'Tandai dikirim',
+            'title' => 'Siap diserahkan',
+            'help' => 'Tempelkan AWB pada paket. Tekan Serahkan saat kurir mengambilnya.',
+            'mark' => 'Serahkan',
         ],
         'shipped' => [
             'title' => 'Dikirim',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Tidak ada bukti di sini: cari jumlah tepat ini di aplikasi TnG Anda.',
         'tng-reported' => 'Ponsel Anda melaporkan pembayaran ini :time',
         'no-slip' => 'Belum ada bukti. Cek jumlahnya di rekening atau ingatkan pelanggan.',
-        'found' => 'Ketemu · pindah ke Siap kirim',
+        'found' => 'Ketemu · pindah ke Siap diserahkan',
         'problem' => 'Ada masalah dengan pembayaran ini…',
         'remind' => 'Belum masuk · ingatkan lewat WhatsApp',
         'reasons' => [

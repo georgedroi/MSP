@@ -5,6 +5,7 @@ namespace App\Listeners;
 use App\Models\OrderEvent;
 use App\Models\TngPaymentNotification;
 use App\Repositories\OrderEventRepository;
+use App\Support\OrderWorkflow;
 use App\Support\UnpaidOrderStatus;
 use Throwable;
 use Webkul\Payment\Contracts\PaymentReceipt;
@@ -33,7 +34,8 @@ class RecordOrderEvents
 
     /**
      * Record a new workflow stage, or a cancellation or closing, after an order is saved. An order the store cancels
-     * for not being paid already has its Expired (auto_cancelled) stage recorded, so its cancellation is not recorded twice.
+     * for not being paid already has its Expired (auto_cancelled) stage recorded, and a voided order its Void stage, so
+     * their closing is not recorded twice.
      */
     public function orderUpdated(Order $order): void
     {
@@ -41,7 +43,7 @@ class RecordOrderEvents
             $this->record((int) $order->id, OrderEvent::TYPE_STAGE, $order->workflow_status);
         }
 
-        if ($order->wasChanged('status') && isset(self::CLOSING_STATUSES[$order->status]) && $order->workflow_status !== UnpaidOrderStatus::AUTO_CANCELLED) {
+        if ($order->wasChanged('status') && isset(self::CLOSING_STATUSES[$order->status]) && ! in_array($order->workflow_status, [UnpaidOrderStatus::AUTO_CANCELLED, OrderWorkflow::VOID], true)) {
             $this->record((int) $order->id, OrderEvent::TYPE_STAGE, self::CLOSING_STATUSES[$order->status]);
         }
     }

@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Ödemeyi doğrula',
-            'to_ship' => 'Gönderilecek',
+            'to_ship' => 'Teslim edilecek',
             'shipping' => 'Kargoda',
             'delivered' => 'Teslim edildi',
             'returns' => 'İadeler',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Hatırlat',
             'verify' => 'Doğrula',
             'pack' => 'Paketle',
-            'mark-shipped' => 'Gönderildi olarak işaretle',
+            'mark-shipped' => 'Kuryeye teslim et',
             'ship' => 'Gönder',
             'review' => 'İncele',
             'view' => 'Görüntüle',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Ödeme doğrulaması bekleniyor',
             'awaiting-packing' => 'Paketleme bekleniyor',
-            'to-ship' => 'Gönderilecek',
+            'to-ship' => 'Teslim edilecek',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'AWB\'yi kaydet ve gönder',
         ],
         'handover' => [
-            'title' => 'Gönderilecek',
-            'help' => 'AWB\'yi pakete yapıştırın. Kurye teslim aldığında Gönderildi olarak işaretle\'ye basın.',
-            'mark' => 'Gönderildi olarak işaretle',
+            'title' => 'Teslim edilecek',
+            'help' => 'Kargo etiketini pakete yapıştırın. Kurye paketi aldığında Kuryeye teslim et’e basın.',
+            'mark' => 'Kuryeye teslim et',
         ],
         'shipped' => [
             'title' => 'Gönderildi',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Burada dekont yok: bu tam tutarı TnG uygulamanızda arayın.',
         'tng-reported' => 'Telefonunuz bu ödemeyi :time bildirdi',
         'no-slip' => 'Henüz dekont yok. Tutarı hesapta kontrol edin ya da müşteriye hatırlatın.',
-        'found' => 'Bulundu · Gönderilecek\'e taşı',
+        'found' => 'Bulundu · Teslim edilecek’e taşı',
         'problem' => 'Bu ödemede sorun var…',
         'remind' => 'Henüz gelmedi · WhatsApp\'tan hatırlat',
         'reasons' => [

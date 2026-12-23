@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Verificar pagament',
-            'to_ship' => 'Per enviar',
+            'to_ship' => 'Per lliurar al missatger',
             'shipping' => 'En enviament',
             'delivered' => 'Lliurades',
             'returns' => 'Devolucions',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Recorda',
             'verify' => 'Verifica',
             'pack' => 'Empaqueta',
-            'mark-shipped' => 'Marca com a enviat',
+            'mark-shipped' => 'Lliura',
             'ship' => 'Envia',
             'review' => 'Revisa',
             'view' => 'Mostra',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Pendent de verificar el pagament',
             'awaiting-packing' => 'Pendent d\'empaquetar',
-            'to-ship' => 'Per enviar',
+            'to-ship' => 'Per lliurar al missatger',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'Desa l\'AWB i envia',
         ],
         'handover' => [
-            'title' => 'Per enviar',
-            'help' => 'Enganxa l\'AWB al paquet. Prem Marca com a enviat quan el missatger el reculli.',
-            'mark' => 'Marca com a enviat',
+            'title' => 'Per lliurar al missatger',
+            'help' => 'Enganxa l’albarà al paquet. Prem Lliura quan el missatger el reculli.',
+            'mark' => 'Lliura',
         ],
         'shipped' => [
             'title' => 'Enviada',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Aquí no hi ha justificant: busqueu aquest import exacte a l’app TnG.',
         'tng-reported' => 'El teu telèfon ha informat d\'aquest pagament :time',
         'no-slip' => 'Encara no hi ha comprovant. Mira l\'import al compte o recorda-ho al client.',
-        'found' => 'Trobat · passa a Per enviar',
+        'found' => 'Trobat · passa a Per lliurar al missatger',
         'problem' => 'Problema amb aquest pagament…',
         'remind' => 'Encara no ha arribat · recorda per WhatsApp',
         'reasons' => [

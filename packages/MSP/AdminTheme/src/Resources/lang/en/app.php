@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Verify payment',
-            'to_ship' => 'To ship',
+            'to_ship' => 'To Handover',
             'shipping' => 'Shipping',
             'delivered' => 'Delivered',
             'returns' => 'Returns',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Remind',
             'verify' => 'Verify',
             'pack' => 'Pack',
-            'mark-shipped' => 'Mark shipped',
+            'mark-shipped' => 'Handover',
             'ship' => 'Ship',
             'review' => 'Review',
             'view' => 'View',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Awaiting payment verification',
             'awaiting-packing' => 'Awaiting packing',
-            'to-ship' => 'To ship',
+            'to-ship' => 'To Handover',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'Save AWB & ship',
         ],
         'handover' => [
-            'title' => 'To ship',
-            'help' => 'Stick the AWB on the parcel. Press Mark shipped when the courier collects it.',
-            'mark' => 'Mark shipped',
+            'title' => 'To Handover',
+            'help' => 'Stick the AWB on the parcel. Press Handover when the courier collects it.',
+            'mark' => 'Handover',
         ],
         'shipped' => [
             'title' => 'Shipped',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'No slip here: look for this exact amount in your TnG app.',
         'tng-reported' => 'Your phone reported this payment :time',
         'no-slip' => 'No slip yet. Check your account for the amount, or remind the customer.',
-        'found' => 'Found it · move to To ship',
+        'found' => 'Found it · move to To Handover',
         'problem' => 'Problem with this payment…',
         'remind' => 'Not received yet · remind on WhatsApp',
         'reasons' => [

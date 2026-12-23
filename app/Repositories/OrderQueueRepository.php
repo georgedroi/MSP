@@ -270,7 +270,7 @@ class OrderQueueRepository extends OrderRepository
 
     /**
      * Apply operational stages while keeping invoice completion separate from delivery. Orders the store cancelled for
-     * not being paid in time need no work, so they are in no queue.
+     * not being paid in time, and orders staff voided, need no work, so they are in no queue.
      */
     public function constrainQueue(Builder|EloquentBuilder $query, string $queue): Builder|EloquentBuilder
     {
@@ -282,7 +282,7 @@ class OrderQueueRepository extends OrderRepository
             return $query->where(fn ($query) => $query
                 ->where(fn ($query) => $query
                     ->whereIn('orders.status', [Order::STATUS_CANCELED, Order::STATUS_CLOSED])
-                    ->where(fn ($query) => $query->whereNull('orders.workflow_status')->orWhere('orders.workflow_status', '!=', UnpaidOrderStatus::AUTO_CANCELLED)))
+                    ->where(fn ($query) => $query->whereNull('orders.workflow_status')->orWhereNotIn('orders.workflow_status', [UnpaidOrderStatus::AUTO_CANCELLED, OrderWorkflow::VOID])))
                 ->orWhereExists(fn ($query) => $query->selectRaw('1')->from('rma')
                     ->whereColumn('rma.order_id', 'orders.id')
                     ->whereNotIn('rma.rma_status_id', [

@@ -164,7 +164,9 @@ class OrderDataGrid extends DataGrid
                     Order::STATUS_COMPLETED => [trans('admin::order-status.shipping'), 'label-processing'],
                     Order::STATUS_CANCELED => [trans('admin::order-status.cancelled'), 'label-canceled'],
                     Order::STATUS_FRAUD => [trans('admin::app.sales.orders.index.datagrid.fraud'), 'label-canceled'],
-                    Order::STATUS_CLOSED => [trans('admin::app.sales.orders.index.datagrid.closed'), 'label-closed'],
+                    Order::STATUS_CLOSED => $workflowStatus === 'void'
+                        ? [trans('admin::order-status.void'), 'label-closed']
+                        : [trans('admin::app.sales.orders.index.datagrid.closed'), 'label-closed'],
                     default => [(string) $row->status, 'label-pending'],
                 };
 

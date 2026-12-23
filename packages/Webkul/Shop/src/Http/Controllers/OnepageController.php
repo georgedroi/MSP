@@ -29,7 +29,7 @@ class OnepageController extends Controller
     /**
      * Stages after which the success page stops checking for news.
      */
-    public const FINAL_STAGES = ['delivered', 'cancelled', 'to-return-refund'];
+    public const FINAL_STAGES = ['delivered', 'cancelled', 'to-return-refund', 'void'];
 
     /**
      * Display a listing of the resource.
