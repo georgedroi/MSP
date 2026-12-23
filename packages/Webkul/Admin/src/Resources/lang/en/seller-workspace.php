@@ -697,7 +697,7 @@ return [
         'no-receipt' => 'None yet',
         'confirm' => 'Confirm paid',
         'confirm-for' => 'Confirm payment of :amount for order #:order',
-        'confirmed' => 'Order #:order confirmed as paid (:amount) and invoiced. It now waits on To ship.',
+        'confirmed' => 'Order #:order confirmed as paid (:amount) and invoiced. It now waits on To Handover.',
         'not-confirmed' => 'Nothing was confirmed: the order is no longer waiting for this payment or its amount changed. Reload the page and check again.',
         'history-note' => 'Payment of :amount matched in the TnG app and confirmed on the TnG payments page by :admin',
         'phone-note' => 'Your phone reported a TnG payment of :amount. The order moved to payment verification; check the amount in the TnG app and confirm it.',

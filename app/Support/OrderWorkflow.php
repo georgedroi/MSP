@@ -17,6 +17,11 @@ class OrderWorkflow
     public const PAYMENT_METHODS = ['duitnowqr_manual', 'banktransfer', 'tngewallet'];
 
     /**
+     * Workflow stage kept on a paid order staff voided and refunded before the courier collected it.
+     */
+    public const VOID = 'void';
+
+    /**
      * Operational steps, separate from Bagisto's invoice and shipment status.
      */
     public const TRANSITIONS = [
@@ -36,7 +41,7 @@ class OrderWorkflow
     {
         return match ($order->status) {
             Order::STATUS_CANCELED => 'cancelled',
-            Order::STATUS_CLOSED => 'to-return-refund',
+            Order::STATUS_CLOSED => $order->workflow_status === self::VOID ? self::VOID : 'to-return-refund',
             Order::STATUS_FRAUD => 'on-hold',
             default => $order->workflow_status ?: self::inferred($order),
         };

@@ -2,6 +2,7 @@
 
 namespace MSP\AdminTheme\Http\ViewComposers;
 
+use App\Repositories\EasyParcelBookingRepository;
 use App\Repositories\TngPaymentAmountRepository;
 use App\Support\ToShipQueue;
 use Illuminate\Pagination\AbstractPaginator;
@@ -51,7 +52,7 @@ class OrdersComposer
         'payment_clarification' => 'gold',
         'confirmed' => 'ok',
         'packing' => 'ok',
-        'ready_to_ship' => 'wine',
+        'ready_to_ship' => 'ok',
         'failed_to_deliver' => 'wine',
         'delivered' => 'ok',
     ];
@@ -61,7 +62,8 @@ class OrdersComposer
      */
     public function __construct(
         protected ToShipQueue $toShipQueue,
-        protected TngPaymentAmountRepository $tngPaymentAmountRepository
+        protected TngPaymentAmountRepository $tngPaymentAmountRepository,
+        protected EasyParcelBookingRepository $easyParcelBookingRepository
     ) {}
 
     /**
@@ -78,21 +80,40 @@ class OrdersComposer
             'canVerify' => bouncer()->hasPermission('sales.tng_payments'),
             'canCancel' => bouncer()->hasPermission('sales.orders.cancel'),
             'canManage' => bouncer()->hasPermission('sales.orders.cancel') || bouncer()->hasPermission('sales.refunds.create'),
+            'canBook' => bouncer()->hasPermission('sales.to_ship'),
+            'canVoid' => bouncer()->hasPermission('sales.orders.workflow') && bouncer()->hasPermission('sales.to_ship') && bouncer()->hasPermission('sales.refunds.create'),
+            'bookings' => $this->bookingUrls($view->getData()['rows'] ?? []),
             'awb' => $this->awbUrls($view->getData()['rows'] ?? []),
             'tngVerify' => $this->tngVerify($view->getData()['rows'] ?? []),
         ]);
     }
 
     /**
-     * Where to print the AWB of each listed paid order waiting to be packed that has one, by order id.
+     * Where to print the AWB of each listed paid order waiting to be packed or handed over that has one, by order id.
      *
      * @return array<int, string>
      */
     protected function awbUrls(iterable $rows): array
     {
         return collect($rows instanceof AbstractPaginator ? $rows->items() : $rows)
-            ->filter(fn ($order) => (self::ACTIONS[$order->workspace_status] ?? null) === 'packed' && $this->toShipQueue->hasAwb($order))
+            ->filter(fn ($order) => in_array(self::ACTIONS[$order->workspace_status] ?? null, ['packed', 'mark-shipped'], true) && $this->toShipQueue->hasAwb($order))
             ->mapWithKeys(fn ($order) => [$order->id => $this->toShipQueue->awbUrl($order)])
+            ->all();
+    }
+
+    /**
+     * Manage Parcel's cancel page for each listed order waiting for the courier whose parcel was booked through
+     * EasyParcel, by order id.
+     *
+     * @return array<int, string>
+     */
+    protected function bookingUrls(iterable $rows): array
+    {
+        return collect($rows instanceof AbstractPaginator ? $rows->items() : $rows)
+            ->filter(fn ($order) => $order->workspace_status === 'ready_to_ship')
+            ->mapWithKeys(fn ($order) => [$order->id => $this->easyParcelBookingRepository->forOrder($order->id)?->parcel_no])
+            ->filter()
+            ->map(fn (string $parcelNo) => route('admin.seller_workspace.to_ship.parcels.action', [$parcelNo, 'cancel']))
             ->all();
     }
 

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\ShipmentRefusedException;
+use App\Support\OrderVoid;
 use App\Support\OrderWorkflow;
 use App\Support\ToShipQueue;
 use Illuminate\Http\RedirectResponse;
@@ -24,7 +26,8 @@ class OrderWorkflowController extends Controller
         protected OrderRepository $orderRepository,
         protected OrderCommentRepository $orderCommentRepository,
         protected PaymentReceiptRepository $paymentReceiptRepository,
-        protected ToShipQueue $toShipQueue
+        protected ToShipQueue $toShipQueue,
+        protected OrderVoid $orderVoid
     ) {}
 
     /**
@@ -106,6 +109,33 @@ class OrderWorkflowController extends Controller
         session()->flash('success', trans('admin::order-status.updated'));
 
         return ($data['return_list'] ?? false) ? redirect()->back() : redirect()->route('admin.sales.orders.view', $orderId);
+    }
+
+    /**
+     * Void a packed order from the order list: cancel its courier booking, put its stock back and record its refund.
+     */
+    public function void(int $orderId): RedirectResponse
+    {
+        foreach (['sales.orders.workflow', 'sales.to_ship', 'sales.refunds.create'] as $permission) {
+            abort_unless(bouncer()->hasPermission($permission), 403);
+        }
+
+        try {
+            $result = $this->orderVoid->void($orderId);
+        } catch (ShipmentRefusedException $exception) {
+            return redirect()->back()->with('error', $exception->getMessage());
+        }
+
+        $message = trans('admin::order-status.voided', [
+            'order' => $result['order'],
+            'amount' => core()->formatBasePrice($result['amount']),
+        ]);
+
+        if ($result['awbs']) {
+            $message .= ' '.trans('admin::order-status.void-awb', ['awb' => implode(', ', $result['awbs'])]);
+        }
+
+        return redirect()->back()->with('success', $message);
     }
 
     /**

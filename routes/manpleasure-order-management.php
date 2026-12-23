@@ -10,6 +10,7 @@ Route::middleware(['web', 'admin'])
     ->group(function () {
         Route::post('{orderId}/receipt/whatsapp', [OrderWorkflowController::class, 'confirmWhatsAppPayment'])->name('receipt.whatsapp');
         Route::post('{orderId}/workflow', [OrderWorkflowController::class, 'update'])->name('workflow.update');
+        Route::post('{orderId}/void', [OrderWorkflowController::class, 'void'])->middleware('throttle:10,1')->name('void');
         Route::post('{orderId}/awb', [OrderWorkflowController::class, 'uploadAwb'])->name('awb.upload');
         Route::get('{orderId}/awb/print', [OrderWorkflowController::class, 'printAwb'])->name('awb.print');
         Route::get('{orderId}/awb/image', [OrderWorkflowController::class, 'awbImage'])->name('awb.image');

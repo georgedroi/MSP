@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Zahlung prüfen',
-            'to_ship' => 'Zu versenden',
+            'to_ship' => 'Zu übergeben',
             'shipping' => 'Im Versand',
             'delivered' => 'Zugestellt',
             'returns' => 'Rücksendungen',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Erinnern',
             'verify' => 'Prüfen',
             'pack' => 'Packen',
-            'mark-shipped' => 'Als versandt markieren',
+            'mark-shipped' => 'Übergeben',
             'ship' => 'Versenden',
             'review' => 'Prüfen',
             'view' => 'Ansehen',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Wartet auf Zahlungsprüfung',
             'awaiting-packing' => 'Wartet aufs Packen',
-            'to-ship' => 'Zu versenden',
+            'to-ship' => 'Zu übergeben',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'AWB speichern & versenden',
         ],
         'handover' => [
-            'title' => 'Zu versenden',
-            'help' => 'AWB aufs Paket kleben. Als versandt markieren, wenn der Kurier es abholt.',
-            'mark' => 'Als versandt markieren',
+            'title' => 'Zu übergeben',
+            'help' => 'Kleben Sie den Frachtbrief auf das Paket. Drücken Sie Übergeben, wenn der Kurier es abholt.',
+            'mark' => 'Übergeben',
         ],
         'shipped' => [
             'title' => 'Versendet',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Hier gibt es keinen Beleg: Suchen Sie diesen genauen Betrag in Ihrer TnG-App.',
         'tng-reported' => 'Dein Telefon hat diese Zahlung :time gemeldet',
         'no-slip' => 'Noch kein Beleg. Prüfe den Betrag im Konto oder erinnere den Kunden.',
-        'found' => 'Gefunden · zu Versandbereit',
+        'found' => 'Gefunden · zu Zu übergeben',
         'problem' => 'Problem mit dieser Zahlung…',
         'remind' => 'Noch nicht da · per WhatsApp erinnern',
         'reasons' => [

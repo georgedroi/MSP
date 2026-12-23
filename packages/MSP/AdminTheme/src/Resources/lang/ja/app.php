@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => '支払い確認',
-            'to_ship' => '発送待ち',
+            'to_ship' => '引き渡し待ち',
             'shipping' => '配送中',
             'delivered' => '配達済み',
             'returns' => '返品',
@@ -183,7 +183,7 @@ return [
             'remind' => '催促',
             'verify' => '確認',
             'pack' => '梱包',
-            'mark-shipped' => '発送済みにする',
+            'mark-shipped' => '引き渡す',
             'ship' => '発送',
             'review' => '対応',
             'view' => '表示',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => '支払い確認待ち',
             'awaiting-packing' => '梱包待ち',
-            'to-ship' => '発送待ち',
+            'to-ship' => '引き渡し待ち',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => '送り状番号を保存して発送',
         ],
         'handover' => [
-            'title' => '発送待ち',
-            'help' => '荷物にAWBを貼ってください。配送業者が集荷したら「発送済みにする」を押してください。',
-            'mark' => '発送済みにする',
+            'title' => '引き渡し待ち',
+            'help' => '送り状を荷物に貼り、配送業者が集荷したら「引き渡す」を押してください。',
+            'mark' => '引き渡す',
         ],
         'shipped' => [
             'title' => '発送済み',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'ここに明細はありません。TnGアプリでこの金額を探してください。',
         'tng-reported' => 'スマホが :time にこの支払いを通知しました',
         'no-slip' => '控えはまだありません。口座で金額を確認するか、お客様に連絡してください。',
-        'found' => '確認済み · 発送待ちへ',
+        'found' => '確認済み · 引き渡し待ちへ',
         'problem' => 'この支払いに問題あり…',
         'remind' => '未着 · WhatsApp で連絡',
         'reasons' => [

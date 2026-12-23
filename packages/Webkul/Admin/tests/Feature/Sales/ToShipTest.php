@@ -5,7 +5,9 @@ use App\Models\EasyParcelBooking;
 use App\Models\EasyParcelConnection;
 use App\Models\EasyParcelExtraBooking;
 use App\Repositories\EasyParcelConnectionRepository;
+use App\Repositories\OrderQueueRepository;
 use App\Support\JntClient;
+use App\Support\OrderWorkflow;
 use App\Support\ParcelActions;
 use App\Support\ToShipQueue;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -1263,4 +1265,100 @@ it('keeps a parcel\'s actions from an admin without the To ship permission and a
     post(route('admin.seller_workspace.to_ship.parcels.on_demand.cancel', 1), ['remark' => 'test'])->assertUnauthorized();
 
     expect(epSent('/shipment/submit_orders'))->toHaveCount(0);
+});
+
+it('voids a packed order: cancels its parcel, puts the stock back, records a full refund and shows it as Void outside Returns', function () {
+    useEasyParcel();
+    fakeEasyParcelParcels([epParcel('ES-2612-XY34Z', '630012345678', 7)], [], null, [epBooked()]);
+
+    $order = toShipOrder();
+    $productId = $order->items->first()->product_id;
+    $stock = fn () => (int) ProductInventory::query()->where('product_id', $productId)->sum('qty');
+    $held = fn () => (int) DB::table('product_ordered_inventories')->where('product_id', $productId)->sum('qty');
+    $before = $stock();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+
+    post(route('admin.sales.orders.void', $order->id))->assertSessionHas('error');
+
+    expect($order->fresh()->workflow_status)->toBe('packing')
+        ->and($stock())->toBe($before - 1);
+
+    $order->fresh()->forceFill(['workflow_status' => 'ready_to_ship'])->save();
+
+    $this->from(route('admin.seller_workspace.orders'))
+        ->post(route('admin.sales.orders.void', $order->id))
+        ->assertRedirect(route('admin.seller_workspace.orders'))
+        ->assertSessionHas('success', trans('admin::order-status.voided', ['order' => $order->increment_id, 'amount' => core()->formatBasePrice(10)]));
+
+    $voided = $order->fresh();
+    $refund = DB::table('refunds')->where('order_id', $order->id)->get();
+
+    expect(epSent('/shipment/cancel'))->toHaveCount(1)
+        ->and($voided->status)->toBe(Order::STATUS_CLOSED)
+        ->and(OrderWorkflow::current($voided))->toBe('void')
+        ->and((float) $voided->base_grand_total_refunded)->toBe(10.0)
+        ->and($refund)->toHaveCount(1)
+        ->and((float) $refund->first()->base_grand_total)->toBe(10.0)
+        ->and($stock())->toBe($before)
+        ->and($held())->toBe(0)
+        ->and(Shipment::query()->where('order_id', $order->id)->exists())->toBeFalse()
+        ->and(EasyParcelBooking::query()->where('order_id', $order->id)->exists())->toBeFalse()
+        ->and(DB::table('order_events')->where('order_id', $order->id)->where('detail', 'void')->count())->toBe(1)
+        ->and(DB::table('order_events')->where('order_id', $order->id)->where('detail', 'to-return-refund')->count())->toBe(0)
+        ->and(app(OrderQueueRepository::class)->queueIds('returns'))->not->toContain($order->id)
+        ->and(trans('admin::order-status.void', [], 'en'))->toBe('Void');
+
+    post(route('admin.sales.orders.void', $order->id))->assertSessionHas('error');
+
+    expect(DB::table('refunds')->where('order_id', $order->id)->count())->toBe(1);
+});
+
+it('does not void an order while EasyParcel refuses to cancel its parcel', function () {
+    useEasyParcel();
+    fakeEasyParcelParcels([epParcel('ES-2612-XY34Z', '630012345678', 7)], ['ES-2612-XY34Z' => 'The shipment cancellation period is over'], null, [epBooked()]);
+
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+
+    $order->fresh()->forceFill(['workflow_status' => 'ready_to_ship'])->save();
+
+    post(route('admin.sales.orders.void', $order->id))->assertSessionHas('error', fn (string $message) => str_contains($message, 'The shipment cancellation period is over'));
+
+    expect($order->fresh()->workflow_status)->toBe('ready_to_ship')
+        ->and($order->fresh()->status)->toBe(Order::STATUS_COMPLETED)
+        ->and(Shipment::query()->where('order_id', $order->id)->exists())->toBeTrue()
+        ->and(DB::table('refunds')->where('order_id', $order->id)->exists())->toBeFalse();
+});
+
+it('voids an order with a typed AWB and names the AWB to cancel by hand, absorbing a rounding difference in the refund', function () {
+    $order = toShipOrder('confirmed', 5, ['grand_total' => 9.99, 'base_grand_total' => 9.99, 'grand_total_invoiced' => 9.99, 'base_grand_total_invoiced' => 9.99]);
+
+    $this->loginAsAdmin();
+
+    app(ToShipQueue::class)->shipWithAwb($order->id, '630099999999');
+
+    $order->fresh()->forceFill(['workflow_status' => 'ready_to_ship'])->save();
+
+    post(route('admin.sales.orders.void', $order->id))->assertSessionHas('success', fn (string $message) => str_contains($message, '630099999999'));
+
+    expect(OrderWorkflow::current($order->fresh()))->toBe('void')
+        ->and(round((float) DB::table('refunds')->where('order_id', $order->id)->value('base_grand_total'), 2))->toBe(9.99);
+});
+
+it('refuses to void for staff who may pack but not refund', function () {
+    $order = toShipOrder('ready_to_ship');
+
+    $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['sales', 'sales.orders', 'sales.orders.workflow', 'sales.to_ship']]);
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+    post(route('admin.sales.orders.void', $order->id))->assertForbidden();
+
+    expect($order->fresh()->workflow_status)->toBe('ready_to_ship');
 });

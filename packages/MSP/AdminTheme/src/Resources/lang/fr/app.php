@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Vérifier le paiement',
-            'to_ship' => 'À expédier',
+            'to_ship' => 'À remettre',
             'shipping' => 'En cours d’expédition',
             'delivered' => 'Livrées',
             'returns' => 'Retours',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Relancer',
             'verify' => 'Vérifier',
             'pack' => 'Emballer',
-            'mark-shipped' => 'Marquer expédié',
+            'mark-shipped' => 'Remettre',
             'ship' => 'Expédier',
             'review' => 'Examiner',
             'view' => 'Voir',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'En attente de vérification du paiement',
             'awaiting-packing' => 'En attente d\'emballage',
-            'to-ship' => 'À expédier',
+            'to-ship' => 'À remettre',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'Enregistrer l\'AWB et expédier',
         ],
         'handover' => [
-            'title' => 'À expédier',
-            'help' => 'Collez la LTA sur le colis. Appuyez sur Marquer expédié quand le transporteur le récupère.',
-            'mark' => 'Marquer expédié',
+            'title' => 'À remettre',
+            'help' => 'Collez le bordereau sur le colis. Appuyez sur Remettre quand le coursier le récupère.',
+            'mark' => 'Remettre',
         ],
         'shipped' => [
             'title' => 'Expédiée',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Pas de justificatif ici : cherchez ce montant exact dans votre app TnG.',
         'tng-reported' => 'Votre téléphone a signalé ce paiement :time',
         'no-slip' => 'Pas encore de justificatif. Vérifiez le montant sur le compte ou relancez le client.',
-        'found' => 'Trouvé · passer à À expédier',
+        'found' => 'Trouvé · passer à À remettre',
         'problem' => 'Problème avec ce paiement…',
         'remind' => 'Pas encore reçu · relancer sur WhatsApp',
         'reasons' => [

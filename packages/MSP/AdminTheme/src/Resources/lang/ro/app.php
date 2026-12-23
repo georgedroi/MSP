@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Verifică plata',
-            'to_ship' => 'De expediat',
+            'to_ship' => 'De predat',
             'shipping' => 'În livrare',
             'delivered' => 'Livrate',
             'returns' => 'Retururi',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Amintește',
             'verify' => 'Verifică',
             'pack' => 'Împachetează',
-            'mark-shipped' => 'Marchează ca expediat',
+            'mark-shipped' => 'Predă',
             'ship' => 'Expediază',
             'review' => 'Analizează',
             'view' => 'Vezi',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Așteaptă verificarea plății',
             'awaiting-packing' => 'Așteaptă împachetarea',
-            'to-ship' => 'De expediat',
+            'to-ship' => 'De predat',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'Salvează AWB și expediază',
         ],
         'handover' => [
-            'title' => 'De expediat',
-            'help' => 'Lipește AWB-ul pe colet. Apasă Marchează ca expediat când curierul îl ridică.',
-            'mark' => 'Marchează ca expediat',
+            'title' => 'De predat',
+            'help' => 'Lipește AWB-ul pe colet. Apasă Predă când curierul îl ridică.',
+            'mark' => 'Predă',
         ],
         'shipped' => [
             'title' => 'Expediată',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Nu există dovadă aici: căutați această sumă exactă în aplicația TnG.',
         'tng-reported' => 'Telefonul tău a raportat această plată :time',
         'no-slip' => 'Încă nu există dovadă. Verifică suma în cont sau amintește-i clientului.',
-        'found' => 'Găsită · mută la De expediat',
+        'found' => 'Găsită · mută la De predat',
         'problem' => 'Problemă cu această plată…',
         'remind' => 'Încă nu a sosit · amintește pe WhatsApp',
         'reasons' => [

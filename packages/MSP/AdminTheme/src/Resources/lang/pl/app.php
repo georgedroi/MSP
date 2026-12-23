@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Weryfikuj płatność',
-            'to_ship' => 'Do wysyłki',
+            'to_ship' => 'Do przekazania',
             'shipping' => 'W wysyłce',
             'delivered' => 'Dostarczone',
             'returns' => 'Zwroty',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Przypomnij',
             'verify' => 'Weryfikuj',
             'pack' => 'Spakuj',
-            'mark-shipped' => 'Oznacz jako wysłane',
+            'mark-shipped' => 'Przekaż',
             'ship' => 'Wyślij',
             'review' => 'Sprawdź',
             'view' => 'Zobacz',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Oczekuje na weryfikację płatności',
             'awaiting-packing' => 'Oczekuje na spakowanie',
-            'to-ship' => 'Do wysłania',
+            'to-ship' => 'Do przekazania',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'Zapisz AWB i wyślij',
         ],
         'handover' => [
-            'title' => 'Do wysłania',
-            'help' => 'Naklej AWB na paczkę. Naciśnij Oznacz jako wysłane, gdy kurier ją odbierze.',
-            'mark' => 'Oznacz jako wysłane',
+            'title' => 'Do przekazania',
+            'help' => 'Naklej list przewozowy na paczkę. Naciśnij Przekaż, gdy kurier ją odbierze.',
+            'mark' => 'Przekaż',
         ],
         'shipped' => [
             'title' => 'Wysłane',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Tu nie ma potwierdzenia: szukaj tej dokładnej kwoty w aplikacji TnG.',
         'tng-reported' => 'Twój telefon zgłosił tę płatność :time',
         'no-slip' => 'Brak potwierdzenia. Sprawdź kwotę na koncie lub przypomnij klientowi.',
-        'found' => 'Znaleziono · do wysyłki',
+        'found' => 'Znaleziono · do przekazania',
         'problem' => 'Problem z tą płatnością…',
         'remind' => 'Jeszcze nie ma · przypomnij na WhatsApp',
         'reasons' => [

@@ -1,8 +1,10 @@
 <?php
 
+use Webkul\Checkout\Facades\Cart;
 use Webkul\Core\Repositories\CoreConfigRepository;
 use Webkul\Customer\Models\Customer;
 use Webkul\Faker\Helpers\Product as ProductFaker;
+use Webkul\Sales\Transformers\OrderResource;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
@@ -81,10 +83,37 @@ it('offers exactly one delivery rate so checkout can pick it without asking, and
 
     $summary = get(route('shop.checkout.onepage.summary'))->assertOk()->json('data');
 
+    Cart::getCart()->payment()->make()->forceFill(['method' => 'banktransfer', 'method_title' => 'Bank Transfer'])->save();
+
     expect($summary['shipping_method'])->toBe('zonerate_zonerate')
         ->and((float) $summary['shipping_amount'])->toBe(15.0)
         ->and((float) $summary['tax_total'])->toBe(0.0)
-        ->and((float) $summary['grand_total'])->toBe(115.0);
+        ->and((float) $summary['grand_total'])->toBe(115.0)
+        ->and($summary['shipping_method_title'])->toBe('Standard')
+        ->and((new OrderResource(Cart::getCart()->fresh()))->jsonSerialize()['shipping_title'])->toBe('Standard');
+});
+
+it('renames the saved delivery method to Standard, leaves a custom name alone, and can be rolled back', function () {
+    $repository = app(CoreConfigRepository::class);
+    $migration = require database_path('migrations/2026_12_23_000001_rename_delivery_method_to_standard.php');
+
+    $saved = $repository->getModel()->newInstance()->forceFill([
+        'code' => 'sales.carriers.zonerate.title',
+        'value' => 'Delivery (J&T Express)',
+        'channel_code' => 'default',
+        'locale_code' => 'en',
+    ]);
+    $saved->save();
+
+    $migration->up();
+    expect($saved->fresh()->value)->toBe('Standard');
+
+    $migration->down();
+    expect($saved->fresh()->value)->toBe('Delivery (J&T Express)');
+
+    $saved->forceFill(['value' => 'Self pickup'])->save();
+    $migration->up();
+    expect($saved->fresh()->value)->toBe('Self pickup');
 });
 
 it('offers and accepts only Malaysian delivery addresses', function () {

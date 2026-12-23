@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => '核对付款',
-            'to_ship' => '待发货',
+            'to_ship' => '待交接',
             'shipping' => '配送中',
             'delivered' => '已送达',
             'returns' => '退货',
@@ -183,7 +183,7 @@ return [
             'remind' => '提醒',
             'verify' => '核对',
             'pack' => '打包',
-            'mark-shipped' => '标记已发货',
+            'mark-shipped' => '交接',
             'ship' => '发货',
             'review' => '处理',
             'view' => '查看',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => '待核实付款',
             'awaiting-packing' => '待打包',
-            'to-ship' => '待发货',
+            'to-ship' => '待交接',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => '保存运单号并发货',
         ],
         'handover' => [
-            'title' => '待发货',
-            'help' => '把运单贴在包裹上。快递取件后按“标记已发货”。',
-            'mark' => '标记已发货',
+            'title' => '待交接',
+            'help' => '把运单贴在包裹上。快递取件时按“交接”。',
+            'mark' => '交接',
         ],
         'shipped' => [
             'title' => '已发货',
@@ -539,7 +539,7 @@ return [
         'tng-note' => '这里没有凭证：请在 TnG 应用中查找这个确切金额。',
         'tng-reported' => '你的手机在 :time 报告了这笔付款',
         'no-slip' => '还没有凭证。请在账户里查这笔金额，或提醒客户。',
-        'found' => '已找到 · 转到待发货',
+        'found' => '已找到 · 转到待交接',
         'problem' => '这笔付款有问题…',
         'remind' => '还没收到 · 用 WhatsApp 提醒',
         'reasons' => [

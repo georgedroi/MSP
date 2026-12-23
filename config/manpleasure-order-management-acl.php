@@ -7,6 +7,7 @@ return [
         'route' => [
             'admin.sales.orders.receipt.whatsapp',
             'admin.sales.orders.workflow.update',
+            'admin.sales.orders.void',
             'admin.sales.orders.awb.upload',
             'admin.sales.orders.awb.print',
             'admin.sales.orders.awb.image',

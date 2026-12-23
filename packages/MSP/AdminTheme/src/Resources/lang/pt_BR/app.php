@@ -131,7 +131,7 @@ return [
 
         'tabs' => [
             'to_verify' => 'Verificar pagamento',
-            'to_ship' => 'A enviar',
+            'to_ship' => 'A entregar ao courier',
             'shipping' => 'Em envio',
             'delivered' => 'Entregues',
             'returns' => 'Devoluções',
@@ -183,7 +183,7 @@ return [
             'remind' => 'Lembrar',
             'verify' => 'Verificar',
             'pack' => 'Embalar',
-            'mark-shipped' => 'Marcar como enviado',
+            'mark-shipped' => 'Entregar',
             'ship' => 'Enviar',
             'review' => 'Analisar',
             'view' => 'Ver',
@@ -223,7 +223,7 @@ return [
         'status' => [
             'awaiting-verification' => 'Aguardando verificação do pagamento',
             'awaiting-packing' => 'Aguardando embalagem',
-            'to-ship' => 'A enviar',
+            'to-ship' => 'A entregar ao courier',
         ],
 
         'packing' => [
@@ -299,9 +299,9 @@ return [
             'save-awb' => 'Salvar AWB e enviar',
         ],
         'handover' => [
-            'title' => 'A enviar',
-            'help' => 'Cole o AWB no pacote. Toque em Marcar como enviado quando a transportadora coletar.',
-            'mark' => 'Marcar como enviado',
+            'title' => 'A entregar ao courier',
+            'help' => 'Cole a etiqueta AWB no pacote. Pressione Entregar quando o courier coletar.',
+            'mark' => 'Entregar',
         ],
         'shipped' => [
             'title' => 'Enviado',
@@ -539,7 +539,7 @@ return [
         'tng-note' => 'Sem comprovante aqui: procure este valor exato no seu app TnG.',
         'tng-reported' => 'Seu celular informou este pagamento :time',
         'no-slip' => 'Ainda sem comprovante. Confira o valor na conta ou lembre o cliente.',
-        'found' => 'Encontrado · mover para A enviar',
+        'found' => 'Encontrado · mover para A entregar ao courier',
         'problem' => 'Problema com este pagamento…',
         'remind' => 'Ainda não chegou · lembrar no WhatsApp',
         'reasons' => [
