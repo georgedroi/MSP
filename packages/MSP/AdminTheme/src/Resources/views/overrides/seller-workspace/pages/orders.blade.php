@@ -185,6 +185,8 @@
                     $shipment = $order->shipments->first(fn ($shipment) => filled($shipment->track_number)) ?? $order->shipments->first();
                     $url = $studioOrders['canView'] ? route('admin.sales.orders.view', [$order->id] + ($queue ? ['queue' => $queue] : [])) : null;
                     $actionUrl = $studioOrders['tngVerify'][$order->id] ?? $url;
+                    $awb = $studioOrders['awb'][$order->id] ?? null;
+                    $canPrintOrder = $studioOrders['canPrint'] && $queue !== 'returns' && in_array(\MSP\AdminTheme\Http\ViewComposers\OrdersComposer::ACTIONS[$stage] ?? null, ['packed', 'mark-shipped'], true);
                     $customer = trim($order->customer_first_name.' '.$order->customer_last_name);
                 @endphp
                 <article class="msp-orders-item" data-order="{{ $order->increment_id }}">
@@ -255,6 +257,16 @@
                             @else
                                 <span class="msp-orders-pill is-{{ \App\Support\UnpaidOrderStatus::TONES[$shown] ?? \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES[$shown] ?? 'neutral' }}" data-stage="{{ $stage }}">{{ $label ? trans('msp-admin-theme::app.orders.status.'.$label) : trans('admin::order-status.'.$shown) }}</span>
                             @endif
+                            @if ($canPrintOrder)
+                                <div class="msp-orders-prints">
+                                    @if ($awb)
+                                        <a href="{{ $awb }}" target="_blank" rel="noopener" data-print="awb">{{ trans('msp-admin-theme::app.order.shipped.print') }}</a>
+                                    @else
+                                        <button type="button" disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" data-print="awb">{{ trans('msp-admin-theme::app.order.shipped.print') }}</button>
+                                    @endif
+                                    <a href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" target="_blank" rel="noopener" data-print="pl">{{ trans('msp-admin-theme::app.orders.print-pl') }}</a>
+                                </div>
+                            @endif
                         </div>
 
                         <div class="msp-orders-action">
@@ -274,7 +286,6 @@
                                 <a class="msp-orders-btn is-dark" href="{{ $actionUrl }}" data-action="{{ $action }}">{{ trans('msp-admin-theme::app.orders.actions.'.$action) }}</a>
                             @endif
                             @php
-                                $awb = $studioOrders['awb'][$order->id] ?? null;
                                 $parcelNo = $studioOrders['parcels'][$order->id] ?? null;
                                 $rebookUrl = match (true) {
                                     (bool) $parcelNo => route('admin.seller_workspace.to_ship.parcels.action', [$parcelNo, 'rebook']),
