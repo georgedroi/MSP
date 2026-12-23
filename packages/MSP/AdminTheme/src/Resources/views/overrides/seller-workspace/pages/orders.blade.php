@@ -36,10 +36,6 @@
                 <div class="msp-orders-kpi msp-orders-kpi-note">
                     <span>{{ trans('msp-admin-theme::app.orders.logistics-note') }}</span>
                 </div>
-
-                @if ($queue === 'to_verify' && $queues['to_verify'] && bouncer()->hasPermission('sales.orders.workflow'))
-                    <a class="msp-orders-btn is-gold" href="{{ route('admin.msp_studio.payments') }}" data-msp-payment-queue>{{ trans('msp-admin-theme::app.payments.start') }}</a>
-                @endif
             </div>
         </div>
     </div>
@@ -295,13 +291,11 @@
                                 $more = match (true) {
                                     $queue === 'returns' => [],
                                     in_array($stage, ['awaiting_verification', 'payment_clarification'], true) => array_filter([
-                                        'slips' => $studioOrders['canSlips'],
                                         'verify' => $studioOrders['canVerify'],
                                         'awb' => $studioOrders['canPrint'],
                                         'pl' => $studioOrders['canPrint'],
                                     ]),
                                     $stage === 'awaiting_payment' => array_filter([
-                                        'slips' => $studioOrders['canSlips'],
                                         'verify' => $studioOrders['canVerify'],
                                         'awb' => $studioOrders['canPrint'],
                                         'pl' => $studioOrders['canPrint'],
@@ -322,9 +316,6 @@
                                 <details class="msp-orders-more" data-msp-more>
                                     <summary class="msp-orders-btn is-light">{{ trans('msp-admin-theme::app.orders.actions.more') }}</summary>
                                     <div class="msp-orders-more-menu">
-                                        @isset($more['slips'])
-                                            <a href="{{ route('admin.msp_studio.payments', ['order' => $order->id]) }}" data-more="slips">{{ trans('msp-admin-theme::app.menu.links.payment-queue') }}</a>
-                                        @endisset
                                         @isset($more['verify'])
                                             <a href="{{ route('admin.seller_workspace.tng_payments') }}#unmatched" data-more="verify">{{ trans('msp-admin-theme::app.menu.links.verify-payments') }}</a>
                                         @endisset

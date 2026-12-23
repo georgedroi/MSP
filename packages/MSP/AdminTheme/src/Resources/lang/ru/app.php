@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Сегодня',
             'all-orders' => 'Все заказы',
-            'payment-queue' => 'Проверка чеков оплаты',
             'verify-payments' => 'Проверить оплаты',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Доставка',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Проверять по одному',
         'back' => 'Заказы',
         'title' => 'Проверка оплат',
         'subtitle' => 'Откройте рядом приложение банка, DuitNow или TnG и идите по списку.',

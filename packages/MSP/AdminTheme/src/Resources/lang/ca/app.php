@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Avui',
             'all-orders' => 'Totes les comandes',
-            'payment-queue' => 'Revisa comprovants',
             'verify-payments' => 'Verificar pagaments',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Enviaments',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Verifica un per un',
         'back' => 'Comandes',
         'title' => 'Verifica els pagaments',
         'subtitle' => 'Obre l\'app del banc, DuitNow o TnG al costat i ves baixant per la llista.',

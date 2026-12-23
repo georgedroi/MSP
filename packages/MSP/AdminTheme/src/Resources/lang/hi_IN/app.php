@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'आज',
             'all-orders' => 'सभी ऑर्डर',
-            'payment-queue' => 'भुगतान पर्चियां जांचें',
             'verify-payments' => 'भुगतान जांचें',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'शिपिंग',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'एक-एक करके जांचें',
         'back' => 'ऑर्डर',
         'title' => 'भुगतान जांचें',
         'subtitle' => 'इस पेज के साथ बैंक, DuitNow या TnG ऐप खोलें और सूची में आगे बढ़ें।',

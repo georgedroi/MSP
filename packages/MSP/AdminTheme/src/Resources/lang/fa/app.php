@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'امروز',
             'all-orders' => 'همه سفارش‌ها',
-            'payment-queue' => 'بررسی رسیدهای پرداخت',
             'verify-payments' => 'تأیید پرداخت‌ها',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'ارسال',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'یکی‌یکی بررسی کنید',
         'back' => 'سفارش‌ها',
         'title' => 'بررسی پرداخت‌ها',
         'subtitle' => 'برنامه بانک، DuitNow یا TnG را کنار این صفحه باز کنید و فهرست را جلو بروید.',

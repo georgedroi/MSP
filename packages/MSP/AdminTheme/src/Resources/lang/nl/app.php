@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Vandaag',
             'all-orders' => 'Alle bestellingen',
-            'payment-queue' => 'Betaalbewijzen controleren',
             'verify-payments' => 'Betalingen controleren',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Verzending',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Eén voor één controleren',
         'back' => 'Bestellingen',
         'title' => 'Betalingen controleren',
         'subtitle' => 'Open je bank-, DuitNow- of TnG-app naast deze pagina en werk de lijst af.',

@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => '今日',
             'all-orders' => 'すべての注文',
-            'payment-queue' => '振込控えの確認',
             'verify-payments' => '支払いを確認',
             'to-ship' => 'Manage Parcel',
             'shipping' => '配送',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => '1件ずつ確認',
         'back' => '注文',
         'title' => '入金確認',
         'subtitle' => '銀行・DuitNow・TnG アプリを横に開いて、上から順に確認します。',

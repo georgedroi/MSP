@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'අද',
             'all-orders' => 'සියලු ඇණවුම්',
-            'payment-queue' => 'ගෙවීම් පත්‍රිකා පරීක්ෂාව',
             'verify-payments' => 'ගෙවීම් තහවුරු කරන්න',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'නැව්ගත කිරීම',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'එකින් එක පරීක්ෂා කරන්න',
         'back' => 'ඇණවුම්',
         'title' => 'ගෙවීම් පරීක්ෂා කරන්න',
         'subtitle' => 'මෙම පිටුව අසලින් බැංකු, DuitNow හෝ TnG යෙදුම විවෘත කර ලැයිස්තුව දිගේ යන්න.',

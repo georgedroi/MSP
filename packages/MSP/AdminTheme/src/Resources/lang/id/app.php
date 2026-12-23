@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Hari ini',
             'all-orders' => 'Semua pesanan',
-            'payment-queue' => 'Cek bukti bayar',
             'verify-payments' => 'Verifikasi pembayaran',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Pengiriman',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Periksa satu per satu',
         'back' => 'Pesanan',
         'title' => 'Periksa pembayaran',
         'subtitle' => 'Buka aplikasi bank, DuitNow, atau TnG di samping halaman ini dan kerjakan daftarnya.',

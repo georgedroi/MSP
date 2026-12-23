@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Heute',
             'all-orders' => 'Alle Bestellungen',
-            'payment-queue' => 'Zahlungsbelege prüfen',
             'verify-payments' => 'Zahlungen prüfen',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Versand',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Einzeln prüfen',
         'back' => 'Bestellungen',
         'title' => 'Zahlungen prüfen',
         'subtitle' => 'Öffne Bank-, DuitNow- oder TnG-App neben dieser Seite und arbeite die Liste ab.',

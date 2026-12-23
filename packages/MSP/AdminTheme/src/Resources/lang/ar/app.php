@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'اليوم',
             'all-orders' => 'كل الطلبات',
-            'payment-queue' => 'مراجعة إيصالات الدفع',
             'verify-payments' => 'التحقق من المدفوعات',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'الشحن',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'تحقق واحدًا تلو الآخر',
         'back' => 'الطلبات',
         'title' => 'التحقق من المدفوعات',
         'subtitle' => 'افتح تطبيق البنك أو DuitNow أو TnG بجانب هذه الصفحة وتقدّم في القائمة.',

@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'היום',
             'all-orders' => 'כל ההזמנות',
-            'payment-queue' => 'בדיקת אישורי תשלום',
             'verify-payments' => 'אימות תשלומים',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'משלוחים',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'לאמת אחד־אחד',
         'back' => 'הזמנות',
         'title' => 'אימות תשלומים',
         'subtitle' => 'פתחו את אפליקציית הבנק, DuitNow או TnG ליד הדף ועברו על הרשימה.',
