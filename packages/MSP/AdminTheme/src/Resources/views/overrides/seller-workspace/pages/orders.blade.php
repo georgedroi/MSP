@@ -246,9 +246,7 @@
                             @if ($address?->city)
                                 <span class="msp-orders-muted">{{ $address->city }}</span>
                             @endif
-                            @if ($shipment?->track_number)
-                                <span><span class="msp-orders-muted">{{ trans('msp-admin-theme::app.orders.tracking') }}:</span> <span class="msp-orders-copy">{{ $shipment->track_number }}</span></span>
-                            @endif
+                            <span @class(['msp-orders-awb', 'is-done' => (bool) $shipment?->track_number])>{{ $shipment?->track_number ? trans('msp-admin-theme::app.orders.awb').': '.$shipment->track_number : trans('msp-admin-theme::app.orders.no-awb') }}</span>
                         </div>
 
                         <div class="msp-orders-c-status">
@@ -257,7 +255,6 @@
                             @else
                                 <span class="msp-orders-pill is-{{ \App\Support\UnpaidOrderStatus::TONES[$shown] ?? \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES[$shown] ?? 'neutral' }}" data-stage="{{ $stage }}">{{ $label ? trans('msp-admin-theme::app.orders.status.'.$label) : trans('admin::order-status.'.$shown) }}</span>
                             @endif
-                            <span @class(['msp-orders-awb', 'is-done' => (bool) $shipment?->track_number])>{{ $shipment?->track_number ? trans('msp-admin-theme::app.orders.awb') : trans('msp-admin-theme::app.orders.no-awb') }}</span>
                         </div>
 
                         <div class="msp-orders-action">
@@ -278,6 +275,12 @@
                             @endif
                             @php
                                 $awb = $studioOrders['awb'][$order->id] ?? null;
+                                $parcelNo = $studioOrders['parcels'][$order->id] ?? null;
+                                $rebookUrl = match (true) {
+                                    (bool) $parcelNo => route('admin.seller_workspace.to_ship.parcels.action', [$parcelNo, 'rebook']),
+                                    $action === 'packed' && ! $shipment => $url,
+                                    default => null,
+                                };
                                 $more = match (true) {
                                     $queue === 'returns' => [],
                                     $stage === 'awaiting_payment' => array_filter([
@@ -289,13 +292,16 @@
                                         'awb' => $studioOrders['canPrint'],
                                         'pl' => $studioOrders['canPrint'],
                                         'awb-pl' => $studioOrders['canPrint'],
-                                        'refund' => $studioOrders['canManage'] && $url,
+                                        'rebook' => $studioOrders['canBook'],
+                                        'booking' => $studioOrders['canBook'],
+                                        'void' => $studioOrders['canVoid'],
                                     ]),
                                     $stage === 'ready_to_ship' => array_filter([
                                         'awb' => $studioOrders['canPrint'],
                                         'pl' => $studioOrders['canPrint'],
-                                        'void' => $studioOrders['canVoid'],
+                                        'rebook' => $studioOrders['canBook'],
                                         'booking' => $studioOrders['canBook'],
+                                        'void' => $studioOrders['canVoid'],
                                     ]),
                                     default => [],
                                 };
@@ -323,19 +329,23 @@
                                         @isset($more['awb-pl'])
                                             <button type="button" @if ($awb) data-msp-print-both data-awb="{{ $awb }}" data-pl="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" @else disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" @endif data-more="awb-pl">{{ trans('msp-admin-theme::app.orders.print-both') }}</button>
                                         @endisset
-                                        @isset($more['void'])
-                                            <button type="submit" form="msp-void-{{ $order->id }}" class="is-danger" onclick="return confirm(this.dataset.confirm)" data-confirm="{{ trans('admin::order-status.void-confirm', ['order' => $order->increment_id, 'amount' => core()->formatBasePrice($order->base_grand_total_invoiced - $order->base_grand_total_refunded)]) }}" data-more="void">{{ trans('admin::order-status.void-order') }}</button>
-                                            @php $voids[] = $order @endphp
+                                        @isset($more['rebook'])
+                                            @if ($rebookUrl)
+                                                <a href="{{ $rebookUrl }}" data-more="rebook">{{ trans('admin::seller-workspace.manage-parcel.menu.rebook') }}</a>
+                                            @else
+                                                <button type="button" disabled title="{{ trans('admin::order-status.no-booking') }}" data-more="rebook">{{ trans('admin::seller-workspace.manage-parcel.menu.rebook') }}</button>
+                                            @endif
                                         @endisset
                                         @isset($more['booking'])
-                                            @if ($bookingUrl = $studioOrders['bookings'][$order->id] ?? null)
-                                                <a href="{{ $bookingUrl }}" class="is-danger" data-more="booking">{{ trans('admin::order-status.cancel-booking') }}</a>
+                                            @if ($parcelNo)
+                                                <a href="{{ route('admin.seller_workspace.to_ship.parcels.action', [$parcelNo, 'cancel']) }}" class="is-danger" data-more="booking">{{ trans('admin::order-status.cancel-booking') }}</a>
                                             @else
                                                 <button type="button" disabled title="{{ trans('admin::order-status.no-booking') }}" data-more="booking">{{ trans('admin::order-status.cancel-booking') }}</button>
                                             @endif
                                         @endisset
-                                        @isset($more['refund'])
-                                            <a href="{{ route('admin.sales.orders.view', ['id' => $order->id, 'classic' => 1]) }}" class="is-danger" data-more="refund">{{ trans('msp-admin-theme::app.orders.actions.cancel') }}</a>
+                                        @isset($more['void'])
+                                            <button type="submit" form="msp-void-{{ $order->id }}" class="is-danger" onclick="return confirm(this.dataset.confirm)" data-confirm="{{ trans('admin::order-status.void-confirm', ['order' => $order->increment_id, 'amount' => core()->formatBasePrice($order->base_grand_total_invoiced - $order->base_grand_total_refunded)]) }}" data-more="void">{{ trans('admin::order-status.void-order') }}</button>
+                                            @php $voids[] = $order @endphp
                                         @endisset
                                         @isset($more['cancel'])
                                             <button type="submit" form="msp-cancel-{{ $order->id }}" class="is-danger" onclick="return confirm(this.dataset.confirm)" data-confirm="{{ trans('msp-admin-theme::app.orders.cancel-confirm', ['order' => $order->increment_id]) }}" data-more="cancel">{{ trans('msp-admin-theme::app.orders.actions.cancel') }}</button>

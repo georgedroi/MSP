@@ -200,7 +200,6 @@ return [
         'order-number' => 'ඇණවුම් අංකය',
         'placed' => 'ඇණවුම් කළේ',
         'sku' => 'SKU',
-        'tracking' => 'ලුහුබැඳීම් අංකය',
         'awb' => 'AWB',
         'no-awb' => 'තවම AWB නැත',
         'per-page' => 'පිටුවකට :count',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'ගෙවීම තහවුරු කිරීමට රැඳී ඇත',
-            'awaiting-packing' => 'ඇසුරුම් කිරීමට රැඳී ඇත',
+            'awaiting-packing' => 'ඇසුරුම් කිරීම',
             'to-ship' => 'භාර දීමට',
         ],
 

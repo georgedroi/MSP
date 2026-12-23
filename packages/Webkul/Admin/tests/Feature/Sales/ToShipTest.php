@@ -1281,9 +1281,12 @@ it('voids a packed order: cancels its parcel, puts the stock back, records a ful
 
     post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
 
+    $order->fresh()->forceFill(['workflow_status' => 'handed_to_courier'])->save();
+
     post(route('admin.sales.orders.void', $order->id))->assertSessionHas('error');
 
-    expect($order->fresh()->workflow_status)->toBe('packing')
+    expect($order->fresh()->workflow_status)->toBe('handed_to_courier')
+        ->and(epSent('/shipment/cancel'))->toHaveCount(0)
         ->and($stock())->toBe($before - 1);
 
     $order->fresh()->forceFill(['workflow_status' => 'ready_to_ship'])->save();
@@ -1349,6 +1352,34 @@ it('voids an order with a typed AWB and names the AWB to cancel by hand, absorbi
 
     expect(OrderWorkflow::current($order->fresh()))->toBe('void')
         ->and(round((float) DB::table('refunds')->where('order_id', $order->id)->value('base_grand_total'), 2))->toBe(9.99);
+});
+
+it('voids a paid order still being packed, with its parcel booked or not yet', function () {
+    useEasyParcel();
+    fakeEasyParcelParcels([epParcel('ES-2612-XY34Z', '630012345678', 7)], [], null, [epBooked()]);
+
+    $unbooked = toShipOrder();
+    $booked = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.sales.orders.void', $unbooked->id))->assertSessionHas('success')->assertSessionMissing('error');
+
+    expect(epSent('/shipment/cancel'))->toHaveCount(0);
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$booked->id]])->assertSessionMissing('to-ship-errors');
+
+    expect($booked->fresh()->workflow_status)->toBe('packing');
+
+    post(route('admin.sales.orders.void', $booked->id))->assertSessionHas('success');
+
+    expect(epSent('/shipment/cancel'))->toHaveCount(1);
+
+    foreach ([$unbooked, $booked] as $order) {
+        expect(OrderWorkflow::current($order->fresh()))->toBe('void')
+            ->and((float) $order->fresh()->base_grand_total_refunded)->toBe(10.0)
+            ->and(DB::table('refunds')->where('order_id', $order->id)->count())->toBe(1);
+    }
 });
 
 it('refuses to void for staff who may pack but not refund', function () {

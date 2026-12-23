@@ -15,16 +15,16 @@ use Webkul\Sales\Repositories\OrderCommentRepository;
 use Webkul\Sales\Repositories\RefundRepository;
 
 /**
- * Void a paid, packed order the courier has not collected: its courier booking is cancelled at EasyParcel first, then
+ * Void a paid order the courier has not collected: its courier booking is cancelled at EasyParcel first, then
  * its shipment is undone, everything still refundable is recorded as refunded, and the order closes as Void. The
  * store's payment methods are all manual, so the refund is a record only: staff send the money back themselves.
  */
 class OrderVoid
 {
     /**
-     * The stage an order can be voided from.
+     * The stages an order can be voided from: paid and not yet handed to the courier.
      */
-    public const FROM = 'ready_to_ship';
+    public const FROM = ['confirmed', 'packing', 'ready_to_ship'];
 
     /**
      * Create the action.
@@ -49,7 +49,7 @@ class OrderVoid
     {
         $order = $this->orderQueueRepository->resetScope()->with(['payment', 'shipments', 'items'])->findOrFail($orderId);
 
-        $this->ensureVoidable($order, [self::FROM]);
+        $this->ensureVoidable($order, self::FROM);
 
         $booked = $this->cancelBooking($order);
 
@@ -120,7 +120,7 @@ class OrderVoid
     {
         $order = $this->lockedOrder($orderId);
 
-        $this->ensureVoidable($order, [self::FROM, ParcelManager::RELEASE_STAGE]);
+        $this->ensureVoidable($order, self::FROM);
 
         foreach ($order->shipments as $shipment) {
             $this->shipmentReversal->reverse($shipment);

@@ -200,7 +200,6 @@ return [
         'order-number' => 'شماره سفارش',
         'placed' => 'ثبت شده',
         'sku' => 'SKU',
-        'tracking' => 'شماره رهگیری',
         'awb' => 'بارنامه',
         'no-awb' => 'هنوز بارنامه ندارد',
         'per-page' => ':count در هر صفحه',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'در انتظار تأیید پرداخت',
-            'awaiting-packing' => 'در انتظار بسته‌بندی',
+            'awaiting-packing' => 'بسته‌بندی',
             'to-ship' => 'آماده تحویل به پیک',
         ],
 

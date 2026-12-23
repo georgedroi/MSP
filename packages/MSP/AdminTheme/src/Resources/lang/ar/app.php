@@ -200,7 +200,6 @@ return [
         'order-number' => 'رقم الطلب',
         'placed' => 'تاريخ الطلب',
         'sku' => 'SKU',
-        'tracking' => 'رقم التتبع',
         'awb' => 'بوليصة الشحن',
         'no-awb' => 'لا توجد بوليصة بعد',
         'per-page' => ':count لكل صفحة',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'بانتظار التحقق من الدفع',
-            'awaiting-packing' => 'بانتظار التغليف',
+            'awaiting-packing' => 'التغليف',
             'to-ship' => 'للتسليم إلى شركة الشحن',
         ],
 

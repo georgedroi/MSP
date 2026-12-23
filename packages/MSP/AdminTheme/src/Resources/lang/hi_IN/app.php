@@ -200,7 +200,6 @@ return [
         'order-number' => 'ऑर्डर नंबर',
         'placed' => 'ऑर्डर किया',
         'sku' => 'SKU',
-        'tracking' => 'ट्रैकिंग नंबर',
         'awb' => 'AWB',
         'no-awb' => 'अभी AWB नहीं',
         'per-page' => 'प्रति पृष्ठ :count',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'भुगतान सत्यापन की प्रतीक्षा',
-            'awaiting-packing' => 'पैकिंग की प्रतीक्षा',
+            'awaiting-packing' => 'पैकिंग',
             'to-ship' => 'कूरियर को सौंपना है',
         ],
 

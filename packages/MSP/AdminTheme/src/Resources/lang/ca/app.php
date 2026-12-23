@@ -200,7 +200,6 @@ return [
         'order-number' => 'Número de comanda',
         'placed' => 'Feta',
         'sku' => 'SKU',
-        'tracking' => 'Núm. de seguiment',
         'awb' => 'AWB',
         'no-awb' => 'Encara sense AWB',
         'per-page' => ':count per pàgina',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'Pendent de verificar el pagament',
-            'awaiting-packing' => 'Pendent d\'empaquetar',
+            'awaiting-packing' => 'Empaquetant',
             'to-ship' => 'Per lliurar al missatger',
         ],
 

@@ -200,7 +200,6 @@ return [
         'order-number' => 'Bestellnummer',
         'placed' => 'Bestellt',
         'sku' => 'SKU',
-        'tracking' => 'Sendungsnr.',
         'awb' => 'AWB',
         'no-awb' => 'Noch keine AWB',
         'per-page' => ':count pro Seite',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'Wartet auf Zahlungsprüfung',
-            'awaiting-packing' => 'Wartet aufs Packen',
+            'awaiting-packing' => 'Wird gepackt',
             'to-ship' => 'Zu übergeben',
         ],
 

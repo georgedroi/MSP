@@ -200,7 +200,6 @@ return [
         'order-number' => '注文番号',
         'placed' => '注文日時',
         'sku' => 'SKU',
-        'tracking' => '追跡番号',
         'awb' => '送り状',
         'no-awb' => '送り状なし',
         'per-page' => '1ページ :count 件',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => '支払い確認待ち',
-            'awaiting-packing' => '梱包待ち',
+            'awaiting-packing' => '梱包中',
             'to-ship' => '引き渡し待ち',
         ],
 

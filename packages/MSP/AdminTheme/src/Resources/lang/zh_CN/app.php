@@ -200,7 +200,6 @@ return [
         'order-number' => '订单号',
         'placed' => '下单时间',
         'sku' => 'SKU',
-        'tracking' => '运单号',
         'awb' => '运单',
         'no-awb' => '尚无运单',
         'per-page' => '每页 :count 个',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => '待核实付款',
-            'awaiting-packing' => '待打包',
+            'awaiting-packing' => '打包中',
             'to-ship' => '待交接',
         ],
 

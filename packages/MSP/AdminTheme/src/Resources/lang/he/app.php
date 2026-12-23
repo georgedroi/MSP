@@ -200,7 +200,6 @@ return [
         'order-number' => 'מספר הזמנה',
         'placed' => 'בוצעה',
         'sku' => 'SKU',
-        'tracking' => 'מספר מעקב',
         'awb' => 'שטר מטען',
         'no-awb' => 'עדיין אין שטר מטען',
         'per-page' => ':count לעמוד',
@@ -221,7 +220,7 @@ return [
 
         'status' => [
             'awaiting-verification' => 'ממתין לאימות תשלום',
-            'awaiting-packing' => 'ממתין לאריזה',
+            'awaiting-packing' => 'באריזה',
             'to-ship' => 'למסירה לשליח',
         ],
 
