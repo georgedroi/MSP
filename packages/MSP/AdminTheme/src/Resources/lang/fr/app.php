@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Aujourd\'hui',
             'all-orders' => 'Toutes les commandes',
-            'payment-queue' => 'Vérifier les justificatifs',
             'verify-payments' => 'Vérifier les paiements',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Expéditions',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Vérifier un par un',
         'back' => 'Commandes',
         'title' => 'Vérifier les paiements',
         'subtitle' => 'Ouvrez l\'app de la banque, DuitNow ou TnG à côté et avancez dans la liste.',

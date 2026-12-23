@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => '今天',
             'all-orders' => '全部订单',
-            'payment-queue' => '核对付款凭证',
             'verify-payments' => '核对付款',
             'to-ship' => '管理包裹',
             'shipping' => '物流',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => '逐个核对',
         'back' => '订单',
         'title' => '核对付款',
         'subtitle' => '在旁边打开银行、DuitNow 或 TnG 应用，按列表逐个核对。',

@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Сьогодні',
             'all-orders' => 'Усі замовлення',
-            'payment-queue' => 'Перевірка квитанцій',
             'verify-payments' => 'Перевірити оплати',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Доставка',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Перевіряти по одному',
         'back' => 'Замовлення',
         'title' => 'Перевірка оплат',
         'subtitle' => 'Відкрийте поруч застосунок банку, DuitNow або TnG і йдіть списком.',

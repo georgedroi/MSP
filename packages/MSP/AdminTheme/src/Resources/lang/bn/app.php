@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'আজ',
             'all-orders' => 'সব অর্ডার',
-            'payment-queue' => 'পেমেন্ট স্লিপ যাচাই',
             'verify-payments' => 'পেমেন্ট যাচাই',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'শিপিং',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'একটি একটি করে যাচাই',
         'back' => 'অর্ডার',
         'title' => 'পেমেন্ট যাচাই',
         'subtitle' => 'এই পেজের পাশে ব্যাংক, DuitNow বা TnG অ্যাপ খুলে তালিকা ধরে এগোন।',

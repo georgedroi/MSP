@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Azi',
             'all-orders' => 'Toate comenzile',
-            'payment-queue' => 'Verifică dovezile de plată',
             'verify-payments' => 'Verifică plățile',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Expediere',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Verifică pe rând',
         'back' => 'Comenzi',
         'title' => 'Verifică plățile',
         'subtitle' => 'Deschide aplicația băncii, DuitNow sau TnG alături și parcurge lista.',

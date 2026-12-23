@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Today',
             'all-orders' => 'All orders',
-            'payment-queue' => 'Check payment slips',
             'verify-payments' => 'Verify payments',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Shipping',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Verify one by one',
         'back' => 'Orders',
         'title' => 'Verify payments',
         'subtitle' => 'Open your bank, DuitNow or TnG app beside this page and work down the list.',

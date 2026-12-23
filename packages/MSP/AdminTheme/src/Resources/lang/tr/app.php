@@ -31,7 +31,6 @@ return [
         'links' => [
             'today' => 'Bugün',
             'all-orders' => 'Tüm siparişler',
-            'payment-queue' => 'Ödeme dekontlarını kontrol et',
             'verify-payments' => 'Ödemeleri doğrula',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Kargo',
@@ -513,7 +512,6 @@ return [
     ],
 
     'payments' => [
-        'start' => 'Tek tek doğrula',
         'back' => 'Siparişler',
         'title' => 'Ödemeleri doğrula',
         'subtitle' => 'Bu sayfanın yanında banka, DuitNow veya TnG uygulamasını açın ve listede ilerleyin.',

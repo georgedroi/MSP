@@ -76,7 +76,6 @@ class OrdersComposer
             'canGenerate' => bouncer()->hasPermission('sales.to_ship') && $this->toShipQueue->generator() !== null,
             'canPrint' => bouncer()->hasPermission('sales.orders.workflow'),
             'canView' => bouncer()->hasPermission('sales.orders.view'),
-            'canSlips' => bouncer()->hasPermission('sales.orders.workflow'),
             'canVerify' => bouncer()->hasPermission('sales.tng_payments'),
             'canCancel' => bouncer()->hasPermission('sales.orders.cancel'),
             'canBook' => bouncer()->hasPermission('sales.to_ship'),
