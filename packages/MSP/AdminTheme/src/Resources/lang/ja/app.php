@@ -180,7 +180,6 @@ return [
         'clear' => '解除',
 
         'actions' => [
-            'remind' => '催促',
             'verify' => '確認',
             'pack' => '梱包',
             'mark-shipped' => '引き渡す',
@@ -277,7 +276,6 @@ return [
             'problem-send' => '問題ありにする',
             'save-slip' => '証明を保存',
             'slip-from-whatsapp' => 'WhatsApp で受け取った支払い証明（JPG、PNG、WEBP）',
-            'remind' => 'まだ · WhatsApp でリマインド',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => '送り状番号',
             'print' => 'AWBを印刷',
             'reprint' => 'シンプルなラベルを印刷',
-            'send-tracking' => 'WhatsApp で追跡番号を送る',
             'update' => '配達状況の更新',
             'note' => 'メモ（配達失敗時は必須）',
             'save' => '更新を保存',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'その他の操作',
-            'resend' => 'WhatsApp で支払い案内を再送',
             'full' => '返金・キャンセル・請求書・出荷（詳細）',
             'manager-help' => '注文を変えるには、キャンセルして新しく注文を作成します。',
             'need-manager' => '返金とキャンセルにはマネージャー権限が必要です。',
@@ -541,7 +537,6 @@ return [
         'no-slip' => '控えはまだありません。口座で金額を確認するか、お客様に連絡してください。',
         'found' => '確認済み · 引き渡し待ちへ',
         'problem' => 'この支払いに問題あり…',
-        'remind' => '未着 · WhatsApp で連絡',
         'reasons' => [
             'wrong-amount' => '金額が違う',
             'not-found' => '入金が見つからない',

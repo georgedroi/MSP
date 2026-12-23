@@ -132,8 +132,8 @@ it('names each step and offers its one action: remind, verify, packed, then mark
 
     expect(trim($row($unpaid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.tabs.awaiting_payment'))
         ->and($row($unpaid, '//span[@data-stage]')->item(0)->getAttribute('title'))->toBe(trans('admin::order-status.unpaid_just_in'))
-        ->and($row($unpaid, '//a[@data-action="remind"]')->item(0)->getAttribute('href'))->toStartWith('https://wa.me/60121111111?text=')
-        ->and($row($unpaid, '//a[@data-action="remind"]')->item(0)->getAttribute('target'))->toBe('_blank')
+        ->and($row($unpaid, '//*[@data-action="contact"]')->item(0)->textContent)->toContain('+60 12-111 1111')
+        ->and($row($unpaid, '//a[contains(@href, "wa.me")]')->length)->toBe(0)
         ->and(trim($row($paid, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-verification'))
         ->and($row($paid, '//a[@data-action="verify"]')->length)->toBe(1)
         ->and(trim($row($verified, '//span[@data-stage]')->item(0)->textContent))->toBe(trans('msp-admin-theme::app.orders.status.awaiting-packing'))

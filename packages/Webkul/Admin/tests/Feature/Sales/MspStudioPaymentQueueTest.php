@@ -106,7 +106,8 @@ it('lists orders waiting for a payment check and opens the first with its amount
         ->toContain('action="'.route('admin.sales.receipts.approve', $receipt->id).'"')
         ->toContain('action="'.route('admin.sales.receipts.reject', $receipt->id).'"')
         ->toContain('src="'.route('admin.sales.receipts.view', $receipt->id).'"')
-        ->toContain('https://wa.me/');
+        ->toContain('data-customer-whatsapp')
+        ->not->toContain('wa.me');
 });
 
 it('approves a slip from the queue and comes back to the next order', function () {

@@ -102,8 +102,8 @@
                     <details class="msp-pq-problem">
                         <summary>✕ {{ trans('msp-admin-theme::app.payments.problem') }}</summary>
                         <div>
-                            @if ($pq['remind'])
-                                <a class="msp-orders-btn" href="{{ $pq['remind'] }}" target="_blank" rel="noopener" data-remind>{{ trans('msp-admin-theme::app.payments.remind') }}</a>
+                            @if ($pq['whatsapp'])
+                                <p class="msp-pq-note" data-customer-whatsapp>WhatsApp: <strong>{{ $pq['whatsapp'] }}</strong></p>
                             @endif
                             @if ($receipt && $receipt->status === 'pending')
                                 @foreach (['wrong-amount', 'not-found'] as $reason)

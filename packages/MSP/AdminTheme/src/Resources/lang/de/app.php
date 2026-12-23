@@ -180,7 +180,6 @@ return [
         'clear' => 'Aufheben',
 
         'actions' => [
-            'remind' => 'Erinnern',
             'verify' => 'Prüfen',
             'pack' => 'Packen',
             'mark-shipped' => 'Übergeben',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Als Problem markieren',
             'save-slip' => 'Beleg speichern',
             'slip-from-whatsapp' => 'Per WhatsApp erhaltener Zahlungsbeleg (JPG, PNG oder WEBP)',
-            'remind' => 'Noch nicht · WhatsApp-Erinnerung senden',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'AWB drucken',
             'reprint' => 'Einfaches Etikett drucken',
-            'send-tracking' => 'Sendungsverfolgung per WhatsApp senden',
             'update' => 'Zustellstatus',
             'note' => 'Notiz (bei fehlgeschlagener Zustellung nötig)',
             'save' => 'Status speichern',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'Weitere Aktionen',
-            'resend' => 'Zahlungsanleitung per WhatsApp erneut senden',
             'full' => 'Erstattung, Stornierung, Rechnungen und Sendungen (alle Details)',
             'manager-help' => 'Um eine Bestellung zu ändern, storniere sie und lege eine neue an.',
             'need-manager' => 'Erstattungen und Stornierungen brauchen einen Manager.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'Noch kein Beleg. Prüfe den Betrag im Konto oder erinnere den Kunden.',
         'found' => 'Gefunden · zu Zu übergeben',
         'problem' => 'Problem mit dieser Zahlung…',
-        'remind' => 'Noch nicht da · per WhatsApp erinnern',
         'reasons' => [
             'wrong-amount' => 'Falscher Betrag',
             'not-found' => 'Zahlung nicht auffindbar',

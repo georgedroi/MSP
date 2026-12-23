@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'У чому проблема?',
             'details' => 'Подробиці',
             'prepare' => 'Скласти повідомлення',
-            'ready' => 'Повідомлення готове, але ще не надіслане. Відкрийте WhatsApp і натисніть «Надіслати».',
-            'send' => 'Надіслати до EasyParcel у WhatsApp',
+            'ready' => 'Звернення готове, але ще не надіслане. Скопіюйте його та надішліть на номер WhatsApp нижче.',
             'history-note' => 'Складено повідомлення для EasyParcel про посилку :parcel. :type: :details',
             'message' => "Вітаю, EasyParcel! Хочу повідомити про проблему з посилкою.\nНомер відправлення: :parcel\nAWB: :awb\nКур'єрська служба: :courier\nСтатус: :status\nПроблема: :type\nПодробиці: :details",
             'types' => [

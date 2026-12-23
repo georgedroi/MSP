@@ -83,7 +83,6 @@
     .msw-rail { background: #fff; box-shadow: -1px 0 0 var(--msp-line); }
     .msw-rail a, .msw-rail button { border: 1px solid var(--msp-line); background: #fff; color: var(--msp-ink); }
     .msw-rail a:hover, .msw-rail button:hover { border-color: var(--msp-gold); color: var(--msp-gold-text); }
-    .msw-rail a.msw-rail-whatsapp { border-color: #bfe6cf; background: #e7f8ee; color: #0e6b5e; }
     .msw-rail form button { border-color: transparent; color: var(--msp-muted); }
 
     .mp-admin-content .box-shadow, .msp-panel, .msp-todo-panel, .msp-order-card, .msp-media-panel { border: 1px solid var(--msp-line); border-radius: var(--msp-radius); background: #fff; box-shadow: 0 1px 2px rgba(14, 13, 12, .04); color: var(--msp-ink); }

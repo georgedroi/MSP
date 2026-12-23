@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => '問題の内容',
             'details' => '詳細',
             'prepare' => '報告を作成',
-            'ready' => '報告の準備ができましたが、まだ送信されていません。WhatsAppを開いて送信してください。',
-            'send' => 'WhatsAppでEasyParcelに送信',
+            'ready' => '報告は準備できましたが、まだ送信されていません。コピーして下の WhatsApp 番号に送ってください。',
             'history-note' => '荷物 :parcel についてEasyParcelへの報告を作成しました。:type: :details',
             'message' => "EasyParcel ご担当者様、荷物について報告いたします。\n発送番号: :parcel\nAWB: :awb\n配送業者: :courier\nステータス: :status\n問題: :type\n詳細: :details",
             'types' => [

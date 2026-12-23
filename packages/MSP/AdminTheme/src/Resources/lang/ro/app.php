@@ -180,7 +180,6 @@ return [
         'clear' => 'Șterge',
 
         'actions' => [
-            'remind' => 'Amintește',
             'verify' => 'Verifică',
             'pack' => 'Împachetează',
             'mark-shipped' => 'Predă',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Marchează ca problemă',
             'save-slip' => 'Salvează dovada',
             'slip-from-whatsapp' => 'Dovadă primită pe WhatsApp (JPG, PNG sau WEBP)',
-            'remind' => 'Încă nu · trimite memento pe WhatsApp',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'Tipărește AWB',
             'reprint' => 'Tipărește eticheta simplă',
-            'send-tracking' => 'Trimite urmărirea pe WhatsApp',
             'update' => 'Actualizare livrare',
             'note' => 'Notă (necesară la livrare eșuată)',
             'save' => 'Salvează',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'Mai multe acțiuni',
-            'resend' => 'Retrimite instrucțiunile de plată pe WhatsApp',
             'full' => 'Rambursare, anulare, facturi și expedieri (toate detaliile)',
             'manager-help' => 'Pentru a schimba o comandă, anuleaz-o și plasează una nouă.',
             'need-manager' => 'Rambursările și anulările necesită un manager.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'Încă nu există dovadă. Verifică suma în cont sau amintește-i clientului.',
         'found' => 'Găsită · mută la De predat',
         'problem' => 'Problemă cu această plată…',
-        'remind' => 'Încă nu a sosit · amintește pe WhatsApp',
         'reasons' => [
             'wrong-amount' => 'Sumă greșită',
             'not-found' => 'Nu găsesc această plată',

@@ -38,6 +38,10 @@
 @endPushOnce
 
 <div class="mp-topbar-end">
+    @if ($whatsappNumber = $topbar->whatsappNumber())
+        <span class="mp-topbar-whatsapp">{{ trans('manpleasure.topbar.whatsapp') }} {{ $whatsappNumber }}</span>
+    @endif
+
     @if ($links = $topbar->links())
         <nav
             class="mp-topbar-links"

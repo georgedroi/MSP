@@ -70,8 +70,7 @@ class PaymentQueueController extends Controller
                 'tngAmount' => $current && in_array($current->payment?->method, TngPaymentAmountRepository::WALLET_METHODS, true) ? $this->tngPaymentAmountRepository->forOrder($current->id)?->amount : null,
                 'payAmount' => $current && in_array($current->payment?->method, TngPaymentAmountRepository::METHODS, true) ? $this->tngPaymentAmountRepository->forOrder($current->id)?->amount : null,
                 'tngReport' => $current && in_array($current->payment?->method, TngPaymentAmountRepository::WALLET_METHODS, true) ? $this->tngPaymentNotificationRepository->matchedFor([$current->id])->first() : null,
-                'phone' => $current ? WhatsAppMessage::phoneFor($current) : null,
-                'remind' => $current ? WhatsAppMessage::linkFor($current, WhatsAppMessage::RECEIVED) : null,
+                'whatsapp' => $current ? WhatsAppMessage::format(WhatsAppMessage::phoneFor($current)) : null,
                 'methods' => collect(config('payment_methods'))->mapWithKeys(fn ($method, $code) => [$code => core()->getConfigData('sales.payment_methods.'.$code.'.title') ?: ($method['title'] ?? $code)])->all(),
                 'can' => [
                     'tng' => bouncer()->hasPermission('sales.tng_payments'),

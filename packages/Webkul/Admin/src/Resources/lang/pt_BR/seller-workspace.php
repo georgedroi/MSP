@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'O que há de errado?',
             'details' => 'Detalhes',
             'prepare' => 'Escrever o relatório',
-            'ready' => 'O relatório está pronto, mas ainda não foi enviado. Abra o WhatsApp e toque em enviar.',
-            'send' => 'Enviar à EasyParcel pelo WhatsApp',
+            'ready' => 'O relato está pronto, mas ainda não foi enviado. Copie e envie para o número de WhatsApp abaixo.',
             'history-note' => 'Relatório escrito para a EasyParcel sobre a encomenda :parcel. :type: :details',
             'message' => "Olá EasyParcel, gostaria de reportar uma encomenda.\nNº do envio: :parcel\nAWB: :awb\nTransportadora: :courier\nStatus: :status\nProblema: :type\nDetalhes: :details",
             'types' => [

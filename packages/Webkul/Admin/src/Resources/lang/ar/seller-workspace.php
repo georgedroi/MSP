@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'ما المشكلة؟',
             'details' => 'التفاصيل',
             'prepare' => 'اكتب البلاغ',
-            'ready' => 'البلاغ جاهز لكنه لم يُرسل بعد. افتح WhatsApp واضغط إرسال.',
-            'send' => 'إرسال إلى EasyParcel عبر WhatsApp',
+            'ready' => 'البلاغ جاهز لكنه لم يُرسل بعد. انسخه وأرسله إلى رقم WhatsApp أدناه.',
             'history-note' => 'تمت كتابة بلاغ إلى EasyParcel عن الطرد :parcel. :type: :details',
             'message' => "مرحبًا EasyParcel، أود الإبلاغ عن طرد.\nرقم الشحنة: :parcel\nAWB: :awb\nشركة الشحن: :courier\nالحالة: :status\nالمشكلة: :type\nالتفاصيل: :details",
             'types' => [

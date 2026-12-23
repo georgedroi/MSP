@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'সমস্যা কী?',
             'details' => 'বিবরণ',
             'prepare' => 'রিপোর্ট লিখুন',
-            'ready' => 'রিপোর্ট তৈরি, তবে এখনও পাঠানো হয়নি। WhatsApp খুলে সেন্ড চাপুন।',
-            'send' => 'WhatsApp-এ EasyParcel-কে পাঠান',
+            'ready' => 'রিপোর্ট তৈরি, কিন্তু এখনও পাঠানো হয়নি। এটি কপি করে নিচের WhatsApp নম্বরে পাঠান।',
             'history-note' => 'পার্সেল :parcel সম্পর্কে EasyParcel-এর জন্য রিপোর্ট লেখা হয়েছে। :type: :details',
             'message' => "হ্যালো EasyParcel, আমি একটি পার্সেল সম্পর্কে রিপোর্ট করতে চাই।\nশিপমেন্ট নম্বর: :parcel\nAWB: :awb\nকুরিয়ার: :courier\nঅবস্থা: :status\nসমস্যা: :type\nবিবরণ: :details",
             'types' => [

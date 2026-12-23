@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'Quin és el problema?',
             'details' => 'Detalls',
             'prepare' => 'Escriu l\'informe',
-            'ready' => 'L\'informe està a punt però encara no s\'ha enviat. Obre WhatsApp i prem enviar.',
-            'send' => 'Envia a EasyParcel per WhatsApp',
+            'ready' => 'L\'informe està a punt però encara no s\'ha enviat. Copieu-lo i envieu-lo al número de WhatsApp següent.',
             'history-note' => 'Informe escrit per a EasyParcel sobre el paquet :parcel. :type: :details',
             'message' => "Hola EasyParcel, voldria informar d'un paquet.\nNúm. d'enviament: :parcel\nAWB: :awb\nTransportista: :courier\nEstat: :status\nProblema: :type\nDetalls: :details",
             'types' => [

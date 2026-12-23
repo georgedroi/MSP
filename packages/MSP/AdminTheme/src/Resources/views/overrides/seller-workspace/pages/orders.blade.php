@@ -174,9 +174,9 @@
                     $stage = $order->workspace_status;
                     $shown = \App\Support\UnpaidOrderStatus::key($order, $stage);
                     $action = $queue === 'returns' ? 'review' : (\MSP\AdminTheme\Http\ViewComposers\OrdersComposer::ACTIONS[$stage] ?? 'view');
-                    $remind = $action === 'remind' ? \App\Support\WhatsAppMessage::linkFor($order, \App\Support\WhatsAppMessage::RECEIVED) : null;
+                    $contact = $action === 'contact' ? \App\Support\WhatsAppMessage::format(\App\Support\WhatsAppMessage::phoneFor($order)) : null;
                     $action = match (true) {
-                        $action === 'remind' && ! $remind => 'view',
+                        $action === 'contact' && ! $contact => 'view',
                         $action === 'mark-shipped' && ($order->shipments->isEmpty() || ! $studioOrders['canPrint']) => 'ship',
                         default => $action,
                     };
@@ -261,8 +261,8 @@
                         </div>
 
                         <div class="msp-orders-action">
-                            @if ($action === 'remind')
-                                <a class="msp-orders-btn is-dark" href="{{ $remind }}" target="_blank" rel="noopener noreferrer" data-action="remind">{{ trans('msp-admin-theme::app.orders.actions.remind') }}</a>
+                            @if ($action === 'contact')
+                                <span class="msp-orders-contact" data-action="contact">WhatsApp<br><strong>{{ $contact }}</strong></span>
                             @elseif ($action === 'mark-shipped')
                                 <button type="submit" class="msp-orders-btn is-dark" form="msp-ship-{{ $order->id }}" data-action="mark-shipped">{{ trans('msp-admin-theme::app.orders.actions.mark-shipped') }}</button>
                                 @php $handovers[] = $order @endphp

@@ -245,9 +245,9 @@ class ParcelActions
 
     /**
      * Write the report of a parcel for EasyParcel's support, note it in the order's history, and give back the message
-     * and the WhatsApp link that opens with it. The message names the parcel, never the customer.
+     * and the WhatsApp number to send it to. The message names the parcel, never the customer.
      *
-     * @return array{message: string, link: string}
+     * @return array{message: string, number: ?string}
      */
     public function report(string $parcelNo, string $type, string $details): array
     {
@@ -272,7 +272,7 @@ class ParcelActions
 
         return [
             'message' => $message,
-            'link' => 'https://wa.me/'.preg_replace('/\D+/', '', (string) config('manpleasure-easyparcel.support_whatsapp')).'?text='.rawurlencode($message),
+            'number' => WhatsAppMessage::format(preg_replace('/\D+/', '', (string) config('manpleasure-easyparcel.support_whatsapp'))),
         ];
     }
 

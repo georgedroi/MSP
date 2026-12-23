@@ -31,7 +31,7 @@ it('shows the default welcome line in the top bar', function () {
         ->toContain(e(trans('manpleasure.topbar.welcome')));
 });
 
-it('shows only the social icons the admin filled in, in order', function () {
+it('shows only the social icons the admin filled in, in order, and the WhatsApp number as text', function () {
     setTopbar([
         'facebook_url' => 'https://facebook.com/example',
         'whatsapp' => '+60 12-345 6789',
@@ -45,8 +45,9 @@ it('shows only the social icons the admin filled in, in order', function () {
 
     preg_match_all('/class="mp-topbar-social"\s+aria-label="([^"]+)"/', $bar[0], $labels);
 
-    expect($labels[1])->toBe(['Facebook', 'WhatsApp', 'Email', 'X'])
-        ->and($bar[0])->toContain('href="https://wa.me/60123456789"')
+    expect($labels[1])->toBe(['Facebook', 'Email', 'X'])
+        ->and($bar[0])->toContain('WhatsApp +60 12-345 6789')
+        ->not->toContain('wa.me')
         ->toContain('href="mailto:hello@example.com"');
 
     setTopbar(['facebook_url' => '', 'x_url' => '', 'whatsapp' => '', 'email' => '']);

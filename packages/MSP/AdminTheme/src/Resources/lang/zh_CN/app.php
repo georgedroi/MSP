@@ -180,7 +180,6 @@ return [
         'clear' => '取消选择',
 
         'actions' => [
-            'remind' => '提醒',
             'verify' => '核对',
             'pack' => '打包',
             'mark-shipped' => '交接',
@@ -277,7 +276,6 @@ return [
             'problem-send' => '标记为有问题',
             'save-slip' => '保存凭证',
             'slip-from-whatsapp' => 'WhatsApp 收到的付款凭证（JPG、PNG 或 WEBP）',
-            'remind' => '还没到 · 发 WhatsApp 提醒',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => '运单号',
             'print' => '打印运单',
             'reprint' => '打印普通面单',
-            'send-tracking' => '在 WhatsApp 发送追踪号',
             'update' => '派送进度',
             'note' => '备注（派送失败时必填）',
             'save' => '保存进度',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => '更多操作',
-            'resend' => '在 WhatsApp 重发付款说明',
             'full' => '退款、取消、发票和发货记录（完整详情）',
             'manager-help' => '要修改订单，请取消后重新下单。',
             'need-manager' => '退款和取消订单需要经理权限。',
@@ -541,7 +537,6 @@ return [
         'no-slip' => '还没有凭证。请在账户里查这笔金额，或提醒客户。',
         'found' => '已找到 · 转到待交接',
         'problem' => '这笔付款有问题…',
-        'remind' => '还没收到 · 用 WhatsApp 提醒',
         'reasons' => [
             'wrong-amount' => '金额不对',
             'not-found' => '找不到这笔付款',

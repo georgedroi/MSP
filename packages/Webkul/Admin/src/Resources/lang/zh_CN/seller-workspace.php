@@ -29,7 +29,6 @@ return [
         'tools' => '工具',
         'notifications' => '通知',
         'storefront' => '店铺前台',
-        'whatsapp' => 'WhatsApp Web（在新标签页打开）',
         'logout' => '退出登录',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => '出了什么问题？',
             'details' => '详细说明',
             'prepare' => '生成反馈内容',
-            'ready' => '反馈内容已写好，但尚未发送。请打开 WhatsApp 并点击发送。',
-            'send' => '通过 WhatsApp 发送给 EasyParcel',
+            'ready' => '反馈内容已写好，但尚未发送。请复制并发送到下方的 WhatsApp 号码。',
             'history-note' => '已为包裹 :parcel 写好给 EasyParcel 的反馈。:type：:details',
             'message' => "您好 EasyParcel，我想反馈一个包裹的问题。\n运单编号：:parcel\nAWB：:awb\n快递公司：:courier\n状态：:status\n问题：:type\n详细说明：:details",
             'types' => [

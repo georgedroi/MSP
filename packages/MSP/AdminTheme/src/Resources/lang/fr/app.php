@@ -180,7 +180,6 @@ return [
         'clear' => 'Effacer',
 
         'actions' => [
-            'remind' => 'Relancer',
             'verify' => 'Vérifier',
             'pack' => 'Emballer',
             'mark-shipped' => 'Remettre',
@@ -277,7 +276,6 @@ return [
             'problem-send' => 'Signaler un problème',
             'save-slip' => 'Enregistrer la preuve',
             'slip-from-whatsapp' => 'Preuve de paiement reçue sur WhatsApp (JPG, PNG ou WEBP)',
-            'remind' => 'Pas encore · envoyer un rappel WhatsApp',
         ],
         'sku' => 'SKU :sku',
         'pack' => [
@@ -308,7 +306,6 @@ return [
             'awb' => 'AWB',
             'print' => 'Imprimer la LTA',
             'reprint' => 'Imprimer l\'étiquette simple',
-            'send-tracking' => 'Envoyer le suivi sur WhatsApp',
             'update' => 'Suivi de livraison',
             'note' => 'Note (nécessaire en cas d\'échec de livraison)',
             'save' => 'Enregistrer',
@@ -343,7 +340,6 @@ return [
         ],
         'more' => [
             'title' => 'Autres actions',
-            'resend' => 'Renvoyer les instructions de paiement sur WhatsApp',
             'full' => 'Remboursement, annulation, factures et expéditions (tous les détails)',
             'manager-help' => 'Pour modifier une commande, annulez-la et créez-en une nouvelle.',
             'need-manager' => 'Les remboursements et annulations nécessitent un responsable.',
@@ -541,7 +537,6 @@ return [
         'no-slip' => 'Pas encore de justificatif. Vérifiez le montant sur le compte ou relancez le client.',
         'found' => 'Trouvé · passer à À remettre',
         'problem' => 'Problème avec ce paiement…',
-        'remind' => 'Pas encore reçu · relancer sur WhatsApp',
         'reasons' => [
             'wrong-amount' => 'Mauvais montant',
             'not-found' => 'Paiement introuvable',

@@ -75,8 +75,8 @@
         @if ($report)
             <p class="msp-ship-flash" role="status">{{ trans($key.'report.ready') }}</p>
             <pre class="msp-parcel-report">{{ $report['message'] }}</pre>
+            <p data-report-number>EasyParcel WhatsApp: <strong>{{ $report['number'] }}</strong></p>
             <div class="msp-ship-toolbar">
-                <a class="msw-button msp-ship-gold" href="{{ $report['link'] }}" target="_blank" rel="noopener noreferrer">{{ trans($key.'report.send') }}</a>
                 <a class="msw-button" href="{{ route('admin.seller_workspace.to_ship') }}#parcels">{{ trans($key.'action.back') }}</a>
             </div>
         @else

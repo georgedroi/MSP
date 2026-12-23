@@ -4,13 +4,14 @@ namespace MSP\StorefrontTheme\Support;
 
 use App\Support\NavigationMenu;
 use App\Support\StoreTopbar;
+use App\Support\WhatsAppMessage;
 use Illuminate\Support\HtmlString;
 use Webkul\Category\Repositories\CategoryRepository;
 use Webkul\CMS\Repositories\PageRepository;
 use Webkul\Payment\Facades\Payment;
 
 /**
- * Store data the MSP header and footer show: the WhatsApp link, the category menu, the payment
+ * Store data the MSP header and footer show: the WhatsApp number, the category menu, the payment
  * methods customers can use and the policy pages that exist.
  */
 class Storefront
@@ -35,19 +36,11 @@ class Storefront
     ) {}
 
     /**
-     * The WhatsApp chat link: the number set for the top bar in the admin, else the store's contact number.
+     * The WhatsApp number to show: the one set for the top bar in the admin, else the store's contact number.
      */
-    public function whatsappUrl(): ?string
+    public function whatsappNumber(): ?string
     {
-        $topbarLink = $this->topbar->links()['whatsapp']['url'] ?? null;
-
-        if ($topbarLink) {
-            return $topbarLink;
-        }
-
-        $number = preg_replace('/\D+/', '', (string) config('manpleasure-contact.whatsapp'));
-
-        return $number ? 'https://wa.me/'.$number : null;
+        return $this->topbar->whatsappNumber() ?? WhatsAppMessage::displayNumber();
     }
 
     /**

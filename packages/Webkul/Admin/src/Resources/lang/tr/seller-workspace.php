@@ -29,7 +29,6 @@ return [
         'tools' => 'Tools',
         'notifications' => 'Notifications',
         'storefront' => 'Storefront',
-        'whatsapp' => 'WhatsApp Web (opens in a new tab)',
         'logout' => 'Log out',
     ],
 
@@ -811,8 +810,7 @@ return [
             'type' => 'Sorun nedir?',
             'details' => 'Ayrıntılar',
             'prepare' => 'Bildirimi yaz',
-            'ready' => 'Bildirim hazır ancak henüz gönderilmedi. WhatsApp\'ı açın ve gönder\'e basın.',
-            'send' => 'EasyParcel\'a WhatsApp ile gönder',
+            'ready' => 'Bildirim hazır ancak henüz gönderilmedi. Kopyalayıp aşağıdaki WhatsApp numarasına gönderin.',
             'history-note' => ':parcel kargosu hakkında EasyParcel için bildirim yazıldı. :type: :details',
             'message' => "Merhaba EasyParcel, bir kargoyu bildirmek istiyorum.\nGönderi no: :parcel\nAWB: :awb\nKurye: :courier\nDurum: :status\nSorun: :type\nAyrıntılar: :details",
             'types' => [

@@ -204,6 +204,7 @@ it('moves the WhatsApp links written into the saved sections to the new number a
     config(['manpleasure-contact.whatsapp' => '601130731060']);
 
     app(HomeSections::class)->install();
+    app(HomeSections::class)->restoreWhatsAppLinks();
 
     $saved = fn () => app(SectionRepository::class)->findWhere(['theme_code' => HomeSections::THEME])
         ->flatMap(fn ($section) => $section->translations)
@@ -437,7 +438,8 @@ it('shows a help page with topic tabs, fold-out sections and the WhatsApp box, k
         ->toContain('Malaysia only.')
         ->toContain('Intro for Shipping Policy.')
         ->toContain('class="msp-help-ask"')
-        ->toContain('https://wa.me/')
+        ->toContain('<p class="msp-help-number">+60 12-345 6789</p>')
+        ->not->toContain('wa.me')
         ->not->toContain('<h2>Shipping Policy</h2>');
 });
 
@@ -591,4 +593,29 @@ it('keeps the msp buy card pinned under the header on wide screens, with the fol
     expect($html)->toMatch('/<div class="msp-pdp-gallery">.*<div class="msp-pdp-buy">.*<\/form>\s*<\/div>\s*<div class="msp-pdp-panels">/s')
         ->and($css)->toContain('.msp-pdp-buy{position:sticky;top:146px;grid-column:2;grid-row:1 / span 2;')
         ->and($css)->toContain('.msp-pdp-panels{grid-column:1;grid-row:2;');
+});
+
+it('shows the WhatsApp number instead of links in the saved sections, and can put the links back', function () {
+    config(['manpleasure-contact.whatsapp' => '601130731060']);
+
+    $migration = require base_path('packages/MSP/StorefrontTheme/src/Database/Migrations/2026_12_23_000003_show_whatsapp_number_in_home_sections.php');
+
+    $saved = fn () => app(SectionRepository::class)->findWhere(['theme_code' => HomeSections::THEME])
+        ->flatMap(fn ($section) => $section->translations)
+        ->map(fn ($translation) => json_encode([$translation->options, $translation->draft_options], JSON_UNESCAPED_SLASHES))
+        ->implode("\n");
+
+    app(HomeSections::class)->install();
+
+    $fresh = $saved();
+
+    expect($fresh)->not->toContain('wa.me')->toContain('+60 11-3073 1060')->toContain(HomeSections::SUPPORT_PAGE);
+
+    $migration->down();
+
+    expect($saved())->toContain('Chat on WhatsApp</a>')->toContain('"url":"https://wa.me/601130731060"');
+
+    $migration->up();
+
+    expect($saved())->toBe($fresh);
 });

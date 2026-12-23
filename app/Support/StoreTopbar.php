@@ -34,7 +34,6 @@ class StoreTopbar
 
     public const ICONS = [
         'facebook' => '<path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/>',
-        'whatsapp' => '<path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/>',
         'email' => '<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
         'x' => '<path fill="currentColor" d="M17.75 3h3.07l-6.71 7.67L22 21h-6.18l-4.84-6.33L5.44 21H2.37l7.18-8.2L2 3h6.34l4.37 5.78L17.75 3zm-1.08 16.2h1.7L7.4 4.72H5.58L16.67 19.2z"/>',
     ];
@@ -130,13 +129,10 @@ class StoreTopbar
      */
     public function links(): array
     {
-        $whatsapp = preg_replace('/\D+/', '', (string) $this->setting('whatsapp'));
-
         $email = trim((string) $this->setting('email'));
 
         $urls = [
             'facebook' => $this->webUrl($this->setting('facebook_url')),
-            'whatsapp' => $whatsapp ? 'https://wa.me/'.$whatsapp : null,
             'email' => filter_var($email, FILTER_VALIDATE_EMAIL) ? 'mailto:'.$email : null,
             'x' => $this->webUrl($this->setting('x_url')),
         ];
@@ -149,6 +145,14 @@ class StoreTopbar
                 'external' => $network !== 'email',
             ])
             ->all();
+    }
+
+    /**
+     * The WhatsApp number the admin filled in, written for people to read, or null when there is none.
+     */
+    public function whatsappNumber(): ?string
+    {
+        return WhatsAppMessage::format(preg_replace('/\D+/', '', (string) $this->setting('whatsapp')));
     }
 
     /**

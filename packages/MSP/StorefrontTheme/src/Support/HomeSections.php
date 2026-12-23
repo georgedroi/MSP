@@ -3,6 +3,7 @@
 namespace MSP\StorefrontTheme\Support;
 
 use App\Support\HomepageMedia;
+use App\Support\WhatsAppMessage;
 use Webkul\Core\Repositories\ChannelRepository;
 use Webkul\Theme\Enums\SectionTypeEnum;
 use Webkul\Theme\Repositories\SectionRepository;
@@ -17,6 +18,11 @@ class HomeSections
      * The theme the sections belong to.
      */
     public const THEME = 'msp';
+
+    /**
+     * The page that shows the store's contact details, for the footer's Support link.
+     */
+    public const SUPPORT_PAGE = '/page/customer-service';
 
     /**
      * The payment note under the hero buttons, removed by the owner on 2026-12-13 and kept so the
@@ -119,6 +125,40 @@ class HomeSections
      */
     public function replaceWhatsAppNumber(string $from, string $to): void
     {
+        $this->editTexts(fn (string $text) => str_replace($from, $to, $text));
+    }
+
+    /**
+     * Turn every WhatsApp link written into a saved MSP section into plain information: the banner's button
+     * becomes the number, and a menu link goes to the customer service page, which shows the number.
+     */
+    public function showWhatsAppNumber(): void
+    {
+        $this->editTexts(fn (string $text) => preg_replace_callback(
+            '~<a\b[^>]*href="https://wa\.me/(\d+)[^"]*"[^>]*>.*?</a>~s',
+            fn (array $link) => $this->numberHtml(WhatsAppMessage::format($link[1]) ?? '+'.$link[1]),
+            preg_replace('~\Ahttps://wa\.me/\d+\z~', self::SUPPORT_PAGE, $text)
+        ));
+    }
+
+    /**
+     * Put the WhatsApp links back where showWhatsAppNumber() took them out: the banner's button and the
+     * footer's Support link.
+     */
+    public function restoreWhatsAppLinks(): void
+    {
+        $this->editTexts(fn (string $text) => preg_replace_callback(
+            '~<p class="msp-help-number">([^<]*)</p>~',
+            fn (array $number) => '<a class="msp-btn" href="https://wa.me/'.preg_replace('/\D+/', '', $number[1]).'" rel="noopener noreferrer">Chat on WhatsApp</a>',
+            $text === self::SUPPORT_PAGE ? 'https://wa.me/'.config('manpleasure-contact.whatsapp') : $text
+        ));
+    }
+
+    /**
+     * Apply the given change to every text saved in the MSP sections, in live and draft options.
+     */
+    protected function editTexts(callable $change): void
+    {
         $sections = $this->sectionRepository->findWhere(['theme_code' => self::THEME]);
 
         foreach ($sections as $section) {
@@ -132,9 +172,9 @@ class HomeSections
                         continue;
                     }
 
-                    array_walk_recursive($options, function (&$value) use ($from, $to, &$changed) {
-                        if (is_string($value) && str_contains($value, $from)) {
-                            $value = str_replace($from, $to, $value);
+                    array_walk_recursive($options, function (&$value) use ($change, &$changed) {
+                        if (is_string($value) && ($edited = $change($value)) !== $value) {
+                            $value = $edited;
 
                             $changed = true;
                         }
@@ -287,11 +327,11 @@ HTML;
     }
 
     /**
-     * The WhatsApp banner, linked to the store's WhatsApp number.
+     * The WhatsApp banner with the store's WhatsApp number.
      */
     protected function whatsappHtml(): string
     {
-        $link = e($this->storefront->whatsappUrl() ?? '/page/customer-service');
+        $number = $this->numberHtml((string) $this->storefront->whatsappNumber());
 
         return <<<HTML
 <div class="msp-wrap">
@@ -300,10 +340,18 @@ HTML;
 <h2 class="msp-heading msp-h2-md">Not sure what suits you? <em>Ask us, privately.</em></h2>
 <p>Chat with our team on WhatsApp. No judgement, no names shared.</p>
 </div>
-<a class="msp-btn" href="{$link}" rel="noopener noreferrer">Chat on WhatsApp</a>
+{$number}
 </div>
 </div>
 HTML;
+    }
+
+    /**
+     * The WhatsApp number as the banner shows it.
+     */
+    protected function numberHtml(string $number): string
+    {
+        return '<p class="msp-help-number">'.e($number).'</p>';
     }
 
     /**
@@ -332,7 +380,7 @@ HTML;
                 ['title' => 'Shipping', 'url' => '/page/shipping-policy', 'sort_order' => 1],
                 ['title' => 'Returns', 'url' => '/page/return-policy', 'sort_order' => 2],
                 ['title' => 'Track my order', 'url' => '/customer/account/orders', 'sort_order' => 3],
-                ['title' => 'Support', 'url' => $this->storefront->whatsappUrl() ?? '/page/customer-service', 'sort_order' => 4],
+                ['title' => 'Support', 'url' => self::SUPPORT_PAGE, 'sort_order' => 4],
             ],
             'column_2' => [
                 ['title' => 'Sign in', 'url' => '/customer/login', 'sort_order' => 1],
