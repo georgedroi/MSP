@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\EasyParcelBooking;
+use App\Repositories\OrderQueueRepository;
 use App\Repositories\TngPaymentAmountRepository;
+use App\Support\OrderWorkflow;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use MSP\AdminTheme\Database\Seeders\MspStaffRolesSeeder;
@@ -293,13 +295,14 @@ it('shows a J&T delivery as J&T and names the shipping queue To ship', function 
     get(route('admin.seller_workspace.to_ship'))->assertOk()->assertDontSee('To ship (J&amp;T)', false)->assertSeeText(trans('admin::seller-workspace.titles.to_ship'));
 });
 
-it('gives an unpaid order a More menu with payment slips, unmatched incoming payments and cancel instead of View', function () {
+it('gives an unpaid order a More menu with payment slips, unmatched incoming payments, prints and Void Order instead of View', function () {
     mspListStudio();
     $this->loginAsAdmin();
 
     $unpaid = mspListOrder(Order::STATUS_PENDING, 'awaiting_payment', 'duitnowqr_manual', '0121231234');
     $bank = mspListOrder(Order::STATUS_PENDING, 'awaiting_payment', 'banktransfer', '0121231235');
     $paid = mspListOrder(Order::STATUS_PROCESSING, 'confirmed', 'banktransfer', '0121231236');
+    $checking = mspListOrder(Order::STATUS_PENDING, 'awaiting_verification', 'banktransfer', '0121231238');
 
     foreach ([$unpaid, $bank] as $order) {
         mspListItem($order);
@@ -313,6 +316,8 @@ it('gives an unpaid order a More menu with payment slips, unmatched incoming pay
     $row = fn (Order $order, string $path) => $xpath->query('//article[@data-order="'.$order->increment_id.'"]'.$path);
     $more = '//details[@data-msp-more]';
 
+    $items = fn (Order $order) => collect(iterator_to_array($row($order, $more.'//*[@data-more]')))->map(fn (DOMElement $item) => $item->getAttribute('data-more'))->all();
+
     expect($row($unpaid, '//a[@data-action="view"]')->length)->toBe(0)
         ->and($row($unpaid, '//a[contains(@class, "is-light")][.="'.trans('msp-admin-theme::app.orders.actions.view').'"]')->length)->toBe(0)
         ->and(trim($row($unpaid, $more.'/summary')->item(0)?->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.more'))
@@ -322,19 +327,40 @@ it('gives an unpaid order a More menu with payment slips, unmatched incoming pay
         ->and(trim($row($unpaid, $more.'//a[@data-more="verify"]')->item(0)?->textContent))->toBe(trans('msp-admin-theme::app.menu.links.verify-payments'))
         ->and($row($unpaid, $more.'//button[@data-more="cancel"]')->item(0)?->getAttribute('form'))->toBe('msp-cancel-'.$unpaid->id)
         ->and($row($unpaid, $more.'//button[@data-more="cancel"]')->item(0)?->getAttribute('data-confirm'))->toBe(trans('msp-admin-theme::app.orders.cancel-confirm', ['order' => $unpaid->increment_id]))
-        ->and($xpath->query('//form[@id="msp-cancel-'.$unpaid->id.'"]')->item(0)?->getAttribute('action'))->toBe(route('admin.sales.orders.cancel', $unpaid->id))
+        ->and($xpath->query('//form[@id="msp-cancel-'.$unpaid->id.'"]')->item(0)?->getAttribute('action'))->toBe(route('admin.sales.orders.void_unpaid', $unpaid->id))
         ->and($xpath->query('//form[@id="msp-cancel-'.$unpaid->id.'"]/ancestor::form')->length)->toBe(0)
         ->and($row($bank, $more.'//a[@data-more="verify"]')->item(0)?->getAttribute('href'))->toBe(route('admin.seller_workspace.tng_payments').'#unmatched')
-        ->and($row($unpaid, '//*[@data-print]')->length)->toBe(0)
+        ->and(trim($row($unpaid, $more.'//button[@data-more="cancel"]')->item(0)?->textContent))->toBe('Void Order')
+        ->and($items($unpaid))->toBe(['slips', 'verify', 'awb', 'pl', 'cancel'])
+        ->and($items($checking))->toBe(['slips', 'verify', 'awb', 'pl'])
+        ->and($row($unpaid, '//button[@data-print="awb"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
+        ->and($row($unpaid, '//a[@data-print="pl"]')->length)->toBe(1)
         ->and($row($paid, $more.'//*[@data-more="slips" or @data-more="verify" or @data-more="cancel"]')->length)->toBe(0);
 
     Mail::fake();
 
     $unpaid->forceFill(['customer_email' => 'aiman@example.test'])->save();
 
-    post(route('admin.sales.orders.cancel', $unpaid->id))->assertRedirect(route('admin.sales.orders.view', $unpaid->id));
+    post(route('admin.sales.orders.void_unpaid', $checking->id))->assertSessionHas('error');
 
-    expect($unpaid->fresh()->status)->toBe(Order::STATUS_CANCELED);
+    expect($checking->fresh()->workflow_status)->toBe('awaiting_verification');
+
+    $this->from(route('admin.seller_workspace.orders'))
+        ->post(route('admin.sales.orders.void_unpaid', $unpaid->id))
+        ->assertRedirect(route('admin.seller_workspace.orders'))
+        ->assertSessionHas('success');
+
+    expect($unpaid->fresh()->status)->toBe(Order::STATUS_CANCELED)
+        ->and(OrderWorkflow::current($unpaid->fresh()))->toBe('void')
+        ->and($unpaid->items()->first()->qty_canceled)->toBeGreaterThan(0)
+        ->and(app(OrderQueueRepository::class)->queueIds('returns'))->not->toContain($unpaid->id);
+
+    post(route('admin.sales.orders.void_unpaid', $unpaid->id))->assertSessionHas('error');
+
+    @$document->loadHTML(get(route('admin.seller_workspace.orders'))->assertOk()->getContent());
+    $xpath = new DOMXPath($document);
+
+    expect(trim($xpath->query('//article[@data-order="'.$unpaid->increment_id.'"]//span[@data-stage]')->item(0)?->textContent))->toBe('Void');
 });
 
 it('shows each More menu item only to roles allowed to use it, and View when none is allowed', function () {
@@ -361,9 +387,13 @@ it('shows each More menu item only to roles allowed to use it, and View when non
         $base = '//article[@data-order="'.$unpaid->increment_id.'"]';
         $shown = collect(iterator_to_array($xpath->query($base.'//details[@data-msp-more]//*[@data-more]')))->map(fn (DOMElement $node) => $node->getAttribute('data-more'))->all();
 
-        expect($shown)->toBe($item === 'none' ? [] : [$item])
+        expect($shown)->toBe(['none' => [], 'slips' => ['slips', 'awb', 'pl']][$item] ?? [$item])
             ->and($xpath->query($base.'//a[contains(@class, "is-light")][.="'.trans('msp-admin-theme::app.orders.actions.view').'"]')->length)->toBe($item === 'none' ? 1 : 0)
             ->and($xpath->query('//form[@id="msp-cancel-'.$unpaid->id.'"]')->length)->toBe($item === 'cancel' ? 1 : 0);
+
+        if ($item === 'none') {
+            post(route('admin.sales.orders.void_unpaid', $unpaid->id))->assertUnauthorized();
+        }
     }
 });
 
@@ -465,7 +495,7 @@ it('shows a packed order as To Handover in green with Handover and a menu to pri
         expect(trim($row($order, '//span[@data-stage]')->item(0)->textContent))->toBe('To Handover')
             ->and($row($order, '//span[@data-stage]')->item(0)->getAttribute('class'))->toBe('msp-orders-pill is-ok')
             ->and(trim($row($order, '//button[@data-action="mark-shipped"]')->item(0)->textContent))->toBe('Handover')
-            ->and(collect(iterator_to_array($row($order, $more.'//*[@data-more]')))->map(fn (DOMElement $item) => $item->getAttribute('data-more'))->all())->toBe(['awb', 'pl', 'rebook', 'booking', 'void'])
+            ->and(collect(iterator_to_array($row($order, $more.'//*[@data-more]')))->map(fn (DOMElement $item) => $item->getAttribute('data-more'))->all())->toBe(['awb', 'pl', 'awb-pl', 'rebook', 'booking', 'void'])
             ->and(trim($row($order, $more.'//*[@data-more="void"]')->item(0)->textContent))->toBe('Void Order')
             ->and($xpath->query('//form[@id="msp-void-'.$order->id.'"][@action="'.route('admin.sales.orders.void', $order->id).'"]')->length)->toBe(1)
             ->and($xpath->query('//form[@id="msp-void-'.$order->id.'"]/ancestor::form')->length)->toBe(0);

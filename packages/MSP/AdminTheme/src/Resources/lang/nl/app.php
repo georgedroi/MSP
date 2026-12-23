@@ -172,7 +172,7 @@ return [
         'selected' => ':count geselecteerd',
         'generate' => 'J&T-AWB aanmaken',
         'generate-confirm' => 'J&T-AWB\'s aanmaken voor de geselecteerde bestellingen? Elke AWB wordt op het koeriersaccount gerekend.',
-        'cancel-confirm' => 'Bestelling #:order annuleren? Dit kan niet ongedaan worden gemaakt.',
+        'cancel-confirm' => 'Bestelling #:order ongeldig maken? Dit kan niet ongedaan worden gemaakt.',
         'print-pl' => 'P/L afdrukken',
         'print-both' => 'AWB & P/L afdrukken',
         'awb-first' => 'Boek eerst de AWB',
@@ -187,7 +187,7 @@ return [
             'review' => 'Bekijken',
             'view' => 'Bekijken',
             'more' => 'Meer',
-            'cancel' => 'Annuleren',
+            'cancel' => 'Bestelling ongeldig maken',
             'packed' => 'Ingepakt',
         ],
 

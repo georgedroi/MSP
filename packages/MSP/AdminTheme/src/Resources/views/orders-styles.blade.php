@@ -152,7 +152,7 @@
     .msp-orders-item-body .msp-orders-pill { align-self: flex-start; white-space: normal; }
     .msp-orders-awb { color: var(--msp-muted); font-size: 12px; }
     .msp-orders-awb.is-done { color: var(--msp-ok); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
-    .msp-orders-prints { display: flex; flex-wrap: wrap; gap: 0 14px; }
+    .msp-orders-prints { display: flex; flex-direction: column; align-items: flex-start; }
     .msp-orders-prints > * { display: inline-flex; align-items: center; min-height: 32px; padding: 0; border: 0; background: none; color: var(--msp-gold-text); font: inherit; font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .msp-orders-prints > button[disabled] { color: var(--msp-muted); font-weight: 400; text-decoration: none; cursor: not-allowed; }
     @media (max-width: 760px) { .msp-orders-prints > * { min-height: 44px; } }

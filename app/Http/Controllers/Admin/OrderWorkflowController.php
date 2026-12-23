@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Exceptions\ShipmentRefusedException;
+use App\Repositories\OrderQueueRepository;
 use App\Support\OrderVoid;
 use App\Support\OrderWorkflow;
 use App\Support\ToShipQueue;
@@ -27,7 +28,8 @@ class OrderWorkflowController extends Controller
         protected OrderCommentRepository $orderCommentRepository,
         protected PaymentReceiptRepository $paymentReceiptRepository,
         protected ToShipQueue $toShipQueue,
-        protected OrderVoid $orderVoid
+        protected OrderVoid $orderVoid,
+        protected OrderQueueRepository $orderQueueRepository
     ) {}
 
     /**
@@ -136,6 +138,20 @@ class OrderWorkflowController extends Controller
         }
 
         return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Void an unpaid order from the order list: cancel it and put its held stock back. Nothing is refunded.
+     */
+    public function voidUnpaid(int $orderId): RedirectResponse
+    {
+        abort_unless(bouncer()->hasPermission('sales.orders.cancel'), 403);
+
+        if (! $this->orderQueueRepository->voidUnpaid($orderId)) {
+            return redirect()->back()->with('error', trans('admin::order-status.invalid-transition'));
+        }
+
+        return redirect()->back()->with('success', trans('admin::order-status.updated'));
     }
 
     /**

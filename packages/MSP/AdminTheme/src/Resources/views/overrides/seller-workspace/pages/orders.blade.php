@@ -186,7 +186,7 @@
                     $url = $studioOrders['canView'] ? route('admin.sales.orders.view', [$order->id] + ($queue ? ['queue' => $queue] : [])) : null;
                     $actionUrl = $studioOrders['tngVerify'][$order->id] ?? $url;
                     $awb = $studioOrders['awb'][$order->id] ?? null;
-                    $canPrintOrder = $studioOrders['canPrint'] && $queue !== 'returns' && in_array(\MSP\AdminTheme\Http\ViewComposers\OrdersComposer::ACTIONS[$stage] ?? null, ['packed', 'mark-shipped'], true);
+                    $canPrintOrder = $studioOrders['canPrint'] && $queue !== 'returns' && isset(\MSP\AdminTheme\Http\ViewComposers\OrdersComposer::ACTIONS[$stage]);
                     $customer = trim($order->customer_first_name.' '.$order->customer_last_name);
                 @endphp
                 <article class="msp-orders-item" data-order="{{ $order->increment_id }}">
@@ -294,22 +294,23 @@
                                 };
                                 $more = match (true) {
                                     $queue === 'returns' => [],
+                                    in_array($stage, ['awaiting_verification', 'payment_clarification'], true) => array_filter([
+                                        'slips' => $studioOrders['canSlips'],
+                                        'verify' => $studioOrders['canVerify'],
+                                        'awb' => $studioOrders['canPrint'],
+                                        'pl' => $studioOrders['canPrint'],
+                                    ]),
                                     $stage === 'awaiting_payment' => array_filter([
                                         'slips' => $studioOrders['canSlips'],
                                         'verify' => $studioOrders['canVerify'],
+                                        'awb' => $studioOrders['canPrint'],
+                                        'pl' => $studioOrders['canPrint'],
                                         'cancel' => $studioOrders['canCancel'] && $order->canCancel(true),
                                     ]),
-                                    $action === 'packed' => array_filter([
+                                    $action === 'packed' || $stage === 'ready_to_ship' => array_filter([
                                         'awb' => $studioOrders['canPrint'],
                                         'pl' => $studioOrders['canPrint'],
                                         'awb-pl' => $studioOrders['canPrint'],
-                                        'rebook' => $studioOrders['canBook'],
-                                        'booking' => $studioOrders['canBook'],
-                                        'void' => $studioOrders['canVoid'],
-                                    ]),
-                                    $stage === 'ready_to_ship' => array_filter([
-                                        'awb' => $studioOrders['canPrint'],
-                                        'pl' => $studioOrders['canPrint'],
                                         'rebook' => $studioOrders['canBook'],
                                         'booking' => $studioOrders['canBook'],
                                         'void' => $studioOrders['canVoid'],
@@ -400,7 +401,7 @@
 
     <div data-msw-live="cancels">
         @foreach ($cancels ?? [] as $order)
-            <form id="msp-cancel-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.cancel', $order->id) }}" hidden>
+            <form id="msp-cancel-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.void_unpaid', $order->id) }}" hidden>
                 @csrf
             </form>
         @endforeach
