@@ -27,8 +27,8 @@
 
 .msp-cart-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 32px;margin-bottom:32px}
 .msp-eyebrow{margin:0 0 8px;color:var(--msp-blue);font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
-.msp-cart-title{margin:0;font-family:var(--msp-heading);font-size:52px;font-weight:400;line-height:1.05;letter-spacing:1px;text-transform:uppercase;color:var(--msp-text)}
-.msp-cart-title-count{font-size:28px;color:var(--msp-muted)}
+.msp-cart-title{margin:0;font-family:var(--msp-heading);font-size:44px;font-weight:400;line-height:1.05;letter-spacing:1px;text-transform:uppercase;color:var(--msp-text)}
+.msp-cart-title-count{font-size:24px;color:var(--msp-muted)}
 
 .msp-steps{display:flex;align-items:center;gap:10px;margin:0;padding:0;list-style:none}
 
@@ -139,10 +139,14 @@
 
 .msp-cart-page :focus-visible{outline:2px solid var(--msp-blue);outline-offset:2px}
 
+@media (min-width:1024px){
+    .msp-cart-layout .msp-summary{position:sticky;top:calc(var(--msp-header-h,140px) + 24px);max-height:calc(100vh - var(--msp-header-h,140px) - 48px);overflow-y:auto}
+}
+
 @media (max-width:767px){
     .msp-cart-page{padding:28px 16px 48px}
-    .msp-cart-title{font-size:40px}
-    .msp-cart-title-count{font-size:22px}
+    .msp-cart-title{font-size:28px}
+    .msp-cart-title-count{font-size:18px}
     .msp-cart-head{margin-bottom:24px}
     .msp-summary{padding:20px}
 }

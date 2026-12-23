@@ -251,3 +251,13 @@ it('paints the area below a short page, such as the empty cart, in the store bac
         ->toContain('themes/shop/manpleasure/storefront.css')
         ->toMatch('/<body\s+class="mp-store"/');
 });
+
+it('titles the page "Your secret cart" and keeps the order summary under the header on wide screens', function () {
+    $css = file_get_contents(public_path('themes/shop/manpleasure/msp-cart.css'));
+
+    expect(trans('manpleasure.cart-page.title', [], 'en'))->toBe('Your secret cart')
+        ->and($css)->toMatch('/\.msp-cart-title\{[^}]*font-size:44px/')
+        ->and($css)->toMatch('/@media \(min-width:1024px\)\{\s*\.msp-cart-layout \.msp-summary\{position:sticky;top:calc\(var\(--msp-header-h,140px\) \+ 24px\)/');
+
+    expect(get(route('shop.checkout.cart.index'))->assertOk()->getContent())->toContain('Your secret cart');
+});
