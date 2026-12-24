@@ -176,6 +176,13 @@ return [
         'print-pl' => 'Print P/L',
         'print-both' => 'Print AWB & P/L',
         'awb-first' => 'Book the AWB first',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB & P/L',
+            'labels' => 'Plain labels',
+            'list' => 'Packing list',
+        ],
         'print' => 'Print plain labels',
         'clear' => 'Clear',
 

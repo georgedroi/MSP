@@ -176,6 +176,13 @@ return [
         'print-pl' => 'Друк P/L',
         'print-both' => 'Друк AWB і P/L',
         'awb-first' => 'Спершу оформіть AWB',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB і P/L',
+            'labels' => 'Прості етикетки',
+            'list' => 'Пакувальний лист',
+        ],
         'print' => 'Друк простих етикеток',
         'clear' => 'Зняти вибір',
 

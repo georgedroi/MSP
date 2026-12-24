@@ -176,6 +176,13 @@ return [
         'print-pl' => 'Cetak P/L',
         'print-both' => 'Cetak AWB & P/L',
         'awb-first' => 'Pesan AWB dulu',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB & P/L',
+            'labels' => 'Label polos',
+            'list' => 'Daftar kemas',
+        ],
         'print' => 'Cetak label polos',
         'clear' => 'Hapus',
 

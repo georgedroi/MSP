@@ -176,6 +176,13 @@ return [
         'print-pl' => 'P/L yazdır',
         'print-both' => 'AWB ve P/L yazdır',
         'awb-first' => 'Önce AWB oluşturun',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB ve P/L',
+            'labels' => 'Sade etiket',
+            'list' => 'Paketleme listesi',
+        ],
         'print' => 'Sade etiket yazdır',
         'clear' => 'Temizle',
 

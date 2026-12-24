@@ -176,6 +176,13 @@ return [
         'print-pl' => '打印装箱单',
         'print-both' => '打印 AWB 和装箱单',
         'awb-first' => '请先生成 AWB',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => '装箱单',
+            'both' => 'AWB 和装箱单',
+            'labels' => '普通面单',
+            'list' => '装箱单',
+        ],
         'print' => '打印普通面单',
         'clear' => '取消选择',
 

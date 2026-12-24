@@ -140,8 +140,8 @@
             @if ($bulk)
                 <div class="msp-orders-toolbar-actions">
                     @if ($studioOrders['canPrint'])
-                        <button type="button" disabled class="msp-orders-btn is-light" data-msp-print>{{ trans('msp-admin-theme::app.orders.print') }}</button>
-                        <button type="button" disabled class="msp-orders-btn is-light" data-msp-print-packing>{{ trans('msp-admin-theme::app.order.pack.print-list') }}</button>
+                        <button type="button" disabled class="msp-orders-btn is-light" data-msp-print title="{{ trans('msp-admin-theme::app.orders.print') }}" aria-label="{{ trans('msp-admin-theme::app.orders.print') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'printer']) {{ trans('msp-admin-theme::app.orders.paper.labels') }}</button>
+                        <button type="button" disabled class="msp-orders-btn is-light" data-msp-print-packing title="{{ trans('msp-admin-theme::app.order.pack.print-list') }}" aria-label="{{ trans('msp-admin-theme::app.order.pack.print-list') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'printer']) {{ trans('msp-admin-theme::app.orders.paper.list') }}</button>
                     @endif
                     @if ($studioOrders['canGenerate'])
                         <button type="submit" disabled class="msp-orders-btn is-gold" onclick="return confirm(this.dataset.confirm)" data-confirm="{{ trans('msp-admin-theme::app.orders.generate-confirm') }}">{{ trans('msp-admin-theme::app.orders.generate') }}</button>
@@ -256,11 +256,11 @@
                             @if ($canPrintOrder)
                                 <div class="msp-orders-prints">
                                     @if ($awb)
-                                        <a href="{{ $awb }}" target="_blank" rel="noopener" data-print="awb">{{ trans('msp-admin-theme::app.order.shipped.print') }}</a>
+                                        <a href="{{ $awb }}" target="_blank" rel="noopener" data-print="awb" title="{{ trans('msp-admin-theme::app.order.shipped.print') }}" aria-label="{{ trans('msp-admin-theme::app.order.shipped.print') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'printer']) {{ trans('msp-admin-theme::app.orders.paper.awb') }}</a>
                                     @else
-                                        <button type="button" disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" data-print="awb">{{ trans('msp-admin-theme::app.order.shipped.print') }}</button>
+                                        <button type="button" disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" data-print="awb" aria-label="{{ trans('msp-admin-theme::app.order.shipped.print') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'printer']) {{ trans('msp-admin-theme::app.orders.paper.awb') }}</button>
                                     @endif
-                                    <a href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" target="_blank" rel="noopener" data-print="pl">{{ trans('msp-admin-theme::app.orders.print-pl') }}</a>
+                                    <a href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" target="_blank" rel="noopener" data-print="pl" title="{{ trans('msp-admin-theme::app.orders.print-pl') }}" aria-label="{{ trans('msp-admin-theme::app.orders.print-pl') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'printer']) {{ trans('msp-admin-theme::app.orders.paper.pl') }}</a>
                                 </div>
                             @endif
                         </div>
@@ -321,16 +321,16 @@
                                         @endisset
                                         @isset($more['awb'])
                                             @if ($awb)
-                                                <a href="{{ $awb }}" target="_blank" rel="noopener" data-more="awb">{{ trans('msp-admin-theme::app.order.shipped.print') }}</a>
+                                                <a href="{{ $awb }}" target="_blank" rel="noopener" data-more="awb" title="{{ trans('msp-admin-theme::app.order.shipped.print') }}" aria-label="{{ trans('msp-admin-theme::app.order.shipped.print') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'printer']) {{ trans('msp-admin-theme::app.orders.paper.awb') }}</a>
                                             @else
-                                                <button type="button" disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" data-more="awb">{{ trans('msp-admin-theme::app.order.shipped.print') }}</button>
+                                                <button type="button" disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" data-more="awb" aria-label="{{ trans('msp-admin-theme::app.order.shipped.print') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'printer']) {{ trans('msp-admin-theme::app.orders.paper.awb') }}</button>
                                             @endif
                                         @endisset
                                         @isset($more['pl'])
-                                            <a href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" target="_blank" rel="noopener" data-more="pl">{{ trans('msp-admin-theme::app.orders.print-pl') }}</a>
+                                            <a href="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" target="_blank" rel="noopener" data-more="pl" title="{{ trans('msp-admin-theme::app.orders.print-pl') }}" aria-label="{{ trans('msp-admin-theme::app.orders.print-pl') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'printer']) {{ trans('msp-admin-theme::app.orders.paper.pl') }}</a>
                                         @endisset
                                         @isset($more['awb-pl'])
-                                            <button type="button" @if ($awb) data-msp-print-both data-awb="{{ $awb }}" data-pl="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" @else disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" @endif data-more="awb-pl">{{ trans('msp-admin-theme::app.orders.print-both') }}</button>
+                                            <button type="button" @if ($awb) data-msp-print-both data-awb="{{ $awb }}" data-pl="{{ route('admin.msp_studio.orders.packing_list', ['ids' => [$order->id]]) }}" @else disabled title="{{ trans('msp-admin-theme::app.orders.awb-first') }}" @endif data-more="awb-pl" aria-label="{{ trans('msp-admin-theme::app.orders.print-both') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'printer']) {{ trans('msp-admin-theme::app.orders.paper.both') }}</button>
                                         @endisset
                                         @isset($more['rebook'])
                                             @if ($rebookUrl)

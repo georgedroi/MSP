@@ -176,6 +176,13 @@ return [
         'print-pl' => 'Imprimeix P/L',
         'print-both' => 'Imprimeix AWB i P/L',
         'awb-first' => 'Primer reserva l\'AWB',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB i P/L',
+            'labels' => 'Etiquetes simples',
+            'list' => 'Llista d\'empaquetatge',
+        ],
         'print' => 'Imprimeix etiquetes simples',
         'clear' => 'Esborra',
 

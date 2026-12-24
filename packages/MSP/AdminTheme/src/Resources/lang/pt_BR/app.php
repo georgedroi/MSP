@@ -176,6 +176,13 @@ return [
         'print-pl' => 'Imprimir P/L',
         'print-both' => 'Imprimir AWB e P/L',
         'awb-first' => 'Reserve o AWB primeiro',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB e P/L',
+            'labels' => 'Etiquetas simples',
+            'list' => 'Lista de embalagem',
+        ],
         'print' => 'Imprimir etiquetas simples',
         'clear' => 'Limpar',
 
