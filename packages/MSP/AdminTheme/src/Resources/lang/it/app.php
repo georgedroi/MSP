@@ -176,6 +176,13 @@ return [
         'print-pl' => 'Stampa P/L',
         'print-both' => 'Stampa AWB e P/L',
         'awb-first' => 'Prenota prima l\'AWB',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB e P/L',
+            'labels' => 'Etichette semplici',
+            'list' => 'Distinta di imballaggio',
+        ],
         'print' => 'Stampa etichette semplici',
         'clear' => 'Annulla',
 

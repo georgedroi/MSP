@@ -176,6 +176,13 @@ return [
         'print-pl' => 'P/Lを印刷',
         'print-both' => 'AWBとP/Lを印刷',
         'awb-first' => '先にAWBを手配してください',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWBとP/L',
+            'labels' => 'シンプルなラベル',
+            'list' => '梱包リスト',
+        ],
         'print' => 'シンプルなラベルを印刷',
         'clear' => '解除',
 

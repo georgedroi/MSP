@@ -176,6 +176,13 @@ return [
         'print-pl' => 'Tipărește P/L',
         'print-both' => 'Tipărește AWB și P/L',
         'awb-first' => 'Rezervă întâi AWB-ul',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB și P/L',
+            'labels' => 'Etichete simple',
+            'list' => 'Listă de împachetare',
+        ],
         'print' => 'Tipărește etichete simple',
         'clear' => 'Șterge',
 

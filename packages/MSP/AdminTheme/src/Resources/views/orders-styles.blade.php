@@ -44,9 +44,7 @@
     .msp-orders-c-status .msp-orders-pill.is-gold, .msp-op-head h1 .msp-orders-pill.is-gold { color: #f2c94c; }
     .msp-orders-c-status .msp-orders-pill.is-wine, .msp-op-head h1 .msp-orders-pill.is-wine { color: #ff8f8f; }
     .msp-orders-c-status .msp-orders-pill.is-ok, .msp-op-head h1 .msp-orders-pill.is-ok { color: #6ee7a0; }
-    .msp-orders-c-status .msp-orders-pill.is-ok[data-unpaid-age="unpaid_just_in"], .msp-op-head h1 .msp-orders-pill.is-ok[data-unpaid-age="unpaid_just_in"] { color: #39ff14; }
-    .msp-orders-c-status .msp-orders-pill.is-gold[data-unpaid-age="unpaid_still_thinking"], .msp-op-head h1 .msp-orders-pill.is-gold[data-unpaid-age="unpaid_still_thinking"] { color: #ffee00; }
-    .msp-orders-c-status .msp-orders-pill.is-wine[data-unpaid-age="unpaid_cold"], .msp-op-head h1 .msp-orders-pill.is-wine[data-unpaid-age="unpaid_cold"] { color: #ff2020; }
+    .msp-orders-c-status .msp-orders-pill[data-unpaid-age], .msp-op-head h1 .msp-orders-pill[data-unpaid-age] { color: #ff2020; }
     .msp-orders-c-status .msp-orders-pill[data-stage="confirmed"], .msp-orders-c-status .msp-orders-pill[data-stage="packing"], .msp-orders-c-status .msp-orders-pill[data-stage="ready_to_ship"], .msp-op-head h1 .msp-orders-pill[data-stage="confirmed"], .msp-op-head h1 .msp-orders-pill[data-stage="packing"], .msp-op-head h1 .msp-orders-pill[data-stage="ready_to_ship"] { color: #39ff14; }
     .msp-orders-more-menu button[disabled] { color: var(--msp-muted); cursor: not-allowed; background: none; }
     .msp-orders-item:has(details[data-msp-more][open]) { position: relative; z-index: 5; overflow: visible; }
@@ -154,6 +152,7 @@
     .msp-orders-awb.is-done { color: var(--msp-ok); font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
     .msp-orders-prints { display: flex; flex-direction: column; align-items: flex-start; }
     .msp-orders-prints > * { padding: 0; border: 0; background: none; color: var(--msp-gold-text); font: inherit; font-size: 13px; font-weight: 600; line-height: 20px; text-decoration: none; cursor: pointer; }
+    .msp-orders-prints > *, .msp-orders-more-menu [data-more], .msp-orders-toolbar-actions .is-light { display: inline-flex; align-items: center; gap: 6px; }
     .msp-orders-prints > button[disabled] { color: var(--msp-muted); font-weight: 400; cursor: not-allowed; }
     .msp-orders-awb.is-done::before { content: "✓ "; }
     .msp-orders-item-body .msp-orders-action { align-items: stretch; text-align: left; }

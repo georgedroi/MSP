@@ -246,7 +246,7 @@ it('gives the bulk bar only to roles that may use it and refuses labels to the r
     $this->loginAsAdmin(Admin::factory()->create(['role_id' => Role::query()->where('name', 'Orders & packing')->value('id')]));
 
     get(route('admin.seller_workspace.orders'))->assertOk()
-        ->assertSee('class="msp-orders-btn is-light" data-msp-print>', false)
+        ->assertSee('class="msp-orders-btn is-light" data-msp-print title=', false)
         ->assertSee('name="order_ids[]"', false);
 
     get(route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]))->assertOk();
@@ -257,7 +257,7 @@ it('gives the bulk bar only to roles that may use it and refuses labels to the r
     $this->loginAsAdmin(Admin::factory()->create(['role_id' => $viewer->id]));
 
     get(route('admin.seller_workspace.orders'))->assertOk()
-        ->assertDontSee('class="msp-orders-btn is-light" data-msp-print>', false)
+        ->assertDontSee('class="msp-orders-btn is-light" data-msp-print title=', false)
         ->assertDontSee('name="order_ids[]"', false);
 
     get(route('admin.msp_studio.orders.labels', ['ids' => [$order->id]]))->assertUnauthorized();
@@ -417,7 +417,7 @@ it('shows a paid order as Packing with Packed greyed until its AWB, then Packed 
             ->and($row($order, '//a[contains(@class, "is-light")][.="'.trans('msp-admin-theme::app.orders.actions.view').'"]')->length)->toBe(0)
             ->and(trim($row($order, $more.'/summary')->item(0)?->textContent))->toBe(trans('msp-admin-theme::app.orders.actions.more'))
             ->and($row($order, $more.'//a[@data-more="pl"]')->item(0)?->getAttribute('href'))->toBe($packingList($order))
-            ->and(trim($row($order, $more.'//a[@data-more="pl"]')->item(0)?->textContent))->toBe('Print P/L')
+            ->and(trim($row($order, $more.'//a[@data-more="pl"]')->item(0)?->textContent))->toBe('P/L')
             ->and(collect(iterator_to_array($row($order, $more.'//*[@data-more]')))->map(fn (DOMElement $item) => $item->getAttribute('data-more'))->all())->toBe(['awb', 'pl', 'awb-pl', 'rebook', 'booking', 'void'])
             ->and(trim($row($order, $more.'//button[@data-more="void"]')->item(0)?->textContent))->toBe('Void Order')
             ->and($xpath->query('//form[@id="msp-void-'.$order->id.'"]')->length)->toBe(1)

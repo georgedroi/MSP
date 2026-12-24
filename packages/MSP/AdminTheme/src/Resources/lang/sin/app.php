@@ -176,6 +176,13 @@ return [
         'print-pl' => 'P/L මුද්‍රණය',
         'print-both' => 'AWB සහ P/L මුද්‍රණය',
         'awb-first' => 'පළමුව AWB වෙන් කරන්න',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB සහ P/L',
+            'labels' => 'සරල ලේබල්',
+            'list' => 'ඇසුරුම් ලැයිස්තුව',
+        ],
         'print' => 'සරල ලේබල් මුද්‍රණය',
         'clear' => 'ඉවත් කරන්න',
 

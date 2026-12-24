@@ -176,6 +176,13 @@ return [
         'print-pl' => 'P/L afdrukken',
         'print-both' => 'AWB & P/L afdrukken',
         'awb-first' => 'Boek eerst de AWB',
+        'paper' => [
+            'awb' => 'AWB',
+            'pl' => 'P/L',
+            'both' => 'AWB & P/L',
+            'labels' => 'Eenvoudige labels',
+            'list' => 'Paklijst',
+        ],
         'print' => 'Eenvoudige labels afdrukken',
         'clear' => 'Wissen',
 
