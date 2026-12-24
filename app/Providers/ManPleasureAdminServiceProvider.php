@@ -87,6 +87,7 @@ class ManPleasureAdminServiceProvider extends ServiceProvider
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('manpleasure:cancel-unpaid-orders')->everyFiveMinutes()->withoutOverlapping(10);
+            $schedule->command('manpleasure:send-pickup-emails')->everyFiveMinutes()->withoutOverlapping(10);
         });
 
         Event::listen('catalog.product.update.before', [RecordProductPriceHistory::class, 'before']);

@@ -149,13 +149,7 @@ it('checks out a manual payment order and records verified payment and physical 
     expect($order->fresh()->shipments)->toHaveCount(1)
         ->and((int) $product->fresh()->inventory_source_qty($source))->toBe($stock - 1)
         ->and((int) $product->ordered_inventories()->sum('qty'))->toBe(0);
-    Mail::assertQueued(ShippedNotification::class, function ($mail) use ($product) {
-        $html = $mail->render();
-
-        return str_contains($html, 'QA-TRANSACTION')
-            && ! str_contains($html, e($product->name))
-            && ! str_contains($html, e($product->sku));
-    });
+    Mail::assertNotQueued(ShippedNotification::class);
 
     if (OrderWorkflow::supports($order)) {
         foreach (['ready_to_ship' => 'handed_to_courier', 'handed_to_courier' => 'in_transit', 'in_transit' => 'out_for_delivery', 'out_for_delivery' => 'delivered'] as $from => $to) {
@@ -164,6 +158,14 @@ it('checks out a manual payment order and records verified payment and physical 
 
         expect(OrderWorkflow::current($order->fresh()))->toBe('delivered');
     }
+
+    Mail::assertQueued(ShippedNotification::class, function ($mail) use ($product) {
+        $html = $mail->render();
+
+        return str_contains($html, 'QA-TRANSACTION')
+            && ! str_contains($html, e($product->name))
+            && ! str_contains($html, e($product->sku));
+    });
 })->with(['banktransfer', 'duitnowqr_manual']);
 
 it('neither offers nor accepts a disabled method at checkout even when it is fully configured and active', function (string $method) {

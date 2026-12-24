@@ -849,7 +849,7 @@ return [
         'list-title' => 'Orders to ship',
         'count' => ':count orders to ship',
         'empty' => 'Nothing to ship. Every paid order has a shipment.',
-        'manual-help' => 'Create the consignment in the J&T VIP portal, then type each AWB number in its row and press Save. Saving creates the shipment, moves the order to Handed over to courier and e-mails the customer their tracking number.',
+        'manual-help' => 'Create the consignment in the J&T VIP portal, then type each AWB number in its row and press Save. Saving creates the shipment and moves the order to Packing. The customer gets the tracking number by e-mail when you press Handover.',
         'api-help' => 'Tick orders and press Generate J&T AWB to get AWB numbers from J&T, or type an AWB number in its row and press Save.',
         'items' => 'Items',
         'payment' => 'Payment',
