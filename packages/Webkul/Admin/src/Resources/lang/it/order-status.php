@@ -14,7 +14,7 @@ return [
     'unpaid_still_thinking' => 'Ci sta pensando',
     'unpaid_cold' => 'Freddo',
     'auto_cancelled' => 'Scaduto',
-    'void' => 'Annullato e rimborsato',
+    'void' => 'Nullo',
     'void-order' => 'Annulla e rimborsa',
     'void-confirm' => 'Annullare e rimborsare l’ordine #:order? La prenotazione del corriere viene annullata, le scorte ripristinate e viene registrato un rimborso di :amount. Devi restituire tu il denaro al cliente. L’operazione è irreversibile.',
     'voided' => 'L’ordine #:order è annullato ed è registrato un rimborso di :amount. Restituisci ora il denaro al cliente.',

@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'Azi',
-            'all-orders' => 'Toate comenzile',
+            'all-orders' => 'Gestionare comenzi',
             'verify-payments' => 'Verifică plățile',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Expediere',
@@ -136,6 +136,7 @@ return [
             'returns' => 'Retururi',
             'awaiting_payment' => 'Neplătite',
             'failed_delivery' => 'Livrare eșuată',
+            'void' => 'Nulă',
             'all' => 'Toate',
         ],
 

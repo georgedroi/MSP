@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'Aujourd\'hui',
-            'all-orders' => 'Toutes les commandes',
+            'all-orders' => 'Gérer les commandes',
             'verify-payments' => 'Vérifier les paiements',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Expéditions',
@@ -136,6 +136,7 @@ return [
             'returns' => 'Retours',
             'awaiting_payment' => 'Impayées',
             'failed_delivery' => 'Échec de livraison',
+            'void' => 'Nulle',
             'all' => 'Toutes',
         ],
 

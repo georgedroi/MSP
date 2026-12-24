@@ -18,6 +18,7 @@ use Webkul\Sales\Models\OrderPayment;
 
 use function Pest\Laravel\artisan;
 use function Pest\Laravel\get;
+use function Pest\Laravel\post;
 
 beforeEach(function () {
     Mail::fake();
@@ -93,7 +94,7 @@ it('names an unpaid order by its age on the dashboard, and as Unpaid coloured by
     'at 2 hours' => [120, 'Still Thinking', UnpaidOrderStatus::STILL_THINKING, 'gold'],
     'before 8 hours' => [479, 'Still Thinking', UnpaidOrderStatus::STILL_THINKING, 'gold'],
     'at 8 hours' => [480, 'Cold', UnpaidOrderStatus::COLD, 'wine'],
-    'before 12 hours' => [719, 'Cold', UnpaidOrderStatus::COLD, 'wine'],
+    'before 24 hours' => [1439, 'Cold', UnpaidOrderStatus::COLD, 'wine'],
 ]);
 
 it('counts the unpaid orders by age in the Unpaid box, without the old phrase', function () {
@@ -153,11 +154,11 @@ it('links each unpaid age on the dashboard to the order list shortlisted to that
     get(route('admin.seller_workspace.orders', ['age' => 'lukewarm']))->assertSessionHasErrors('age');
 });
 
-it('cancels an order unpaid for 12 hours, the end of Cold, frees its stock and shows Expired', function () {
+it('cancels an order unpaid for 24 hours, the end of Cold, frees its stock and shows Expired', function () {
     $this->loginAsAdmin();
-    $late = unpaidOrder(720);
+    $late = unpaidOrder(1440);
     $legacy = unpaidOrder(3000, null);
-    $recent = unpaidOrder(719);
+    $recent = unpaidOrder(1439);
 
     artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
 
@@ -205,7 +206,7 @@ it('checks the order again before cancelling, so a payment that just arrived win
         ->and($order->fresh()->status)->toBe(Order::STATUS_PENDING);
 });
 
-it('keeps an order cancelled by staff as Cancelled and, unlike an auto-cancelled one, under Returns', function () {
+it('keeps an order its customer cancelled as Cancelled and, unlike an auto-cancelled one, under Returns', function () {
     $order = unpaidOrder(60);
     $late = unpaidOrder(1500);
 
@@ -215,6 +216,46 @@ it('keeps an order cancelled by staff as Cancelled and, unlike an auto-cancelled
     expect(UnpaidOrderStatus::key($order->fresh(), OrderWorkflow::current($order->fresh())))->toBe('cancelled')
         ->and(OrderEvent::query()->where('order_id', $order->id)->pluck('detail')->all())->toBe(['awaiting_payment', 'cancelled'])
         ->and(app(OrderQueueRepository::class)->queueIds('returns'))->toContain($order->id)->not->toContain($late->id);
+});
+
+it('lists expired orders and orders cancelled by staff under the Void tab only', function () {
+    $this->loginAsAdmin();
+
+    $expired = unpaidOrder(1500);
+    $void = unpaidOrder(60);
+    $customer = unpaidOrder(60);
+    $open = unpaidOrder(60);
+
+    artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
+    post(route('admin.sales.orders.cancel', $void->id))->assertSessionHas('success');
+    app(OrderQueueRepository::class)->cancel($customer);
+
+    $list = get(route('admin.seller_workspace.orders', ['queue' => 'void']))->assertOk()->getContent();
+    $pill = fn (Order $order) => unpaidText($list, '//article[@data-order="'.$order->increment_id.'"]//span[@data-stage]');
+
+    expect(app(OrderQueueRepository::class)->queueIds('void'))->toBe([$void->id, $expired->id])
+        ->and(app(OrderQueueRepository::class)->queueIds('returns'))->toBe([$customer->id])
+        ->and(app(OrderQueueRepository::class)->queueIds('awaiting_payment'))->toBe([$open->id])
+        ->and($pill($expired))->toBe('Expired')
+        ->and($pill($void))->toBe('Void')
+        ->and($pill($customer))->toBe('')
+        ->and(unpaidText($list, '//nav[contains(@class, "msp-orders-tabs")]//a[@aria-current="page"]/@data-tab'))->toBe('void')
+        ->and(unpaidText($list, '//a[@data-tab="void"]/span'))->toBe('2')
+        ->and($list)->toContain('Manage Orders')
+        ->and((int) $void->items()->first()->qty_canceled)->toBe(1)
+        ->and(OrderEvent::query()->where('order_id', $void->id)->pluck('detail')->all())->toBe(['awaiting_payment', 'void']);
+});
+
+it('keeps the stage of a partly invoiced order when staff cancel the rest of it', function () {
+    $this->loginAsAdmin();
+
+    $order = unpaidOrder(60, 'confirmed');
+    $order->items()->first()->forceFill(['qty_ordered' => 2, 'qty_invoiced' => 1])->save();
+
+    post(route('admin.sales.orders.cancel', $order->id));
+
+    expect($order->fresh()->workflow_status)->toBe('confirmed')
+        ->and(app(OrderQueueRepository::class)->queueIds('void'))->not->toContain($order->id);
 });
 
 it('keeps the exact amount of an auto-cancelled order reserved, so its late payment matches no other order', function () {

@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'اليوم',
-            'all-orders' => 'كل الطلبات',
+            'all-orders' => 'إدارة الطلبات',
             'verify-payments' => 'التحقق من المدفوعات',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'الشحن',
@@ -136,6 +136,7 @@ return [
             'returns' => 'المرتجعات',
             'awaiting_payment' => 'غير مدفوع',
             'failed_delivery' => 'فشل التسليم',
+            'void' => 'لاغٍ',
             'all' => 'الكل',
         ],
 

@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => '今天',
-            'all-orders' => '全部订单',
+            'all-orders' => '管理订单',
             'verify-payments' => '核对付款',
             'to-ship' => '管理包裹',
             'shipping' => '物流',
@@ -136,6 +136,7 @@ return [
             'returns' => '退货',
             'awaiting_payment' => '未付款',
             'failed_delivery' => '派送失败',
+            'void' => '已作废',
             'all' => '全部',
         ],
 

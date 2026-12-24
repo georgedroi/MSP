@@ -32,7 +32,7 @@ return [
     'unpaid_hours' => [
         'still_thinking' => 2,
         'cold' => 8,
-        'cancel' => 12,
+        'cancel' => 24,
     ],
 
 ];

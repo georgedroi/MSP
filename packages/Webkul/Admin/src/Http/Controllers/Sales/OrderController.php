@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Sales;
 
+use App\Repositories\OrderQueueRepository;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Response;
@@ -29,6 +30,7 @@ class OrderController extends Controller
      */
     public function __construct(
         protected OrderRepository $orderRepository,
+        protected OrderQueueRepository $orderQueueRepository,
         protected OrderCommentRepository $orderCommentRepository,
         protected CartRepository $cartRepository,
         protected CustomerGroupRepository $customerGroupRepository,
@@ -183,7 +185,7 @@ class OrderController extends Controller
      */
     public function cancel(int $id)
     {
-        $result = $this->orderRepository->cancel($id, force: true);
+        $result = $this->orderQueueRepository->cancelByStaff($id);
 
         if ($result) {
             session()->flash('success', trans('admin::app.sales.orders.view.cancel-success'));

@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'امروز',
-            'all-orders' => 'همه سفارش‌ها',
+            'all-orders' => 'مدیریت سفارش‌ها',
             'verify-payments' => 'تأیید پرداخت‌ها',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'ارسال',
@@ -136,6 +136,7 @@ return [
             'returns' => 'مرجوعی‌ها',
             'awaiting_payment' => 'پرداخت‌نشده',
             'failed_delivery' => 'تحویل ناموفق',
+            'void' => 'باطل',
             'all' => 'همه',
         ],
 

@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'היום',
-            'all-orders' => 'כל ההזמנות',
+            'all-orders' => 'ניהול הזמנות',
             'verify-payments' => 'אימות תשלומים',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'משלוחים',
@@ -136,6 +136,7 @@ return [
             'returns' => 'החזרות',
             'awaiting_payment' => 'לא שולמו',
             'failed_delivery' => 'מסירה נכשלה',
+            'void' => 'מבוטלת',
             'all' => 'הכול',
         ],
 

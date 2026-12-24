@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'අද',
-            'all-orders' => 'සියලු ඇණවුම්',
+            'all-orders' => 'ඇණවුම් කළමනාකරණය',
             'verify-payments' => 'ගෙවීම් තහවුරු කරන්න',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'නැව්ගත කිරීම',
@@ -136,6 +136,7 @@ return [
             'returns' => 'ආපසු ලබාදීම්',
             'awaiting_payment' => 'නොගෙවූ',
             'failed_delivery' => 'භාරදීම අසාර්ථකයි',
+            'void' => 'අවලංගු',
             'all' => 'සියල්ල',
         ],
 
