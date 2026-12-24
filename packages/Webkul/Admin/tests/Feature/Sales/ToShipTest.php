@@ -24,9 +24,11 @@ use Webkul\Sales\Models\OrderAddress;
 use Webkul\Sales\Models\OrderItem;
 use Webkul\Sales\Models\OrderPayment;
 use Webkul\Sales\Models\Shipment;
+use Webkul\Shop\Mail\Order\ShippedNotification;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
+use function Pest\Laravel\artisan;
 use function Pest\Laravel\get;
 use function Pest\Laravel\post;
 
@@ -1392,4 +1394,119 @@ it('refuses to void for staff who may pack but not refund', function () {
     post(route('admin.sales.orders.void', $order->id))->assertForbidden();
 
     expect($order->fresh()->workflow_status)->toBe('ready_to_ship');
+});
+
+/**
+ * Answer EasyParcel tracking requests with the shipment status code held in $code at that moment, or an outage at null.
+ */
+function fakeEasyParcelTracking(?int &$code): void
+{
+    fakeEasyParcel([epBooked()], null, 100, [], function (string $path, HttpRequest $request) use (&$code) {
+        if (! str_ends_with($path, '/shipment/tracking_status')) {
+            return null;
+        }
+
+        return $code === null
+            ? Http::response(['status_code' => 500, 'message' => 'error'], 500)
+            : Http::response(['status_code' => 200, 'data' => ['results' => collect($request['awb_numbers'])->map(fn ($awb) => [
+                'status' => 'success',
+                'awb_number' => $awb,
+                'latest_shipment_status_code' => $code,
+                'latest_tracking_status' => 'Status '.$code,
+                'latest_event_date' => '2026-12-24 15:10:00',
+                'status_log' => [],
+            ])->all()]]);
+    });
+}
+
+it('e-mails the customer once EasyParcel reports the parcel collected, not at booking or Handover, and only once', function () {
+    useEasyParcel();
+
+    $code = 7;
+    fakeEasyParcelTracking($code);
+
+    $order = toShipOrder();
+    $other = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+    post(route('admin.seller_workspace.to_ship.awb'), ['awb' => [$other->id => 'JT0009999999']])->assertSessionMissing('to-ship-errors');
+
+    artisan('manpleasure:send-pickup-emails')->assertSuccessful();
+
+    foreach (['packing' => 'ready_to_ship', 'ready_to_ship' => 'handed_to_courier'] as $from => $to) {
+        post(route('admin.sales.orders.workflow.update', $order->id), ['expected_status' => $from, 'workflow_status' => $to])->assertRedirect();
+    }
+
+    $code = 2;
+    artisan('manpleasure:send-pickup-emails')->assertSuccessful();
+
+    $code = null;
+    artisan('manpleasure:send-pickup-emails')->assertFailed();
+
+    Mail::assertNotQueued(ShippedNotification::class);
+
+    $code = 3;
+    artisan('manpleasure:send-pickup-emails')->assertSuccessful();
+    artisan('manpleasure:send-pickup-emails')->assertSuccessful();
+
+    post(route('admin.sales.orders.workflow.update', $order->id), ['expected_status' => 'handed_to_courier', 'workflow_status' => 'in_transit'])->assertRedirect();
+
+    Mail::assertQueued(ShippedNotification::class, 1);
+    Mail::assertQueued(ShippedNotification::class, fn ($mail) => $mail->shipment->order_id === $order->id);
+
+    expect((int) $order->shipments()->value('email_sent'))->toBe(1)
+        ->and((int) $other->shipments()->value('email_sent'))->toBe(0);
+});
+
+it('e-mails the customer at Handover when the AWB was typed by hand', function () {
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.awb'), ['awb' => [$order->id => 'JT0001234567']])->assertSessionMissing('to-ship-errors');
+    post(route('admin.sales.orders.workflow.update', $order->id), ['expected_status' => 'packing', 'workflow_status' => 'ready_to_ship'])->assertRedirect();
+
+    Mail::assertNotQueued(ShippedNotification::class);
+
+    post(route('admin.sales.orders.workflow.update', $order->id), ['expected_status' => 'ready_to_ship', 'workflow_status' => 'handed_to_courier'])->assertRedirect();
+
+    Mail::assertQueued(ShippedNotification::class, 1);
+});
+
+it('e-mails nobody about a parcel cancelled before its pickup', function () {
+    useEasyParcel();
+
+    $code = 7;
+    fakeEasyParcelTracking($code);
+
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+
+    $order->fresh()->update(['status' => Order::STATUS_CANCELED]);
+
+    $code = 3;
+    artisan('manpleasure:send-pickup-emails')->assertSuccessful();
+
+    Mail::assertNotQueued(ShippedNotification::class);
+});
+
+it('hands over an order whose customer has no e-mail address without sending or failing', function () {
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.awb'), ['awb' => [$order->id => 'JT0001234567']])->assertSessionMissing('to-ship-errors');
+
+    $order->fresh()->update(['customer_email' => null, 'workflow_status' => 'ready_to_ship']);
+
+    post(route('admin.sales.orders.workflow.update', $order->id), ['expected_status' => 'ready_to_ship', 'workflow_status' => 'handed_to_courier'])->assertRedirect();
+
+    Mail::assertNotQueued(ShippedNotification::class);
+
+    expect($order->fresh()->workflow_status)->toBe('handed_to_courier');
 });

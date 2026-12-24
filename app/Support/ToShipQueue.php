@@ -21,8 +21,8 @@ use Webkul\Sales\Repositories\ShipmentRepository;
 /**
  * The To ship page's orders: paid orders still waiting to be shipped, oldest first, and the J&T shipment that ships
  * one with its AWB number, typed by hand or generated through EasyParcel or the J&T API. Shipping creates a normal
- * Bagisto shipment, so stock is deducted and the customer gets the shipping e-mail with the tracking number, and
- * moves a manual-payment order on to Packed — ready to ship, where Mark shipped hands it to the courier.
+ * Bagisto shipment, so stock is deducted, and moves a manual-payment order on to Packing, where Packed and then
+ * Handover give it to the courier. The customer's e-mail with the tracking number waits for the pickup (PickupEmail).
  */
 class ToShipQueue
 {

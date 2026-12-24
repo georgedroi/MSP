@@ -2,7 +2,9 @@
 
 namespace Webkul\Sales\Repositories;
 
+use Carbon\CarbonInterface;
 use Illuminate\Container\Container;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
@@ -156,5 +158,29 @@ class ShipmentRepository extends Repository
         DB::commit();
 
         return $shipment;
+    }
+
+    /**
+     * Shipments made since the given time whose customer has not had the shipped e-mail, oldest first, leaving out
+     * cancelled and closed orders.
+     */
+    public function awaitingEmail(CarbonInterface $since): Collection
+    {
+        return $this->model->newQuery()
+            ->with(['order', 'items'])
+            ->where('email_sent', 0)
+            ->whereNotNull('track_number')
+            ->where('created_at', '>=', $since)
+            ->whereHas('order', fn ($query) => $query->whereNotIn('status', [Order::STATUS_CANCELED, Order::STATUS_CLOSED]))
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * Mark the shipped e-mail of a shipment as sent. Only the first caller gets true, so it is never sent twice.
+     */
+    public function claimEmail(int $id): bool
+    {
+        return $this->model->newQuery()->whereKey($id)->where('email_sent', 0)->update(['email_sent' => 1]) === 1;
     }
 }

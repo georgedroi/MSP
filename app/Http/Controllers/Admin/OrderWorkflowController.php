@@ -6,6 +6,7 @@ use App\Exceptions\ShipmentRefusedException;
 use App\Repositories\OrderQueueRepository;
 use App\Support\OrderVoid;
 use App\Support\OrderWorkflow;
+use App\Support\PickupEmail;
 use App\Support\ToShipQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -29,7 +30,8 @@ class OrderWorkflowController extends Controller
         protected PaymentReceiptRepository $paymentReceiptRepository,
         protected ToShipQueue $toShipQueue,
         protected OrderVoid $orderVoid,
-        protected OrderQueueRepository $orderQueueRepository
+        protected OrderQueueRepository $orderQueueRepository,
+        protected PickupEmail $pickupEmail
     ) {}
 
     /**
@@ -74,7 +76,7 @@ class OrderWorkflowController extends Controller
             'return_list' => ['nullable', 'boolean'],
         ]);
 
-        DB::transaction(function () use ($data, $orderId) {
+        $order = DB::transaction(function () use ($data, $orderId) {
             $order = $this->orderRepository->scopeQuery(fn ($query) => $query->lockForUpdate())
                 ->with(['payment', 'shipments', 'items'])->findOrFail($orderId);
             $current = OrderWorkflow::current($order);
@@ -106,7 +108,11 @@ class OrderWorkflowController extends Controller
                 'comment' => $note,
                 'customer_notified' => false,
             ]);
+
+            return $order;
         });
+
+        $this->pickupEmail->stageChanged($order, $data['workflow_status']);
 
         session()->flash('success', trans('admin::order-status.updated'));
 

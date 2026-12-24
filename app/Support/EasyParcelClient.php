@@ -57,6 +57,16 @@ class EasyParcelClient
     public const CANCELLABLE = [2, 7];
 
     /**
+     * The status codes of a shipment the courier has collected: collected, in transit and delivered.
+     */
+    public const COLLECTED = [3, 4, 5];
+
+    /**
+     * The on-demand status codes, in transit and fulfilled, of a delivery the driver has collected.
+     */
+    public const ON_DEMAND_COLLECTED = [3, 6];
+
+    /**
      * The on-demand status codes, pending and accepted, at which EasyParcel can still cancel a delivery.
      */
     public const ON_DEMAND_CANCELLABLE = [1, 2];
@@ -631,9 +641,10 @@ class EasyParcelClient
     }
 
     /**
-     * The courier's tracking of the given AWB numbers, by AWB: the latest status and every event, newest first.
+     * The courier's tracking of the given AWB numbers, by AWB: the latest status, whether the courier has collected the
+     * parcel, and every event, newest first.
      *
-     * @return array<string, array{status: string, date: ?string, events: array<int, array{date: ?string, status: string, location: ?string}>}>
+     * @return array<string, array{status: string, collected: bool, date: ?string, events: array<int, array{date: ?string, status: string, location: ?string}>}>
      */
     public function tracking(array $awbs): array
     {
@@ -649,6 +660,10 @@ class EasyParcelClient
             ->filter(fn ($result) => is_array($result) && ($result['status'] ?? '') === 'success' && $this->awb($result['awb_number'] ?? null))
             ->mapWithKeys(fn (array $result) => [$this->awb($result['awb_number']) => [
                 'status' => mb_substr((string) ($result['latest_tracking_status'] ?? ''), 0, 200),
+                'collected' => collect($result['status_log'] ?? [])
+                    ->pluck('shipment_status_code')
+                    ->push($result['latest_shipment_status_code'] ?? null)
+                    ->contains(fn ($code) => is_numeric($code) && in_array((int) $code, self::COLLECTED, true)),
                 'date' => $this->date($result['latest_event_date'] ?? null),
                 'events' => collect($result['status_log'] ?? [])
                     ->filter(fn ($event) => is_array($event))
