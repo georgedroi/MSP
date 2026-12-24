@@ -47,6 +47,7 @@ it('filters operational queues without treating a completed Bagisto order as del
         'failed_delivery' => 1,
         'delivered' => 1,
         'returns' => 1,
+        'void' => 0,
     ]);
 
     foreach (['to_ship' => $packing, 'shipping' => $transit, 'delivered' => $delivered, 'failed_delivery' => $failed, 'returns' => $cancelled] as $queue => $expected) {

@@ -14,7 +14,7 @@ return [
     'unpaid_still_thinking' => 'Masih Berpikir',
     'unpaid_cold' => 'Dingin',
     'auto_cancelled' => 'Kedaluwarsa',
-    'void' => 'Dibatalkan & dikembalikan',
+    'void' => 'Dianulir',
     'void-order' => 'Batalkan & kembalikan dana',
     'void-confirm' => 'Batalkan pesanan #:order dan kembalikan dananya? Pemesanan kurir dibatalkan, stok dikembalikan, dan pengembalian dana :amount dicatat. Anda harus mengirim uangnya ke pelanggan sendiri. Ini tidak dapat diurungkan.',
     'voided' => 'Pesanan #:order dibatalkan dan pengembalian dana :amount dicatat. Kirim uangnya ke pelanggan sekarang.',

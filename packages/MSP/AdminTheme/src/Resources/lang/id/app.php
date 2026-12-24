@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'Hari ini',
-            'all-orders' => 'Semua pesanan',
+            'all-orders' => 'Kelola Pesanan',
             'verify-payments' => 'Verifikasi pembayaran',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Pengiriman',
@@ -136,6 +136,7 @@ return [
             'returns' => 'Retur',
             'awaiting_payment' => 'Belum dibayar',
             'failed_delivery' => 'Gagal kirim',
+            'void' => 'Dianulir',
             'all' => 'Semua',
         ],
 

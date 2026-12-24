@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'Vandaag',
-            'all-orders' => 'Alle bestellingen',
+            'all-orders' => 'Bestellingen beheren',
             'verify-payments' => 'Betalingen controleren',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Verzending',
@@ -136,6 +136,7 @@ return [
             'returns' => 'Retouren',
             'awaiting_payment' => 'Onbetaald',
             'failed_delivery' => 'Bezorging mislukt',
+            'void' => 'Ongeldig',
             'all' => 'Alle',
         ],
 

@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'Сегодня',
-            'all-orders' => 'Все заказы',
+            'all-orders' => 'Управление заказами',
             'verify-payments' => 'Проверить оплаты',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Доставка',
@@ -136,6 +136,7 @@ return [
             'returns' => 'Возвраты',
             'awaiting_payment' => 'Не оплачены',
             'failed_delivery' => 'Доставка не удалась',
+            'void' => 'Аннулирован',
             'all' => 'Все',
         ],
 

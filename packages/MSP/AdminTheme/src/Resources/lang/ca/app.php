@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'Avui',
-            'all-orders' => 'Totes les comandes',
+            'all-orders' => 'Gestiona les comandes',
             'verify-payments' => 'Verificar pagaments',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Enviaments',
@@ -136,6 +136,7 @@ return [
             'returns' => 'Devolucions',
             'awaiting_payment' => 'No pagades',
             'failed_delivery' => 'Lliurament fallit',
+            'void' => 'Anul·lada',
             'all' => 'Totes',
         ],
 

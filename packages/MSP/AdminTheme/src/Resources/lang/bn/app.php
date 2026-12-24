@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'আজ',
-            'all-orders' => 'সব অর্ডার',
+            'all-orders' => 'অর্ডার পরিচালনা',
             'verify-payments' => 'পেমেন্ট যাচাই',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'শিপিং',
@@ -136,6 +136,7 @@ return [
             'returns' => 'রিটার্ন',
             'awaiting_payment' => 'অপরিশোধিত',
             'failed_delivery' => 'ডেলিভারি ব্যর্থ',
+            'void' => 'অকার্যকর',
             'all' => 'সব',
         ],
 

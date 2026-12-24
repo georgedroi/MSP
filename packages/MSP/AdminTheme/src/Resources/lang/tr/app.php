@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'Bugün',
-            'all-orders' => 'Tüm siparişler',
+            'all-orders' => 'Siparişleri yönet',
             'verify-payments' => 'Ödemeleri doğrula',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'Kargo',
@@ -136,6 +136,7 @@ return [
             'returns' => 'İadeler',
             'awaiting_payment' => 'Ödenmedi',
             'failed_delivery' => 'Teslimat başarısız',
+            'void' => 'Geçersiz',
             'all' => 'Tümü',
         ],
 

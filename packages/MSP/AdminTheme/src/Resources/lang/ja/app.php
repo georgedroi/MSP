@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => '今日',
-            'all-orders' => 'すべての注文',
+            'all-orders' => '注文管理',
             'verify-payments' => '支払いを確認',
             'to-ship' => 'Manage Parcel',
             'shipping' => '配送',
@@ -136,6 +136,7 @@ return [
             'returns' => '返品',
             'awaiting_payment' => '未払い',
             'failed_delivery' => '配達失敗',
+            'void' => '無効',
             'all' => 'すべて',
         ],
 

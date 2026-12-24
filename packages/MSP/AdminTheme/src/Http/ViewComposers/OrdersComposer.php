@@ -18,7 +18,7 @@ class OrdersComposer
     /**
      * Status tabs in working order; null is All.
      */
-    public const TABS = ['awaiting_payment', 'to_verify', 'to_ship', 'shipping', 'delivered', 'returns', 'failed_delivery', null];
+    public const TABS = ['awaiting_payment', 'to_verify', 'to_ship', 'shipping', 'delivered', 'returns', 'failed_delivery', 'void', null];
 
     /**
      * Workflow stages grouped by the one action their row offers: contact the customer who has not paid, verify the payment, mark

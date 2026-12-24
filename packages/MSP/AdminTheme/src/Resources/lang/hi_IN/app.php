@@ -30,7 +30,7 @@ return [
 
         'links' => [
             'today' => 'आज',
-            'all-orders' => 'सभी ऑर्डर',
+            'all-orders' => 'ऑर्डर प्रबंधित करें',
             'verify-payments' => 'भुगतान जांचें',
             'to-ship' => 'Manage Parcel',
             'shipping' => 'शिपिंग',
@@ -136,6 +136,7 @@ return [
             'returns' => 'रिटर्न',
             'awaiting_payment' => 'बिना भुगतान',
             'failed_delivery' => 'डिलीवरी विफल',
+            'void' => 'अमान्य',
             'all' => 'सभी',
         ],
 

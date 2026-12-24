@@ -14,7 +14,7 @@ return [
     'unpaid_still_thinking' => 'Réfléchit encore',
     'unpaid_cold' => 'Froide',
     'auto_cancelled' => 'Expirée',
-    'void' => 'Annulée et remboursée',
+    'void' => 'Nulle',
     'void-order' => 'Annuler et rembourser',
     'void-confirm' => 'Annuler et rembourser la commande #:order ? La réservation du coursier est annulée, le stock est remis et un remboursement de :amount est enregistré. Vous devez renvoyer l’argent au client vous-même. Cette action est irréversible.',
     'voided' => 'La commande #:order est annulée et un remboursement de :amount est enregistré. Renvoyez l’argent au client maintenant.',

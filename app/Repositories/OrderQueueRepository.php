@@ -27,6 +27,7 @@ class OrderQueueRepository extends OrderRepository
         'failed_delivery' => 'admin::order-status.failed-to-deliver',
         'delivered' => 'admin::order-status.delivered',
         'returns' => 'admin::order-status.to-return-refund',
+        'void' => 'admin::order-status.void',
     ];
 
     /**
@@ -149,6 +150,7 @@ class OrderQueueRepository extends OrderRepository
             'handed_to_courier', 'in_transit', 'out_for_delivery' => 'shipping',
             'failed_to_deliver' => 'failed_delivery',
             'delivered' => 'delivered',
+            OrderWorkflow::VOID => 'void',
             default => null,
         };
     }
@@ -278,6 +280,27 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
+     * Cancel one order for staff. An order nothing was invoiced on is marked as void; one that is partly invoiced stays
+     * open for its invoiced items, so it keeps its stage.
+     */
+    public function cancelByStaff(int $orderId): bool
+    {
+        return DB::transaction(function () use ($orderId) {
+            $order = $this->model->newQuery()->lockForUpdate()->with(['payment', 'items'])->findOrFail($orderId);
+
+            if (! $order->canCancel(true)) {
+                return false;
+            }
+
+            if (! $order->items->contains(fn ($item) => $item->qty_invoiced > 0)) {
+                $order->forceFill(['workflow_status' => OrderWorkflow::VOID])->save();
+            }
+
+            return $this->cancel($order, true);
+        });
+    }
+
+    /**
      * Count the unpaid queue's orders placed at least the given number of hours ago.
      */
     protected function unpaidSince(int $hours): int
@@ -289,12 +312,17 @@ class OrderQueueRepository extends OrderRepository
 
     /**
      * Apply operational stages while keeping invoice completion separate from delivery. Orders the store cancelled for
-     * not being paid in time, and orders staff voided, need no work, so they are in no queue.
+     * not being paid in time (Expired), and orders staff voided, need no work, so they are only in the void queue.
      */
     public function constrainQueue(Builder|EloquentBuilder $query, string $queue): Builder|EloquentBuilder
     {
         if (! array_key_exists($queue, self::QUEUES)) {
             return $query;
+        }
+
+        if ($queue === 'void') {
+            return $query->whereIn('orders.status', [Order::STATUS_CANCELED, Order::STATUS_CLOSED])
+                ->whereIn('orders.workflow_status', [UnpaidOrderStatus::AUTO_CANCELLED, OrderWorkflow::VOID]);
         }
 
         if ($queue === 'returns') {
