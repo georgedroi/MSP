@@ -2,7 +2,7 @@
 
 return [
     'menu' => [
-        'set-up-category' => 'راه‌اندازی دسته‌بندی',
+        'set-up-category' => 'دسته‌بندی‌ها',
     ],
 
     'form' => [

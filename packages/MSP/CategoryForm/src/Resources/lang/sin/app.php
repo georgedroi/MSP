@@ -2,7 +2,7 @@
 
 return [
     'menu' => [
-        'set-up-category' => 'ප්‍රවර්ගය සකසන්න',
+        'set-up-category' => 'ප්‍රවර්ග',
     ],
 
     'form' => [

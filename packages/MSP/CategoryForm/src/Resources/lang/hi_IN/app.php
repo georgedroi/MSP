@@ -2,7 +2,7 @@
 
 return [
     'menu' => [
-        'set-up-category' => 'कैटेगरी सेट करें',
+        'set-up-category' => 'कैटेगरी',
     ],
 
     'form' => [

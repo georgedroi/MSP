@@ -51,7 +51,7 @@ it('shows the task menu in design order with the active item marked on workspace
         ->map(fn (DOMElement $item) => $item->getAttribute('data-msw-menu-group'))->all();
     $current = $xpath->query('//details[contains(@class, "is-current")]');
 
-    expect($items)->toBe(['today', 'orders', 'sales', 'products', 'customers', 'promotions', 'finance', 'settings'])
+    expect($items)->toBe(['today', 'orders', 'products', 'customers', 'promotions', 'finance', 'settings'])
         ->and($current->length)->toBe(1)
         ->and($current->item(0)->getAttribute('data-msw-menu-group'))->toBe($active)
         ->and($xpath->query('//aside[contains(@class, "msp-studio-menu")]//summary[not(@aria-label)]')->length)->toBe(0);
@@ -61,7 +61,7 @@ it('shows the task menu in design order with the active item marked on workspace
     ['admin.sales.orders.index', 'orders'],
     ['admin.seller_workspace.tng_payments', 'orders'],
     ['admin.seller_workspace.to_ship', 'orders'],
-    ['admin.reporting.sales.index', 'sales'],
+    ['admin.reporting.sales.index', 'finance'],
     ['admin.catalog.products.index', 'products'],
     ['admin.seller_workspace.add_product', 'products'],
     ['admin.customers.customers.review.index', 'customers'],
@@ -70,6 +70,23 @@ it('shows the task menu in design order with the active item marked on workspace
     ['admin.settings.roles.index', 'settings'],
     ['admin.settings.channels.index', 'settings'],
 ]);
+
+it('names the links as the owner listed them, with the sales reports first under Finance & Reports', function () {
+    mspUseStudio();
+    $this->loginAsAdmin();
+
+    $xpath = mspStudioXpath(get(route('admin.dashboard.index'))->assertOk()->getContent());
+    $texts = fn (string $path) => collect(iterator_to_array($xpath->query($path)))->map(fn (DOMElement $node) => trim($node->textContent))->all();
+    $links = fn (string $item) => $texts('//details[@data-msw-menu-group="'.$item.'"]//div[contains(@class, "msw-menu-links")]/a');
+
+    expect($texts('//aside//span[@class="msp-studio-label"]'))->toBe(['Today', 'Orders', 'Products', 'Customers', 'Promotions', 'Finance & Reports', 'Settings'])
+        ->and($links('orders'))->toBe(['Manage Orders', 'Payment Verification', 'Parcels', 'Shipping', 'Returns'])
+        ->and($links('products'))->toBe(['All Products', 'Add Product', 'Categories', 'Tags'])
+        ->and($links('customers'))->toBe(['All Customers', 'Reviews'])
+        ->and($links('promotions'))->toBe(['Vouchers', 'Discounts'])
+        ->and($links('finance'))->toBe(['Sales Reports', 'Income', 'Refunds', 'Shipping Fees'])
+        ->and($links('settings'))->toBe(['Store Settings', 'Team', 'Roles & Permissions']);
+});
 
 it('keeps every page of the classic menu reachable from the studio menu', function () {
     mspUseStudio();

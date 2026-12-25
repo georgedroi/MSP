@@ -2,7 +2,7 @@
 
 return [
     'menu' => [
-        'set-up-category' => 'Atur kategori',
+        'set-up-category' => 'Kategori',
     ],
 
     'form' => [

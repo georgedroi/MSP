@@ -31,15 +31,6 @@
 
     const mswRoot = document.documentElement;
     let mswFlyTimer = null;
-    let mswMenuState = {};
-
-    try {
-        const saved = JSON.parse(localStorage.getItem('msw-menu-open') || '{}');
-
-        if (saved && typeof saved === 'object' && ! Array.isArray(saved)) {
-            mswMenuState = saved;
-        }
-    } catch (error) {}
 
     const mswIsCollapsed = () => mswRoot.classList.contains('msw-collapsed') && window.innerWidth >= 1024;
 
@@ -110,10 +101,6 @@
     document.querySelector('[data-msw-search-shortcut]').addEventListener('click', mswFocusSearch);
 
     document.querySelectorAll('[data-msw-menu-group]').forEach((group) => {
-        if (typeof mswMenuState[group.dataset.mswMenuGroup] === 'boolean') {
-            group.open = mswMenuState[group.dataset.mswMenuGroup];
-        }
-
         group.addEventListener('mouseenter', () => {
             if (mswIsCollapsed()) {
                 mswShowFly(group);
@@ -139,22 +126,11 @@
             if (mswIsCollapsed()) {
                 event.preventDefault();
                 mswShowFly(group);
-            } else if (! document.querySelector('[data-msw-menu-search]').value.trim()) {
-                mswMenuState[group.dataset.mswMenuGroup] = ! group.open;
-
-                try {
-                    localStorage.setItem('msw-menu-open', JSON.stringify(mswMenuState));
-                } catch (error) {}
             }
         });
         group.addEventListener('toggle', () => {
             if (! mswIsCollapsed() && ! document.querySelector('[data-msw-menu-search]').value.trim()) {
                 group.querySelector('summary').setAttribute('aria-expanded', String(group.open));
-                mswMenuState[group.dataset.mswMenuGroup] = group.open;
-
-                try {
-                    localStorage.setItem('msw-menu-open', JSON.stringify(mswMenuState));
-                } catch (error) {}
             }
         });
     });
@@ -166,6 +142,8 @@
     try {
         mswMenuList.scrollTop = Number(sessionStorage.getItem('msw-menu-scroll')) || 0;
     } catch (error) {}
+
+    mswMenuList.querySelector('.is-current, details[open]')?.scrollIntoView({ block: 'nearest' });
 
     mswMenuList.addEventListener('scroll', () => {
         mswHideFly();

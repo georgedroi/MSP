@@ -9,7 +9,7 @@ use Webkul\Core\Http\Middleware\PreventRequestsDuringMaintenance;
 
 /**
  * Serves the MSP category form in place of the category create and edit pages, keeping the same URLs, route names
- * and save actions, and adds its Set up category link to the MSP studio menu.
+ * and save actions, and adds the Categories link (the category list) to the MSP studio menu.
  */
 class CategoryFormServiceProvider extends ServiceProvider
 {
@@ -25,8 +25,8 @@ class CategoryFormServiceProvider extends ServiceProvider
             'after' => 'add-product',
             'link' => 'set-up-category',
             'label' => 'msp-category-form::app.menu.set-up-category',
-            'route' => 'admin.catalog.categories.create',
-            'permission' => 'catalog.categories.create',
+            'route' => 'admin.catalog.categories.index',
+            'permission' => 'catalog.categories',
         ]])]);
     }
 

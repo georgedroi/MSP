@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Cache;
 use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
+use MSP\AdminTheme\Support\StudioMenu;
 use MSP\CategoryForm\Http\Controllers\CategoryFormController;
 use Webkul\Admin\Http\Controllers\Catalog\CategoryController;
 use Webkul\Attribute\Models\Attribute;
@@ -130,7 +131,7 @@ it('saves a sub-category posted the way the form posts it, under its parent', fu
         ->and($saved->display_mode)->toBe('products_only');
 });
 
-it('puts Set up category after Add product in the studio Products menu and marks it on its page', function () {
+it('puts Categories after Add product in the studio Products menu and opens the category list with it', function () {
     mspCategoryFormStudio();
     $this->loginAsAdmin();
 
@@ -143,24 +144,26 @@ it('puts Set up category after Add product in the studio Products menu and marks
         trans('msp-admin-theme::app.menu.links.tags'),
     ]);
 
-    $html = get(route('admin.catalog.categories.create'))->assertOk()->getContent();
+    $html = get(route('admin.catalog.categories.index'))->assertOk()->getContent();
 
-    expect($html)->toMatch('#href="'.preg_quote(route('admin.catalog.categories.create'), '#').'" class="is-active"\s+aria-current="page"#');
+    expect(app(StudioMenu::class)->activeItem('admin.catalog.categories.create'))->toBe('products')
+        ->and(app(StudioMenu::class)->activeItem('admin.catalog.categories.edit'))->toBe('products')
+        ->and($html)->toMatch('#href="'.preg_quote(route('admin.catalog.categories.index'), '#').'" class="is-active"\s+aria-current="page"#');
 });
 
-it('shows Set up category only to a role that may create categories', function () {
+it('shows Categories only to a role that may see categories', function () {
     mspCategoryFormStudio();
 
     $products = ['catalog', 'catalog.products', 'catalog.products.workspace', 'catalog.product_entry', 'sales', 'sales.workspace'];
     $worker = Role::factory()->create(['name' => 'Basic worker test', 'permission_type' => 'custom', 'permissions' => $products]);
-    $manager = Role::factory()->create(['name' => 'Category manager test', 'permission_type' => 'custom', 'permissions' => [...$products, 'catalog.categories', 'catalog.categories.create']]);
+    $manager = Role::factory()->create(['name' => 'Category manager test', 'permission_type' => 'custom', 'permissions' => [...$products, 'catalog.categories']]);
     $label = trans('msp-category-form::app.menu.set-up-category');
 
     $this->loginAsAdmin(Admin::factory()->create(['role_id' => $worker->id]));
 
     expect(mspCategoryFormMenuLinks(get(route('admin.seller_workspace.overview'))->assertOk()->getContent(), 'products'))->not->toContain($label);
 
-    get(route('admin.catalog.categories.create'))->assertUnauthorized();
+    get(route('admin.catalog.categories.index'))->assertUnauthorized();
 
     $this->loginAsAdmin(Admin::factory()->create(['role_id' => $manager->id]));
 
