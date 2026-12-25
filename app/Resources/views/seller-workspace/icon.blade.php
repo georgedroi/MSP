@@ -1,5 +1,8 @@
 @php
     $paths = [
+        'home' => '<path d="m4 11 8-7 8 7"/><path d="M6 9.500V20h12V9.500M10 20v-6h4v6"/>',
+        'tag' => '<path d="M12.500 3.500H20.500V11.500L11.500 20.500 3.500 12.500z"/><circle cx="16.500" cy="7.500" r="1.200"/>',
+        'chart' => '<path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/>',
         'printer' => '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/>',
         'cart' => '<path d="M3 4h2l2.5 11h10L20 7H6"/><circle cx="9" cy="19" r="1.500"/><circle cx="16" cy="19" r="1.500"/>',
         'car' => '<path d="m4 12 2-6h12l2 6"/><rect x="3" y="12" width="18" height="6" rx="1.500"/><path d="M6 18v2M18 18v2M7 15h1M16 15h1"/>',

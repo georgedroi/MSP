@@ -5,6 +5,7 @@
     $studioRoute = (string) request()->route()?->getName();
     $studioBadge = isset($studioItems['orders']) ? $studioMenu->ordersBadge() : 0;
     $studioAdmin = auth()->guard('admin')->user();
+    $studioIcons = ['today' => 'home', 'orders' => 'box', 'products' => 'products', 'customers' => 'customers', 'promotions' => 'tag', 'finance' => 'chart', 'settings' => 'settings'];
     $studioHome = $studioItems['today']['url'] ?? route('admin.account.edit');
 @endphp
 
@@ -29,7 +30,7 @@
             <details @class(['msp-studio-item', 'msp-studio-single' => count($entry['links']) === 1, 'is-current' => $item === $studioActive]) @if ($item === $studioActive && count($entry['links']) > 1) open @endif data-msw-menu-group="{{ $item }}">
                 <summary aria-controls="msw-menu-{{ $item }}" aria-expanded="{{ $item === $studioActive ? 'true' : 'false' }}" aria-label="{{ trans('admin::admin-navigation.toggle-section', ['name' => trans('msp-admin-theme::app.menu.items.'.$item)]) }}">
                     <a class="msp-studio-main" href="{{ $entry['url'] }}" @if ($item === $studioActive) aria-current="page" @endif @if ($item === 'orders') data-msw-live="menu-orders" @endif>
-                        <span class="msp-studio-dot" aria-hidden="true"></span>
+                        <span class="msp-studio-glyph" aria-hidden="true">@include('manpleasure-admin::seller-workspace.icon', ['name' => $studioIcons[$item] ?? 'common'])</span>
                         <span class="msp-studio-label">{{ trans('msp-admin-theme::app.menu.items.'.$item) }}</span>
                         @if ($item === 'orders' && $studioBadge > 0)
                             <span class="msp-studio-count" title="{{ trans('msp-admin-theme::app.menu.badge', ['count' => $studioBadge]) }}">{{ $studioBadge }}<span class="msw-hidden"> {{ trans('msp-admin-theme::app.menu.badge', ['count' => $studioBadge]) }}</span></span>

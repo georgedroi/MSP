@@ -145,3 +145,13 @@ it('counts payments to verify and orders to ship on the Orders badge', function 
     expect($count->length)->toBe(1)
         ->and(trim($count->item(0)->firstChild->nodeValue))->toBe('2');
 });
+
+it('shows an icon for every menu item and none twice', function () {
+    mspUseStudio();
+    $this->loginAsAdmin();
+
+    preg_match_all('#<span class="msp-studio-glyph" aria-hidden="true">(.*?)</span>#s', get(route('admin.seller_workspace.overview'))->assertOk()->getContent(), $icons);
+
+    expect($icons[1])->toHaveCount(count(StudioMenu::ITEMS))
+        ->and(array_unique($icons[1]))->toHaveCount(count(StudioMenu::ITEMS));
+});
