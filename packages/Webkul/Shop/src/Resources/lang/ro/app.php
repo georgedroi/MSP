@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Prea multe încercări într-un timp scurt. Așteptați un minut și încercați din nou.',
-            'title' => '429 Prea multe încercări',
+            'title' => 'Prea multe încercări',
         ],
 
         '404' => [
             'description' => 'Ups! Pagina pe care o căutați este în vacanță. Se pare că nu am putut găsi ceea ce căutați.',
-            'title' => '404 Pagină negăsită',
+            'title' => 'Pagină negăsită',
         ],
 
         '401' => [
             'description' => 'Ups! Se pare că nu aveți permisiunea de a accesa această pagină. Se pare că vă lipsesc datele de autentificare necesare.',
-            'title' => '401 Neautorizat',
+            'title' => 'Neautorizat',
         ],
 
         '403' => [
             'description' => 'Ups! Această pagină este interzisă. Se pare că nu aveți permisiunile necesare pentru a vizualiza acest conținut.',
-            'title' => '403 Interzis',
+            'title' => 'Interzis',
         ],
 
         '500' => [
             'description' => 'Ups! Ceva nu a funcționat. Se pare că avem probleme la încărcarea paginii pe care o căutați.',
-            'title' => '500 Eroare internă de server',
+            'title' => 'Ceva nu a mers bine',
         ],
 
         '503' => [
             'description' => 'Ups! Se pare că suntem temporar indisponibili pentru mentenanță. Vă rugăm să reveniți în curând.',
-            'title' => '503 Serviciu indisponibil',
+            'title' => 'Revenim imediat',
         ],
     ],
 

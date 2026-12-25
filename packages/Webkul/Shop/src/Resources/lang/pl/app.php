@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Zbyt wiele prób w krótkim czasie. Odczekaj minutę i spróbuj ponownie.',
-            'title' => '429 Zbyt wiele prób',
+            'title' => 'Zbyt wiele prób',
         ],
 
         '404' => [
             'description' => 'Ups! Strona, którą szukasz, jest na wakacjach. Wygląda na to, że nie możemy znaleźć tego, czego szukasz.',
-            'title' => '404 Strona nie znaleziona',
+            'title' => 'Strona nie znaleziona',
         ],
 
         '401' => [
             'description' => 'Ups! Wygląda na to, że nie masz dostępu do tej strony. Wydaje się, że brakuje Ci niezbędnych uprawnień.',
-            'title' => '401 Nieautoryzowany',
+            'title' => 'Nieautoryzowany',
         ],
 
         '403' => [
             'description' => 'Ups! Ta strona jest niedostępna. Wygląda na to, że nie masz wymaganych uprawnień do przeglądania tego treści.',
-            'title' => '403 Dostęp zabroniony',
+            'title' => 'Dostęp zabroniony',
         ],
 
         '500' => [
             'description' => 'Ups! Coś poszło nie tak. Wydaje się, że mamy problemy z załadowaniem strony, której szukasz.',
-            'title' => '500 Wewnętrzny błąd serwera',
+            'title' => 'Coś poszło nie tak',
         ],
 
         '503' => [
             'description' => 'Ups! Wygląda na to, że jesteśmy tymczasowo wyłączeni z powodu prac konserwacyjnych. Proszę wrócić za chwilę.',
-            'title' => '503 Usługa niedostępna',
+            'title' => 'Zaraz wracamy',
         ],
     ],
 

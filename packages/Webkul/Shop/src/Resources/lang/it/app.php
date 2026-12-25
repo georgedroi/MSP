@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Troppi tentativi in poco tempo. Attendi un minuto e riprova.',
-            'title' => '429 Troppi tentativi',
+            'title' => 'Troppi tentativi',
         ],
 
         '404' => [
             'description' => 'Oops! La pagina che stai cercando è in vacanza. Sembra che non siamo riusciti a trovare quello che cercavi.',
-            'title' => '404 Pagina non trovata',
+            'title' => 'Pagina non trovata',
         ],
 
         '401' => [
             'description' => 'Oops! Sembra che tu non abbia il permesso di accedere a questa pagina. Sembra che ti manchino le credenziali necessarie.',
-            'title' => '401 Non autorizzato',
+            'title' => 'Non autorizzato',
         ],
 
         '403' => [
             'description' => 'Oops! Questa pagina è off-limits. Sembra che tu non abbia i permessi necessari per visualizzare questo contenuto.',
-            'title' => '403 Vietato',
+            'title' => 'Vietato',
         ],
 
         '500' => [
             'description' => 'Oops! Qualcosa è andato storto. Sembra che stiamo avendo problemi a caricare la pagina che stai cercando.',
-            'title' => '500 Errore interno del server',
+            'title' => 'Qualcosa è andato storto',
         ],
 
         '503' => [
             'description' => 'Oops! Sembra che siamo temporaneamente offline per manutenzione. Torna tra un po\'.',
-            'title' => '503 Servizio non disponibile',
+            'title' => 'Torniamo subito',
         ],
     ],
 

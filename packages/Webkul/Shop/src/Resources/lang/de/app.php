@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Zu viele Versuche in kurzer Zeit. Bitte warten Sie eine Minute und versuchen Sie es erneut.',
-            'title' => '429 Zu viele Versuche',
+            'title' => 'Zu viele Versuche',
         ],
 
         '404' => [
             'description' => 'Hoppla! Die Seite, die Sie suchen, ist im Urlaub. Es scheint, dass wir nicht finden konnten, wonach Sie gesucht haben.',
-            'title' => '404 Seite nicht gefunden',
+            'title' => 'Seite nicht gefunden',
         ],
 
         '401' => [
             'description' => 'Hoppla! Es sieht so aus, als hätten Sie keine Berechtigung, auf diese Seite zuzugreifen. Es scheint, dass Ihnen die erforderlichen Zugangsdaten fehlen.',
-            'title' => '401 Nicht autorisiert',
+            'title' => 'Nicht autorisiert',
         ],
 
         '403' => [
             'description' => 'Hoppla! Diese Seite ist tabu. Es sieht so aus, als hätten Sie nicht die erforderlichen Berechtigungen, um diesen Inhalt anzuzeigen.',
-            'title' => '403 Verboten',
+            'title' => 'Verboten',
         ],
 
         '500' => [
             'description' => 'Hoppla! Etwas ist schiefgelaufen. Es scheint, dass wir Probleme haben, die Seite, nach der Sie suchen, zu laden.',
-            'title' => '500 Interner Serverfehler',
+            'title' => 'Etwas ist schiefgelaufen',
         ],
 
         '503' => [
             'description' => 'Hoppla! Es sieht so aus, als wären wir vorübergehend wegen Wartungsarbeiten nicht erreichbar. Bitte kommen Sie später wieder vorbei.',
-            'title' => '503 Dienst nicht verfügbar',
+            'title' => 'Wir sind gleich zurück',
         ],
     ],
 

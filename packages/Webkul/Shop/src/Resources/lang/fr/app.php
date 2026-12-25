@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Trop de tentatives en peu de temps. Veuillez patienter une minute puis réessayer.',
-            'title' => '429 Trop de tentatives',
+            'title' => 'Trop de tentatives',
         ],
 
         '404' => [
             'description' => 'Oups ! La page que vous recherchez est en vacances. Il semble que nous n\'ayons pas pu trouver ce que vous cherchiez.',
-            'title' => '404 Page non trouvée',
+            'title' => 'Page non trouvée',
         ],
 
         '401' => [
             'description' => 'Oups ! Il semble que vous n\'ayez pas l\'autorisation d\'accéder à cette page. Vous semblez manquer des informations d\'identification nécessaires.',
-            'title' => '401 Non autorisé',
+            'title' => 'Non autorisé',
         ],
 
         '403' => [
             'description' => 'Oups ! Cette page est interdite. Il semble que vous n\'ayez pas les autorisations nécessaires pour afficher ce contenu.',
-            'title' => '403 Interdit',
+            'title' => 'Interdit',
         ],
 
         '500' => [
             'description' => 'Oups ! Quelque chose s\'est mal passé. Il semble que nous ayons des problèmes pour charger la page que vous recherchez.',
-            'title' => '500 Erreur interne du serveur',
+            'title' => 'Une erreur est survenue',
         ],
 
         '503' => [
             'description' => 'Oups ! Il semble que nous soyons temporairement en maintenance. Veuillez revenir un peu plus tard.',
-            'title' => '503 Service non disponible',
+            'title' => 'Nous revenons bientôt',
         ],
     ],
 

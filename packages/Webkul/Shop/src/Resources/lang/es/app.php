@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Demasiados intentos en poco tiempo. Espere un minuto y vuelva a intentarlo.',
-            'title' => '429 Demasiados intentos',
+            'title' => 'Demasiados intentos',
         ],
 
         '404' => [
             'description' => '¡Vaya! La página que busca está de vacaciones. Parece que no podemos encontrar lo que busca.',
-            'title' => '404 Página no encontrada',
+            'title' => 'Página no encontrada',
         ],
 
         '401' => [
             'description' => '¡Vaya! Parece que no tiene permiso para acceder a esta página. Parece que le faltan las credenciales necesarias.',
-            'title' => '401 No autorizado',
+            'title' => 'No autorizado',
         ],
 
         '403' => [
             'description' => '¡Vaya! Esta página está prohibida. Parece que no tiene los permisos necesarios para ver este contenido.',
-            'title' => '403 Prohibido',
+            'title' => 'Prohibido',
         ],
 
         '500' => [
             'description' => '¡Vaya! Algo salió mal. Parece que tenemos problemas para cargar la página que busca.',
-            'title' => '500 Error interno del servidor',
+            'title' => 'Algo salió mal',
         ],
 
         '503' => [
             'description' => '¡Vaya! Parece que estamos temporalmente fuera de línea por mantenimiento. Por favor, vuelva más tarde.',
-            'title' => '503 Servicio no disponible',
+            'title' => 'Volvemos enseguida',
         ],
     ],
 

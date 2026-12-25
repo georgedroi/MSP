@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Terlalu banyak percobaan dalam waktu singkat. Tunggu satu menit lalu coba lagi.',
-            'title' => '429 Terlalu banyak percobaan',
+            'title' => 'Terlalu banyak percobaan',
         ],
 
         '404' => [
             'description' => 'Oops! Halaman yang Anda cari sedang tidak tersedia. Sepertinya kami tidak dapat menemukan yang Anda cari.',
-            'title' => '404 Halaman Tidak Ditemukan',
+            'title' => 'Halaman Tidak Ditemukan',
         ],
 
         '401' => [
             'description' => 'Oops! Sepertinya Anda tidak memiliki izin untuk mengakses halaman ini. Anda mungkin kehilangan kredensial yang diperlukan.',
-            'title' => '401 Tidak Diizinkan',
+            'title' => 'Tidak Diizinkan',
         ],
 
         '403' => [
             'description' => 'Oops! Halaman ini tidak dapat diakses. Sepertinya Anda tidak memiliki izin untuk melihat konten ini.',
-            'title' => '403 Dilarang',
+            'title' => 'Dilarang',
         ],
 
         '500' => [
             'description' => 'Oops! Terjadi kesalahan. Sepertinya ada masalah saat memuat halaman yang Anda cari.',
-            'title' => '500 Kesalahan Server Internal',
+            'title' => 'Terjadi kesalahan',
         ],
 
         '503' => [
             'description' => 'Oops! Kami sedang dalam perawatan sistem untuk sementara. Silakan coba lagi nanti.',
-            'title' => '503 Layanan Tidak Tersedia',
+            'title' => 'Kami akan segera kembali',
         ],
     ],
 
