@@ -92,17 +92,19 @@
                     <h2 id="msp-today-orders">{{ trans('msp-admin-theme::app.today.latest') }}</h2>
                     <a class="msp-today-link" href="{{ route($orderRoute) }}">{{ trans('msp-admin-theme::app.today.all-orders') }} →</a>
                 </div>
-                @forelse ($recent as $order)
-                    @php $shown = \App\Support\UnpaidOrderStatus::key($order, $order->workspace_status) @endphp
-                    <a class="msp-today-order" href="{{ $order->workspace_status === 'awaiting_verification' && in_array($order->payment?->method, \App\Repositories\TngPaymentAmountRepository::WALLET_METHODS, true) && bouncer()->hasPermission('sales.tng_payments') ? route('admin.seller_workspace.tng_payments') : (bouncer()->hasPermission('sales.orders.view') ? route('admin.sales.orders.view', $order->id) : route($orderRoute, ['search' => $order->increment_id])) }}" data-order="{{ $order->increment_id }}">
-                        <span class="msp-today-order-no">#{{ $order->increment_id }}</span>
-                        <span class="msp-today-order-name">{{ trim($order->customer_first_name.' '.$order->customer_last_name) }}</span>
-                        <span class="msp-today-order-total">{{ core()->formatBasePrice($order->base_grand_total) }}</span>
-                        <span class="msp-today-pill is-{{ $tones[$shown] ?? 'neutral' }}">{{ trans('admin::order-status.'.$shown) }}</span>
-                    </a>
-                @empty
-                    <p class="msp-today-empty">{{ trans('msp-admin-theme::app.today.no-orders') }}</p>
-                @endforelse
+                <div class="msp-today-list">
+                    @forelse ($recent as $order)
+                        @php $shown = \App\Support\UnpaidOrderStatus::key($order, $order->workspace_status) @endphp
+                        <a class="msp-today-order" href="{{ $order->workspace_status === 'awaiting_verification' && in_array($order->payment?->method, \App\Repositories\TngPaymentAmountRepository::WALLET_METHODS, true) && bouncer()->hasPermission('sales.tng_payments') ? route('admin.seller_workspace.tng_payments') : (bouncer()->hasPermission('sales.orders.view') ? route('admin.sales.orders.view', $order->id) : route($orderRoute, ['search' => $order->increment_id])) }}" data-order="{{ $order->increment_id }}">
+                            <span class="msp-today-order-no">#{{ $order->increment_id }}</span>
+                            <span class="msp-today-order-name">{{ trim($order->customer_first_name.' '.$order->customer_last_name) }}</span>
+                            <span class="msp-today-order-total">{{ core()->formatBasePrice($order->base_grand_total) }}</span>
+                            <span class="msp-today-pill is-{{ $tones[$shown] ?? 'neutral' }}">{{ trans('admin::order-status.'.$shown) }}</span>
+                        </a>
+                    @empty
+                        <p class="msp-today-empty msp-today-empty-row">{{ trans('msp-admin-theme::app.today.no-orders') }}</p>
+                    @endforelse
+                </div>
             </section>
         @endif
     </div>

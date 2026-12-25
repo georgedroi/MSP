@@ -34,7 +34,7 @@
     .msp-today-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
     .msp-today-card { min-width: 0; padding: 20px; border: 1px solid var(--msp-line); border-radius: var(--msp-radius); background: #fff; }
     .msp-today-sales { flex: 1 1 360px; }
-    .msp-today-orders { flex: 1.4 1 420px; }
+    .msp-today-orders { flex: 1.4 1 420px; container-type: inline-size; }
     .msp-today-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
     .msp-today-card-head h2 { margin: 0; font-size: 16px; font-weight: 600; }
     .msp-today-ranges { display: flex; gap: 4px; padding: 3px; border-radius: 10px; background: var(--msp-tile); }
@@ -46,16 +46,25 @@
     .msp-today-figures strong { display: block; margin-top: 4px; font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }
     .msp-today-note { margin: 14px 0 0; color: var(--msp-muted); font-size: 12px; }
     .msp-today-link { color: var(--msp-gold-text); font-size: 13px; font-weight: 600; text-decoration: none; }
-    .msp-today-order { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--msp-row-line); color: var(--msp-ink); text-decoration: none; }
+    .msp-today-list { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 14px; }
+    .msp-today-order { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; row-gap: 4px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--msp-row-line); color: var(--msp-ink); text-decoration: none; }
     .msp-today-order:hover .msp-today-order-no { color: var(--msp-gold-text); }
-    .msp-today-order-no { width: 110px; font-weight: 600; }
-    .msp-today-order-name { flex: 1 1 120px; min-width: 0; overflow: hidden; color: var(--msp-soft-text); text-overflow: ellipsis; white-space: nowrap; }
-    .msp-today-order-total { width: 100px; font-weight: 600; }
+    .msp-today-order-no { font-weight: 600; white-space: nowrap; }
+    .msp-today-order-name { min-width: 0; overflow: hidden; color: var(--msp-soft-text); text-overflow: ellipsis; white-space: nowrap; }
+    .msp-today-order-total { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .msp-today-order .msp-today-pill { justify-self: end; text-align: right; }
+    @container (max-width: 540px) {
+        .msp-today-list { grid-template-columns: minmax(0, 1fr) auto; }
+        .msp-today-order-total { order: 1; }
+        .msp-today-order-name { order: 2; }
+        .msp-today-order .msp-today-pill { order: 3; }
+    }
     .msp-today-pill { padding: 3px 10px; border-radius: 999px; background: var(--msp-row-line); color: var(--msp-soft-text); font-size: 12px; font-weight: 600; }
     .msp-today-pill.is-gold { background: var(--msp-gold-bg); color: var(--msp-gold-text); }
     .msp-today-pill.is-wine { background: var(--msp-bad-bg); color: var(--msp-bad); }
     .msp-today-pill.is-ok { background: var(--msp-ok-bg); color: var(--msp-ok); }
     .msp-today-empty { margin: 0; padding: 12px 0; color: var(--msp-muted); }
+    .msp-today-empty-row { grid-column: 1 / -1; }
     .msp-today a:focus-visible { outline: 2px solid var(--msp-gold); outline-offset: 2px; }
     @media (max-width: 640px) {
         .msp-today-title { font-size: 22px; }
@@ -63,6 +72,5 @@
         .msp-today-task { padding: 14px; }
         .msp-today-card { padding: 16px; }
         .msp-today-sales, .msp-today-orders { flex-basis: 100%; }
-        .msp-today-order-no, .msp-today-order-total { width: auto; }
     }
 </style>
