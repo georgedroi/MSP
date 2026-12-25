@@ -64,6 +64,7 @@ for Your Best Self',
     'privacy-policy' => 'Privacy policy',
     'terms-conditions' => 'Terms and conditions',
     'session-expired' => 'This page was open too long, so it expired. Please try again.',
+    'pay-by' => 'කරුණාකර :deadline ට පෙර ගෙවන්න. ඉන් පසු නොගෙවූ ඇණවුම් අවලංගු කෙරේ.',
     'forgot-password' => [
         'sent' => 'A password reset link has been sent to :email. Check your inbox (and the Spam folder). The link works for :minutes minutes.',
         'already-sent' => 'A reset link was already sent to :email a moment ago. Check your inbox (and the Spam folder), or try again in a minute.',

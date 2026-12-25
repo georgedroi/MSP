@@ -6,8 +6,11 @@ use App\Repositories\TngPaymentAmountRepository;
 use App\Support\OrderWorkflow;
 use App\Support\UnpaidOrderStatus;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ViewErrorBag;
 use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
 use Webkul\Faker\Helpers\Product as ProductFaker;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
@@ -29,7 +32,7 @@ beforeEach(function () {
 
     Cache::forget('msp-admin-theme.menu-badges');
 
-    $this->freezeTime();
+    $this->travelTo(Carbon::parse('2026-12-26 21:00:00'));
 });
 
 /**
@@ -38,7 +41,7 @@ beforeEach(function () {
 function unpaidOrder(int $minutesAgo, ?string $workflow = 'awaiting_payment', string $method = 'duitnowqr_manual', float $total = 10): Order
 {
     $product = (new ProductFaker)->getSimpleProductFactory()->create();
-    $totals = ['grand_total' => $total, 'base_grand_total' => $total, 'sub_total' => $total, 'base_sub_total' => $total, 'grand_total_invoiced' => 0, 'base_grand_total_invoiced' => 0];
+    $totals = ['grand_total' => $total, 'base_grand_total' => $total, 'sub_total' => $total, 'base_sub_total' => $total, 'grand_total_invoiced' => 0, 'base_grand_total_invoiced' => 0, 'order_currency_code' => core()->getBaseCurrencyCode()];
     $order = Order::factory()->create(['status' => Order::STATUS_PENDING] + $totals);
 
     $order->forceFill(['workflow_status' => $workflow, 'created_at' => now()->subMinutes($minutesAgo)])->save();
@@ -92,9 +95,9 @@ it('names an unpaid order by its age on the dashboard, and as Unpaid coloured by
     'new' => [0, 'Just in', UnpaidOrderStatus::JUST_IN, 'ok'],
     'before 2 hours' => [119, 'Just in', UnpaidOrderStatus::JUST_IN, 'ok'],
     'at 2 hours' => [120, 'Still Thinking', UnpaidOrderStatus::STILL_THINKING, 'gold'],
-    'before 8 hours' => [479, 'Still Thinking', UnpaidOrderStatus::STILL_THINKING, 'gold'],
-    'at 8 hours' => [480, 'Cold', UnpaidOrderStatus::COLD, 'wine'],
-    'before 24 hours' => [1439, 'Cold', UnpaidOrderStatus::COLD, 'wine'],
+    'placed at 6pm, due tomorrow' => [180, 'Still Thinking', UnpaidOrderStatus::STILL_THINKING, 'gold'],
+    'placed just before 6pm, due tonight' => [181, 'Cold', UnpaidOrderStatus::COLD, 'wine'],
+    'placed at 6pm yesterday, due tonight' => [1620, 'Cold', UnpaidOrderStatus::COLD, 'wine'],
 ]);
 
 it('counts the unpaid orders by age in the Unpaid box, without the old phrase', function () {
@@ -154,11 +157,11 @@ it('links each unpaid age on the dashboard to the order list shortlisted to that
     get(route('admin.seller_workspace.orders', ['age' => 'lukewarm']))->assertSessionHasErrors('age');
 });
 
-it('cancels an order unpaid for 24 hours, the end of Cold, frees its stock and shows Expired', function () {
+it('cancels an order past its deadline and grace period, frees its stock and shows Expired', function () {
     $this->loginAsAdmin();
-    $late = unpaidOrder(1440);
+    $late = unpaidOrder(1621);
     $legacy = unpaidOrder(3000, null);
-    $recent = unpaidOrder(1439);
+    $recent = unpaidOrder(1620);
 
     artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
 
@@ -195,23 +198,23 @@ it('never cancels an order with a payment to check, a paid one, or one outside t
 });
 
 it('checks the order again before cancelling, so a payment that just arrived wins', function () {
-    $order = unpaidOrder(1500);
+    $order = unpaidOrder(1700);
     $queue = app(OrderQueueRepository::class);
 
-    expect($queue->unpaidIdsOlderThan(24))->toContain($order->id);
+    expect($queue->unpaidIdsPlacedUntil(UnpaidOrderStatus::cancelUntil()))->toContain($order->id);
 
     $order->forceFill(['workflow_status' => 'confirmed'])->save();
 
-    expect($queue->cancelUnpaid($order->id, 24))->toBeFalse()
+    expect($queue->cancelUnpaid($order->id, UnpaidOrderStatus::cancelUntil()))->toBeFalse()
         ->and($order->fresh()->status)->toBe(Order::STATUS_PENDING);
 });
 
 it('keeps an order its customer cancelled as Cancelled and, unlike an auto-cancelled one, under Returns', function () {
     $order = unpaidOrder(60);
-    $late = unpaidOrder(1500);
+    $late = unpaidOrder(1700);
 
     app(OrderQueueRepository::class)->cancel($order);
-    app(OrderQueueRepository::class)->cancelUnpaid($late->id, 24);
+    app(OrderQueueRepository::class)->cancelUnpaid($late->id, UnpaidOrderStatus::cancelUntil());
 
     expect(UnpaidOrderStatus::key($order->fresh(), OrderWorkflow::current($order->fresh())))->toBe('cancelled')
         ->and(OrderEvent::query()->where('order_id', $order->id)->pluck('detail')->all())->toBe(['awaiting_payment', 'cancelled'])
@@ -221,7 +224,7 @@ it('keeps an order its customer cancelled as Cancelled and, unlike an auto-cance
 it('lists expired orders and orders cancelled by staff under the Void tab only', function () {
     $this->loginAsAdmin();
 
-    $expired = unpaidOrder(1500);
+    $expired = unpaidOrder(1700);
     $void = unpaidOrder(60);
     $customer = unpaidOrder(60);
     $open = unpaidOrder(60);
@@ -260,7 +263,7 @@ it('keeps the stage of a partly invoiced order when staff cancel the rest of it'
 
 it('keeps the exact amount of an auto-cancelled order reserved, so its late payment matches no other order', function () {
     $amounts = app(TngPaymentAmountRepository::class);
-    $late = unpaidOrder(1500, 'awaiting_payment', 'tngewallet', 12.34);
+    $late = unpaidOrder(1700, 'awaiting_payment', 'tngewallet', 12.34);
 
     expect((string) $amounts->assign($late)->amount)->toBe('12.34');
 
@@ -275,10 +278,52 @@ it('runs every five minutes, and cancels nothing when turned off', function () {
 
     expect($event?->expression)->toBe('*/5 * * * *');
 
-    config(['manpleasure-orders.unpaid_hours.cancel' => 0]);
+    config(['manpleasure-orders.payment_deadline.cancel' => false]);
     $order = unpaidOrder(5000);
 
     artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
 
     expect($order->fresh()->status)->toBe(Order::STATUS_PENDING);
+});
+
+it('gives an order until 11pm the same day, or the next day when placed from 6pm, and cancels it at midnight', function (string $placed, string $payBy, string $cancelled) {
+    $this->travelTo(Carbon::parse($placed));
+    $order = unpaidOrder(0);
+
+    expect(UnpaidOrderStatus::payBy($order)->toDateTimeString())->toBe($payBy);
+
+    $this->travelTo(Carbon::parse($cancelled)->subSecond());
+    artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
+    expect($order->fresh()->status)->toBe(Order::STATUS_PENDING);
+
+    $this->travelTo(Carbon::parse($cancelled));
+    artisan('manpleasure:cancel-unpaid-orders')->assertSuccessful();
+    expect($order->fresh()->workflow_status)->toBe(UnpaidOrderStatus::AUTO_CANCELLED);
+})->with([
+    'just after midnight' => ['2026-12-26 00:00:00', '2026-12-26 23:00:00', '2026-12-27 00:00:00'],
+    'morning' => ['2026-12-26 10:00:00', '2026-12-26 23:00:00', '2026-12-27 00:00:00'],
+    'just before 6pm' => ['2026-12-26 17:59:59', '2026-12-26 23:00:00', '2026-12-27 00:00:00'],
+    'at 6pm' => ['2026-12-26 18:00:00', '2026-12-27 23:00:00', '2026-12-28 00:00:00'],
+    'late on New Year\'s Eve' => ['2026-12-31 23:50:00', '2027-01-01 23:00:00', '2027-01-02 00:00:00'],
+]);
+
+it('tells the customer the deadline on the order page and in the order email only while the order waits for payment', function () {
+    $order = unpaidOrder(600);
+    $text = trans('manpleasure.pay-by', ['deadline' => '11:00 PM, Sat 26 Dec']);
+    $page = fn () => get(URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDay(), ['id' => $order->link_key]))->assertOk();
+    $email = fn () => view('shop::emails.orders.created', ['order' => $order->fresh()])->render();
+
+    $page()->assertSeeText($text);
+    expect($email())->toContain($text);
+
+    themes()->set('manpleasure');
+    expect(view('shop::checkout.success', ['order' => $order->fresh(), 'errors' => new ViewErrorBag])->render())->toContain($text);
+
+    config(['manpleasure-orders.payment_deadline.cancel' => false]);
+    $page()->assertDontSee('data-pay-by', false);
+
+    config(['manpleasure-orders.payment_deadline.cancel' => true]);
+    $order->forceFill(['workflow_status' => 'confirmed'])->save();
+    $page()->assertDontSee('data-pay-by', false);
+    expect($email())->not->toContain('data-pay-by');
 });

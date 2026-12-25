@@ -8,6 +8,8 @@
         <p class="mt-2 text-sm font-semibold text-zinc-800">{{ trans('admin::order-status.current-order-stage') }}: {{ trans('admin::order-status.'.\App\Support\OrderWorkflow::current($order)) }}</p>
 
         @if (in_array(\App\Support\OrderWorkflow::current($order), ['awaiting_payment', 'payment_clarification'], true))
+            @include('manpleasure-admin::order-pay-by', ['order' => $order])
+
             @include('manpleasure-admin::tng-exact-amount', ['order' => $order])
 
             @include('manpleasure-admin::whatsapp-proof')
