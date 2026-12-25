@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => '管理菜单',
         'admin' => '管理后台',
-        'badge' => ':count 个订单待处理',
+        'badge' => ':count 项待处理',
         'view-store' => '查看商店',
         'sign-out' => '退出登录',
         'language' => '语言',
@@ -155,6 +155,13 @@ return [
 
         'filter' => '筛选',
         'clear-filters' => '清除筛选',
+
+        'history' => [
+            'title' => '订单记录：:name',
+            'summary' => '订单：:count · 已付款：:amount',
+            'open' => '查看 :name 的所有订单',
+            'back' => '返回所有订单',
+        ],
 
         'columns' => [
             'order' => '订单',

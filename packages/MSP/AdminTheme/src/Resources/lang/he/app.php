@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'תפריט ניהול',
         'admin' => 'ניהול',
-        'badge' => ':count הזמנות דורשות טיפול',
+        'badge' => ':count דורשים טיפול',
         'view-store' => 'צפייה בחנות',
         'sign-out' => 'התנתקות',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'סינון',
         'clear-filters' => 'ניקוי סינון',
+
+        'history' => [
+            'title' => 'היסטוריית הזמנות: :name',
+            'summary' => 'הזמנות: :count · שולם: :amount',
+            'open' => 'הצגת כל ההזמנות של :name',
+            'back' => 'חזרה לכל ההזמנות',
+        ],
 
         'columns' => [
             'order' => 'הזמנה',

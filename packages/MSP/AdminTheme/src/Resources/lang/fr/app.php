@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Menu d\'administration',
         'admin' => 'ADMIN',
-        'badge' => ':count commandes à traiter',
+        'badge' => ':count à traiter',
         'view-store' => 'Voir la boutique',
         'sign-out' => 'Se déconnecter',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filtrer',
         'clear-filters' => 'Effacer les filtres',
+
+        'history' => [
+            'title' => 'Historique des commandes : :name',
+            'summary' => 'Commandes : :count · Payé : :amount',
+            'open' => 'Voir toutes les commandes de :name',
+            'back' => 'Retour à toutes les commandes',
+        ],
 
         'columns' => [
             'order' => 'Commande',

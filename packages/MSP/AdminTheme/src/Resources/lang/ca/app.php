@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Menú d\'administració',
         'admin' => 'ADMIN',
-        'badge' => ':count comandes necessiten acció',
+        'badge' => ':count necessiten acció',
         'view-store' => 'Veure la botiga',
         'sign-out' => 'Tanca la sessió',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filtra',
         'clear-filters' => 'Esborra els filtres',
+
+        'history' => [
+            'title' => 'Historial de comandes: :name',
+            'summary' => 'Comandes: :count · Pagat: :amount',
+            'open' => 'Veure totes les comandes de :name',
+            'back' => 'Torna a totes les comandes',
+        ],
 
         'columns' => [
             'order' => 'Comanda',

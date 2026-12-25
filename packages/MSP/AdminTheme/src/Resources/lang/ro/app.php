@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Meniu administrare',
         'admin' => 'ADMIN',
-        'badge' => ':count comenzi necesită acțiune',
+        'badge' => ':count necesită acțiune',
         'view-store' => 'Vezi magazinul',
         'sign-out' => 'Deconectare',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filtrează',
         'clear-filters' => 'Șterge filtrele',
+
+        'history' => [
+            'title' => 'Istoricul comenzilor: :name',
+            'summary' => 'Comenzi: :count · Plătit: :amount',
+            'open' => 'Vezi toate comenzile de la :name',
+            'back' => 'Înapoi la toate comenzile',
+        ],
 
         'columns' => [
             'order' => 'Comandă',

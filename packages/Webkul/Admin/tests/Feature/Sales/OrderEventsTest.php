@@ -140,7 +140,7 @@ it('lists the timed order history on the studio order page and refreshes the ord
 
     AdminThemeServiceProvider::useStudioViews();
 
-    Cache::forget('msp-admin-theme.orders-badge');
+    Cache::forget('msp-admin-theme.menu-badges');
 
     $this->loginAsAdmin();
 

@@ -28,6 +28,7 @@ Route::middleware([
     Route::controller(SellerWorkspaceController::class)->prefix(config('app.admin_url'))->group(function () {
         Route::get('overview', 'overview')->name('admin.seller_workspace.overview');
         Route::get('orders', 'orders')->name('admin.seller_workspace.orders');
+        Route::get('orders/{id}/buyer', 'buyerOrders')->whereNumber('id')->name('admin.seller_workspace.buyer_orders');
         Route::get('shipping', 'shipping')->name('admin.seller_workspace.shipping');
         Route::get('returns', 'returns')->name('admin.seller_workspace.returns');
         Route::get('reviews', 'reviews')->name('admin.seller_workspace.reviews');

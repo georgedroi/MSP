@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Menu admin',
         'admin' => 'ADMIN',
-        'badge' => ':count pesanan perlu tindakan',
+        'badge' => ':count perlu tindakan',
         'view-store' => 'Lihat toko',
         'sign-out' => 'Keluar',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Saring',
         'clear-filters' => 'Hapus saringan',
+
+        'history' => [
+            'title' => 'Riwayat pesanan: :name',
+            'summary' => 'Pesanan: :count · Dibayar: :amount',
+            'open' => 'Lihat semua pesanan dari :name',
+            'back' => 'Kembali ke semua pesanan',
+        ],
 
         'columns' => [
             'order' => 'Pesanan',

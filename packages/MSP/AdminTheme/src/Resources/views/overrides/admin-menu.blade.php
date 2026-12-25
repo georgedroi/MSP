@@ -3,7 +3,8 @@
     $studioItems = $studioMenu->items();
     $studioActive = $studioMenu->activeItem();
     $studioRoute = (string) request()->route()?->getName();
-    $studioBadge = isset($studioItems['orders']) ? $studioMenu->ordersBadge() : 0;
+    $studioBadges = $studioMenu->badges($studioItems['orders']['links'] ?? []);
+    $studioBadge = array_sum($studioBadges);
     $studioAdmin = auth()->guard('admin')->user();
     $studioIcons = ['today' => 'home', 'orders' => 'box', 'products' => 'products', 'customers' => 'customers', 'promotions' => 'tag', 'finance' => 'chart', 'settings' => 'settings'];
     $studioHome = $studioItems['today']['url'] ?? route('admin.account.edit');
@@ -42,7 +43,7 @@
                 </summary>
                 <div class="msw-menu-links" id="msw-menu-{{ $item }}">
                     @foreach ($entry['links'] as $link => $target)
-                        <a href="{{ $target['url'] }}" @class(['is-active' => $target['route'] === $studioRoute]) @if ($target['route'] === $studioRoute) aria-current="page" @endif>{{ trans($target['label'] ?? 'msp-admin-theme::app.menu.links.'.$link) }}</a>
+                        <a href="{{ $target['url'] }}" @class(['is-active' => $target['route'] === $studioRoute]) @if ($target['route'] === $studioRoute) aria-current="page" @endif>{{ trans($target['label'] ?? 'msp-admin-theme::app.menu.links.'.$link) }}@if ($item === 'orders')<span class="msp-studio-sub" data-msw-live="menu-link-{{ $link }}">@if ($studioBadges[$link] ?? 0)<span class="msp-studio-count" title="{{ trans('msp-admin-theme::app.menu.badge', ['count' => $studioBadges[$link]]) }}">{{ $studioBadges[$link] }}<span class="msw-hidden"> {{ trans('msp-admin-theme::app.menu.badge', ['count' => $studioBadges[$link]]) }}</span></span>@endif</span>@endif</a>
                     @endforeach
                 </div>
             </details>

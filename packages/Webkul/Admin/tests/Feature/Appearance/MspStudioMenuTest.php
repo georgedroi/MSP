@@ -1,9 +1,14 @@
 <?php
 
+use App\Models\TngPaymentNotification;
 use Illuminate\Support\Facades\Cache;
 use MSP\AdminTheme\Providers\AdminThemeServiceProvider;
 use MSP\AdminTheme\Support\StudioMenu;
+use Webkul\RMA\Enums\DefaultRMAStatusEnum;
+use Webkul\RMA\Models\RMA;
 use Webkul\Sales\Models\Order;
+use Webkul\Sales\Models\Refund;
+use Webkul\Sales\Repositories\RefundRepository;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
 
@@ -29,7 +34,7 @@ function mspUseStudio(): void
 
     AdminThemeServiceProvider::useStudioViews();
 
-    Cache::forget('msp-admin-theme.orders-badge');
+    Cache::forget('msp-admin-theme.menu-badges');
 }
 
 it('keeps the classic menu while MSP_ADMIN_THEME is not studio', function () {
@@ -126,24 +131,43 @@ it('shows a restricted role only the menu items it may open', function () {
     get(route('admin.settings.users.index'))->assertUnauthorized();
 });
 
-it('counts payments to verify and orders to ship on the Orders badge', function () {
+it('counts what waits behind each Orders link and shows the total on Orders', function () {
     mspUseStudio();
     $this->loginAsAdmin();
+
+    $badges = function () {
+        Cache::forget(StudioMenu::BADGE_CACHE);
+
+        $xpath = mspStudioXpath(get(route('admin.dashboard.index'))->assertOk()->getContent());
+        $read = fn (string $path) => (int) $xpath->query('//details[@data-msw-menu-group="orders"]'.$path.'//span[contains(@class, "msp-studio-count")]')->item(0)?->firstChild->nodeValue;
+
+        return [$read('//summary'), $read('//span[@data-msw-live="menu-link-all-orders"]'), $read('//span[@data-msw-live="menu-link-verify-payments"]'), $read('//span[@data-msw-live="menu-link-returns"]')];
+    };
+
+    expect($badges())->toBe([0, 0, 0, 0]);
 
     $order = Order::factory()->create(['status' => Order::STATUS_PENDING]);
     $order->forceFill(['workflow_status' => 'awaiting_verification'])->save();
     $paid = Order::factory()->create(['status' => Order::STATUS_PROCESSING]);
     $paid->forceFill(['workflow_status' => 'confirmed'])->save();
+    $done = Order::factory()->create(['status' => Order::STATUS_COMPLETED]);
+    $done->forceFill(['workflow_status' => 'delivered'])->save();
 
-    $badge = app(StudioMenu::class)->ordersBadge();
+    TngPaymentNotification::create(['fingerprint' => str_repeat('a', 64), 'text' => 'You received RM12.50', 'amount' => 12.5, 'status' => TngPaymentNotification::STATUS_UNMATCHED]);
+    RMA::create(['order_id' => $done->id, 'rma_status_id' => DefaultRMAStatusEnum::PENDING->value]);
+    Refund::factory()->create(['order_id' => $done->id, 'payback_status' => RefundRepository::PAYBACK_DUE]);
 
-    expect($badge)->toBe(2);
+    expect($badges())->toBe([5, 2, 1, 2]);
+});
 
-    $count = mspStudioXpath(get(route('admin.dashboard.index'))->assertOk()->getContent())
-        ->query('//details[@data-msw-menu-group="orders"]//span[contains(@class, "msp-studio-count")]');
+it('leaves out of the total what the admin may not open', function () {
+    mspUseStudio();
 
-    expect($count->length)->toBe(1)
-        ->and(trim($count->item(0)->firstChild->nodeValue))->toBe('2');
+    $paid = Order::factory()->create(['status' => Order::STATUS_PROCESSING]);
+    $paid->forceFill(['workflow_status' => 'confirmed'])->save();
+    RMA::create(['order_id' => $paid->id, 'rma_status_id' => DefaultRMAStatusEnum::PENDING->value]);
+
+    expect(app(StudioMenu::class)->badges(['returns' => []]))->toBe(['returns' => 1]);
 });
 
 it('shows an icon for every menu item and none twice', function () {

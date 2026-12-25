@@ -8,6 +8,7 @@ return [
             'admin.seller_workspace.overview',
             'admin.seller_workspace.home',
             'admin.seller_workspace.orders',
+            'admin.seller_workspace.buyer_orders',
             'admin.seller_workspace.pulse',
             'admin.seller_workspace.shipping',
             'admin.seller_center.index',

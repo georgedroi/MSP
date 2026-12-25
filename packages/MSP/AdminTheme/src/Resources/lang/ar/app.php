@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'قائمة الإدارة',
         'admin' => 'الإدارة',
-        'badge' => '‏:count طلبات تحتاج إلى إجراء',
+        'badge' => '‏:count بحاجة إلى إجراء',
         'view-store' => 'عرض المتجر',
         'sign-out' => 'تسجيل الخروج',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'تصفية',
         'clear-filters' => 'مسح التصفية',
+
+        'history' => [
+            'title' => 'سجل الطلبات: :name',
+            'summary' => 'الطلبات: :count · المدفوع: :amount',
+            'open' => 'عرض كل طلبات :name',
+            'back' => 'العودة إلى كل الطلبات',
+        ],
 
         'columns' => [
             'order' => 'الطلب',

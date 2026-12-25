@@ -17,11 +17,14 @@
     .msp-studio-menu summary:hover span.msp-studio-glyph { color: var(--msp-ivory); }
     .msp-studio-menu details.is-current summary span.msp-studio-glyph { color: var(--msp-gold); }
     .msp-studio-menu summary span.msp-studio-count { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: var(--msp-gold); color: var(--msp-black); font-size: 12px; font-weight: 700; }
+    .msp-studio-sub { flex: none; margin-left: auto; padding-left: 2px; }
+    .msp-studio-menu .is-fly .msw-menu-links a { padding-right: 12px; }
+    .msp-studio-sub .msp-studio-count { position: relative; display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; background: var(--msp-gold); color: var(--msp-black); font-size: 11px; font-weight: 700; line-height: 1; vertical-align: middle; }
     .msp-studio-menu .msw-menu-links { margin: 0 8px 8px; padding: 2px 0; }
     .msp-studio-menu .msw-menu-list .msw-menu-links a, .msp-studio-menu .msw-menu-list details:first-child .msw-menu-links a { height: 40px; padding-left: 32px; }
     @media (min-width: 1024px) {
         .msp-studio-menu details:not(.is-fly) .msw-menu-links { margin: 2px 8px 10px 29px; padding: 0 0 0 14px; border-left: 1px solid var(--msp-black-3); border-radius: 0; background: transparent; }
-        .msp-studio-menu .msw-menu-list details:not(.is-fly) .msw-menu-links a, .msp-studio-menu .msw-menu-list details:first-child:not(.is-fly) .msw-menu-links a { position: relative; display: flex; align-items: center; height: auto; min-height: 38px; padding: 4px 8px 4px 14px; border-radius: 8px; line-height: 1.3; }
+        .msp-studio-menu .msw-menu-list details:not(.is-fly) .msw-menu-links a, .msp-studio-menu .msw-menu-list details:first-child:not(.is-fly) .msw-menu-links a { position: relative; display: flex; align-items: center; height: auto; min-height: 38px; padding: 4px 6px 4px 10px; border-radius: 8px; line-height: 1.3; }
         .msp-studio-menu .msw-menu-list details:not(.is-fly) .msw-menu-links a:hover, .msp-studio-menu .msw-menu-list details:not(.is-fly) .msw-menu-links a.is-active { background: var(--msp-black-3); }
         .msp-studio-menu details:not(.is-fly) .msw-menu-links a.is-active::before { content: ""; position: absolute; inset: 9px auto 9px -16px; width: 3px; border-radius: 3px; background: var(--msp-gold); }
     }

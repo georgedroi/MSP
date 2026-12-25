@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Menu administracyjne',
         'admin' => 'ADMIN',
-        'badge' => 'Zamówienia wymagające działania: :count',
+        'badge' => 'Wymaga działania: :count',
         'view-store' => 'Zobacz sklep',
         'sign-out' => 'Wyloguj',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filtruj',
         'clear-filters' => 'Wyczyść filtry',
+
+        'history' => [
+            'title' => 'Historia zamówień: :name',
+            'summary' => 'Zamówienia: :count · Zapłacono: :amount',
+            'open' => 'Zobacz wszystkie zamówienia: :name',
+            'back' => 'Wróć do wszystkich zamówień',
+        ],
 
         'columns' => [
             'order' => 'Zamówienie',

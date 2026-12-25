@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'පරිපාලක මෙනුව',
         'admin' => 'පරිපාලක',
-        'badge' => 'ඇණවුම් :count ක් ක්‍රියාමාර්ග අවශ්‍යයි',
+        'badge' => ':count කට ක්‍රියාමාර්ග අවශ්‍යයි',
         'view-store' => 'වෙළඳසැල බලන්න',
         'sign-out' => 'වරන්න',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'පෙරහන',
         'clear-filters' => 'පෙරහන් ඉවත් කරන්න',
+
+        'history' => [
+            'title' => 'ඇණවුම් ඉතිහාසය: :name',
+            'summary' => 'ඇණවුම්: :count · ගෙවා ඇත: :amount',
+            'open' => ':name ගේ සියලු ඇණවුම් බලන්න',
+            'back' => 'සියලු ඇණවුම් වෙත ආපසු',
+        ],
 
         'columns' => [
             'order' => 'ඇණවුම',

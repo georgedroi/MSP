@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Admin-Menü',
         'admin' => 'ADMIN',
-        'badge' => ':count Bestellungen brauchen Aktion',
+        'badge' => ':count brauchen Aktion',
         'view-store' => 'Shop ansehen',
         'sign-out' => 'Abmelden',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filtern',
         'clear-filters' => 'Filter löschen',
+
+        'history' => [
+            'title' => 'Bestellverlauf: :name',
+            'summary' => 'Bestellungen: :count · Bezahlt: :amount',
+            'open' => 'Alle Bestellungen von :name ansehen',
+            'back' => 'Zurück zu allen Bestellungen',
+        ],
 
         'columns' => [
             'order' => 'Bestellung',

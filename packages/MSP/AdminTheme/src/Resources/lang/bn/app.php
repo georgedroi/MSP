@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'অ্যাডমিন মেনু',
         'admin' => 'অ্যাডমিন',
-        'badge' => ':count অর্ডারে পদক্ষেপ দরকার',
+        'badge' => ':countটিতে পদক্ষেপ দরকার',
         'view-store' => 'স্টোর দেখুন',
         'sign-out' => 'সাইন আউট',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'ফিল্টার',
         'clear-filters' => 'ফিল্টার মুছুন',
+
+        'history' => [
+            'title' => 'অর্ডারের ইতিহাস: :name',
+            'summary' => 'অর্ডার: :count · পরিশোধিত: :amount',
+            'open' => ':name-এর সব অর্ডার দেখুন',
+            'back' => 'সব অর্ডারে ফিরে যান',
+        ],
 
         'columns' => [
             'order' => 'অর্ডার',

@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Меню адміністратора',
         'admin' => 'АДМІН',
-        'badge' => 'Замовлень, що потребують дій: :count',
+        'badge' => 'Потребує дій: :count',
         'view-store' => 'Переглянути магазин',
         'sign-out' => 'Вийти',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Фільтр',
         'clear-filters' => 'Скинути фільтри',
+
+        'history' => [
+            'title' => 'Історія замовлень: :name',
+            'summary' => 'Замовлення: :count · Сплачено: :amount',
+            'open' => 'Усі замовлення клієнта :name',
+            'back' => 'Назад до всіх замовлень',
+        ],
 
         'columns' => [
             'order' => 'Замовлення',
