@@ -12,6 +12,7 @@ Route::middleware(['web', 'admin'])
         Route::post('{orderId}/workflow', [OrderWorkflowController::class, 'update'])->name('workflow.update');
         Route::post('{orderId}/void', [OrderWorkflowController::class, 'void'])->middleware('throttle:10,1')->name('void');
         Route::post('{orderId}/void-unpaid', [OrderWorkflowController::class, 'voidUnpaid'])->middleware('throttle:10,1')->name('void_unpaid');
+        Route::post('{orderId}/refund-sent', [OrderWorkflowController::class, 'refundSent'])->middleware('throttle:10,1')->name('refund_sent');
         Route::post('{orderId}/awb', [OrderWorkflowController::class, 'uploadAwb'])->name('awb.upload');
         Route::get('{orderId}/awb/print', [OrderWorkflowController::class, 'printAwb'])->name('awb.print');
         Route::get('{orderId}/awb/image', [OrderWorkflowController::class, 'awbImage'])->name('awb.image');

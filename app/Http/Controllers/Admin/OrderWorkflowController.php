@@ -7,6 +7,7 @@ use App\Repositories\OrderQueueRepository;
 use App\Support\OrderVoid;
 use App\Support\OrderWorkflow;
 use App\Support\PickupEmail;
+use App\Support\RefundPayback;
 use App\Support\ToShipQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -31,7 +32,8 @@ class OrderWorkflowController extends Controller
         protected ToShipQueue $toShipQueue,
         protected OrderVoid $orderVoid,
         protected OrderQueueRepository $orderQueueRepository,
-        protected PickupEmail $pickupEmail
+        protected PickupEmail $pickupEmail,
+        protected RefundPayback $refundPayback
     ) {}
 
     /**
@@ -144,6 +146,33 @@ class OrderWorkflowController extends Controller
         }
 
         return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Record that a voided order's refund was sent back to the customer, with its date and payment reference.
+     */
+    public function refundSent(int $orderId): RedirectResponse
+    {
+        abort_unless(bouncer()->hasPermission('sales.refunds.create'), 403);
+
+        $data = request()->validate([
+            'payback_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.core()->formatDate(now(), 'Y-m-d')],
+            'payback_reference' => ['required', 'string', 'max:100'],
+        ], [], [
+            'payback_date' => trans('admin::order-status.refund-date'),
+            'payback_reference' => trans('admin::order-status.refund-reference'),
+        ]);
+
+        $refund = $this->refundPayback->record($orderId, $data['payback_date'], $data['payback_reference'], auth()->guard('admin')->id());
+
+        if (! $refund) {
+            return redirect()->back()->with('error', trans('admin::order-status.refund-none'));
+        }
+
+        return redirect()->back()->with('success', trans('admin::order-status.refund-recorded', [
+            'order' => $refund->order->increment_id,
+            'amount' => core()->formatBasePrice($refund->base_grand_total),
+        ]));
     }
 
     /**

@@ -610,7 +610,7 @@ class SellerWorkspaceController extends Controller
 
                 $this->orderQueueRepository->constrainFilters($query, $search, $payment, $period);
 
-                return $query->orderByDesc('orders.id');
+                return $this->orderQueueRepository->orderQueue($query, $queue);
             })
             ->paginate($perPage)
             ->withQueryString();

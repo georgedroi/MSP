@@ -129,6 +129,7 @@ return [
         'route' => [
             'admin.sales.refunds.store',
             'admin.sales.refunds.update_totals',
+            'admin.sales.orders.refund_sent',
         ],
         'sort' => 2,
     ], [
