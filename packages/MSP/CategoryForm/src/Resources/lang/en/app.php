@@ -2,7 +2,7 @@
 
 return [
     'menu' => [
-        'set-up-category' => 'Set up category',
+        'set-up-category' => 'Categories',
     ],
 
     'form' => [

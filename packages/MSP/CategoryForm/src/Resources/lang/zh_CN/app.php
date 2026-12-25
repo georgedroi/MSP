@@ -2,7 +2,7 @@
 
 return [
     'menu' => [
-        'set-up-category' => '设置分类',
+        'set-up-category' => '分类',
     ],
 
     'form' => [

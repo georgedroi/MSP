@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 
 /**
- * The studio admin menu: existing admin pages regrouped by task (Today, Orders, Sales figures, Products, Customers,
- * Promotions, Finance, Settings). Each link lists the pages that can serve it, the MSP workspace page first, and the
+ * The studio admin menu: existing admin pages regrouped by task (Today, Orders, Products, Customers, Promotions,
+ * Finance & Reports, Settings). Each link lists the pages that can serve it, the MSP workspace page first, and the
  * signed-in admin sees the first one their role may open; an item with no page they may open is left out.
  */
 class StudioMenu
@@ -27,9 +27,6 @@ class StudioMenu
             'shipping' => [['admin.seller_workspace.shipping', 'sales.workspace'], ['admin.sales.shipments.index', 'sales.shipments']],
             'returns' => [['admin.seller_workspace.returns', 'sales.rma.workspace'], ['admin.sales.rma.requests.index', 'sales.rma']],
         ],
-        'sales' => [
-            'sales-figures' => [['admin.reporting.sales.index', 'reporting.sales']],
-        ],
         'products' => [
             'all-products' => [['admin.seller_workspace.products', 'catalog.products.workspace'], ['admin.catalog.products.index', 'catalog.products']],
             'add-product' => [['admin.seller_workspace.add_product', 'catalog.product_entry']],
@@ -44,6 +41,7 @@ class StudioMenu
             'sale-prices' => [['admin.marketing.promotions.catalog_rules.index', 'marketing.promotions.catalog_rules']],
         ],
         'finance' => [
+            'sales-figures' => [['admin.reporting.sales.index', 'reporting.sales']],
             'income' => [['admin.seller_workspace.income', 'sales.invoices.workspace'], ['admin.sales.invoices.index', 'sales.invoices']],
             'refunds' => [['admin.seller_workspace.refunds', 'sales.refunds.workspace'], ['admin.sales.refunds.index', 'sales.refunds']],
             'fees' => [['admin.seller_workspace.fees', 'sales.invoices.workspace']],
@@ -74,8 +72,9 @@ class StudioMenu
         'admin.msp_studio.payments' => 'orders',
         'admin.msp_studio.orders.' => 'orders',
         'admin.msp_studio.customers.' => 'customers',
-        'admin.reporting.' => 'sales',
+        'admin.reporting.' => 'finance',
         'admin.catalog.products.' => 'products',
+        'admin.catalog.categories.' => 'products',
         'admin.seller_workspace.products' => 'products',
         'admin.seller_workspace.add_product' => 'products',
         'admin.seller_workspace.edit_product' => 'products',
