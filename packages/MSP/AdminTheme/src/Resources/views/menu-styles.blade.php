@@ -11,12 +11,20 @@
     .msp-studio-menu details.is-current > summary, .msp-studio-menu details:has(a.is-active) > summary { background: var(--msp-black-3); box-shadow: inset 3px 0 0 var(--msp-gold); color: var(--msp-ivory); font-weight: 600; }
     .msp-studio-menu .msw-menu-list a.msp-studio-main { display: flex; flex: 1; align-items: center; gap: 12px; height: auto; min-height: 44px; padding: 0 0 0 12px; background: transparent; color: inherit; font-size: 14px; font-weight: inherit; }
     .msp-studio-menu summary span.msp-studio-label { flex: 1; margin: 0; text-align: left; }
-    .msp-studio-menu summary span.msp-studio-dot { flex: none; width: 8px; height: 8px; margin: 0; border-radius: 2px; background: var(--msp-soft-text); transform: rotate(45deg); }
+    .msp-studio-menu summary span.msp-studio-glyph { display: grid; flex: none; place-items: center; width: 20px; height: 20px; margin: 0; color: var(--msp-side-muted); }
+    .msp-studio-menu .msw-menu-list details > summary .msp-studio-glyph .msw-icon { display: block; width: 20px; height: 20px; margin: 0; transform: none; }
     .msp-studio-menu summary span.msp-studio-count, .msp-studio-menu summary .msp-studio-count span { flex: none; margin: 0; }
-    .msp-studio-menu details.is-current summary span.msp-studio-dot { background: var(--msp-gold); }
+    .msp-studio-menu summary:hover span.msp-studio-glyph { color: var(--msp-ivory); }
+    .msp-studio-menu details.is-current summary span.msp-studio-glyph { color: var(--msp-gold); }
     .msp-studio-menu summary span.msp-studio-count { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: var(--msp-gold); color: var(--msp-black); font-size: 12px; font-weight: 700; }
-    .msp-studio-menu .msw-menu-links { margin: 0 8px 6px; padding: 2px 0; }
+    .msp-studio-menu .msw-menu-links { margin: 0 8px 8px; padding: 2px 0; }
     .msp-studio-menu .msw-menu-list .msw-menu-links a, .msp-studio-menu .msw-menu-list details:first-child .msw-menu-links a { height: 40px; padding-left: 32px; }
+    @media (min-width: 1024px) {
+        .msp-studio-menu details:not(.is-fly) .msw-menu-links { margin: 2px 8px 10px 29px; padding: 0 0 0 14px; border-left: 1px solid var(--msp-black-3); border-radius: 0; background: transparent; }
+        .msp-studio-menu .msw-menu-list details:not(.is-fly) .msw-menu-links a, .msp-studio-menu .msw-menu-list details:first-child:not(.is-fly) .msw-menu-links a { position: relative; display: flex; align-items: center; height: auto; min-height: 38px; padding: 4px 8px 4px 14px; border-radius: 8px; line-height: 1.3; }
+        .msp-studio-menu .msw-menu-list details:not(.is-fly) .msw-menu-links a:hover, .msp-studio-menu .msw-menu-list details:not(.is-fly) .msw-menu-links a.is-active { background: var(--msp-black-3); }
+        .msp-studio-menu details:not(.is-fly) .msw-menu-links a.is-active::before { content: ""; position: absolute; inset: 9px auto 9px -16px; width: 3px; border-radius: 3px; background: var(--msp-gold); }
+    }
     .msp-studio-menu details.msp-studio-single:not(.is-fly) .msw-menu-links { display: none; }
     .msp-studio-foot { flex: none; display: flex; flex-direction: column; gap: 2px; padding: 12px 8px 10px; border-top: 1px solid var(--msp-black-3); }
     .msp-studio-me { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 10px; color: var(--msp-side-text); }
@@ -33,7 +41,8 @@
         html.msw-collapsed .msp-studio-logo > :not(.msw-logo-mark) { display: none; }
         html.msw-collapsed .msp-studio-menu summary { justify-content: center; width: 44px; margin-left: 5px; padding: 0; }
         html.msw-collapsed .msp-studio-menu .msw-menu-list a.msp-studio-main { flex: none; justify-content: center; padding: 0; }
-        html.msw-collapsed .msp-studio-main > :not(.msp-studio-dot), html.msw-collapsed .msp-studio-menu summary > .msw-icon { display: none; }
+        html.msw-collapsed .msp-studio-main > :not(.msp-studio-glyph), html.msw-collapsed .msp-studio-menu summary > .msw-icon { display: none; }
+        html.msw-collapsed .msp-studio-menu summary span.msp-studio-glyph { display: grid; }
         html.msw-collapsed .msp-studio-foot { align-items: center; padding-inline: 0; }
         html.msw-collapsed .msp-studio-who, html.msw-collapsed .msp-studio-foot-link span { display: none; }
         html.msw-collapsed .msp-studio-foot-link, html.msw-collapsed .msp-studio-me { justify-content: center; width: 44px; padding: 0; }
