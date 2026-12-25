@@ -56,6 +56,7 @@ return [
     'open-shipment' => 'Create shipment / print AWB',
     'invalid-transition' => 'This workflow transition is not allowed.',
     'history-entry' => 'Order workflow changed from :from to :to.',
+    'history-tracking' => 'EasyParcel takibi siparişi :from aşamasından :to aşamasına taşıdı.',
     'updated' => 'Order workflow updated.',
     'payment-proof-title' => 'Ödeme kanıtı',
     'payment-proof-help' => 'Ödeme makbuzunuzun net bir JPG, PNG veya WEBP görselini yükleyin.',

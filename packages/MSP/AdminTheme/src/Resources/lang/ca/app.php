@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'Per lliurar al missatger',
-            'help' => 'Enganxa l’albarà al paquet. Prem Lliura quan el missatger el reculli.',
+            'help' => 'Enganxa l’albarà al paquet. La comanda avança sola quan EasyParcel informa de la recollida. Prem Lliura només si has escrit l’albarà a mà.',
             'mark' => 'Lliura',
         ],
         'shipped' => [

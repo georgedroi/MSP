@@ -56,6 +56,7 @@ return [
     'open-shipment' => 'Create shipment / print AWB',
     'invalid-transition' => 'This workflow transition is not allowed.',
     'history-entry' => 'Order workflow changed from :from to :to.',
+    'history-tracking' => 'Urmărirea EasyParcel a mutat comanda din :from în :to.',
     'updated' => 'Order workflow updated.',
     'payment-proof-title' => 'Dovada plății',
     'payment-proof-help' => 'Încarcă o imagine clară a dovezii plății în format JPG, PNG sau WEBP.',

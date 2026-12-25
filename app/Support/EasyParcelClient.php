@@ -642,9 +642,9 @@ class EasyParcelClient
 
     /**
      * The courier's tracking of the given AWB numbers, by AWB: the latest status, whether the courier has collected the
-     * parcel, and every event, newest first.
+     * parcel, the latest status code, and every event, newest first.
      *
-     * @return array<string, array{status: string, collected: bool, date: ?string, events: array<int, array{date: ?string, status: string, location: ?string}>}>
+     * @return array<string, array{status: string, code: ?int, collected: bool, date: ?string, events: array<int, array{date: ?string, status: string, location: ?string}>}>
      */
     public function tracking(array $awbs): array
     {
@@ -660,6 +660,7 @@ class EasyParcelClient
             ->filter(fn ($result) => is_array($result) && ($result['status'] ?? '') === 'success' && $this->awb($result['awb_number'] ?? null))
             ->mapWithKeys(fn (array $result) => [$this->awb($result['awb_number']) => [
                 'status' => mb_substr((string) ($result['latest_tracking_status'] ?? ''), 0, 200),
+                'code' => is_numeric($result['latest_shipment_status_code'] ?? null) ? (int) $result['latest_shipment_status_code'] : null,
                 'collected' => collect($result['status_log'] ?? [])
                     ->pluck('shipment_status_code')
                     ->push($result['latest_shipment_status_code'] ?? null)

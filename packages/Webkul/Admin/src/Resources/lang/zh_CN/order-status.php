@@ -56,6 +56,7 @@ return [
     'open-shipment' => '创建发货单 / 打印运单',
     'invalid-transition' => '不允许此流程变更。',
     'history-entry' => '订单流程已从 :from 变更为 :to。',
+    'history-tracking' => 'EasyParcel 物流跟踪已将订单从 :from 变更为 :to。',
     'updated' => '订单流程已更新。',
     'payment-proof-title' => '付款凭证',
     'payment-proof-help' => '请上传清晰的 JPG、PNG 或 WEBP 付款凭证图片。',

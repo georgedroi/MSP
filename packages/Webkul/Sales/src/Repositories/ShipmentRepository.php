@@ -161,17 +161,18 @@ class ShipmentRepository extends Repository
     }
 
     /**
-     * Shipments made since the given time whose customer has not had the shipped e-mail, oldest first, leaving out
-     * cancelled and closed orders.
+     * Shipments made since the given time that are not delivered yet, or whose customer has not had the shipped e-mail,
+     * oldest first, leaving out cancelled and closed orders.
      */
-    public function awaitingEmail(CarbonInterface $since): Collection
+    public function onTheWay(CarbonInterface $since): Collection
     {
         return $this->model->newQuery()
             ->with(['order', 'items'])
-            ->where('email_sent', 0)
             ->whereNotNull('track_number')
             ->where('created_at', '>=', $since)
             ->whereHas('order', fn ($query) => $query->whereNotIn('status', [Order::STATUS_CANCELED, Order::STATUS_CLOSED]))
+            ->where(fn ($query) => $query->where('email_sent', 0)
+                ->orWhereHas('order', fn ($query) => $query->whereNull('workflow_status')->orWhere('workflow_status', '!=', 'delivered')))
             ->orderBy('id')
             ->get();
     }

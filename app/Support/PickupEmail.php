@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Repositories\EasyParcelBookingRepository;
 use App\Repositories\EasyParcelExtraBookingRepository;
+use Illuminate\Support\Collection;
 use Webkul\Sales\Contracts\Order as OrderContract;
 use Webkul\Sales\Contracts\Shipment as ShipmentContract;
 use Webkul\Sales\Repositories\ShipmentRepository;
@@ -11,7 +12,8 @@ use Webkul\Shop\Listeners\Shipment as ShipmentMailer;
 
 /**
  * Sends the customer's "shipped" e-mail once the courier has the parcel, not when its AWB is booked. EasyParcel's
- * tracking says when a parcel booked through it was collected; for any other AWB, staff say so by pressing Handover.
+ * tracking says when a parcel booked through it was collected, and moves its order on; for any other AWB, staff say
+ * so by pressing Handover.
  */
 class PickupEmail
 {
@@ -26,6 +28,16 @@ class PickupEmail
     protected const TRAVELLING = ['in_transit', 'out_for_delivery', 'delivered'];
 
     /**
+     * The order stage of a collected parcel by EasyParcel's status code; any other code only says it was handed over.
+     */
+    protected const STAGES = [4 => 'in_transit', 5 => 'delivered'];
+
+    /**
+     * The order stage of an on-demand delivery by its status code, once the driver has collected it.
+     */
+    protected const ON_DEMAND_STAGES = [3 => 'in_transit', 6 => 'delivered'];
+
+    /**
      * Create the sender.
      */
     public function __construct(
@@ -33,7 +45,8 @@ class PickupEmail
         protected EasyParcelBookingRepository $easyParcelBookingRepository,
         protected EasyParcelExtraBookingRepository $easyParcelExtraBookingRepository,
         protected EasyParcelClient $easyParcelClient,
-        protected ShipmentMailer $shipmentMailer
+        protected ShipmentMailer $shipmentMailer,
+        protected DeliveryStage $deliveryStage
     ) {}
 
     /**
@@ -56,45 +69,75 @@ class PickupEmail
     }
 
     /**
-     * Ask EasyParcel which waiting parcels the courier has collected and e-mail their customers. Gives back how many
-     * e-mails were sent.
+     * Ask EasyParcel where the parcels on their way are, e-mail the customers of those the courier has collected, and
+     * move their orders to the stage reached. Gives back how many e-mails were sent and how many orders moved.
+     *
+     * @return array{sent: int, moved: int}
      */
-    public function checkPickups(): int
+    public function checkParcels(): array
     {
+        $result = ['sent' => 0, 'moved' => 0];
         $environment = $this->easyParcelClient->enabled() ? $this->easyParcelClient->environment() : null;
 
         if (! $environment || ($environment !== 'live' && app()->isProduction())) {
-            return 0;
+            return $result;
         }
 
-        $shipments = $this->shipmentRepository->awaitingEmail(now()->subDays(self::WATCH_DAYS))
+        $shipments = $this->shipmentRepository->onTheWay(now()->subDays(self::WATCH_DAYS))
             ->filter(fn (ShipmentContract $shipment) => $this->bookedThroughEasyParcel($shipment));
+        $stages = $this->stages($shipments);
+        $collected = $shipments->filter(fn (ShipmentContract $shipment) => isset($stages[$this->awb($shipment)]));
 
-        [$deliveries, $parcels] = $shipments->partition(fn (ShipmentContract $shipment) => $this->easyParcelClient->onDemandNumber((string) $shipment->track_number));
+        foreach ($collected as $shipment) {
+            if (! $shipment->email_sent) {
+                $result['sent'] += (int) $this->shipmentMailer->notify($shipment);
+            }
+        }
 
-        $sent = 0;
+        foreach ($collected->pluck('order_id')->unique() as $orderId) {
+            $result['moved'] += (int) rescue(fn () => $this->deliveryStage->advance($orderId, $stages), false);
+        }
+
+        return $result;
+    }
+
+    /**
+     * The stage EasyParcel reports for each collected parcel, by AWB; one the courier has not collected is left out.
+     *
+     * @return array<string, string>
+     */
+    protected function stages(Collection $shipments): array
+    {
+        [$deliveries, $parcels] = $shipments->map(fn (ShipmentContract $shipment) => $this->awb($shipment))->unique()
+            ->partition(fn (string $awb) => $this->easyParcelClient->onDemandNumber($awb));
+
+        $stages = [];
 
         foreach ($parcels->chunk(EasyParcelClient::TRACK_LIMIT) as $chunk) {
-            $tracking = $this->easyParcelClient->tracking($chunk->pluck('track_number')->all());
-
-            foreach ($chunk as $shipment) {
-                if ($tracking[strtoupper($shipment->track_number)]['collected'] ?? false) {
-                    $sent += (int) $this->shipmentMailer->notify($shipment);
+            foreach ($this->easyParcelClient->tracking($chunk->all()) as $awb => $tracking) {
+                if ($tracking['collected']) {
+                    $stages[$awb] = self::STAGES[$tracking['code']] ?? 'handed_to_courier';
                 }
             }
         }
 
         if ($deliveries->isNotEmpty()) {
-            $statuses = $this->easyParcelClient->onDemandStatuses();
-
-            foreach ($deliveries as $shipment) {
-                if (in_array($statuses[$shipment->track_number]['code'] ?? null, EasyParcelClient::ON_DEMAND_COLLECTED, true)) {
-                    $sent += (int) $this->shipmentMailer->notify($shipment);
+            foreach ($this->easyParcelClient->onDemandStatuses() as $number => $status) {
+                if (in_array($status['code'], EasyParcelClient::ON_DEMAND_COLLECTED, true)) {
+                    $stages[strtoupper($number)] = self::ON_DEMAND_STAGES[$status['code']];
                 }
             }
         }
 
-        return $sent;
+        return $stages;
+    }
+
+    /**
+     * The shipment's AWB as EasyParcel's answers are keyed.
+     */
+    protected function awb(ShipmentContract $shipment): string
+    {
+        return strtoupper(trim((string) $shipment->track_number));
     }
 
     /**

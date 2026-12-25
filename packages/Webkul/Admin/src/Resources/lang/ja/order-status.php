@@ -56,6 +56,7 @@ return [
     'open-shipment' => 'Create shipment / print AWB',
     'invalid-transition' => 'This workflow transition is not allowed.',
     'history-entry' => 'Order workflow changed from :from to :to.',
+    'history-tracking' => 'EasyParcel の追跡により、注文が :from から :to に変わりました。',
     'updated' => 'Order workflow updated.',
     'payment-proof-title' => '支払い証明',
     'payment-proof-help' => '支払い明細の鮮明なJPG、PNG、WEBP画像をアップロードしてください。',

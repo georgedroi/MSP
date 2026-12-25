@@ -7,8 +7,8 @@ use App\Support\PickupEmail;
 use Illuminate\Console\Command;
 
 /**
- * Asks EasyParcel which parcels the courier has collected and sends their customers the "shipped" e-mail. When
- * EasyParcel cannot be reached nothing is sent, and the next run asks again.
+ * Asks EasyParcel where the parcels are, sends customers the "shipped" e-mail once the courier has collected theirs,
+ * and moves the orders on. When EasyParcel cannot be reached nothing changes, and the next run asks again.
  */
 class SendPickupEmails extends Command
 {
@@ -24,7 +24,7 @@ class SendPickupEmails extends Command
      *
      * @var string
      */
-    protected $description = 'E-mail customers whose parcel the courier has collected';
+    protected $description = 'E-mail customers whose parcel the courier has collected and move their orders to the stage reached';
 
     /**
      * Execute the console command.
@@ -32,14 +32,14 @@ class SendPickupEmails extends Command
     public function handle(PickupEmail $pickupEmail): int
     {
         try {
-            $sent = $pickupEmail->checkPickups();
+            $result = $pickupEmail->checkParcels();
         } catch (ShipmentRefusedException $exception) {
             $this->error($exception->getMessage());
 
             return self::FAILURE;
         }
 
-        $this->info("Sent {$sent} pickup e-mails.");
+        $this->info("Sent {$result['sent']} pickup e-mails, moved {$result['moved']} orders.");
 
         return self::SUCCESS;
     }

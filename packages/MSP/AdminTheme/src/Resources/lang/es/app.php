@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'Por entregar al mensajero',
-            'help' => 'Pega la guía en el paquete. Pulsa Entregar cuando el mensajero lo recoja.',
+            'help' => 'Pega la guía en el paquete. El pedido avanza solo cuando EasyParcel informa de la recogida. Pulsa Entregar solo si escribiste la guía a mano.',
             'mark' => 'Entregar',
         ],
         'shipped' => [

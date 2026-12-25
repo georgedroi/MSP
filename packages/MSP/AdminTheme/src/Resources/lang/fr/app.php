@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'À remettre',
-            'help' => 'Collez le bordereau sur le colis. Appuyez sur Remettre quand le coursier le récupère.',
+            'help' => 'Collez le bordereau sur le colis. La commande avance seule dès qu’EasyParcel signale l’enlèvement. Appuyez sur Remettre uniquement pour un bordereau saisi à la main.',
             'mark' => 'Remettre',
         ],
         'shipped' => [

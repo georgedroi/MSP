@@ -56,6 +56,7 @@ return [
     'open-shipment' => 'Create shipment / print AWB',
     'invalid-transition' => 'This workflow transition is not allowed.',
     'history-entry' => 'Order workflow changed from :from to :to.',
+    'history-tracking' => 'EasyParcel ট্র্যাকিং অর্ডারটি :from থেকে :to এ সরিয়েছে।',
     'updated' => 'Order workflow updated.',
     'payment-proof-title' => 'পেমেন্টের প্রমাণ',
     'payment-proof-help' => 'আপনার পেমেন্ট রসিদের পরিষ্কার JPG, PNG বা WEBP ছবি আপলোড করুন।',

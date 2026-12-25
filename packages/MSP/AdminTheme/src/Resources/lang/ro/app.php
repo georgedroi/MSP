@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'De predat',
-            'help' => 'Lipește AWB-ul pe colet. Apasă Predă când curierul îl ridică.',
+            'help' => 'Lipește AWB-ul pe colet. Comanda avansează singură când EasyParcel raportează ridicarea. Apasă Predă doar pentru un AWB introdus manual.',
             'mark' => 'Predă',
         ],
         'shipped' => [

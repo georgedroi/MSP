@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'Teslim edilecek',
-            'help' => 'Kargo etiketini pakete yapıştırın. Kurye paketi aldığında Kuryeye teslim et’e basın.',
+            'help' => 'Kargo etiketini pakete yapıştırın. EasyParcel teslim alındığını bildirince sipariş kendiliğinden ilerler. Kuryeye teslim et’e yalnızca elle yazdığınız etiketler için basın.',
             'mark' => 'Kuryeye teslim et',
         ],
         'shipped' => [

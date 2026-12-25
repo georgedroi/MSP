@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'Da consegnare al corriere',
-            'help' => 'Attacca la lettera di vettura al pacco. Premi Consegna quando il corriere lo ritira.',
+            'help' => 'Attacca la lettera di vettura al pacco. L’ordine avanza da solo quando EasyParcel segnala il ritiro. Premi Consegna solo per una lettera di vettura inserita a mano.',
             'mark' => 'Consegna',
         ],
         'shipped' => [
