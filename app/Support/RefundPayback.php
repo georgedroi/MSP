@@ -9,8 +9,8 @@ use Webkul\Sales\Repositories\RefundRepository;
 use Webkul\Shop\Listeners\Refund as RefundMailer;
 
 /**
- * Records that staff sent a voided order's money back. The store's payments are manual, so voiding only leaves the
- * refund due; the customer is e-mailed about it once the money has been sent.
+ * Records that staff sent back the money of a voided order or a return. The store's payments are manual, so both only
+ * leave the refund due; the customer is e-mailed about it once the money has been sent.
  */
 class RefundPayback
 {
@@ -20,17 +20,18 @@ class RefundPayback
     public function __construct(
         protected RefundRepository $refundRepository,
         protected OrderCommentRepository $orderCommentRepository,
-        protected RefundMailer $refundMailer
+        protected RefundMailer $refundMailer,
+        protected ReturnDecision $returnDecision
     ) {}
 
     /**
-     * Record the order's due refund as sent and e-mail the customer. Gives back the refund, or null when none is due,
-     * so two clicks cannot record it twice.
+     * Record the order's due refund, or the given one, as sent, close its return and e-mail the customer. Gives back
+     * the refund, or null when none is due, so two clicks cannot record it twice.
      */
-    public function record(int $orderId, string $date, string $reference, ?int $adminId): ?RefundContract
+    public function record(int $orderId, string $date, string $reference, ?int $adminId, ?int $refundId = null): ?RefundContract
     {
-        $refund = DB::transaction(function () use ($orderId, $date, $reference, $adminId) {
-            $refund = $this->refundRepository->paybacks([$orderId])->get($orderId);
+        $refund = DB::transaction(function () use ($orderId, $date, $reference, $adminId, $refundId) {
+            $refund = $this->refundRepository->paybackDue($orderId, $refundId);
 
             if (! $refund || ! $this->refundRepository->recordPayback($refund->id, $date, $reference, $adminId)) {
                 return null;
@@ -45,6 +46,10 @@ class RefundPayback
                 ]),
                 'customer_notified' => false,
             ]);
+
+            if ($refund->rma_id) {
+                $this->returnDecision->refunded($refund->rma_id, core()->formatBasePrice($refund->base_grand_total));
+            }
 
             return $refund;
         });

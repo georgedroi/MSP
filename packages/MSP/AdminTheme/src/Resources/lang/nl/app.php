@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'Betalingscontrole',
             'to-ship' => 'Pakketten',
             'shipping' => 'Verzending',
-            'returns' => 'Retouren',
+            'returns' => 'Retouren en terugbetalingen',
             'sales-figures' => 'Verkooprapporten',
             'all-products' => 'Alle producten',
             'add-product' => 'Product toevoegen',

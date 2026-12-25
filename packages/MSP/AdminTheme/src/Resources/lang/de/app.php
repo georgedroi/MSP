@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'Zahlungsprüfung',
             'to-ship' => 'Pakete',
             'shipping' => 'Versand',
-            'returns' => 'Rücksendungen',
+            'returns' => 'Retouren & Erstattungen',
             'sales-figures' => 'Verkaufsberichte',
             'all-products' => 'Alle Produkte',
             'add-product' => 'Produkt hinzufügen',

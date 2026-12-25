@@ -80,7 +80,7 @@ it('names the links as the owner listed them, with the sales reports first under
     $links = fn (string $item) => $texts('//details[@data-msw-menu-group="'.$item.'"]//div[contains(@class, "msw-menu-links")]/a');
 
     expect($texts('//aside//span[@class="msp-studio-label"]'))->toBe(['Today', 'Orders', 'Products', 'Customers', 'Promotions', 'Finance & Reports', 'Settings'])
-        ->and($links('orders'))->toBe(['Manage Orders', 'Payment Verification', 'Parcels', 'Shipping', 'Returns'])
+        ->and($links('orders'))->toBe(['Manage Orders', 'Payment Verification', 'Parcels', 'Shipping', 'Returns & Refunds'])
         ->and($links('products'))->toBe(['All Products', 'Add Product', 'Categories', 'Tags'])
         ->and($links('customers'))->toBe(['All Customers', 'Reviews'])
         ->and($links('promotions'))->toBe(['Vouchers', 'Discounts'])

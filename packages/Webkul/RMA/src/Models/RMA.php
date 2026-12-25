@@ -29,6 +29,8 @@ class RMA extends Model implements RMAContract
         'order_id',
         'status',
         'package_condition',
+        'outcome',
+        'replacement_reference',
     ];
 
     /**

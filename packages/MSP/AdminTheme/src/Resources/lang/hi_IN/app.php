@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'भुगतान सत्यापन',
             'to-ship' => 'पार्सल',
             'shipping' => 'शिपिंग',
-            'returns' => 'रिटर्न',
+            'returns' => 'रिटर्न और रिफंड',
             'sales-figures' => 'बिक्री रिपोर्ट',
             'all-products' => 'सभी उत्पाद',
             'add-product' => 'उत्पाद जोड़ें',

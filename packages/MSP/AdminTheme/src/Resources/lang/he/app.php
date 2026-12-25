@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'אימות תשלומים',
             'to-ship' => 'חבילות',
             'shipping' => 'משלוחים',
-            'returns' => 'החזרות',
+            'returns' => 'החזרות וזיכויים',
             'sales-figures' => 'דוחות מכירות',
             'all-products' => 'כל המוצרים',
             'add-product' => 'הוספת מוצר',

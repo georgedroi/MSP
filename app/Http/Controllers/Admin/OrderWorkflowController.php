@@ -149,7 +149,7 @@ class OrderWorkflowController extends Controller
     }
 
     /**
-     * Record that a voided order's refund was sent back to the customer, with its date and payment reference.
+     * Record that the refund of a voided order or a return was sent back to the customer, with its date and payment reference.
      */
     public function refundSent(int $orderId): RedirectResponse
     {
@@ -158,12 +158,13 @@ class OrderWorkflowController extends Controller
         $data = request()->validate([
             'payback_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.core()->formatDate(now(), 'Y-m-d')],
             'payback_reference' => ['required', 'string', 'max:100'],
+            'refund_id' => ['nullable', 'integer', 'min:1'],
         ], [], [
             'payback_date' => trans('admin::order-status.refund-date'),
             'payback_reference' => trans('admin::order-status.refund-reference'),
         ]);
 
-        $refund = $this->refundPayback->record($orderId, $data['payback_date'], $data['payback_reference'], auth()->guard('admin')->id());
+        $refund = $this->refundPayback->record($orderId, $data['payback_date'], $data['payback_reference'], auth()->guard('admin')->id(), isset($data['refund_id']) ? (int) $data['refund_id'] : null);
 
         if (! $refund) {
             return redirect()->back()->with('error', trans('admin::order-status.refund-none'));

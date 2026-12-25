@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'Ödeme doğrulama',
             'to-ship' => 'Paketler',
             'shipping' => 'Kargo',
-            'returns' => 'İadeler',
+            'returns' => 'İadeler ve Geri Ödemeler',
             'sales-figures' => 'Satış raporları',
             'all-products' => 'Tüm ürünler',
             'add-product' => 'Ürün ekle',

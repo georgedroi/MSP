@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'تأیید پرداخت',
             'to-ship' => 'مرسوله‌ها',
             'shipping' => 'ارسال',
-            'returns' => 'مرجوعی‌ها',
+            'returns' => 'مرجوعی و بازپرداخت',
             'sales-figures' => 'گزارش‌های فروش',
             'all-products' => 'همه محصولات',
             'add-product' => 'افزودن محصول',

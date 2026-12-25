@@ -225,7 +225,7 @@
                             </div>
 
                             @php
-                                $canTakeOrderAction = in_array($rma->rma_status_id, [
+                                $canTakeOrderAction = ! $rma->outcome && in_array($rma->rma_status_id, [
                                     DefaultRMAStatusEnum::ACCEPT->value,
                                     DefaultRMAStatusEnum::AWAITING->value,
                                     DefaultRMAStatusEnum::DISPATCHED_PACKAGE->value,
