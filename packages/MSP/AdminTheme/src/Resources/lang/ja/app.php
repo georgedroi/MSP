@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => '管理メニュー',
         'admin' => '管理',
-        'badge' => ':count 件の注文が対応待ち',
+        'badge' => ':count 件が対応待ち',
         'view-store' => 'ストアを見る',
         'sign-out' => 'ログアウト',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => '絞り込む',
         'clear-filters' => '絞り込みを解除',
+
+        'history' => [
+            'title' => '注文履歴: :name',
+            'summary' => '注文: :count · 支払済み: :amount',
+            'open' => ':name さんの注文をすべて見る',
+            'back' => 'すべての注文に戻る',
+        ],
 
         'columns' => [
             'order' => '注文',

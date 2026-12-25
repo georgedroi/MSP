@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Menu de administração',
         'admin' => 'ADMIN',
-        'badge' => ':count pedidos precisam de ação',
+        'badge' => ':count precisam de ação',
         'view-store' => 'Ver loja',
         'sign-out' => 'Sair',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filtrar',
         'clear-filters' => 'Limpar filtros',
+
+        'history' => [
+            'title' => 'Histórico de pedidos: :name',
+            'summary' => 'Pedidos: :count · Pago: :amount',
+            'open' => 'Ver todos os pedidos de :name',
+            'back' => 'Voltar a todos os pedidos',
+        ],
 
         'columns' => [
             'order' => 'Pedido',

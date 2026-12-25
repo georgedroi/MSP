@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Yönetim menüsü',
         'admin' => 'YÖNETİM',
-        'badge' => ':count sipariş işlem bekliyor',
+        'badge' => ':count işlem bekliyor',
         'view-store' => 'Mağazayı görüntüle',
         'sign-out' => 'Çıkış yap',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filtrele',
         'clear-filters' => 'Filtreleri temizle',
+
+        'history' => [
+            'title' => 'Sipariş geçmişi: :name',
+            'summary' => 'Siparişler: :count · Ödenen: :amount',
+            'open' => ':name adlı müşterinin tüm siparişlerini gör',
+            'back' => 'Tüm siparişlere dön',
+        ],
 
         'columns' => [
             'order' => 'Sipariş',

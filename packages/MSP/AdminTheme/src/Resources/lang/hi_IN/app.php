@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'एडमिन मेनू',
         'admin' => 'एडमिन',
-        'badge' => ':count ऑर्डर पर कार्रवाई बाकी',
+        'badge' => ':count पर कार्रवाई बाकी',
         'view-store' => 'स्टोर देखें',
         'sign-out' => 'साइन आउट',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'फ़िल्टर',
         'clear-filters' => 'फ़िल्टर हटाएं',
+
+        'history' => [
+            'title' => 'ऑर्डर इतिहास: :name',
+            'summary' => 'ऑर्डर: :count · भुगतान: :amount',
+            'open' => ':name के सभी ऑर्डर देखें',
+            'back' => 'सभी ऑर्डर पर वापस जाएं',
+        ],
 
         'columns' => [
             'order' => 'ऑर्डर',

@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Beheermenu',
         'admin' => 'ADMIN',
-        'badge' => ':count bestellingen vragen actie',
+        'badge' => ':count vragen actie',
         'view-store' => 'Winkel bekijken',
         'sign-out' => 'Afmelden',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filteren',
         'clear-filters' => 'Filters wissen',
+
+        'history' => [
+            'title' => 'Bestelgeschiedenis: :name',
+            'summary' => 'Bestellingen: :count · Betaald: :amount',
+            'open' => 'Alle bestellingen van :name bekijken',
+            'back' => 'Terug naar alle bestellingen',
+        ],
 
         'columns' => [
             'order' => 'Bestelling',

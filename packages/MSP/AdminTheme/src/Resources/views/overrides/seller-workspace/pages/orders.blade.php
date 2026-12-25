@@ -1,9 +1,9 @@
 @include('msp-admin-theme::orders-styles')
 
 @php
-    $filters = array_filter(['search' => $search, 'payment' => $payment ?? null, 'period' => $period ?? null]);
+    $filters = array_filter(['search' => $search, 'payment' => $payment ?? null, 'period' => $period ?? null, 'buyer' => $buyer ?? null]);
     $bulk = $studioOrders['canGenerate'] || $studioOrders['canPrint'];
-    $here = array_filter(['queue' => $queue, 'workflow' => $workflow, 'search' => $search, 'period' => $period ?? null, 'age' => $age ?? null]);
+    $here = array_filter(['queue' => $queue, 'workflow' => $workflow, 'search' => $search, 'period' => $period ?? null, 'age' => $age ?? null, 'buyer' => $buyer ?? null]);
     $kpis = [
         'to_verify' => 'is-bad',
         'to_ship' => 'is-warn',
@@ -12,6 +12,7 @@
     ];
 @endphp
 
+<div class="msp-orders-split">
 <div class="msp-orders">
     <div class="msp-orders-title-panel">
         <nav class="msp-orders-crumbs" aria-label="{{ trans('msp-admin-theme::app.orders.breadcrumb') }}">
@@ -57,6 +58,17 @@
         </div>
     @endif
 
+    @if ($buyerSummary ?? null)
+        <section class="msp-orders-history" data-msp-history>
+            <span class="msp-orders-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($buyerSummary['name'] ?: '?', 0, 1)) }}</span>
+            <div>
+                <h2>{{ trans('msp-admin-theme::app.orders.history.title', ['name' => $buyerSummary['name']]) }}</h2>
+                <p>{{ trans('msp-admin-theme::app.orders.history.summary', ['count' => number_format($buyerSummary['orders']), 'amount' => core()->formatBasePrice($buyerSummary['paid'])]) }}</p>
+            </div>
+            <a class="msp-orders-btn is-light" href="{{ route('admin.seller_workspace.orders') }}">{{ trans('msp-admin-theme::app.orders.history.back') }}</a>
+        </section>
+    @endif
+
     <nav class="msp-orders-tabs" data-msw-live="tabs" aria-label="{{ trans('msp-admin-theme::app.orders.tabs-label') }}">
         @foreach ($studioOrders['tabs'] as $tab)
             <a @class(['is-on' => $queue === $tab]) href="{{ route('admin.seller_workspace.orders', array_filter(['queue' => $tab] + $filters)) }}" @if ($queue === $tab) aria-current="page" @endif data-tab="{{ $tab ?? 'all' }}">
@@ -80,6 +92,9 @@
         @endif
         @if ($payment ?? null)
             <input type="hidden" name="payment" value="{{ $payment }}">
+        @endif
+        @if ($buyer ?? null)
+            <input type="hidden" name="buyer" value="{{ $buyer }}">
         @endif
         @if ($age ?? null)
             <input type="hidden" name="age" value="{{ $age }}">
@@ -197,7 +212,7 @@
                         @endif
                         <div class="msp-orders-item-left">
                             <span class="msp-orders-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($customer ?: '?', 0, 1)) }}</span>
-                            <span class="msp-orders-customer">{{ $customer }}</span>
+                            <a class="msp-orders-customer" data-msp-buyer-open="{{ route('admin.seller_workspace.buyer_orders', $order->id) }}" href="{{ route('admin.seller_workspace.orders', ['buyer' => $order->id]) }}" title="{{ trans('msp-admin-theme::app.orders.history.open', ['name' => $customer]) }}">{{ $customer ?: '—' }}</a>
                             <span class="msp-orders-muted">({{ trans_choice('msp-admin-theme::app.orders.items', (int) $order->total_qty_ordered, ['count' => (int) $order->total_qty_ordered]) }})</span>
                             @if ($order->coupon_code)
                                 <span class="msp-orders-tag">{{ $order->coupon_code }}</span>
@@ -445,6 +460,12 @@
     </nav>
 </div>
 
+<aside class="msp-buyer-panel" data-msp-buyer aria-label="{{ trans('msp-admin-theme::app.orders.columns.customer') }}" hidden>
+    <button type="button" class="msp-buyer-close" data-msp-buyer-close aria-label="{{ trans('msp-admin-theme::app.orders.dismiss') }}">×</button>
+    <div data-msp-buyer-body></div>
+</aside>
+</div>
+
 <script>
     (function () {
         document.querySelector('[data-msp-notice-close]')?.addEventListener('click', (event) => {
@@ -464,6 +485,62 @@
                     menu.open = false;
                 }
             });
+        });
+
+        const panel = document.querySelector('[data-msp-buyer]');
+        const body = panel.querySelector('[data-msp-buyer-body]');
+        let openedFrom = null;
+        let request = 0;
+
+        const closePanel = () => {
+            request++;
+            panel.hidden = true;
+            document.querySelector('[data-msp-buyer-open="' + openedFrom + '"]')?.focus({ preventScroll: true });
+        };
+
+        document.addEventListener('click', async (event) => {
+            const link = event.target.closest('[data-msp-buyer-open]');
+
+            if (! link || event.ctrlKey || event.metaKey || event.shiftKey) {
+                return;
+            }
+
+            event.preventDefault();
+
+            const current = ++request;
+
+            openedFrom = link.dataset.mspBuyerOpen;
+            panel.setAttribute('aria-busy', 'true');
+
+            try {
+                const response = await fetch(openedFrom, { credentials: 'same-origin', headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' } });
+
+                if (! response.ok || response.redirected) {
+                    throw new Error(response.status);
+                }
+
+                const html = await response.text();
+
+                if (current !== request) {
+                    return;
+                }
+
+                body.innerHTML = html;
+                panel.hidden = false;
+                panel.scrollTop = 0;
+                panel.removeAttribute('aria-busy');
+                body.querySelector('h2')?.focus({ preventScroll: true });
+            } catch (error) {
+                window.location.assign(link.href);
+            }
+        });
+
+        panel.querySelector('[data-msp-buyer-close]').addEventListener('click', closePanel);
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && ! panel.hidden) {
+                closePanel();
+            }
         });
 
         const form = document.querySelector('[data-msp-bulk]');

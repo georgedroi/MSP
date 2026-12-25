@@ -38,7 +38,7 @@ function mspPageStudio(): void
 
     AdminThemeServiceProvider::useStudioViews();
 
-    Cache::forget('msp-admin-theme.orders-badge');
+    Cache::forget('msp-admin-theme.menu-badges');
 }
 
 /**

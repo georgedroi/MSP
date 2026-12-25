@@ -30,6 +30,7 @@ use Webkul\Product\Repositories\ProductRepository;
 use Webkul\Product\Repositories\ProductReviewRepository;
 use Webkul\RMA\Repositories\RMARepository;
 use Webkul\RMA\Repositories\RMAStatusRepository;
+use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\InvoiceRepository;
 use Webkul\Sales\Repositories\RefundRepository;
 use Webkul\Sales\Repositories\ShipmentRepository;
@@ -201,11 +202,13 @@ class SellerWorkspaceController extends Controller
             'payment' => ['nullable', 'string', 'max:100', 'in:'.implode(',', array_keys($this->paymentMethodTitles()))],
             'period' => ['nullable', 'string', 'in:'.implode(',', array_keys(OrderQueueRepository::PERIODS))],
             'age' => ['nullable', 'string', 'in:'.implode(',', UnpaidOrderStatus::AGES)],
+            'buyer' => ['nullable', 'integer', 'min:1'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
         $age = $data['age'] ?? null;
         $queue = $age ? 'awaiting_payment' : ($data['queue'] ?? null);
+        $buyer = isset($data['buyer']) ? $this->orderQueueRepository->resetScope()->findOrFail($data['buyer']) : null;
 
         return $this->page('orders', [
             'queue' => $queue,
@@ -214,9 +217,11 @@ class SellerWorkspaceController extends Controller
             'payment' => $data['payment'] ?? null,
             'period' => $data['period'] ?? null,
             'age' => $age,
+            'buyer' => $buyer?->id,
+            'buyerSummary' => $buyer ? $this->orderQueueRepository->buyerSummary($buyer) : null,
             'paymentMethods' => $this->paymentMethodTitles(),
             'stages' => $this->orderQueueRepository->workflowCounts(),
-            'rows' => $this->orderList($queue, $data['search'] ?? null, self::PER_PAGE, $data['workflow'] ?? null, $data['payment'] ?? null, $data['period'] ?? null, $age),
+            'rows' => $this->orderList($queue, $data['search'] ?? null, self::PER_PAGE, $data['workflow'] ?? null, $data['payment'] ?? null, $data['period'] ?? null, $age, $buyer),
         ]);
     }
 
@@ -233,6 +238,20 @@ class SellerWorkspaceController extends Controller
                 ->with('order')
                 ->scopeQuery(fn ($query) => $query->orderByDesc('id'))
                 ->paginate(self::PER_PAGE),
+        ]);
+    }
+
+    /**
+     * The latest orders of the customer who placed the given order, for the panel beside the order list.
+     */
+    public function buyerOrders(int $id): View
+    {
+        $order = $this->orderQueueRepository->resetScope()->findOrFail($id);
+
+        return view('msp-admin-theme::orders.buyer-panel', [
+            'current' => $order->id,
+            'summary' => $this->orderQueueRepository->buyerSummary($order),
+            'rows' => $this->orderList(null, null, self::PER_PAGE, buyer: $order),
         ]);
     }
 
@@ -598,11 +617,11 @@ class SellerWorkspaceController extends Controller
     /**
      * Page through orders, optionally by queue, task list stage, unpaid age and order number or customer name.
      */
-    protected function orderList(?string $queue, ?string $search, int $perPage, ?string $workflow = null, ?string $payment = null, ?string $period = null, ?string $age = null)
+    protected function orderList(?string $queue, ?string $search, int $perPage, ?string $workflow = null, ?string $payment = null, ?string $period = null, ?string $age = null, ?Order $buyer = null)
     {
         $rows = $this->orderQueueRepository->resetScope()
             ->with(['payment', 'shipments', 'addresses', 'items.product.images'])
-            ->scopeQuery(function ($query) use ($queue, $search, $workflow, $payment, $period, $age) {
+            ->scopeQuery(function ($query) use ($queue, $search, $workflow, $payment, $period, $age, $buyer) {
                 if ($queue) {
                     $this->orderQueueRepository->constrainQueue($query, $queue);
                 }
@@ -613,6 +632,10 @@ class SellerWorkspaceController extends Controller
 
                 if ($workflow) {
                     $this->orderQueueRepository->constrainWorkflow($query, $workflow);
+                }
+
+                if ($buyer) {
+                    $this->orderQueueRepository->constrainBuyer($query, $buyer);
                 }
 
                 $this->orderQueueRepository->constrainFilters($query, $search, $payment, $period);

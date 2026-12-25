@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Menu amministrazione',
         'admin' => 'ADMIN',
-        'badge' => ':count ordini da gestire',
+        'badge' => ':count da gestire',
         'view-store' => 'Vedi negozio',
         'sign-out' => 'Esci',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filtra',
         'clear-filters' => 'Cancella filtri',
+
+        'history' => [
+            'title' => 'Storico ordini: :name',
+            'summary' => 'Ordini: :count · Pagato: :amount',
+            'open' => 'Vedi tutti gli ordini di :name',
+            'back' => 'Torna a tutti gli ordini',
+        ],
 
         'columns' => [
             'order' => 'Ordine',

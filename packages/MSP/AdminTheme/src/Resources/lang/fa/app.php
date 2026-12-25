@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'منوی مدیریت',
         'admin' => 'مدیریت',
-        'badge' => ':count سفارش نیاز به اقدام دارد',
+        'badge' => ':count مورد نیاز به اقدام دارد',
         'view-store' => 'مشاهده فروشگاه',
         'sign-out' => 'خروج',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'فیلتر',
         'clear-filters' => 'پاک کردن فیلترها',
+
+        'history' => [
+            'title' => 'سابقه سفارش‌ها: :name',
+            'summary' => 'سفارش‌ها: :count · پرداخت‌شده: :amount',
+            'open' => 'دیدن همه سفارش‌های :name',
+            'back' => 'بازگشت به همه سفارش‌ها',
+        ],
 
         'columns' => [
             'order' => 'سفارش',

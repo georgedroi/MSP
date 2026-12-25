@@ -30,7 +30,7 @@ function mspListStudio(): void
 
     AdminThemeServiceProvider::useStudioViews();
 
-    Cache::forget('msp-admin-theme.orders-badge');
+    Cache::forget('msp-admin-theme.menu-badges');
 }
 
 /**
@@ -546,4 +546,46 @@ it('shows a voided order\'s refund as due with a form to record it, then as sent
         ->and($xpath->query($row.'//*[@data-refund="sent"]')->item(0)?->textContent)->toContain('TNG-1');
 
     get(route('admin.sales.orders.view', $order->id))->assertOk()->assertSeeText('TNG-1')->assertDontSee('name="payback_reference"', false);
+});
+
+it('links the customer to their order history, matched by account or e-mail', function () {
+    mspListStudio();
+    $this->loginAsAdmin();
+
+    $first = mspListOrder(Order::STATUS_COMPLETED, 'delivered', 'duitnowqr_manual', '0111');
+    $guest = mspListOrder(Order::STATUS_CANCELED, OrderWorkflow::VOID, 'duitnowqr_manual', '0111');
+    $other = mspListOrder(Order::STATUS_PROCESSING, 'confirmed', 'duitnowqr_manual', '0222');
+
+    $first->forceFill(['customer_email' => 'buyer@example.com', 'base_grand_total_invoiced' => 50, 'base_grand_total_refunded' => 10])->save();
+    $guest->forceFill(['customer_id' => null, 'customer_email' => 'buyer@example.com', 'base_grand_total_invoiced' => 0, 'base_grand_total_refunded' => 0])->save();
+    $other->forceFill(['customer_id' => null, 'customer_email' => 'someone@example.com'])->save();
+
+    $url = route('admin.seller_workspace.orders', ['buyer' => $first->id]);
+
+    expect(get(route('admin.seller_workspace.orders'))->assertOk()->getContent())
+        ->toContain('href="'.$url.'"')
+        ->not->toContain('data-msp-history');
+
+    $html = get($url)->assertOk()->assertSeeText('Orders: 2 · Paid: '.core()->formatBasePrice(40))->getContent();
+
+    expect($html)->toContain('Order history: Aiman Rahman')
+        ->toContain('data-order="'.$first->increment_id.'"')
+        ->toContain('data-order="'.$guest->increment_id.'"')
+        ->not->toContain('data-order="'.$other->increment_id.'"')
+        ->not->toContain('buyer@example.com');
+
+    get(route('admin.seller_workspace.orders', ['buyer' => 99999999]))->assertNotFound();
+
+    $panel = get(route('admin.seller_workspace.buyer_orders', $first->id))->assertOk()->assertSeeText('Orders: 2 · Paid: '.core()->formatBasePrice(40))->getContent();
+
+    expect($panel)->toContain('data-history-order="'.$first->increment_id.'"')
+        ->toContain('data-history-order="'.$guest->increment_id.'"')
+        ->not->toContain('data-history-order="'.$other->increment_id.'"')
+        ->not->toContain('<html');
+
+    get(route('admin.seller_workspace.buyer_orders', 99999999))->assertNotFound();
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['dashboard']])->id]));
+
+    get(route('admin.seller_workspace.buyer_orders', $first->id))->assertUnauthorized();
 });

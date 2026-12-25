@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Admin menu',
         'admin' => 'ADMIN',
-        'badge' => ':count orders need action',
+        'badge' => ':count need action',
         'view-store' => 'View store',
         'sign-out' => 'Sign out',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Filter',
         'clear-filters' => 'Clear filters',
+
+        'history' => [
+            'title' => 'Order history: :name',
+            'summary' => 'Orders: :count · Paid: :amount',
+            'open' => 'See all orders from :name',
+            'back' => 'Back to all orders',
+        ],
 
         'columns' => [
             'order' => 'Order',

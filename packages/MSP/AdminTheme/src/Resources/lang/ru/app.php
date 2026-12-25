@@ -4,7 +4,7 @@ return [
     'menu' => [
         'label' => 'Меню администратора',
         'admin' => 'АДМИН',
-        'badge' => 'Заказов, требующих действий: :count',
+        'badge' => 'Требует действий: :count',
         'view-store' => 'Открыть магазин',
         'sign-out' => 'Выйти',
         'language' => 'Language',
@@ -155,6 +155,13 @@ return [
 
         'filter' => 'Фильтр',
         'clear-filters' => 'Сбросить фильтры',
+
+        'history' => [
+            'title' => 'История заказов: :name',
+            'summary' => 'Заказы: :count · Оплачено: :amount',
+            'open' => 'Все заказы клиента :name',
+            'back' => 'Назад ко всем заказам',
+        ],
 
         'columns' => [
             'order' => 'Заказ',

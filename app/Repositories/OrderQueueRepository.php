@@ -109,6 +109,37 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
+     * Keep only the orders of the customer who placed the given order: the same account or, for guests too, the same
+     * e-mail address.
+     */
+    public function constrainBuyer(Builder|EloquentBuilder $query, Order $order): Builder|EloquentBuilder
+    {
+        return $query->where(fn ($query) => $query
+            ->where('orders.id', $order->id)
+            ->when($order->customer_id, fn ($query, $id) => $query->orWhere('orders.customer_id', $id))
+            ->when($order->customer_email, fn ($query, $email) => $query->orWhere('orders.customer_email', $email)));
+    }
+
+    /**
+     * How many orders the customer who placed the given order has made, and what they paid less refunds.
+     *
+     * @return array{name: string, orders: int, paid: float}
+     */
+    public function buyerSummary(Order $order): array
+    {
+        $totals = $this->constrainBuyer($this->model->newQuery(), $order)
+            ->selectRaw('COUNT(*) as orders, SUM(COALESCE(base_grand_total_invoiced, 0) - COALESCE(base_grand_total_refunded, 0)) as paid')
+            ->toBase()
+            ->first();
+
+        return [
+            'name' => trim($order->customer_first_name.' '.$order->customer_last_name),
+            'orders' => (int) $totals->orders,
+            'paid' => (float) $totals->paid,
+        ];
+    }
+
+    /**
      * Sort a queue newest first; in the void queue, orders whose refund still has to be sent come before the others.
      */
     public function orderQueue(Builder|EloquentBuilder $query, ?string $queue): Builder|EloquentBuilder

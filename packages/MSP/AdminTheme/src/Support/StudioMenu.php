@@ -3,8 +3,11 @@
 namespace MSP\AdminTheme\Support;
 
 use App\Repositories\OrderQueueRepository;
+use App\Repositories\TngPaymentNotificationRepository;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
+use Webkul\RMA\Repositories\RMARepository;
+use Webkul\Sales\Repositories\RefundRepository;
 
 /**
  * The studio admin menu: existing admin pages regrouped by task (Today, Orders, Products, Customers, Promotions,
@@ -94,14 +97,24 @@ class StudioMenu
     ];
 
     /**
-     * Order queues counted on the Orders badge: payments to verify and paid orders to ship.
+     * Order queues counted on the Manage Orders badge: payments to verify and paid orders to ship.
      */
     public const BADGE_QUEUES = ['to_verify', 'to_ship'];
 
     /**
+     * Cache key of the badge counts.
+     */
+    public const BADGE_CACHE = 'msp-admin-theme.menu-badges';
+
+    /**
      * Create the menu.
      */
-    public function __construct(protected OrderQueueRepository $orderQueueRepository) {}
+    public function __construct(
+        protected OrderQueueRepository $orderQueueRepository,
+        protected TngPaymentNotificationRepository $tngPaymentNotificationRepository,
+        protected RMARepository $rmaRepository,
+        protected RefundRepository $refundRepository
+    ) {}
 
     /**
      * The menu items with their links, including the links other packages add through msp-admin-theme.extra_links.
@@ -185,14 +198,24 @@ class StudioMenu
     }
 
     /**
-     * Orders waiting for staff (payments to verify plus orders to ship), counted at most once a minute.
+     * What waits for staff behind the given links, by link and without the zeros: orders to verify or ship, payments
+     * that matched no order, and returns to settle plus refunds to send. No order is counted on two links, so the
+     * numbers add up to the item's own badge. Counted at most once a minute, and again right after staff saved something.
+     *
+     * @return array<string, int>
      */
-    public function ordersBadge(): int
+    public function badges(array $links): array
     {
-        return (int) Cache::remember('msp-admin-theme.orders-badge', (int) config('msp-admin-theme.badge_ttl', 60), function () {
-            $counts = $this->orderQueueRepository->queueCounts();
+        if (session()->has('success')) {
+            Cache::forget(self::BADGE_CACHE);
+        }
 
-            return array_sum(array_intersect_key($counts, array_flip(self::BADGE_QUEUES)));
-        });
+        $counts = Cache::remember(self::BADGE_CACHE, (int) config('msp-admin-theme.badge_ttl', 60), fn () => [
+            'all-orders' => array_sum(array_intersect_key($this->orderQueueRepository->queueCounts(), array_flip(self::BADGE_QUEUES))),
+            'verify-payments' => $this->tngPaymentNotificationRepository->unmatched()->count(),
+            'returns' => $this->rmaRepository->countToReview() + $this->refundRepository->countPaybacksDue(),
+        ]);
+
+        return array_filter(array_intersect_key($counts, $links));
     }
 }
