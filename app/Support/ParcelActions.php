@@ -523,11 +523,13 @@ class ParcelActions
             return $orders->find($orderId);
         }
 
-        if (! preg_match('/^MSP(.+?)(-X\d+)?$/', (string) $parcel['reference'], $match)) {
+        $numbers = ParcelReference::orderNumbers((string) $parcel['reference']);
+
+        if (! $numbers) {
             return null;
         }
 
-        $order = $orders->findOneByField('increment_id', $match[1]);
+        $order = $orders->findWhereIn('increment_id', $numbers)->sortBy(fn ($order) => array_search($order->increment_id, $numbers))->first();
 
         return $order && $parcel['receiver_postcode'] !== '' && (string) $order->shipping_address?->postcode === $parcel['receiver_postcode'] ? $order : null;
     }

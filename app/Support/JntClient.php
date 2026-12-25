@@ -107,7 +107,7 @@ class JntClient
         return [
             'customerCode' => $this->config['customer_code'],
             'password' => $this->config['customer_password'] ?? null,
-            'txlogisticId' => 'MSP'.$order->increment_id,
+            'txlogisticId' => ParcelReference::for($order),
             'serviceType' => $this->config['service_type'] ?? 'EZ',
             'sender' => [
                 'name' => $sender['name'] ?? null,

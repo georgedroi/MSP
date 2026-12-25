@@ -96,6 +96,17 @@ class Invoice extends Model implements InvoiceContract
     }
 
     /**
+     * The invoice number customers see, made from the order number so it does not count the store's invoices; a second
+     * invoice of the same order adds -2, and so on. Staff keep the running number in increment_id.
+     */
+    public function getCustomerNumberAttribute(): string
+    {
+        $position = static::query()->where('order_id', $this->order_id)->where('id', '<=', $this->id)->count();
+
+        return 'INV-'.$this->order->increment_id.($position > 1 ? '-'.$position : '');
+    }
+
+    /**
      * Get the order that belongs to the invoice.
      */
     public function order(): BelongsTo

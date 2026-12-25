@@ -252,7 +252,7 @@
                                     </b>
 
                                     <span>
-                                        #{{ $invoice->increment_id ?? $invoice->id }}
+                                        #{{ $invoice->customer_number }}
                                     </span>
                                 </td>
                             @endif

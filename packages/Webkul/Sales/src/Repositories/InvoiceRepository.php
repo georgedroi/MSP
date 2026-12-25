@@ -231,6 +231,20 @@ class InvoiceRepository extends Repository
     }
 
     /**
+     * Find a customer's own invoice by the number they see on it, or by its id so that older links keep working.
+     */
+    public function findForCustomer(string $reference, int $customerId): ?Invoice
+    {
+        $invoices = $this->model->newQuery()->whereHas('order', fn ($query) => $query->where('customer_id', $customerId));
+
+        if (ctype_digit($reference)) {
+            return $invoices->find((int) $reference);
+        }
+
+        return $invoices->with('order')->get()->firstWhere('customer_number', $reference);
+    }
+
+    /**
      * Generate increment id.
      *
      * @return int

@@ -347,7 +347,7 @@ class ToShipQueue
         if ($booking->created_at?->lt(now()->subHours(self::EP_KEY_HOURS))) {
             throw new ShipmentRefusedException(trans('admin::seller-workspace.to-ship.errors.ep-submit-stale', [
                 'order' => $order->increment_id,
-                'reference' => 'MSP'.$order->increment_id,
+                'reference' => ParcelReference::for($order),
             ]));
         }
 

@@ -21,8 +21,8 @@
         : null;
     $payText = 'RM'.($exactAmount ?? number_format((float) $order->base_grand_total, 2, '.', ''));
     $trackUrl = $customer && (int) $order->customer_id === (int) $customer->id
-        ? route('shop.customers.account.orders.view', $order->id)
-        : ($usesWorkflow ? \Illuminate\Support\Facades\URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDays(30), ['id' => $order->id]) : null);
+        ? route('shop.customers.account.orders.view', $order->link_key)
+        : ($usesWorkflow ? \Illuminate\Support\Facades\URL::temporarySignedRoute('payment.orders.receipt.show', now()->addDays(30), ['id' => $order->link_key]) : null);
     $canSaveDetails = $order->is_guest && ! $customer && (int) session(\App\Services\CheckoutAccount::ORDER_SESSION_KEY) === (int) $order->id;
     $orderEvents = app(\App\Repositories\OrderEventRepository::class)->forOrder((int) $order->id);
     $liveStage = $usesWorkflow ? $stage : (string) $order->status;
@@ -110,7 +110,7 @@
                                         data-caption="{{ trans('payment::app.tng-pay-exactly', ['amount' => $payText]) }}"
                                         data-order="{{ trans('payment::app.qr-order', ['order' => $order->increment_id]) }}"
                                         data-file="msp-order-{{ $order->increment_id }}-{{ str_replace('.', '-', $payText) }}.png"
-                                        data-key="msp-qr-saved-{{ $order->id }}"
+                                        data-key="msp-qr-saved-{{ $order->increment_id }}"
                                     >
                                         <img
                                             src="{{ $instructions['qr_image'] }}"

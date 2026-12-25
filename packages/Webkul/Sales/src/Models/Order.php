@@ -188,6 +188,23 @@ class Order extends Model implements OrderContract
     }
 
     /**
+     * What stands for an order in customer links: its number, or its id when the number is only digits, so a link
+     * made with an id can never open an older order that happens to carry that number.
+     */
+    public static function linkKeyFor(string $incrementId, int $id): string
+    {
+        return ctype_digit($incrementId) ? (string) $id : $incrementId;
+    }
+
+    /**
+     * What stands for this order in customer links.
+     */
+    public function getLinkKeyAttribute(): string
+    {
+        return static::linkKeyFor((string) $this->increment_id, (int) $this->id);
+    }
+
+    /**
      * Get the order invoices record associated with the order.
      */
     public function invoices(): HasMany

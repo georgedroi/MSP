@@ -54,10 +54,10 @@
                         <span class="font-medium text-gray-500">@lang('shop::app.rma.view-customer-rma.order-id')</span>
 
                         <a 
-                            href="{{ route('shop.customers.account.orders.view', $rma->order_id) }}" 
+                            href="{{ route('shop.customers.account.orders.view', $rma->order->link_key) }}" 
                             class="text-blue-600 hover:underline" target="_blank"
                         >
-                            #{{ $rma->order_id }}
+                            #{{ $rma->order->increment_id }}
                         </a>
                     </div>
 
