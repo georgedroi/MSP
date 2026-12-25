@@ -939,4 +939,19 @@ return [
         'to-verify' => ':count оплата на проверку|:count оплаты на проверку',
         'show' => 'Показать',
     ],
+
+    'alerts' => [
+        'turn-on' => 'Turn on desktop alerts for new orders',
+        'turn-off' => 'Desktop alerts for new orders are on. Turn off',
+        'enabled' => 'Desktop alerts are on. Keep one admin tab open, even minimised, and new orders will pop up here.',
+        'disabled' => 'Desktop alerts are off.',
+        'blocked' => 'Your browser is blocking notifications for this site. Click the icon beside the web address, allow Notifications, then try again.',
+        'failed' => 'The alerts could not be turned on. Check your connection and try again.',
+        'new-order' => 'New order :number',
+        'new-order-body' => 'Total :total. Click to open the order.',
+        'new-orders' => ':count new orders',
+        'new-orders-body' => 'Click to open the order list.',
+        'paused' => 'New order alerts are paused',
+        'paused-body' => 'You have been signed out of the store admin. Sign in again to keep getting alerts.',
+    ],
 ];
