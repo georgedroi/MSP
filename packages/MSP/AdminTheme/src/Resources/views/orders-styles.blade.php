@@ -56,6 +56,17 @@
     .msp-orders-more-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; display: flex; flex-direction: column; min-width: 200px; padding: 6px; border: 1px solid var(--msp-line); border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, .12); }
     .msp-orders-more-menu a, .msp-orders-more-menu button { display: block; width: 100%; min-height: 40px; padding: 10px 12px; border: 0; border-radius: 6px; background: none; color: var(--msp-ink); font: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
     .msp-orders-more-menu a:hover, .msp-orders-more-menu button:hover { background: var(--msp-row-line); }
+    .msp-refund-due { display: inline-block; align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: var(--msp-bad); color: #fff; font-size: 12px; font-weight: 700; line-height: 18px; }
+    .msp-orders-tabs .msp-refund-due { align-self: center; margin-left: 4px; }
+    .msp-refund-done { overflow-wrap: anywhere; }
+    .msp-refund-title { color: var(--msp-bad); }
+    .msp-refund-menu { width: 270px; gap: 10px; padding: 14px; }
+    .msp-refund-card { display: flex; flex-direction: column; gap: 10px; max-width: 360px; }
+    .msp-refund-help { margin: 0; color: var(--msp-soft-text); font-size: 13px; line-height: 1.4; white-space: normal; }
+    .msp-refund-field span { display: block; margin-bottom: 4px; }
+    .msp-refund-field { display: block; color: var(--msp-soft-text); font-size: 12px; text-align: left; }
+    .msp-refund-field input { box-sizing: border-box; width: 100%; height: 44px; padding: 0 10px; border: 1px solid var(--msp-line-2); border-radius: 8px; background: #fff; color: var(--msp-ink); font: inherit; font-size: 14px; }
+    .msp-orders-more-menu.msp-refund-menu [data-refund-save] { background: var(--msp-black); color: #fff; text-align: center; }
     .msp-orders-more-menu .is-danger { color: var(--msp-bad); }
     .msp-orders-empty { padding: 28px 12px; color: var(--msp-muted); text-align: center; }
     .msp-orders-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-top: 1px solid var(--msp-line); color: var(--msp-muted); font-size: 13px; }
@@ -185,5 +196,8 @@
         .msp-orders-toolbar-actions { width: 100%; }
         .msp-orders-toolbar-actions .msp-orders-btn { flex: 1 1 auto; min-height: 44px; }
         .msp-orders-item-head .msp-orders-check input, .msp-orders-toolbar .msp-orders-check input { width: 24px; height: 24px; }
+    }
+    @media (max-width: 767px) {
+        .msp-orders-more-menu.msp-refund-menu { right: auto; left: 0; }
     }
 </style>

@@ -17,7 +17,8 @@ use Webkul\Sales\Repositories\RefundRepository;
 /**
  * Void a paid order the courier has not collected: its courier booking is cancelled at EasyParcel first, then
  * its shipment is undone, everything still refundable is recorded as refunded, and the order closes as Void. The
- * store's payment methods are all manual, so the refund is a record only: staff send the money back themselves.
+ * store's payment methods are all manual, so the refund stays due until staff send the money
+ * back themselves and record it (RefundPayback).
  */
 class OrderVoid
 {
@@ -139,10 +140,12 @@ class OrderVoid
         ]);
 
         try {
-            $this->refundRepository->create(['order_id' => $orderId, 'refund' => $this->refundData($order, $amount)]);
+            $refund = $this->refundRepository->create(['order_id' => $orderId, 'refund' => $this->refundData($order, $amount)]);
         } catch (ValidationException $exception) {
             throw new ShipmentRefusedException(trans('admin::order-status.void-refused', ['order' => $order->increment_id]), 0, $exception);
         }
+
+        $this->refundRepository->update(['payback_status' => RefundRepository::PAYBACK_DUE], $refund->id);
 
         return $amount;
     }

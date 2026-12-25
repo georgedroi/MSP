@@ -238,8 +238,23 @@
                             @break
 
                         @default
-                            <h2>{{ trans('msp-admin-theme::app.order.other.title') }}</h2>
-                            <p>{{ trans('msp-admin-theme::app.order.other.help') }}</p>
+                            @if ($refund = $studio['refund'])
+                                @if ($refund->payback_status === \Webkul\Sales\Repositories\RefundRepository::PAYBACK_DUE)
+                                    <h2 class="msp-refund-title" data-refund="due">{{ trans('admin::order-status.refund-due', ['amount' => core()->formatBasePrice($refund->base_grand_total)]) }}</h2>
+                                    @if ($can['refund'])
+                                        <form id="msp-refund-{{ $o->id }}" class="msp-refund-card" method="post" action="{{ route('admin.sales.orders.refund_sent', $o->id) }}">
+                                            @csrf
+                                            @include('msp-admin-theme::orders.refund-fields', ['form' => 'msp-refund-'.$o->id])
+                                        </form>
+                                    @endif
+                                @else
+                                    <h2>{{ trans('admin::order-status.refund-sent') }}</h2>
+                                    <p data-refund="sent">{{ trans('admin::order-status.refund-sent-on', ['amount' => core()->formatBasePrice($refund->base_grand_total), 'date' => $refund->payback_date, 'reference' => $refund->payback_reference]) }}</p>
+                                @endif
+                            @else
+                                <h2>{{ trans('msp-admin-theme::app.order.other.title') }}</h2>
+                                <p>{{ trans('msp-admin-theme::app.order.other.help') }}</p>
+                            @endif
                     @endswitch
                 </section>
 

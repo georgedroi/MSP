@@ -4,9 +4,12 @@ namespace MSP\AdminTheme\Http\ViewComposers;
 
 use App\Repositories\EasyParcelBookingRepository;
 use App\Repositories\TngPaymentAmountRepository;
+use App\Support\OrderWorkflow;
 use App\Support\ToShipQueue;
 use Illuminate\Pagination\AbstractPaginator;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use Webkul\Sales\Repositories\RefundRepository;
 
 /**
  * Adds the studio order list's data to the workspace Orders view: the status tabs in working order, which bulk actions
@@ -63,7 +66,8 @@ class OrdersComposer
     public function __construct(
         protected ToShipQueue $toShipQueue,
         protected TngPaymentAmountRepository $tngPaymentAmountRepository,
-        protected EasyParcelBookingRepository $easyParcelBookingRepository
+        protected EasyParcelBookingRepository $easyParcelBookingRepository,
+        protected RefundRepository $refundRepository
     ) {}
 
     /**
@@ -80,6 +84,9 @@ class OrdersComposer
             'canCancel' => bouncer()->hasPermission('sales.orders.cancel'),
             'canBook' => bouncer()->hasPermission('sales.to_ship'),
             'canVoid' => bouncer()->hasPermission('sales.orders.workflow') && bouncer()->hasPermission('sales.to_ship') && bouncer()->hasPermission('sales.refunds.create'),
+            'canRefund' => bouncer()->hasPermission('sales.refunds.create'),
+            'refunds' => $this->refunds($view->getData()['rows'] ?? []),
+            'refundsDue' => $this->refundRepository->countPaybacksDue(),
             'parcels' => $this->parcelNumbers($view->getData()['rows'] ?? []),
             'awb' => $this->awbUrls($view->getData()['rows'] ?? []),
             'tngVerify' => $this->tngVerify($view->getData()['rows'] ?? []),
@@ -97,6 +104,17 @@ class OrdersComposer
             ->filter(fn ($order) => in_array(self::ACTIONS[$order->workspace_status] ?? null, ['packed', 'mark-shipped'], true) && $this->toShipQueue->hasAwb($order))
             ->mapWithKeys(fn ($order) => [$order->id => $this->toShipQueue->awbUrl($order)])
             ->all();
+    }
+
+    /**
+     * The refund, still due or already sent, of each listed order staff voided after it was paid, by order id.
+     */
+    protected function refunds(iterable $rows): Collection
+    {
+        return $this->refundRepository->paybacks(collect($rows instanceof AbstractPaginator ? $rows->items() : $rows)
+            ->where('workspace_status', OrderWorkflow::VOID)
+            ->pluck('id')
+            ->all());
     }
 
     /**

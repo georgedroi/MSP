@@ -3,6 +3,7 @@
 namespace Webkul\Sales\Repositories;
 
 use Illuminate\Container\Container;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +14,16 @@ use Webkul\Sales\Exceptions\InvalidRefundQuantityException;
 
 class RefundRepository extends Repository
 {
+    /**
+     * A voided order's refund whose money staff still have to send back.
+     */
+    public const PAYBACK_DUE = 'due';
+
+    /**
+     * A voided order's refund whose money was sent back.
+     */
+    public const PAYBACK_SENT = 'sent';
+
     /**
      * Create a new repository instance.
      */
@@ -32,6 +43,40 @@ class RefundRepository extends Repository
     public function model(): string
     {
         return 'Webkul\Sales\Contracts\Refund';
+    }
+
+    /**
+     * The tracked refunds, due or sent, of the given orders, by order id.
+     */
+    public function paybacks(array $orderIds): Collection
+    {
+        return $this->model->newQuery()
+            ->whereIn('order_id', $orderIds)
+            ->whereNotNull('payback_status')
+            ->orderBy('id')
+            ->get()
+            ->keyBy('order_id');
+    }
+
+    /**
+     * Count the refunds whose money still has to be sent back.
+     */
+    public function countPaybacksDue(): int
+    {
+        return $this->model->newQuery()->where('payback_status', self::PAYBACK_DUE)->count();
+    }
+
+    /**
+     * Record a due refund as sent. Only the first caller gets true, so it is never recorded twice.
+     */
+    public function recordPayback(int $id, string $date, string $reference, ?int $adminId): bool
+    {
+        return $this->model->newQuery()->whereKey($id)->where('payback_status', self::PAYBACK_DUE)->update([
+            'payback_status' => self::PAYBACK_SENT,
+            'payback_date' => $date,
+            'payback_reference' => $reference,
+            'payback_by' => $adminId,
+        ]) === 1;
     }
 
     /**

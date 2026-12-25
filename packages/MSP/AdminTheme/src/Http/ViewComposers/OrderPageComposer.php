@@ -11,6 +11,7 @@ use App\Support\WhatsAppMessage;
 use Illuminate\View\View;
 use Webkul\Payment\Repositories\PaymentReceiptRepository;
 use Webkul\Sales\Models\OrderAddress;
+use Webkul\Sales\Repositories\RefundRepository;
 
 /**
  * Gives the studio order page its data: where the order is in Verify payment → Pack → To ship → Delivered, the one next
@@ -51,7 +52,8 @@ class OrderPageComposer
         protected PaymentReceiptRepository $paymentReceiptRepository,
         protected TngPaymentAmountRepository $tngPaymentAmountRepository,
         protected ToShipQueue $toShipQueue,
-        protected OrderEventRepository $orderEventRepository
+        protected OrderEventRepository $orderEventRepository,
+        protected RefundRepository $refundRepository
     ) {}
 
     /**
@@ -99,6 +101,7 @@ class OrderPageComposer
                 : null,
             'weight' => round((float) $order->items->sum(fn ($item) => (float) $item->weight * (float) $item->qty_ordered), 2),
             'shipment' => $order->shipments->sortByDesc('id')->first(),
+            'refund' => $stage === OrderWorkflow::VOID ? $this->refundRepository->paybacks([$order->id])->first() : null,
             'awbUrl' => in_array($step, ['pack', 'handover', 'shipped'], true) ? $this->toShipQueue->awbUrl($order) : null,
             'customerOrders' => $this->customerOrders($order),
             'comments' => $order->comments->sortByDesc('id')->take(5)->values(),
@@ -111,6 +114,7 @@ class OrderPageComposer
                 'tng' => bouncer()->hasPermission('sales.tng_payments'),
                 'ship' => bouncer()->hasPermission('sales.to_ship'),
                 'generate' => bouncer()->hasPermission('sales.to_ship') && $this->toShipQueue->generator() !== null,
+                'refund' => bouncer()->hasPermission('sales.refunds.create'),
                 'manage' => bouncer()->hasPermission('sales.orders.cancel') || bouncer()->hasPermission('sales.refunds.create'),
             ],
         ]);

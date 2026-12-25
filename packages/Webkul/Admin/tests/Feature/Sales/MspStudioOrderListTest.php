@@ -13,6 +13,7 @@ use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderAddress;
 use Webkul\Sales\Models\OrderItem;
 use Webkul\Sales\Models\OrderPayment;
+use Webkul\Sales\Models\Refund;
 use Webkul\Sales\Models\Shipment;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
@@ -507,4 +508,42 @@ it('shows a packed order as To Handover in green with Handover and a menu to pri
         ->and($row($typed, $more.'//button[@data-more="booking"]')->item(0)?->hasAttribute('disabled'))->toBeTrue()
         ->and(trim($xpath->query('//a[@data-tab="to_ship"]')->item(0)->firstChild->textContent))->toBe('To Handover')
         ->and($html)->toContain('.msp-orders-c-status .msp-orders-pill[data-stage="ready_to_ship"]');
+});
+
+it('shows a voided order\'s refund as due with a form to record it, then as sent, on the list and the order page', function () {
+    mspListStudio();
+    $this->loginAsAdmin();
+
+    $order = mspListOrder(Order::STATUS_CLOSED, 'void', 'tngewallet', '0121111111');
+    $expired = mspListOrder(Order::STATUS_CANCELED, 'auto_cancelled', 'tngewallet', '0122222222');
+    $refund = Refund::factory()->create(['order_id' => $order->id, 'state' => 'refunded', 'grand_total' => 45.5, 'base_grand_total' => 45.5, 'payback_status' => 'due']);
+
+    $list = function () {
+        $document = new DOMDocument;
+        @$document->loadHTML(get(route('admin.seller_workspace.orders', ['queue' => 'void']))->assertOk()->getContent());
+
+        return new DOMXPath($document);
+    };
+
+    $xpath = $list();
+    $row = '//article[@data-order="'.$order->increment_id.'"]';
+    $due = trans('admin::order-status.refund-due', ['amount' => core()->formatBasePrice(45.5)]);
+
+    expect(trim($xpath->query($row.'//*[@data-refund="due"]')->item(0)?->textContent ?? ''))->toBe($due)
+        ->and($xpath->query('//a[@data-tab="void"]//*[@data-refunds-due]')->length)->toBe(1)
+        ->and($xpath->query($row.'//input[@form="msp-refund-'.$order->id.'"]')->length)->toBe(2)
+        ->and($xpath->query('//form[@id="msp-refund-'.$order->id.'"]')->item(0)?->getAttribute('action'))->toBe(route('admin.sales.orders.refund_sent', $order->id))
+        ->and($xpath->query('//article[@data-order="'.$expired->increment_id.'"]//*[@data-refund or @data-refund-form]')->length)->toBe(0);
+
+    get(route('admin.sales.orders.view', $order->id))->assertOk()->assertSeeText($due)->assertSee('name="payback_reference"', false);
+
+    post(route('admin.sales.orders.refund_sent', $order->id), ['payback_date' => now()->format('Y-m-d'), 'payback_reference' => 'TNG-1'])->assertSessionHas('success');
+
+    $xpath = $list();
+
+    expect($xpath->query($row.'//*[@data-refund="due" or @data-refund-form]')->length)->toBe(0)
+        ->and($xpath->query('//*[@data-refunds-due]')->length)->toBe(0)
+        ->and($xpath->query($row.'//*[@data-refund="sent"]')->item(0)?->textContent)->toContain('TNG-1');
+
+    get(route('admin.sales.orders.view', $order->id))->assertOk()->assertSeeText('TNG-1')->assertDontSee('name="payback_reference"', false);
 });

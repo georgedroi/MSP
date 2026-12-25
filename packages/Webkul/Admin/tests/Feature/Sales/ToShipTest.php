@@ -25,6 +25,8 @@ use Webkul\Sales\Models\OrderAddress;
 use Webkul\Sales\Models\OrderItem;
 use Webkul\Sales\Models\OrderPayment;
 use Webkul\Sales\Models\Shipment;
+use Webkul\Sales\Repositories\RefundRepository;
+use Webkul\Shop\Mail\Order\RefundedNotification;
 use Webkul\Shop\Mail\Order\ShippedNotification;
 use Webkul\User\Models\Admin;
 use Webkul\User\Models\Role;
@@ -1383,6 +1385,80 @@ it('voids a paid order still being packed, with its parcel booked or not yet', f
             ->and((float) $order->fresh()->base_grand_total_refunded)->toBe(10.0)
             ->and(DB::table('refunds')->where('order_id', $order->id)->count())->toBe(1);
     }
+});
+
+it('keeps a voided order\'s refund due, and e-mails the customer only once staff record it as sent', function () {
+    $order = toShipOrder();
+    $older = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    $send = fn (array $data = []) => post(route('admin.sales.orders.refund_sent', $order->id), $data + ['payback_date' => now()->format('Y-m-d'), 'payback_reference' => 'TNG-778899']);
+
+    $send()->assertSessionHas('error', trans('admin::order-status.refund-none'));
+
+    post(route('admin.sales.orders.void', $order->id))->assertSessionHas('success');
+    post(route('admin.sales.orders.void', $older->id))->assertSessionHas('success');
+
+    $refund = fn (Order $order) => DB::table('refunds')->where('order_id', $order->id)->first();
+
+    expect($refund($order)->payback_status)->toBe('due')
+        ->and((int) $refund($order)->email_sent)->toBe(0)
+        ->and(app(RefundRepository::class)->countPaybacksDue())->toBe(2);
+
+    Mail::assertNotQueued(RefundedNotification::class);
+
+    $send(['payback_reference' => ''])->assertSessionHasErrors('payback_reference');
+    $send(['payback_date' => now()->addDay()->format('Y-m-d')])->assertSessionHasErrors('payback_date');
+
+    expect($refund($order)->payback_status)->toBe('due');
+
+    $send()->assertSessionHas('success');
+    $send(['payback_reference' => 'AGAIN'])->assertSessionHas('error', trans('admin::order-status.refund-none'));
+
+    Mail::assertQueued(RefundedNotification::class, 1);
+
+    expect($refund($order)->payback_status)->toBe('sent')
+        ->and($refund($order)->payback_reference)->toBe('TNG-778899')
+        ->and($refund($order)->payback_date)->toBe(now()->format('Y-m-d'))
+        ->and((int) $refund($order)->payback_by)->toBe((int) auth()->guard('admin')->id())
+        ->and((int) $refund($order)->email_sent)->toBe(1)
+        ->and($refund($older)->payback_status)->toBe('due')
+        ->and((int) $refund($older)->email_sent)->toBe(0)
+        ->and($order->comments()->where('comment', 'like', '%TNG-778899%')->count())->toBe(1);
+});
+
+it('lists orders with a refund due first in the void queue', function () {
+    $due = toShipOrder();
+    $expired = toShipOrder('awaiting_payment');
+
+    $this->loginAsAdmin();
+
+    post(route('admin.sales.orders.void', $due->id))->assertSessionHas('success');
+
+    $expired->fresh()->forceFill(['status' => Order::STATUS_CANCELED, 'workflow_status' => 'auto_cancelled'])->save();
+
+    expect(array_slice(app(OrderQueueRepository::class)->queueIds('void'), 0, 2))->toBe([$due->id, $expired->id]);
+
+    post(route('admin.sales.orders.refund_sent', $due->id), ['payback_date' => now()->format('Y-m-d'), 'payback_reference' => 'A1'])->assertSessionHas('success');
+
+    expect(array_slice(app(OrderQueueRepository::class)->queueIds('void'), 0, 2))->toBe([$expired->id, $due->id]);
+});
+
+it('refuses to record a refund as sent for staff who may not refund', function () {
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.sales.orders.void', $order->id))->assertSessionHas('success');
+
+    $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['sales', 'sales.orders', 'sales.orders.workflow', 'sales.to_ship']]);
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+    post(route('admin.sales.orders.refund_sent', $order->id), ['payback_date' => now()->format('Y-m-d'), 'payback_reference' => 'A1'])->assertUnauthorized();
+
+    expect(DB::table('refunds')->where('order_id', $order->id)->value('payback_status'))->toBe('due');
 });
 
 it('refuses to void for staff who may pack but not refund', function () {

@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Webkul\RMA\Enums\DefaultRMAStatusEnum;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\OrderRepository;
+use Webkul\Sales\Repositories\RefundRepository;
 
 /**
  * Keep dashboard queues and order filters consistent with manual payment workflow stages.
@@ -108,14 +109,27 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
-     * Ids of the orders in a queue, newest first like the order list, for the order page's previous and next arrows.
+     * Sort a queue newest first; in the void queue, orders whose refund still has to be sent come before the others.
+     */
+    public function orderQueue(Builder|EloquentBuilder $query, ?string $queue): Builder|EloquentBuilder
+    {
+        if ($queue === 'void') {
+            $query->orderByDesc(fn ($query) => $query->selectRaw('COUNT(*)')->from('refunds')
+                ->whereColumn('refunds.order_id', 'orders.id')
+                ->where('refunds.payback_status', RefundRepository::PAYBACK_DUE));
+        }
+
+        return $query->orderByDesc('orders.id');
+    }
+
+    /**
+     * Ids of the orders in a queue, sorted like the order list, for the order page's previous and next arrows.
      *
      * @return array<int, int>
      */
     public function queueIds(string $queue, int $limit = 500): array
     {
-        return $this->constrainQueue($this->model->newQuery(), $queue)
-            ->orderByDesc('orders.id')
+        return $this->orderQueue($this->constrainQueue($this->model->newQuery(), $queue), $queue)
             ->limit($limit)
             ->pluck('orders.id')
             ->map(fn ($id) => (int) $id)

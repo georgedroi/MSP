@@ -64,6 +64,9 @@
                 @if ($tab && $queues[$tab])
                     <span class="msp-orders-count">{{ number_format($queues[$tab]) }}</span>
                 @endif
+                @if ($tab === 'void' && $studioOrders['refundsDue'])
+                    <span class="msp-refund-due" data-refunds-due>{{ trans('admin::order-status.refund-due', ['amount' => number_format($studioOrders['refundsDue'])]) }}</span>
+                @endif
             </a>
         @endforeach
     </nav>
@@ -183,6 +186,8 @@
                     $actionUrl = $studioOrders['tngVerify'][$order->id] ?? $url;
                     $awb = $studioOrders['awb'][$order->id] ?? null;
                     $canPrintOrder = $studioOrders['canPrint'] && $queue !== 'returns' && isset(\MSP\AdminTheme\Http\ViewComposers\OrdersComposer::ACTIONS[$stage]);
+                    $refund = $studioOrders['refunds'][$order->id] ?? null;
+                    $refundDue = $refund?->payback_status === \Webkul\Sales\Repositories\RefundRepository::PAYBACK_DUE;
                     $customer = trim($order->customer_first_name.' '.$order->customer_last_name);
                 @endphp
                 <article class="msp-orders-item" data-order="{{ $order->increment_id }}">
@@ -253,6 +258,11 @@
                             @else
                                 <span class="msp-orders-pill is-{{ \App\Support\UnpaidOrderStatus::TONES[$shown] ?? \MSP\AdminTheme\Http\ViewComposers\OrdersComposer::TONES[$shown] ?? 'neutral' }}" data-stage="{{ $stage }}">{{ $label ? trans('msp-admin-theme::app.orders.status.'.$label) : trans('admin::order-status.'.$shown) }}</span>
                             @endif
+                            @if ($refundDue)
+                                <span class="msp-refund-due" data-refund="due">{{ trans('admin::order-status.refund-due', ['amount' => core()->formatBasePrice($refund->base_grand_total)]) }}</span>
+                            @elseif ($refund)
+                                <span class="msp-orders-muted msp-refund-done" data-refund="sent">{{ trans('admin::order-status.refund-sent-on', ['amount' => core()->formatBasePrice($refund->base_grand_total), 'date' => $refund->payback_date, 'reference' => $refund->payback_reference]) }}</span>
+                            @endif
                             @if ($canPrintOrder)
                                 <div class="msp-orders-prints">
                                     @if ($awb)
@@ -280,6 +290,15 @@
                                 @endif
                             @elseif ($actionUrl && ! in_array($action, ['view', 'packed'], true))
                                 <a class="msp-orders-btn is-dark" href="{{ $actionUrl }}" data-action="{{ $action }}">{{ trans('msp-admin-theme::app.orders.actions.'.$action) }}</a>
+                            @endif
+                            @if ($refundDue && $studioOrders['canRefund'])
+                                <details class="msp-orders-more" data-msp-more data-refund-form>
+                                    <summary class="msp-orders-btn is-dark">{{ trans('admin::order-status.refund-sent') }}</summary>
+                                    <div class="msp-orders-more-menu msp-refund-menu">
+                                        @include('msp-admin-theme::orders.refund-fields', ['form' => 'msp-refund-'.$order->id])
+                                    </div>
+                                </details>
+                                @php $paybacks[] = $order @endphp
                             @endif
                             @php
                                 $parcelNo = $studioOrders['parcels'][$order->id] ?? null;
@@ -401,6 +420,14 @@
     <div data-msw-live="voids">
         @foreach ($voids ?? [] as $order)
             <form id="msp-void-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.void', $order->id) }}" hidden>
+                @csrf
+            </form>
+        @endforeach
+    </div>
+
+    <div data-msw-live="paybacks">
+        @foreach ($paybacks ?? [] as $order)
+            <form id="msp-refund-{{ $order->id }}" method="post" action="{{ route('admin.sales.orders.refund_sent', $order->id) }}" hidden>
                 @csrf
             </form>
         @endforeach
