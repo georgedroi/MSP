@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Webkul\DataGrid\DataGrid;
 use Webkul\RMA\Repositories\RMARepository;
 use Webkul\RMA\Repositories\RMAStatusRepository;
+use Webkul\Sales\Models\Order;
 
 class RMADataGrid extends DataGrid
 {
@@ -33,7 +34,8 @@ class RMADataGrid extends DataGrid
             ->leftJoin('rma_statuses', 'rma_statuses.id', '=', 'rma.rma_status_id')
             ->select(
                 'rma.id',
-                'rma.order_id',
+                'orders.increment_id as order_id',
+                'rma.order_id as order_row_id',
                 'rma.rma_status_id',
                 'rma.created_at',
                 'orders.customer_email',
@@ -46,7 +48,7 @@ class RMADataGrid extends DataGrid
             ->groupBy('rma.id');
 
         $this->addFilter('id', 'rma.id');
-        $this->addFilter('order_id', 'rma.order_id');
+        $this->addFilter('order_id', 'orders.increment_id');
         $this->addFilter('rma_status_title', 'rma_statuses.title');
         $this->addFilter('customer_email', 'orders.customer_email');
         $this->addFilter('created_at', 'rma.created_at');
@@ -71,12 +73,12 @@ class RMADataGrid extends DataGrid
         $this->addColumn([
             'index' => 'order_id',
             'label' => trans('shop::app.customers.account.rma.index.datagrid.order-ref'),
-            'type' => 'integer',
+            'type' => 'string',
             'searchable' => true,
             'sortable' => true,
             'filterable' => true,
             'closure' => function ($row) {
-                return '<span class="text-sm text-blue-500"><a href="'.route('shop.customers.account.orders.view', ['id' => $row->order_id]).'">'.'#'.$row->order_id.'</a></span>';
+                return '<span class="text-sm text-blue-500"><a href="'.route('shop.customers.account.orders.view', ['id' => Order::linkKeyFor($row->order_id, $row->order_row_id)]).'">'.'#'.$row->order_id.'</a></span>';
             },
         ]);
 

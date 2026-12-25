@@ -395,7 +395,7 @@ class EasyParcelClient
      */
     public function reference(Order $order): string
     {
-        return 'MSP'.$order->increment_id;
+        return ParcelReference::for($order);
     }
 
     /**

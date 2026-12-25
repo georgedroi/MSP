@@ -42,15 +42,11 @@ class OrderController extends Controller
     /**
      * Show the view for the specified resource.
      *
-     * @param  int  $id
      * @return View
      */
-    public function view($id)
+    public function view(string $id)
     {
-        $order = $this->orderRepository->findOneWhere([
-            'customer_id' => auth()->guard('customer')->id(),
-            'id' => $id,
-        ]);
+        $order = $this->orderRepository->findForCustomer($id, auth()->guard('customer')->id());
 
         abort_if(! $order, 404);
 
@@ -62,12 +58,9 @@ class OrderController extends Controller
      *
      * @return Response
      */
-    public function reorder(int $id)
+    public function reorder(string $id)
     {
-        $order = $this->orderRepository->findOneWhere([
-            'customer_id' => auth()->guard('customer')->id(),
-            'id' => $id,
-        ]);
+        $order = $this->orderRepository->findForCustomer($id, auth()->guard('customer')->id());
 
         abort_if(! $order, 404);
 
@@ -96,16 +89,13 @@ class OrderController extends Controller
     /**
      * Print and download the for the specified resource.
      *
-     * @param  int  $id
      * @return Response
      */
-    public function printInvoice($id)
+    public function printInvoice(string $id)
     {
-        $invoice = $this->invoiceRepository->where('id', $id)
-            ->whereHas('order', function ($query) {
-                $query->where('customer_id', auth()->guard('customer')->id());
-            })
-            ->firstOrFail();
+        $invoice = $this->invoiceRepository->findForCustomer($id, (int) auth()->guard('customer')->id());
+
+        abort_if(! $invoice, 404);
 
         $orderCurrencyCode = $invoice->order->order_currency_code;
 
@@ -118,20 +108,13 @@ class OrderController extends Controller
     /**
      * Cancel action for the specified resource.
      *
-     * @param  int  $id
      * @return Response
      */
-    public function cancel($id)
+    public function cancel(string $id)
     {
-        $customer = auth()->guard('customer')->user();
+        $order = $this->orderRepository->findForCustomer($id, auth()->guard('customer')->id());
 
-        /* find by order id in customer's order */
-        $order = $customer->orders()->find($id);
-
-        /* if order id not found then process should be aborted with 404 page */
-        if (! $order) {
-            abort(404);
-        }
+        abort_if(! $order, 404);
 
         $result = $this->orderRepository->cancel($order);
 

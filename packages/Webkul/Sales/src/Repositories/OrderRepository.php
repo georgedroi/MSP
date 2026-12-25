@@ -190,6 +190,24 @@ class OrderRepository extends Repository
     }
 
     /**
+     * Find an order by the key customer links carry: its number, or its id in older links.
+     */
+    public function findByLinkKey(string $key): ?OrderContract
+    {
+        return $this->findOneByField(ctype_digit($key) ? 'id' : 'increment_id', $key);
+    }
+
+    /**
+     * Find a customer's own order by the key customer links carry.
+     */
+    public function findForCustomer(string $key, ?int $customerId): ?OrderContract
+    {
+        $order = $customerId ? $this->findByLinkKey($key) : null;
+
+        return $order && (int) $order->customer_id === $customerId ? $order : null;
+    }
+
+    /**
      * Generate increment id.
      *
      * @return int

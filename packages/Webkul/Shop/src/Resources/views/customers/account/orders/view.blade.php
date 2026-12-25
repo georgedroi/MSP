@@ -42,7 +42,7 @@
                     && core()->getConfigData('sales.order_settings.reorder.shop')
                 )
                     <a
-                        href="{{ route('shop.customers.account.orders.reorder', $order->id) }}"
+                        href="{{ route('shop.customers.account.orders.reorder', $order->link_key) }}"
                         class="secondary-button border-zinc-200 px-5 py-3 font-normal max-md:hidden"
                     >
                         @lang('shop::app.customers.account.orders.view.reorder-btn-title')
@@ -57,7 +57,7 @@
                     <form
                         method="POST"
                         ref="cancelOrderForm"
-                        action="{{ route('shop.customers.account.orders.cancel', $order->id) }}"
+                        action="{{ route('shop.customers.account.orders.cancel', $order->link_key) }}"
                     >
                         @csrf
                     </form>
@@ -497,7 +497,7 @@
                             <div class="flex w-full justify-center rounded-b-lg border-t text-center">
                                 @if ($order->canReorder())
                                     <a
-                                        href="{{ route('shop.customers.account.orders.reorder', $order->id) }}"
+                                        href="{{ route('shop.customers.account.orders.reorder', $order->link_key) }}"
                                         class="mx-auto w-full py-3 text-sm font-medium text-navyBlue hover:bg-zinc-100 max-sm:py-2"
                                     >
                                         @lang('shop::app.customers.account.orders.view.reorder-btn-title')
@@ -508,7 +508,7 @@
                                     <form
                                         method="POST"
                                         ref="cancelOrderForm"
-                                        action="{{ route('shop.customers.account.orders.cancel', $order->id) }}"
+                                        action="{{ route('shop.customers.account.orders.cancel', $order->link_key) }}"
                                     >
                                         @csrf
                                     </form>
@@ -942,9 +942,9 @@
                                     >
                                         <div class="grid gap-1.5 px-4 py-2.5 text-xs font-medium text-zinc-500 [&>*]:flex [&>*]:justify-between">
                                             <div class="flex justify-between">
-                                                @lang('shop::app.customers.account.orders.view.invoices.individual-invoice', ['invoice_id' => $invoice->increment_id ?? $invoice->id])
+                                                @lang('shop::app.customers.account.orders.view.invoices.individual-invoice', ['invoice_id' => $invoice->customer_number])
 
-                                                <a href="{{ route('shop.customers.account.orders.print-invoice', $invoice->id) }}">
+                                                <a href="{{ route('shop.customers.account.orders.print-invoice', $invoice->customer_number) }}">
                                                     <div class="flex items-center gap-1 font-medium text-black">
                                                         <span class="icon-download text-sm font-semibold"></span>
 
@@ -1211,10 +1211,10 @@
                                 >
                                     <div class="flex justify-between">
                                         <label class="text-base font-medium">
-                                            @lang('shop::app.customers.account.orders.view.invoices.individual-invoice', ['invoice_id' => $invoice->increment_id ?? $invoice->id])
+                                            @lang('shop::app.customers.account.orders.view.invoices.individual-invoice', ['invoice_id' => $invoice->customer_number])
                                         </label>
 
-                                        <a href="{{ route('shop.customers.account.orders.print-invoice', $invoice->id) }}">
+                                        <a href="{{ route('shop.customers.account.orders.print-invoice', $invoice->customer_number) }}">
                                             <div class="flex items-center gap-1 font-semibold">
                                                 <span class="icon-download text-2xl"></span>
 
@@ -1477,7 +1477,7 @@
 
                                     <div class="text-base font-medium">
                                         <span>
-                                            @lang('shop::app.customers.account.orders.view.shipments.individual-shipment', ['shipment_id' => $shipment->id])
+                                            @lang('shop::app.customers.account.orders.view.shipments.individual-shipment', ['shipment_id' => $loop->iteration])
                                         </span>
                                     </div>
 
@@ -1544,7 +1544,7 @@
                                                 </span>
                                             </div>
 
-                                            @lang('shop::app.customers.account.orders.view.shipments.individual-shipment', ['shipment_id' => $shipment->id])
+                                            @lang('shop::app.customers.account.orders.view.shipments.individual-shipment', ['shipment_id' => $loop->iteration])
                                         </div>
                                     </div>
 
@@ -1608,7 +1608,7 @@
                             >
                                 <div class="text-base font-medium">
                                     <span>
-                                        @lang('shop::app.customers.account.orders.view.refunds.individual-refund', ['refund_id' => $refund->id])
+                                        @lang('shop::app.customers.account.orders.view.refunds.individual-refund', ['refund_id' => $loop->iteration])
                                     </span>
                                 </div>
 
@@ -1723,7 +1723,7 @@
                                     v-pre
                                 >
                                     <div class="grid gap-1.5 px-4 py-2.5 text-xs font-medium text-zinc-500 [&>*]:flex [&>*]:justify-between">
-                                        @lang('shop::app.customers.account.orders.view.refunds.individual-refund', ['refund_id' => $refund->id])
+                                        @lang('shop::app.customers.account.orders.view.refunds.individual-refund', ['refund_id' => $loop->iteration])
                                     </div>
                                 </div>
 

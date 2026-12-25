@@ -24,14 +24,14 @@ class ReceiptController extends Controller
     /**
      * Show a private, signed order progress page for customers including guest checkout.
      */
-    public function showSigned(int $orderId)
+    public function showSigned(string $id)
     {
-        $order = $this->orderRepository->with(['payment', 'shipments'])->findOrFail($orderId);
+        $order = $this->orderRepository->with(['payment', 'shipments'])->findByLinkKey($id);
 
-        abort_unless(OrderWorkflow::supports($order), 404);
+        abort_unless($order && OrderWorkflow::supports($order), 404);
 
         $receipts = $this->paymentReceiptRepository
-            ->scopeQuery(fn ($query) => $query->where('order_id', $orderId)->orderByDesc('id'))->all();
+            ->scopeQuery(fn ($query) => $query->where('order_id', $order->id)->orderByDesc('id'))->all();
 
         return view('manpleasure-admin::order-receipt-portal', compact('order', 'receipts'));
     }

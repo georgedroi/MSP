@@ -7,16 +7,19 @@ return [
     | Order numbers
     |--------------------------------------------------------------------------
     |
-    | New orders are numbered with this prefix and a counter of at least this
-    | many digits: OR0001, OR0002 and so on. The counter carries on from the
-    | highest order number that already has the prefix, so orders placed
-    | before the prefix was introduced keep their numbers.
+    | New orders are numbered with this prefix, the year and month, a dash and
+    | this many random characters: MSPO2512-7K4XQ2. The number must not show
+    | how many orders there are, so nothing in it counts. The characters leave
+    | out vowels and look-alikes (0/O, 1/I/L), and X because parcel references
+    | use -X for an extra parcel. Orders placed earlier keep their numbers.
     |
     */
 
-    'number_prefix' => 'OR',
+    'number_prefix' => 'MSPO',
 
-    'number_length' => 4,
+    'number_random_length' => 6,
+
+    'number_characters' => '23456789BCDFGHJKMNPQRSTVWYZ',
 
     /*
     |--------------------------------------------------------------------------

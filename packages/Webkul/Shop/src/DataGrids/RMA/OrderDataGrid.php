@@ -81,7 +81,7 @@ class OrderDataGrid extends DataGrid
             'sortable' => true,
             'filterable' => true,
             'closure' => function ($row) {
-                return '<span class="text-sm text-blue-500"><a href="'.route('shop.customers.account.orders.view', ['id' => $row->increment_id]).'">'.'#'.$row->increment_id.'</a></span>';
+                return '<span class="text-sm text-blue-500"><a href="'.route('shop.customers.account.orders.view', ['id' => Order::linkKeyFor($row->increment_id, $row->id)]).'">'.'#'.$row->increment_id.'</a></span>';
             },
         ]);
 
@@ -196,7 +196,7 @@ class OrderDataGrid extends DataGrid
             'title' => trans('shop::app.customers.account.orders.action-view'),
             'method' => 'GET',
             'url' => function ($row) {
-                return route('shop.customers.account.orders.view', $row->id);
+                return route('shop.customers.account.orders.view', Order::linkKeyFor($row->increment_id, $row->id));
             },
         ]);
     }
