@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Kısa sürede çok fazla deneme yapıldı. Lütfen bir dakika bekleyip tekrar deneyin.',
-            'title' => '429 Çok fazla deneme',
+            'title' => 'Çok fazla deneme',
         ],
 
         '404' => [
             'description' => 'Aradığınız sayfa bulunamadı veya taşınmış olabilir.',
-            'title' => '404 Sayfa Bulunamadı',
+            'title' => 'Sayfa Bulunamadı',
         ],
 
         '401' => [
             'description' => 'Bu sayfayı görüntülemek için yetkiniz bulunmuyor.',
-            'title' => '401 Yetkisiz Erişim',
+            'title' => 'Yetkisiz Erişim',
         ],
 
         '403' => [
             'description' => 'Bu sayfaya erişim yasaklanmıştır.',
-            'title' => '403 Yasak',
+            'title' => 'Yasak',
         ],
 
         '500' => [
             'description' => 'Sunucu kaynaklı bir hata oluştu. Lütfen daha sonra tekrar deneyin.',
-            'title' => '500 Sunucu Hatası',
+            'title' => 'Bir şeyler ters gitti',
         ],
 
         '503' => [
             'description' => 'Şu an bakımdayız. Lütfen kısa süre sonra tekrar ziyaret edin.',
-            'title' => '503 Hizmet Dışı',
+            'title' => 'Hemen döneceğiz',
         ],
     ],
 

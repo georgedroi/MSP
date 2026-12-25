@@ -6,6 +6,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as BaseHandler;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Session\TokenMismatchException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -107,7 +108,7 @@ class Handler extends BaseHandler
                 $viewPath = "{$namespace}::errors.index";
             }
 
-            return response()->view($viewPath, compact('errorCode', 'errorTitle', 'errorDescription'), $errorCode, $exception->getHeaders());
+            return $this->errorPage($viewPath, compact('errorCode', 'errorTitle', 'errorDescription'), $errorCode, $exception->getHeaders());
         });
     }
 
@@ -148,7 +149,20 @@ class Handler extends BaseHandler
                 $viewPath = "{$namespace}::errors.index";
             }
 
-            return response()->view($viewPath, compact('errorCode'), $errorCode);
+            return $this->errorPage($viewPath, compact('errorCode'), $errorCode);
         });
+    }
+
+    /**
+     * Render an error page, or the static server-down page when the page itself cannot be built, for example while
+     * the database is unreachable.
+     */
+    protected function errorPage(string $viewPath, array $data, int $errorCode, array $headers = []): Response
+    {
+        try {
+            return response()->view($viewPath, $data, $errorCode, $headers);
+        } catch (Throwable) {
+            return response(file_get_contents(public_path('server-down.html')), 503, ['Cache-Control' => 'no-store', 'Retry-After' => '60']);
+        }
     }
 }

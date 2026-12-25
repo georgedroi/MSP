@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Massa intents en poc temps. Espereu un minut i torneu-ho a provar.',
-            'title' => '429 Massa intents',
+            'title' => 'Massa intents',
         ],
 
         '404' => [
             'description' => 'Ostres! La pàgina que busques està de vacances. Sembla que no podem trobar el que busques.',
-            'title' => '404 Pàgina no trobada',
+            'title' => 'Pàgina no trobada',
         ],
 
         '401' => [
             'description' => 'Ostres! Sembla que no tens permís per accedir a aquesta pàgina. Potser et falten les credencials necessàries.',
-            'title' => '401 No autoritzat',
+            'title' => 'No autoritzat',
         ],
 
         '403' => [
             'description' => 'Ostres! Aquesta pàgina està prohibida. Sembla que no tens els permisos necessaris per veure aquest contingut.',
-            'title' => '403 Prohibit',
+            'title' => 'Prohibit',
         ],
 
         '500' => [
             'description' => 'Ostres! Alguna cosa ha anat malament. Sembla que tenim problemes per carregar la pàgina que busques.',
-            'title' => '500 Error intern del servidor',
+            'title' => 'Alguna cosa ha anat malament',
         ],
 
         '503' => [
             'description' => 'Ostres! Sembla que estem temporalment fora de línia per manteniment. Torna més tard.',
-            'title' => '503 Servei no disponible',
+            'title' => 'Tornem de seguida',
         ],
     ],
 

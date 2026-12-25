@@ -1305,32 +1305,32 @@ return [
 
         '429' => [
             'description' => 'Te veel pogingen in korte tijd. Wacht een minuut en probeer het opnieuw.',
-            'title' => '429 Te veel pogingen',
+            'title' => 'Te veel pogingen',
         ],
 
         '404' => [
             'description' => 'Oeps! De pagina die je zoekt, is met vakantie. Het lijkt erop dat we niet hebben gevonden wat je zocht.',
-            'title' => '404 Pagina niet gevonden',
+            'title' => 'Pagina niet gevonden',
         ],
 
         '401' => [
             'description' => 'Oeps! Het lijkt erop dat je geen toegang hebt tot deze pagina. Het lijkt erop dat je de benodigde referenties mist.',
-            'title' => '401 Onbevoegd',
+            'title' => 'Onbevoegd',
         ],
 
         '403' => [
             'description' => 'Oeps! Deze pagina is verboden terrein. Het lijkt erop dat je niet over de vereiste rechten beschikt om deze inhoud te bekijken.',
-            'title' => '403 Verboden',
+            'title' => 'Verboden',
         ],
 
         '500' => [
             'description' => 'Oeps! Er is iets misgegaan. Het lijkt erop dat we problemen hebben met het laden van de pagina die je zoekt.',
-            'title' => '500 Interne serverfout',
+            'title' => 'Er is iets misgegaan',
         ],
 
         '503' => [
             'description' => 'Oeps! Het lijkt erop dat we tijdelijk offline zijn voor onderhoud. Kom later terug.',
-            'title' => '503 Service Niet Beschikbaar',
+            'title' => 'We zijn zo terug',
         ],
     ],
 
