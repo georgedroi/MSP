@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Support\OrderWorkflow;
 use App\Support\UnpaidOrderStatus;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -232,8 +233,8 @@ class OrderQueueRepository extends OrderRepository
     public function unpaidAgeCounts(): array
     {
         $total = $this->constrainQueue($this->model->newQuery(), 'awaiting_payment')->count();
-        $thinking = $this->unpaidSince(UnpaidOrderStatus::hours('still_thinking'));
-        $cold = $this->unpaidSince(UnpaidOrderStatus::hours('cold'));
+        $thinking = $this->unpaidPlacedUntil(now()->subHours(UnpaidOrderStatus::hours('still_thinking')));
+        $cold = $this->unpaidPlacedUntil(UnpaidOrderStatus::coldUntil());
 
         return [
             UnpaidOrderStatus::JUST_IN => $total - $thinking,
@@ -252,7 +253,7 @@ class OrderQueueRepository extends OrderRepository
         }
 
         $thinking = now()->subHours(UnpaidOrderStatus::hours('still_thinking'));
-        $cold = now()->subHours(UnpaidOrderStatus::hours('cold'));
+        $cold = UnpaidOrderStatus::coldUntil();
 
         $this->constrainQueue($query, 'awaiting_payment');
 
@@ -264,15 +265,14 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
-     * Ids of the manual payment orders placed at least the given number of hours ago that still await payment, oldest
-     * first.
+     * Ids of the manual payment orders placed up to the given time that still await payment, oldest first.
      *
      * @return array<int, int>
      */
-    public function unpaidIdsOlderThan(int $hours): array
+    public function unpaidIdsPlacedUntil(CarbonInterface $placedUntil): array
     {
         return $this->constrainWorkflow($this->constrainQueue($this->model->newQuery(), 'awaiting_payment'), 'awaiting_payment')
-            ->where('orders.created_at', '<=', now()->subHours($hours))
+            ->where('orders.created_at', '<=', $placedUntil)
             ->orderBy('orders.id')
             ->pluck('orders.id')
             ->map(fn ($id) => (int) $id)
@@ -280,12 +280,12 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
-     * Cancel one order for not being paid within the given hours and mark it as cancelled by the store. The order is
+     * Cancel one order placed up to the given time for not being paid by its deadline and mark it as cancelled by the store. The order is
      * locked and checked again first, so a payment or slip that arrives at the same moment wins.
      */
-    public function cancelUnpaid(int $orderId, int $hours): bool
+    public function cancelUnpaid(int $orderId, CarbonInterface $placedUntil): bool
     {
-        return DB::transaction(function () use ($orderId, $hours) {
+        return DB::transaction(function () use ($orderId, $placedUntil) {
             $order = $this->model->newQuery()->lockForUpdate()->with(['payment', 'items'])->find($orderId);
 
             if (
@@ -293,7 +293,7 @@ class OrderQueueRepository extends OrderRepository
                 || ! in_array($order->status, [Order::STATUS_PENDING, Order::STATUS_PENDING_PAYMENT], true)
                 || ! OrderWorkflow::supports($order)
                 || OrderWorkflow::current($order) !== 'awaiting_payment'
-                || $order->created_at->gt(now()->subHours($hours))
+                || $order->created_at->gt($placedUntil)
                 || ! $order->canCancel()
             ) {
                 return false;
@@ -346,12 +346,12 @@ class OrderQueueRepository extends OrderRepository
     }
 
     /**
-     * Count the unpaid queue's orders placed at least the given number of hours ago.
+     * Count the unpaid queue's orders placed up to the given time.
      */
-    protected function unpaidSince(int $hours): int
+    protected function unpaidPlacedUntil(CarbonInterface $placedUntil): int
     {
         return $this->constrainQueue($this->model->newQuery(), 'awaiting_payment')
-            ->where('orders.created_at', '<=', now()->subHours($hours))
+            ->where('orders.created_at', '<=', $placedUntil)
             ->count();
     }
 

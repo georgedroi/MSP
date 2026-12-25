@@ -8,8 +8,8 @@ use Illuminate\Console\Command;
 use Throwable;
 
 /**
- * Cancels the manual payment orders still waiting for the customer to pay after the configured hours, which puts their
- * stock back on sale. An order with a payment slip, a matched payment or a payment query is never touched. One order
+ * Cancels the manual payment orders not paid by their deadline and the grace period after it, which puts their stock
+ * back on sale. An order with a payment slip, a matched payment or a payment query is never touched. One order
  * that cannot be cancelled is reported and does not stop the others.
  */
 class CancelUnpaidOrders extends Command
@@ -33,18 +33,18 @@ class CancelUnpaidOrders extends Command
      */
     public function handle(OrderQueueRepository $orderQueueRepository): int
     {
-        $hours = UnpaidOrderStatus::hours('cancel');
-
-        if ($hours < 1) {
+        if (! UnpaidOrderStatus::cancels()) {
             return self::SUCCESS;
         }
+
+        $placedUntil = UnpaidOrderStatus::cancelUntil();
 
         $cancelled = 0;
         $failed = 0;
 
-        foreach ($orderQueueRepository->unpaidIdsOlderThan($hours) as $orderId) {
+        foreach ($orderQueueRepository->unpaidIdsPlacedUntil($placedUntil) as $orderId) {
             try {
-                $cancelled += (int) $orderQueueRepository->cancelUnpaid($orderId, $hours);
+                $cancelled += (int) $orderQueueRepository->cancelUnpaid($orderId, $placedUntil);
             } catch (Throwable $exception) {
                 report($exception);
 

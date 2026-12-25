@@ -15,6 +15,8 @@
                 ])
             !!}
         </p>
+
+        @include('manpleasure-admin::order-pay-by', ['order' => $order])
     </div>
 
     <div style="font-size: 20px;font-weight: 600;color: #121A26">

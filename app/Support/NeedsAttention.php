@@ -37,7 +37,7 @@ class NeedsAttention
         }
 
         if ($orderRoute) {
-            $hours = UnpaidOrderStatus::hours('cold');
+            $hours = UnpaidOrderStatus::hours('attention');
 
             $tiles[] = $this->tile('unpaid', $this->orderQueueRepository->awaitingPaymentOlderThan($hours), 'neutral', route($orderRoute, ['queue' => 'awaiting_payment']), ['hours' => $hours]);
         }

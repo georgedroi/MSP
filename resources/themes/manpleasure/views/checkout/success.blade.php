@@ -64,6 +64,8 @@
                             {{ trans('manpleasure.checkout-page.thanks', ['order' => $order->increment_id, 'email' => $order->customer_email]) }}
                         @endif
                     </p>
+
+                    @include('manpleasure-admin::order-pay-by', ['order' => $order])
                 </section>
 
                 {{ view_render_event('bagisto.shop.checkout.success.image.after', ['order' => $order]) }}

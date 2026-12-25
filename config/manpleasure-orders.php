@@ -23,19 +23,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Payment deadline
+    |--------------------------------------------------------------------------
+    |
+    | An order placed before the late hour must be paid by the pay-by hour of
+    | the same day; one placed from the late hour on, by that hour of the next
+    | day. The store cancels it only after the grace minutes, so a payment
+    | made just in time still has time to arrive. Turn cancel off to keep
+    | unpaid orders open and show no deadline. Hours are 0-23 in store time.
+    |
+    */
+
+    'payment_deadline' => [
+        'cancel' => true,
+        'late_hour' => 18,
+        'pay_by_hour' => 23,
+        'grace_minutes' => 60,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Unpaid orders
     |--------------------------------------------------------------------------
     |
-    | Hours after an order is placed at which staff see it as Still Thinking
-    | and as Cold while it waits for payment; before that it is Just in. At
-    | the cancel hour the store cancels it; 0 turns that off.
+    | Hours after an order is placed at which staff see it as Still Thinking;
+    | before that it is Just in. It is Cold from this many hours before its
+    | payment deadline. Attention is the age in hours at which it is counted
+    | on the classic dashboard.
     |
     */
 
     'unpaid_hours' => [
         'still_thinking' => 2,
-        'cold' => 8,
-        'cancel' => 24,
+        'cold_before_deadline' => 3,
+        'attention' => 8,
     ],
 
 ];

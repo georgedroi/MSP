@@ -64,6 +64,7 @@ for Your Best Self',
     'privacy-policy' => '隐私政策',
     'terms-conditions' => '条款与条件',
     'session-expired' => '此页面打开太久已过期，请重试。',
+    'pay-by' => '请在 :deadline 前付款。逾期未付款的订单将被取消。',
     'forgot-password' => [
         'sent' => '密码重置链接已发送至 :email。请查看收件箱（以及垃圾邮件文件夹）。链接在 :minutes 分钟内有效。',
         'already-sent' => '刚才已向 :email 发送过重置链接。请查看收件箱（以及垃圾邮件文件夹），或一分钟后再试。',
