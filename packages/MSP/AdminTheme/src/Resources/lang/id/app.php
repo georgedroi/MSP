@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'Siap diserahkan',
-            'help' => 'Tempelkan AWB pada paket. Tekan Serahkan saat kurir mengambilnya.',
+            'help' => 'Tempelkan AWB pada paket. Pesanan berlanjut otomatis setelah EasyParcel melaporkan pengambilan. Tekan Serahkan hanya untuk AWB yang Anda ketik sendiri.',
             'mark' => 'Serahkan',
         ],
         'shipped' => [

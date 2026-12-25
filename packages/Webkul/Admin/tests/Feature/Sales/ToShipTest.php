@@ -6,6 +6,7 @@ use App\Models\EasyParcelConnection;
 use App\Models\EasyParcelExtraBooking;
 use App\Repositories\EasyParcelConnectionRepository;
 use App\Repositories\OrderQueueRepository;
+use App\Support\DeliveryStage;
 use App\Support\JntClient;
 use App\Support\OrderWorkflow;
 use App\Support\ParcelActions;
@@ -1458,6 +1459,97 @@ it('e-mails the customer once EasyParcel reports the parcel collected, not at bo
 
     expect((int) $order->shipments()->value('email_sent'))->toBe(1)
         ->and((int) $other->shipments()->value('email_sent'))->toBe(0);
+});
+
+it('moves the order on by itself as EasyParcel reports the parcel, without anyone pressing Handover', function (string $stage) {
+    useEasyParcel();
+
+    $code = 7;
+    fakeEasyParcelTracking($code);
+
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+
+    $order->fresh()->update(['workflow_status' => $stage]);
+
+    $seen = [];
+
+    foreach ([7, 2, 3, 3, 4, 3, 5, 4] as $code) {
+        artisan('manpleasure:send-pickup-emails')->assertSuccessful();
+
+        $seen[] = $order->fresh()->workflow_status;
+    }
+
+    expect($seen)->toBe([$stage, $stage, 'handed_to_courier', 'handed_to_courier', 'in_transit', 'in_transit', 'delivered', 'delivered'])
+        ->and($order->comments()->where('comment', 'like', 'EasyParcel tracking moved%')->count())->toBe(3);
+
+    Mail::assertQueued(ShippedNotification::class, 1);
+})->with(['packing', 'ready_to_ship']);
+
+it('keeps a failed delivery as staff set it until EasyParcel reports it delivered', function () {
+    useEasyParcel();
+
+    $code = 4;
+    fakeEasyParcelTracking($code);
+
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$order->id]])->assertSessionMissing('to-ship-errors');
+
+    $order->fresh()->update(['workflow_status' => 'failed_to_deliver']);
+
+    artisan('manpleasure:send-pickup-emails')->assertSuccessful();
+
+    expect($order->fresh()->workflow_status)->toBe('failed_to_deliver');
+
+    $code = 5;
+    artisan('manpleasure:send-pickup-emails')->assertSuccessful();
+
+    expect($order->fresh()->workflow_status)->toBe('delivered');
+});
+
+it('never moves an order whose AWB was typed by hand, or one that is cancelled', function () {
+    useEasyParcel();
+
+    $code = 5;
+    fakeEasyParcelTracking($code);
+
+    $typed = toShipOrder();
+    $cancelled = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.awb'), ['awb' => [$typed->id => 'JT0009999999']])->assertSessionMissing('to-ship-errors');
+    post(route('admin.seller_workspace.to_ship.generate'), ['order_ids' => [$cancelled->id]])->assertSessionMissing('to-ship-errors');
+
+    $cancelled->fresh()->update(['status' => Order::STATUS_CANCELED]);
+
+    artisan('manpleasure:send-pickup-emails')->assertSuccessful();
+
+    expect($typed->fresh()->workflow_status)->toBe('packing')
+        ->and($cancelled->fresh()->workflow_status)->toBe('packing');
+});
+
+it('waits for every parcel of an order before moving it on', function () {
+    $order = toShipOrder();
+
+    $this->loginAsAdmin();
+
+    post(route('admin.seller_workspace.to_ship.awb'), ['awb' => [$order->id => 'JT0001']])->assertSessionMissing('to-ship-errors');
+
+    $second = $order->shipments()->first()->replicate();
+    $second->forceFill(['track_number' => 'JT0002'])->save();
+
+    $advance = fn (array $stages) => app(DeliveryStage::class)->advance($order->id, $stages);
+
+    expect($advance(['JT0001' => 'delivered']))->toBeFalse()
+        ->and($advance(['JT0001' => 'delivered', 'JT0002' => 'in_transit']))->toBeTrue()
+        ->and($order->fresh()->workflow_status)->toBe('in_transit');
 });
 
 it('e-mails the customer at Handover when the AWB was typed by hand', function () {

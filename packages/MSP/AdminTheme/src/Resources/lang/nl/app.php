@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'Over te dragen',
-            'help' => 'Plak de vrachtbrief op het pakket. Druk op Overdragen wanneer de koerier het ophaalt.',
+            'help' => 'Plak de vrachtbrief op het pakket. De bestelling gaat vanzelf verder zodra EasyParcel het ophalen meldt. Druk alleen op Overdragen bij een zelf ingetypte vrachtbrief.',
             'mark' => 'Overdragen',
         ],
         'shipped' => [

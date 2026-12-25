@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'A entregar ao courier',
-            'help' => 'Cole a etiqueta AWB no pacote. Pressione Entregar quando o courier coletar.',
+            'help' => 'Cole a etiqueta AWB no pacote. O pedido avança sozinho quando a EasyParcel informa a coleta. Pressione Entregar só para um AWB digitado à mão.',
             'mark' => 'Entregar',
         ],
         'shipped' => [

@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'Do przekazania',
-            'help' => 'Naklej list przewozowy na paczkę. Naciśnij Przekaż, gdy kurier ją odbierze.',
+            'help' => 'Naklej list przewozowy na paczkę. Zamówienie przejdzie dalej samo, gdy EasyParcel zgłosi odbiór. Naciśnij Przekaż tylko przy liście wpisanym ręcznie.',
             'mark' => 'Przekaż',
         ],
         'shipped' => [

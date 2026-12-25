@@ -56,6 +56,7 @@ return [
     'open-shipment' => 'Create shipment / print AWB',
     'invalid-transition' => 'This workflow transition is not allowed.',
     'history-entry' => 'Order workflow changed from :from to :to.',
+    'history-tracking' => 'Отслеживание EasyParcel перевело заказ из :from в :to.',
     'updated' => 'Order workflow updated.',
     'payment-proof-title' => 'Подтверждение оплаты',
     'payment-proof-help' => 'Загрузите чёткое изображение квитанции в формате JPG, PNG или WEBP.',

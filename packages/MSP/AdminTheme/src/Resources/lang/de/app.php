@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'Zu übergeben',
-            'help' => 'Kleben Sie den Frachtbrief auf das Paket. Drücken Sie Übergeben, wenn der Kurier es abholt.',
+            'help' => 'Kleben Sie den Frachtbrief auf das Paket. Die Bestellung rückt von selbst weiter, sobald EasyParcel die Abholung meldet. Drücken Sie Übergeben nur bei einem von Hand eingegebenen Frachtbrief.',
             'mark' => 'Übergeben',
         ],
         'shipped' => [

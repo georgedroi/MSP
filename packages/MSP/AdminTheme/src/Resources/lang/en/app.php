@@ -303,7 +303,7 @@ return [
         ],
         'handover' => [
             'title' => 'To Handover',
-            'help' => 'Stick the AWB on the parcel. Press Handover when the courier collects it.',
+            'help' => 'Stick the AWB on the parcel. The order moves on by itself once EasyParcel reports the pickup. Press Handover only for an AWB you typed yourself.',
             'mark' => 'Handover',
         ],
         'shipped' => [
