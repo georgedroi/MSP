@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'Перевірка оплат',
             'to-ship' => 'Посилки',
             'shipping' => 'Доставка',
-            'returns' => 'Повернення',
+            'returns' => 'Повернення товарів і коштів',
             'sales-figures' => 'Звіти про продажі',
             'all-products' => 'Усі товари',
             'add-product' => 'Додати товар',

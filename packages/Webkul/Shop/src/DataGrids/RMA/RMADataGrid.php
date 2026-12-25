@@ -37,6 +37,7 @@ class RMADataGrid extends DataGrid
                 'orders.increment_id as order_id',
                 'rma.order_id as order_row_id',
                 'rma.rma_status_id',
+                'rma.outcome',
                 'rma.created_at',
                 'orders.customer_email',
                 'orders.status as order_status',

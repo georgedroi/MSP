@@ -11,6 +11,27 @@ use Webkul\Sales\Models\Order;
 class RMARepository extends Repository
 {
     /**
+     * Staff decided to pay the customer back.
+     */
+    public const OUTCOME_REFUND = 'refund';
+
+    /**
+     * Staff decided to send a replacement.
+     */
+    public const OUTCOME_REPLACEMENT = 'replacement';
+
+    /**
+     * Statuses of a return that needs nothing more.
+     */
+    public const CLOSED_STATUSES = [
+        DefaultRMAStatusEnum::RECEIVED_PACKAGE->value,
+        DefaultRMAStatusEnum::SOLVED->value,
+        DefaultRMAStatusEnum::DECLINED->value,
+        DefaultRMAStatusEnum::ITEM_CANCELED->value,
+        DefaultRMAStatusEnum::CANCELED->value,
+    ];
+
+    /**
      * Specify model class name.
      */
     public function model(): string
@@ -19,11 +40,47 @@ class RMARepository extends Repository
     }
 
     /**
-     * Check if RMA can be closed.
+     * Keep the returns of a tab: to review (open, a replacement still to send included) or done. An open return whose
+     * refund is due is in neither: it is listed with the refunds.
+     */
+    public function constrainTab($query, string $tab)
+    {
+        if ($tab === 'done') {
+            return $query->whereIn('rma_status_id', self::CLOSED_STATUSES);
+        }
+
+        return $query
+            ->where(fn ($query) => $query->whereNull('rma_status_id')->orWhereNotIn('rma_status_id', self::CLOSED_STATUSES))
+            ->where(fn ($query) => $query->whereNull('outcome')->orWhere('outcome', self::OUTCOME_REPLACEMENT));
+    }
+
+    /**
+     * Count the returns waiting for a decision or a replacement.
+     */
+    public function countToReview(): int
+    {
+        return $this->constrainTab($this->model->newQuery(), 'review')->count();
+    }
+
+    /**
+     * Lock an open return that is at the given outcome, or null when it moved on.
+     */
+    public function lockOpen(int $id, ?string $outcome): ?RMA
+    {
+        return $this->model->newQuery()
+            ->whereKey($id)
+            ->whereNotIn('rma_status_id', self::CLOSED_STATUSES)
+            ->where('outcome', $outcome)
+            ->lockForUpdate()
+            ->first();
+    }
+
+    /**
+     * Check if RMA can be closed. Not once staff approved a refund or replacement: that is owed to the customer.
      */
     public function canCloseRma($rma): bool
     {
-        if (empty($rma->rma_status_id)) {
+        if (empty($rma->rma_status_id) || $rma->outcome) {
             return false;
         }
 
@@ -67,11 +124,11 @@ class RMARepository extends Repository
     }
 
     /**
-     * Check if RMA can be canceled by the customer.
+     * Check if RMA can be canceled by the customer, which ends once staff approved a refund or replacement.
      */
     public function canCancelRma($rma): bool
     {
-        if (empty($rma->rma_status_id)) {
+        if (empty($rma->rma_status_id) || $rma->outcome) {
             return false;
         }
 

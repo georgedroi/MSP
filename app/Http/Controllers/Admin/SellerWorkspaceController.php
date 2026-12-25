@@ -237,23 +237,30 @@ class SellerWorkspaceController extends Controller
     }
 
     /**
-     * List return requests by status.
+     * List return requests by status, or by tab in the studio admin, whose Refund due tab lists every refund to send.
      */
     public function returns(): View
     {
         $data = request()->validate([
+            'tab' => ['nullable', 'string', 'in:review,refund,done'],
             'status' => ['nullable', 'integer', 'min:1'],
             'order' => ['nullable', 'integer', 'min:1'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
 
+        $filtered = ($data['status'] ?? null) || ($data['order'] ?? null);
+
+        $tab = $data['tab'] ?? (config('msp-admin-theme.theme') === 'studio' && ! $filtered ? 'review' : null);
+
         return $this->page('returns', [
+            'tab' => $tab,
             'status' => $data['status'] ?? null,
             'order' => $data['order'] ?? null,
             'statuses' => $this->rmaStatusRepository->all(),
-            'rows' => $this->rmaRepository->resetScope()
-                ->with('status')
+            'rows' => $tab === 'refund' ? $this->refundRepository->paginatePaybacksDue(self::PER_PAGE) : $this->rmaRepository->resetScope()
+                ->with(['status', 'order.items', 'item.reason', 'item.orderItem'])
                 ->scopeQuery(fn ($query) => $query
+                    ->when($tab, fn ($query, $tab) => $this->rmaRepository->constrainTab($query, $tab))
                     ->when($data['status'] ?? null, fn ($query, $status) => $query->where('rma_status_id', $status))
                     ->when($data['order'] ?? null, fn ($query, $order) => $query->where('order_id', $order))
                     ->orderByDesc('id'))

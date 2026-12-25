@@ -10,6 +10,7 @@ use MSP\AdminTheme\Http\ViewComposers\OrdersComposer;
 use MSP\AdminTheme\Http\ViewComposers\ProductFormComposer;
 use MSP\AdminTheme\Http\ViewComposers\ProductsComposer;
 use MSP\AdminTheme\Http\ViewComposers\PromotionsComposer;
+use MSP\AdminTheme\Http\ViewComposers\ReturnsComposer;
 use MSP\AdminTheme\Http\ViewComposers\TodayComposer;
 
 /**
@@ -46,7 +47,7 @@ class AdminThemeServiceProvider extends ServiceProvider
 
     /**
      * Put the studio views in front of the MSP admin views and the order page, and give the Today, Orders, order and
-     * Products, Promotions and Customers pages and the product form their data.
+     * Returns, Products, Promotions and Customers pages and the product form their data.
      */
     public static function useStudioViews(): void
     {
@@ -55,6 +56,8 @@ class AdminThemeServiceProvider extends ServiceProvider
         View::composer('manpleasure-admin::seller-workspace.pages.overview', TodayComposer::class);
 
         View::composer('manpleasure-admin::seller-workspace.pages.orders', OrdersComposer::class);
+
+        View::composer('manpleasure-admin::seller-workspace.pages.returns', ReturnsComposer::class);
 
         View::composer('manpleasure-admin::seller-workspace.pages.products', ProductsComposer::class);
 

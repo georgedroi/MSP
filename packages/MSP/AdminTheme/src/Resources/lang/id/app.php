@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'Verifikasi Pembayaran',
             'to-ship' => 'Paket',
             'shipping' => 'Pengiriman',
-            'returns' => 'Retur',
+            'returns' => 'Retur & Pengembalian Dana',
             'sales-figures' => 'Laporan Penjualan',
             'all-products' => 'Semua produk',
             'add-product' => 'Tambah produk',

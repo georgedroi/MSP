@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'التحقق من الدفع',
             'to-ship' => 'الطرود',
             'shipping' => 'الشحن',
-            'returns' => 'المرتجعات',
+            'returns' => 'المرتجعات والمبالغ المستردة',
             'sales-figures' => 'تقارير المبيعات',
             'all-products' => 'كل المنتجات',
             'add-product' => 'إضافة منتج',

@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'Verificació de pagaments',
             'to-ship' => 'Paquets',
             'shipping' => 'Enviaments',
-            'returns' => 'Devolucions',
+            'returns' => 'Devolucions i reemborsaments',
             'sales-figures' => 'Informes de vendes',
             'all-products' => 'Tots els productes',
             'add-product' => 'Afegeix producte',

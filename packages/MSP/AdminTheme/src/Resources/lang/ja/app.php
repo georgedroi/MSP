@@ -33,7 +33,7 @@ return [
             'verify-payments' => '支払い確認',
             'to-ship' => '荷物',
             'shipping' => '配送',
-            'returns' => '返品',
+            'returns' => '返品と返金',
             'sales-figures' => '売上レポート',
             'all-products' => 'すべての商品',
             'add-product' => '商品を追加',

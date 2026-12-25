@@ -3,6 +3,7 @@
 namespace Webkul\Sales\Repositories;
 
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -15,12 +16,12 @@ use Webkul\Sales\Exceptions\InvalidRefundQuantityException;
 class RefundRepository extends Repository
 {
     /**
-     * A voided order's refund whose money staff still have to send back.
+     * The refund of a voided order or a return whose money staff still have to send back.
      */
     public const PAYBACK_DUE = 'due';
 
     /**
-     * A voided order's refund whose money was sent back.
+     * The refund of a voided order or a return whose money was sent back.
      */
     public const PAYBACK_SENT = 'sent';
 
@@ -59,11 +60,48 @@ class RefundRepository extends Repository
     }
 
     /**
-     * Count the refunds whose money still has to be sent back.
+     * The tracked refunds of the given returns, by return id.
      */
-    public function countPaybacksDue(): int
+    public function ofReturns(array $rmaIds): Collection
     {
-        return $this->model->newQuery()->where('payback_status', self::PAYBACK_DUE)->count();
+        return $this->model->newQuery()->whereIn('rma_id', $rmaIds)->whereNotNull('payback_status')->get()->keyBy('rma_id');
+    }
+
+    /**
+     * An order's refund whose money still has to be sent back: the given one, or its latest.
+     */
+    public function paybackDue(int $orderId, ?int $id = null): ?Refund
+    {
+        return $this->model->newQuery()
+            ->where('order_id', $orderId)
+            ->where('payback_status', self::PAYBACK_DUE)
+            ->when($id, fn ($query) => $query->whereKey($id))
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * Page through the refunds whose money still has to be sent back, oldest first.
+     */
+    public function paginatePaybacksDue(int $perPage): LengthAwarePaginator
+    {
+        return $this->model->newQuery()
+            ->with(['order', 'items'])
+            ->where('payback_status', self::PAYBACK_DUE)
+            ->orderBy('id')
+            ->paginate($perPage)
+            ->withQueryString();
+    }
+
+    /**
+     * Count the refunds whose money still has to be sent back, or only those of voided orders.
+     */
+    public function countPaybacksDue(bool $voidedOnly = false): int
+    {
+        return $this->model->newQuery()
+            ->where('payback_status', self::PAYBACK_DUE)
+            ->when($voidedOnly, fn ($query) => $query->whereNull('rma_id'))
+            ->count();
     }
 
     /**
@@ -104,6 +142,8 @@ class RefundRepository extends Repository
                 'order_id' => $order->id,
                 'total_qty' => $totalQty,
                 'state' => 'refunded',
+                'rma_id' => $data['rma_id'] ?? null,
+                'payback_status' => $data['payback_status'] ?? null,
                 'base_currency_code' => $order->base_currency_code,
                 'channel_currency_code' => $order->channel_currency_code,
                 'order_currency_code' => $order->order_currency_code,

@@ -162,6 +162,10 @@ return [
             'admin.sales.rma.requests.send-message',
             'admin.sales.rma.requests.update-status',
             'admin.sales.rma.requests.re-open',
+            'admin.returns.refund',
+            'admin.returns.replace',
+            'admin.returns.replacement_sent',
+            'admin.returns.decline',
         ],
         'sort' => 1,
     ], [

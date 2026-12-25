@@ -86,7 +86,7 @@ class OrdersComposer
             'canVoid' => bouncer()->hasPermission('sales.orders.workflow') && bouncer()->hasPermission('sales.to_ship') && bouncer()->hasPermission('sales.refunds.create'),
             'canRefund' => bouncer()->hasPermission('sales.refunds.create'),
             'refunds' => $this->refunds($view->getData()['rows'] ?? []),
-            'refundsDue' => $this->refundRepository->countPaybacksDue(),
+            'refundsDue' => $this->refundRepository->countPaybacksDue(true),
             'parcels' => $this->parcelNumbers($view->getData()['rows'] ?? []),
             'awb' => $this->awbUrls($view->getData()['rows'] ?? []),
             'tngVerify' => $this->tngVerify($view->getData()['rows'] ?? []),

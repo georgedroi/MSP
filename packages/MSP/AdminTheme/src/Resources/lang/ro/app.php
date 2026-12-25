@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'Verificarea plăților',
             'to-ship' => 'Colete',
             'shipping' => 'Expediere',
-            'returns' => 'Retururi',
+            'returns' => 'Retururi și rambursări',
             'sales-figures' => 'Rapoarte de vânzări',
             'all-products' => 'Toate produsele',
             'add-product' => 'Adaugă produs',

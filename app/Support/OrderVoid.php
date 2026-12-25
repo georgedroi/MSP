@@ -140,12 +140,14 @@ class OrderVoid
         ]);
 
         try {
-            $refund = $this->refundRepository->create(['order_id' => $orderId, 'refund' => $this->refundData($order, $amount)]);
+            $this->refundRepository->create([
+                'order_id' => $orderId,
+                'payback_status' => RefundRepository::PAYBACK_DUE,
+                'refund' => $this->refundData($order, $amount),
+            ]);
         } catch (ValidationException $exception) {
             throw new ShipmentRefusedException(trans('admin::order-status.void-refused', ['order' => $order->increment_id]), 0, $exception);
         }
-
-        $this->refundRepository->update(['payback_status' => RefundRepository::PAYBACK_DUE], $refund->id);
 
         return $amount;
     }

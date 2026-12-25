@@ -33,7 +33,7 @@ return [
             'verify-payments' => 'পেমেন্ট যাচাইকরণ',
             'to-ship' => 'পার্সেল',
             'shipping' => 'শিপিং',
-            'returns' => 'রিটার্ন',
+            'returns' => 'রিটার্ন ও রিফান্ড',
             'sales-figures' => 'বিক্রয় রিপোর্ট',
             'all-products' => 'সব পণ্য',
             'add-product' => 'পণ্য যোগ করুন',

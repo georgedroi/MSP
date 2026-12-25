@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\EasyParcelConnectionController;
 use App\Http\Controllers\Admin\OrderPulseController;
 use App\Http\Controllers\Admin\ParcelActionController;
 use App\Http\Controllers\Admin\ProductTagController;
+use App\Http\Controllers\Admin\ReturnController;
 use App\Http\Controllers\Admin\SellerWorkspaceController;
 use App\Http\Controllers\Admin\TngPaymentController;
 use App\Http\Controllers\Admin\ToShipController;
@@ -40,6 +41,13 @@ Route::middleware([
         Route::get('refunds', 'refunds')->name('admin.seller_workspace.refunds');
         Route::get('fees', 'fees')->name('admin.seller_workspace.fees');
         Route::get('settings', 'settings')->name('admin.seller_workspace.settings');
+    });
+
+    Route::controller(ReturnController::class)->prefix(config('app.admin_url').'/returns/{id}')->whereNumber('id')->middleware('throttle:20,1')->group(function () {
+        Route::post('refund', 'refund')->name('admin.returns.refund');
+        Route::post('replace', 'replace')->name('admin.returns.replace');
+        Route::post('replacement-sent', 'replacementSent')->name('admin.returns.replacement_sent');
+        Route::post('decline', 'decline')->name('admin.returns.decline');
     });
 
     Route::controller(ToShipController::class)->prefix(config('app.admin_url').'/orders/to-ship')->group(function () {

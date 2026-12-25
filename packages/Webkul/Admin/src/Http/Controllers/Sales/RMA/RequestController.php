@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Controllers\Sales\RMA;
 
+use App\Support\ReturnDecision;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -27,11 +28,9 @@ use Webkul\RMA\Repositories\RMAReasonRepository;
 use Webkul\RMA\Repositories\RMAReasonResolutionRepository;
 use Webkul\RMA\Repositories\RMARepository;
 use Webkul\RMA\Repositories\RMAStatusRepository;
-use Webkul\Sales\Exceptions\InvalidRefundQuantityException;
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Repositories\OrderItemRepository;
 use Webkul\Sales\Repositories\OrderRepository;
-use Webkul\Sales\Repositories\RefundRepository;
 use Webkul\Shop\Mail\Customer\RMA\AdminToCustomerConversationNotification;
 use Webkul\Shop\Mail\Customer\RMA\CustomerRMARequestNotification;
 use Webkul\Shop\Mail\Customer\RMA\CustomerRMAStatusNotification;
@@ -46,7 +45,7 @@ class RequestController extends Controller
     public function __construct(
         protected OrderItemRepository $orderItemRepository,
         protected OrderRepository $orderRepository,
-        protected RefundRepository $refundRepository,
+        protected ReturnDecision $returnDecision,
         protected RMAAdditionalFieldRepository $rmaAdditionalFieldRepository,
         protected RMAHelper $rmaHelper,
         protected RMAImageRepository $rmaImageRepository,
@@ -407,31 +406,32 @@ class RequestController extends Controller
     }
 
     /**
-     * Handle received package status.
+     * Refund the returned item. The refund is only due: the return is closed as refunded, and the customer e-mailed,
+     * once staff record the money as sent.
      */
     private function handleReceivedPackage($rma, array $data): JsonResponse
     {
+        abort_unless(bouncer()->hasPermission('sales.refunds.create'), 403);
+
         try {
-            DB::beginTransaction();
-
-            $refundData = $this->prepareRefundDataFromRmaItem($rma);
-
-            if (! $this->processOrderRefund($rma->order, $refundData)) {
-                throw new \Exception(trans('admin::app.sales.rma.all-rma.view.refund-failed'));
-            }
-
-            $result = $this->finalizeRmaUpdate($rma, $data);
-
-            DB::commit();
-
-            return $result;
+            $settled = $this->returnDecision->refund($rma->id, (float) ($data['shipping'] ?? 0));
         } catch (\Exception $e) {
-            DB::rollBack();
-
             return new JsonResponse([
                 'error' => $e->getMessage(),
             ]);
         }
+
+        if (! $settled) {
+            return new JsonResponse([
+                'error' => trans('admin::order-status.returns.handled'),
+            ]);
+        }
+
+        session()->flash('success', trans('admin::order-status.returns.saved', ['id' => $rma->id]));
+
+        return new JsonResponse([
+            'messages' => trans('admin::order-status.returns.saved', ['id' => $rma->id]),
+        ]);
     }
 
     /**
@@ -507,97 +507,6 @@ class RequestController extends Controller
             $orderItem->parent->qty_canceled += $orderItem->parent->qty_to_cancel;
             $orderItem->parent->save();
         }
-    }
-
-    /**
-     * Process refund for an order.
-     */
-    private function processOrderRefund($order, array $refundData): bool
-    {
-        if (! $order->canRefund()) {
-            session()->flash('error', trans('admin::app.sales.refunds.create.creation-error'));
-
-            return false;
-        }
-
-        try {
-            $totals = $this->refundRepository->getOrderItemsRefundSummary(
-                $refundData['refund'],
-                $order->id
-            );
-
-            if (! $totals) {
-                throw new InvalidRefundQuantityException(
-                    trans('admin::app.sales.refunds.create.invalid-qty')
-                );
-            }
-
-            $validation = $this->validateRefundAmount($order, $totals, $refundData['refund']);
-
-            if (! $validation['valid']) {
-                session()->flash('error', $validation['message']);
-
-                return false;
-            }
-
-            $refund = $this->refundRepository->create(
-                array_merge($refundData, ['order_id' => $order->id])
-            );
-
-            return (bool) $refund;
-
-        } catch (InvalidRefundQuantityException $e) {
-            session()->flash('error', $e->getMessage());
-
-            return false;
-        }
-    }
-
-    /**
-     * Validate refund amount against order limits.
-     */
-    private function validateRefundAmount($order, array $totals, array $refundData): array
-    {
-        $maxRefundAmount = $totals['grand_total']['price'] - $order->refunds()->sum('base_adjustment_refund');
-
-        $refundAmount = $totals['grand_total']['price'] - $totals['shipping']['price'] + $refundData['shipping'] + $refundData['adjustment_refund'] - $refundData['adjustment_fee'];
-
-        if (! $refundAmount) {
-            return [
-                'valid' => false,
-                'message' => trans('admin::app.sales.refunds.create.invalid-refund-amount-error'),
-            ];
-        }
-
-        if ($refundAmount > $maxRefundAmount) {
-            return [
-                'valid' => false,
-                'message' => trans('admin::app.sales.refunds.create.refund-limit-error', [
-                    'amount' => core()->formatBasePrice($maxRefundAmount),
-                ]),
-            ];
-        }
-
-        return ['valid' => true];
-    }
-
-    /**
-     * Prepare refund data from RMA item.
-     */
-    private function prepareRefundDataFromRmaItem($rma): array
-    {
-        $item = [
-            $rma->item->order_item_id => $rma->item->quantity,
-        ];
-
-        return [
-            'refund' => [
-                'shipping' => request('shipping', 0),
-                'adjustment_refund' => 0,
-                'adjustment_fee' => 0,
-                'items' => $item,
-            ],
-        ];
     }
 
     /**
