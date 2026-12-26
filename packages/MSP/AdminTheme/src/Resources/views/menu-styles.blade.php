@@ -4,7 +4,6 @@
     .msp-studio-logo { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; height: auto; padding: 22px 22px 18px; line-height: 1.05; text-decoration: none; }
     .msp-studio-word { display: block; color: var(--msp-ivory); font-size: 16px; font-weight: 700; letter-spacing: .06em; }
     .msp-studio-tag { display: block; margin-top: 6px; color: var(--msp-gold); font-size: 11px; letter-spacing: .2em; }
-    .msp-studio-menu .msw-menu-search { margin-bottom: 10px; }
     .msp-studio-menu summary { height: auto; min-height: 44px; margin: 0 8px 2px; padding: 0 10px 0 0; border-radius: 8px; color: var(--msp-side-text); }
     .msp-studio-menu summary > .msw-icon { width: 14px; height: 14px; color: var(--msp-side-muted); }
     .msp-studio-menu details > summary:hover { background: var(--msp-black-hover); color: var(--msp-ivory); }

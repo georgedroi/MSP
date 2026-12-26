@@ -85,11 +85,13 @@
     }
 
     function mswFocusSearch() {
-        if (mswIsCollapsed()) {
+        const menuSearch = document.querySelector('[data-msw-menu-search]');
+
+        if (menuSearch && mswIsCollapsed()) {
             mswSetCollapsed(false);
         }
 
-        document.querySelector('[data-msw-menu-search]').focus();
+        (menuSearch ?? document.querySelector('[data-action="nav-search"]'))?.focus();
     }
 
     mswSetCollapsed(mswRoot.classList.contains('msw-collapsed'));
@@ -98,7 +100,7 @@
         mswSetCollapsed(! mswRoot.classList.contains('msw-collapsed'));
     });
 
-    document.querySelector('[data-msw-search-shortcut]').addEventListener('click', mswFocusSearch);
+    document.querySelector('[data-msw-search-shortcut]')?.addEventListener('click', mswFocusSearch);
 
     document.querySelectorAll('[data-msw-menu-group]').forEach((group) => {
         group.addEventListener('mouseenter', () => {
@@ -129,7 +131,7 @@
             }
         });
         group.addEventListener('toggle', () => {
-            if (! mswIsCollapsed() && ! document.querySelector('[data-msw-menu-search]').value.trim()) {
+            if (! mswIsCollapsed() && ! document.querySelector('[data-msw-menu-search]')?.value.trim()) {
                 group.querySelector('summary').setAttribute('aria-expanded', String(group.open));
             }
         });

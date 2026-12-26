@@ -20,12 +20,6 @@
         <span class="msp-studio-word">PLEASURE</span>
         <span class="msp-studio-tag">{{ trans('msp-admin-theme::app.menu.admin') }}</span>
     </a>
-    <label class="msw-menu-search">
-        <span class="msw-hidden">{{ trans('admin::seller-workspace.menu.search') }}</span>
-        <input type="search" placeholder="{{ trans('admin::seller-workspace.menu.search') }}" data-msw-menu-search>
-        @include('manpleasure-admin::seller-workspace.icon', ['name' => 'search'])
-    </label>
-    <button class="msw-menu-search-shortcut" type="button" data-msw-search-shortcut aria-label="{{ trans('admin::seller-workspace.menu.search') }}">@include('manpleasure-admin::seller-workspace.icon', ['name' => 'search'])</button>
     <nav class="msw-menu-list">
         @foreach ($studioItems as $item => $entry)
             <details @class(['msp-studio-item', 'msp-studio-single' => count($entry['links']) === 1, 'is-current' => $item === $studioActive]) @if ($item === $studioActive && count($entry['links']) > 1) open @endif data-msw-menu-group="{{ $item }}">

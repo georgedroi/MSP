@@ -58,6 +58,7 @@ it('shows the task menu in design order with the active item marked on workspace
 
     expect($items)->toBe(['today', 'orders', 'products', 'customers', 'promotions', 'finance', 'settings'])
         ->and($current->length)->toBe(1)
+        ->and($xpath->query('//aside//input[@type="search"]')->length)->toBe(0)
         ->and($current->item(0)->getAttribute('data-msw-menu-group'))->toBe($active)
         ->and($xpath->query('//aside[contains(@class, "msp-studio-menu")]//summary[not(@aria-label)]')->length)->toBe(0);
 })->with([
