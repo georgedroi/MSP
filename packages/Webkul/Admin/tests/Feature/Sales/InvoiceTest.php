@@ -1546,6 +1546,14 @@ it('should print/download the invoice', function () {
         ->assertHeader('Content-Type', 'application/pdf')
         ->assertHeader('Content-Disposition', 'attachment; filename='.$fileName);
 
+    $html = view('shop::customers.account.orders.pdf', ['invoice' => $invoice, 'orderCurrencyCode' => $invoice->order->order_currency_code])->render();
+
+    expect($html)
+        ->toContain('Four Gems Marketplace')
+        ->toContain(base64_encode(file_get_contents(public_path('images/four-gems-logo.png'))))
+        ->and(substr_count($html, 'data:image/png;base64,'))->toBe(1)
+        ->and(stripos($html, 'bagisto'))->toBeFalse();
+
     $cart->refresh();
 
     $cartItem->refresh();

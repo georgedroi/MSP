@@ -59,4 +59,20 @@ return [
         'attention' => 8,
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Invoice seller
+    |--------------------------------------------------------------------------
+    |
+    | The seller's name and logo on the invoice PDF. A logo or store name set
+    | in the admin (Configure > Sales) is used instead. The logo is a PNG
+    | under public/.
+    |
+    */
+
+    'invoice_seller' => [
+        'name' => 'Four Gems Marketplace',
+        'logo' => 'images/four-gems-logo.png',
+    ],
+
 ];
