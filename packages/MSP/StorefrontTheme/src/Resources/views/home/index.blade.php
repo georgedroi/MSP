@@ -41,6 +41,10 @@
                 @include('shop::home.section', ['section' => $group['sections'][0], 'preview' => $preview ?? false])
             @endif
         @endforeach
+
+        @if (! ($preview ?? false))
+            @include('shop::products.suggestions')
+        @endif
     </div>
 
     {!! view_render_event('bagisto.shop.home.content.after') !!}

@@ -2,6 +2,8 @@
 
 use Webkul\Sales\Models\Order;
 use Webkul\Sales\Models\OrderPayment;
+use Webkul\User\Models\Admin;
+use Webkul\User\Models\Role;
 
 use function Pest\Laravel\get;
 use function Pest\Laravel\getJson;
@@ -109,4 +111,46 @@ it('updates the numbers in place instead of showing a popup when orders or payme
         ->toContain('data-msw-live="tabs"')
         ->toContain('data-msw-live="menu-orders"')
         ->not->toContain('data-msw-pulse-show');
+});
+
+it('describes the last few new orders for the desktop alerts without customer names', function () {
+    $this->loginAsAdmin();
+
+    $seen = pulseOrder('pending', 'awaiting_payment');
+
+    expect(getJson(route('admin.seller_workspace.pulse'))->assertOk()->json('arrivals'))->toBe([])
+        ->and(getJson(route('admin.seller_workspace.pulse', ['since' => $seen->id]))->json('arrivals'))->toBe([]);
+
+    $orders = collect(range(1, 4))->map(fn () => pulseOrder('pending', 'awaiting_payment'));
+
+    $pulse = getJson(route('admin.seller_workspace.pulse', ['since' => $seen->id]))->assertOk()->json();
+
+    $newest = $orders->last();
+
+    expect($pulse['new_orders'])->toBe(4)
+        ->and(array_column($pulse['arrivals'], 'id'))->toBe($orders->reverse()->take(3)->pluck('id')->values()->all())
+        ->and($pulse['arrivals'][0])->toBe([
+            'id' => $newest->id,
+            'number' => (string) $newest->increment_id,
+            'total' => core()->formatBasePrice((float) $newest->base_grand_total),
+            'url' => route('admin.sales.orders.view', $newest->id),
+        ]);
+});
+
+it('offers the desktop alert switch on every admin page to staff who can see the workspace only', function () {
+    $this->loginAsAdmin();
+
+    foreach (['admin.seller_workspace.overview', 'admin.seller_workspace.products', 'admin.notification.index'] as $page) {
+        expect(get(route($page))->assertOk()->getContent())->toContain('class="msw-rail-alerts"');
+    }
+
+    $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['catalog', 'catalog.products', 'catalog.products.workspace']]);
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+    expect(get(route('admin.seller_workspace.products'))->assertOk()->getContent())
+        ->toContain('class="msw-rail"')
+        ->not->toContain('class="msw-rail-alerts"');
+
+    getJson(route('admin.seller_workspace.pulse', ['since' => 0]))->assertUnauthorized();
 });

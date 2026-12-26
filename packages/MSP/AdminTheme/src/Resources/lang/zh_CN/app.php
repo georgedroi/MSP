@@ -38,6 +38,7 @@ return [
             'all-products' => '全部商品',
             'add-product' => '添加商品',
             'tags' => '标签',
+            'product-views' => '浏览量',
             'all-customers' => '全部顾客',
             'reviews' => '评价',
             'vouchers' => '优惠券',

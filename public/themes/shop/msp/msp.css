@@ -369,8 +369,8 @@ html{scroll-padding-top:var(--msp-header-h,0px)}
 .msp-pdp-reviews [class*="border"]{border-color:var(--m-line)!important}
 .msp-pdp-related{padding-top:112px}
 .msp-pdp-related-title{margin:0 0 32px;font-size:44px}
-.msp-pdp-recommended{padding-top:72px}
-.msp-pdp-recommended,.msp-pdp-recommended h2{color:var(--m-text)}
+.msp-browsing-note{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:28px auto 0;color:var(--m-muted);font-size:14px}
+.msp-browsing-note .msp-link-button{min-height:44px}
 .msp-pdp .mp-product-gallery{color:var(--m-text)}
 .msp-pdp-gallery .mp-gallery-desktop{position:static!important;width:100%;gap:14px!important}
 .msp-pdp-gallery .mp-gallery-thumbnails{min-width:84px!important;max-width:84px!important;height:auto!important}

@@ -86,7 +86,7 @@ it('names the links as the owner listed them, with the sales reports first under
 
     expect($texts('//aside//span[@class="msp-studio-label"]'))->toBe(['Today', 'Orders', 'Products', 'Customers', 'Promotions', 'Finance & Reports', 'Settings'])
         ->and($links('orders'))->toBe(['Manage Orders', 'Payment Verification', 'Parcels', 'Shipping', 'Returns & Refunds'])
-        ->and($links('products'))->toBe(['All Products', 'Add Product', 'Categories', 'Tags'])
+        ->and($links('products'))->toBe(['All Products', 'Add Product', 'Categories', 'Tags', 'Product Views'])
         ->and($links('customers'))->toBe(['All Customers', 'Reviews'])
         ->and($links('promotions'))->toBe(['Vouchers', 'Discounts'])
         ->and($links('finance'))->toBe(['Sales Reports', 'Income', 'Refunds', 'Shipping Fees'])
@@ -99,7 +99,7 @@ it('keeps every page of the classic menu reachable from the studio menu', functi
 
     $html = get(route('admin.dashboard.index'))->assertOk()->getContent();
 
-    foreach (['orders', 'tng_payments', 'to_ship', 'shipping', 'returns', 'reviews', 'customers', 'products', 'add_product', 'tags', 'promotions', 'income', 'refunds', 'fees', 'settings'] as $page) {
+    foreach (['orders', 'tng_payments', 'to_ship', 'shipping', 'returns', 'reviews', 'customers', 'products', 'add_product', 'tags', 'product_views', 'promotions', 'income', 'refunds', 'fees', 'settings'] as $page) {
         expect($html)->toContain('href="'.route('admin.seller_workspace.'.$page).'"');
     }
 

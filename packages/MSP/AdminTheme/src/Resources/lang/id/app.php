@@ -38,6 +38,7 @@ return [
             'all-products' => 'Semua produk',
             'add-product' => 'Tambah produk',
             'tags' => 'Tag',
+            'product-views' => 'Product Views',
             'all-customers' => 'Semua pelanggan',
             'reviews' => 'Ulasan',
             'vouchers' => 'Voucher',

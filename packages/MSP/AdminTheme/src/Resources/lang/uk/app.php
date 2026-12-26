@@ -38,6 +38,7 @@ return [
             'all-products' => 'Усі товари',
             'add-product' => 'Додати товар',
             'tags' => 'Мітки',
+            'product-views' => 'Product Views',
             'all-customers' => 'Усі клієнти',
             'reviews' => 'Відгуки',
             'vouchers' => 'Купони',

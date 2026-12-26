@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\Shop\BrowsingController;
 use App\Http\Controllers\Shop\PhoneVerificationController;
 use App\Http\Controllers\Shop\WatermarkedImageCacheController;
 use App\Listeners\AssignTngPaymentAmount;
@@ -70,6 +71,14 @@ class ManPleasureStorefrontServiceProvider extends ServiceProvider
                 Route::post('whatsapp-reset', 'resetStart')->middleware('throttle:10,1,phone-reset')->name('manpleasure.phone-reset.store');
                 Route::get('whatsapp-reset/new-password', 'resetEdit')->name('manpleasure.phone-reset.edit');
                 Route::post('whatsapp-reset/new-password', 'resetUpdate')->middleware('throttle:10,1,phone-reset-password')->name('manpleasure.phone-reset.update');
+            });
+
+        Route::middleware(['web', 'shop', PreventRequestsDuringMaintenance::class])
+            ->controller(BrowsingController::class)
+            ->prefix('browsing')
+            ->group(function (): void {
+                Route::post('suggestions', 'suggestions')->middleware('throttle:60,1,browsing-suggestions')->name('manpleasure.browsing.suggestions');
+                Route::post('views/{productId}', 'view')->whereNumber('productId')->middleware('throttle:60,1,browsing-views')->name('manpleasure.browsing.view');
             });
 
         Event::listen('checkout.order.save.after', [SaveCheckoutEmail::class, 'handle']);
