@@ -2,6 +2,7 @@
     <a href="{{ route('admin.notification.index') }}" title="{{ trans('admin::seller-workspace.menu.notifications') }}" aria-label="{{ trans('admin::seller-workspace.menu.notifications') }}">
         @include('manpleasure-admin::seller-workspace.icon', ['name' => 'bell'])
     </a>
+    @includeWhen(bouncer()->hasPermission('sales.workspace'), 'manpleasure-admin::order-alerts')
     <a href="{{ route('shop.home.index') }}" title="{{ trans('admin::seller-workspace.menu.storefront') }}" aria-label="{{ trans('admin::seller-workspace.menu.storefront') }}">
         @include('manpleasure-admin::seller-workspace.icon', ['name' => 'store'])
     </a>

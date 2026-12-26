@@ -7,6 +7,7 @@ use App\Support\UnpaidOrderStatus;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\RMA\Enums\DefaultRMAStatusEnum;
 use Webkul\Sales\Models\Order;
@@ -182,6 +183,16 @@ class OrderQueueRepository extends OrderRepository
     public function countNewerThan(int $orderId): int
     {
         return $this->model->newQuery()->where('orders.id', '>', $orderId)->count();
+    }
+
+    /**
+     * The orders placed after the order with the given id, newest first.
+     *
+     * @return Collection<int, Order>
+     */
+    public function newerThan(int $orderId, int $limit): Collection
+    {
+        return $this->model->newQuery()->where('orders.id', '>', $orderId)->orderByDesc('orders.id')->limit($limit)->get();
     }
 
     /**

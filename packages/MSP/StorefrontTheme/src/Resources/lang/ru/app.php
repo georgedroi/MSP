@@ -80,6 +80,17 @@ return [
         'also-like' => 'You may *also like*',
     ],
 
+    'browsing' => [
+        'picked' => 'Picked *for you*',
+        'viewed' => 'Recently *viewed*',
+        'note' => 'Only this browser remembers these, for :days days. Your account does not.',
+        'clear' => 'Clear list',
+        'turn-off' => 'Turn off',
+        'turn-on' => 'Turn on',
+        'cleared' => 'Your recently viewed list has been cleared.',
+        'off' => 'Recently viewed is off in this browser.',
+    ],
+
     'auth' => [
         'headline' => 'Your account. *Your secret.*',
         'lead' => 'Track orders, save favourites and check out faster. We never share your details.',

@@ -38,6 +38,7 @@ return [
             'all-products' => 'Alle producten',
             'add-product' => 'Product toevoegen',
             'tags' => 'Tags',
+            'product-views' => 'Product Views',
             'all-customers' => 'Alle klanten',
             'reviews' => 'Beoordelingen',
             'vouchers' => 'Kortingsbonnen',

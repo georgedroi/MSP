@@ -34,6 +34,7 @@ class StudioMenu
             'all-products' => [['admin.seller_workspace.products', 'catalog.products.workspace'], ['admin.catalog.products.index', 'catalog.products']],
             'add-product' => [['admin.seller_workspace.add_product', 'catalog.product_entry']],
             'tags' => [['admin.seller_workspace.tags', 'catalog.product_tags']],
+            'product-views' => [['admin.seller_workspace.product_views', 'catalog.products.workspace']],
         ],
         'customers' => [
             'all-customers' => [['admin.seller_workspace.customers', 'customers.customers.workspace'], ['admin.customers.customers.index', 'customers.customers']],
@@ -83,6 +84,7 @@ class StudioMenu
         'admin.seller_workspace.edit_product' => 'products',
         'admin.seller_workspace.product_lifecycle' => 'products',
         'admin.seller_workspace.tags' => 'products',
+        'admin.seller_workspace.product_views' => 'products',
         'admin.customers.' => 'customers',
         'admin.seller_workspace.customers' => 'customers',
         'admin.seller_workspace.reviews' => 'customers',

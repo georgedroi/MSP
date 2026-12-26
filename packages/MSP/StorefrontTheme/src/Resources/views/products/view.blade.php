@@ -15,10 +15,6 @@
 
     $productBadges = $productPage->badges($product);
 
-    $hasRecommendations = $productPage->hasRecommendations($product);
-
-    $relatedProducts = $productPage->relatedProducts($product);
-
     $storefront = app(\MSP\StorefrontTheme\Support\Storefront::class);
 
     $productCategory = $product->categories
@@ -501,24 +497,7 @@
                     </div>
                 </div>
 
-                @if (count($relatedProducts))
-                    <section class="msp-wrap msp-pdp-related">
-                        <h2 class="msp-heading msp-pdp-related-title">{{ $storefront->emphasis(trans('msp-storefront::app.product.also-like')) }}</h2>
-
-                        <div class="msp-catalog-grid">
-                            <x-shop::products.card
-                                v-for="product in relatedProducts"
-                                ::key="product.id"
-                            />
-                        </div>
-                    </section>
-                @endif
-
-                @if ($hasRecommendations)
-                    <section class="msp-wrap msp-pdp-recommended">
-                        <v-product-associations></v-product-associations>
-                    </section>
-                @endif
+                @include('shop::products.suggestions', ['suggestionProduct' => $product])
             </x-shop::form>
 
             <x-shop::modal ref="contactUsModal">
@@ -649,8 +628,6 @@
                         cartStateTimer: null,
 
                         openPanels: ['description'],
-
-                        relatedProducts: @json($relatedProducts),
                     }
                 },
 
@@ -856,54 +833,6 @@
                         }
                     },
                 },
-            });
-        </script>
-
-        <script
-            type="text/x-template"
-            id="v-product-associations-template"
-        >
-            <div ref="carouselWrapper">
-                <template v-if="isVisible">
-                    
-                    <x-shop::products.carousel
-                        :title="trans('shop::app.products.view.related-product-title')"
-                        :src="route('shop.api.products.related.index', ['id' => $product->id])"
-                    />
-
-                    <x-shop::products.carousel
-                        :title="trans('shop::app.products.view.up-sell-title')"
-                        :src="route('shop.api.products.up-sell.index', ['id' => $product->id])"
-                    />
-                </template>
-            </div>
-        </script>
-
-        <script type="module">
-            app.component('v-product-associations', {
-                template: '#v-product-associations-template',
-
-                data() {
-                    return {
-                        isVisible: false,
-                    };
-                },
-
-                mounted() {
-                    const observer = new IntersectionObserver(
-                        (entries) => {
-                            entries.forEach((entry) => {
-                                if (entry.isIntersecting) {
-                                    this.isVisible = true;
-                                    observer.unobserve(entry.target);
-                                }
-                            });
-                        },
-                        { threshold: 0.1 }
-                    );
-
-                    observer.observe(this.$refs.carouselWrapper);
-                }
             });
         </script>
 

@@ -297,6 +297,15 @@ return [
                 'channel_based' => true,
                 'locale_based' => true,
             ],
+            [
+                'name' => 'browsing_suggestions',
+                'title' => 'manpleasure.product-page.admin.browsing',
+                'info' => 'manpleasure.product-page.admin.browsing-info',
+                'type' => 'boolean',
+                'default' => false,
+                'channel_based' => true,
+                'locale_based' => false,
+            ],
         ],
     ],
 ];

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\EasyParcelConnectionController;
 use App\Http\Controllers\Admin\OrderPulseController;
 use App\Http\Controllers\Admin\ParcelActionController;
 use App\Http\Controllers\Admin\ProductTagController;
+use App\Http\Controllers\Admin\ProductViewController;
 use App\Http\Controllers\Admin\ReturnController;
 use App\Http\Controllers\Admin\SellerWorkspaceController;
 use App\Http\Controllers\Admin\TngPaymentController;
@@ -89,6 +90,8 @@ Route::middleware([
         Route::put('{id}', 'update')->whereNumber('id')->name('admin.seller_workspace.tags.update');
         Route::delete('{id}', 'destroy')->whereNumber('id')->name('admin.seller_workspace.tags.delete');
     });
+
+    Route::get(config('app.admin_url').'/products/views', [ProductViewController::class, 'index'])->name('admin.seller_workspace.product_views');
 
     Route::prefix(config('app.admin_url').'/seller-center')->group(function () {
         Route::redirect('', '/'.config('app.admin_url').'/overview')->name('admin.seller_center.index');

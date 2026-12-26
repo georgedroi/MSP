@@ -38,6 +38,7 @@ return [
             'all-products' => 'සියලු නිෂ්පාදන',
             'add-product' => 'නිෂ්පාදනයක් එක් කරන්න',
             'tags' => 'ටැග්',
+            'product-views' => 'Product Views',
             'all-customers' => 'සියලු ගනුදෙනුකරුවන්',
             'reviews' => 'සමාලෝචන',
             'vouchers' => 'වවුචර්',

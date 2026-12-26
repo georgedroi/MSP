@@ -339,6 +339,8 @@ for Your Best Self',
             'delivery-note-info' => 'Shown beside "Delivery" in the buy panel. Leave empty to use the default discreet packaging line.',
             'dispatch-note' => 'Dispatch time line',
             'dispatch-note-info' => 'Shown under the delivery line, for example how soon orders are dispatched. Leave empty to use the default.',
+            'browsing' => 'Remember viewed products',
+            'browsing-info' => 'Shows Recently viewed and Picked for you, and counts product page views with no names. The list of viewed products stays in the customer\'s own browser for 30 days. Update the Privacy Policy page before turning this on.',
         ],
     ],
 
