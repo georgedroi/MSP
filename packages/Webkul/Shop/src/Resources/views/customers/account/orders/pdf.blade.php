@@ -429,17 +429,7 @@
                     <tbody>
                         <tr>
                             <td style="width: 50%">
-                                {{ core()->getConfigData('sales.payment_methods.' . $invoice->order->payment->method . '.title') }}
-
-                                @php $additionalDetails = \Webkul\Payment\Payment::getAdditionalDetails($invoice->order->payment->method); @endphp
-
-                                @if (! empty($additionalDetails))
-                                    <div class="row small-text">
-                                        <span>{{ $additionalDetails['title'] }}:</span>
-
-                                        <span>{{ $additionalDetails['value'] }}</span>
-                                    </div>
-                                @endif
+                                {{ config('manpleasure-orders.invoice_payment_names.' . $invoice->order->payment->method) ?? core()->getConfigData('sales.payment_methods.' . $invoice->order->payment->method . '.title') }}
                             </td>
 
                             @if ($invoice->order->shipping_address)

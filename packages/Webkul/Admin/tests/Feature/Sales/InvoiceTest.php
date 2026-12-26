@@ -1554,6 +1554,25 @@ it('should print/download the invoice', function () {
         ->and(substr_count($html, 'data:image/png;base64,'))->toBe(1)
         ->and(stripos($html, 'bagisto'))->toBeFalse();
 
+    foreach ([
+        'duitnowqr_manual' => 'DuitNow QR',
+        'banktransfer' => 'Bank Transfer',
+        'tngewallet' => 'TnG E-wallet',
+    ] as $method => $name) {
+        CoreConfig::factory()->create([
+            'code' => 'sales.payment_methods.'.$method.'.instructions',
+            'value' => 'Private transfer details',
+        ]);
+
+        $invoice->order->payment->method = $method;
+
+        $html = view('shop::customers.account.orders.pdf', ['invoice' => $invoice, 'orderCurrencyCode' => $invoice->order->order_currency_code])->render();
+
+        expect($html)
+            ->toMatch('/<td style="width: 50%">\s*'.preg_quote($name, '/').'\s*<\/td>/')
+            ->not->toContain('Private transfer details');
+    }
+
     $cart->refresh();
 
     $cartItem->refresh();

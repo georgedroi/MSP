@@ -75,4 +75,22 @@ return [
         'logo' => 'images/four-gems-logo.png',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Invoice payment names
+    |--------------------------------------------------------------------------
+    |
+    | The short payment name printed on the invoice PDF, by payment method
+    | code. A method that is not listed prints its title from the admin.
+    |
+    */
+
+    'invoice_payment_names' => [
+        'duitnowqr_manual' => 'DuitNow QR',
+        'duitnowqr_auto' => 'DuitNow QR',
+        'duitnowqr' => 'DuitNow QR',
+        'banktransfer' => 'Bank Transfer',
+        'tngewallet' => 'TnG E-wallet',
+    ],
+
 ];
