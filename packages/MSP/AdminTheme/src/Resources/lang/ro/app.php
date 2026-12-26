@@ -38,6 +38,7 @@ return [
             'all-products' => 'Toate produsele',
             'add-product' => 'Adaugă produs',
             'tags' => 'Etichete',
+            'product-views' => 'Product Views',
             'all-customers' => 'Toți clienții',
             'reviews' => 'Recenzii',
             'vouchers' => 'Vouchere',

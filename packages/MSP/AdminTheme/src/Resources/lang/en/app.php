@@ -38,6 +38,7 @@ return [
             'all-products' => 'All Products',
             'add-product' => 'Add Product',
             'tags' => 'Tags',
+            'product-views' => 'Product Views',
             'all-customers' => 'All Customers',
             'reviews' => 'Reviews',
             'vouchers' => 'Vouchers',

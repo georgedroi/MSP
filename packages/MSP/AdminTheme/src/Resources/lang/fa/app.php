@@ -38,6 +38,7 @@ return [
             'all-products' => 'همه محصولات',
             'add-product' => 'افزودن محصول',
             'tags' => 'برچسب‌ها',
+            'product-views' => 'Product Views',
             'all-customers' => 'همه مشتریان',
             'reviews' => 'نظرات',
             'vouchers' => 'کوپن‌ها',

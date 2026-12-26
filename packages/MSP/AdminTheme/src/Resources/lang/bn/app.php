@@ -38,6 +38,7 @@ return [
             'all-products' => 'সব পণ্য',
             'add-product' => 'পণ্য যোগ করুন',
             'tags' => 'ট্যাগ',
+            'product-views' => 'Product Views',
             'all-customers' => 'সব গ্রাহক',
             'reviews' => 'রিভিউ',
             'vouchers' => 'ভাউচার',

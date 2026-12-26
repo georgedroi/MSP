@@ -38,6 +38,7 @@ return [
             'all-products' => 'Tüm ürünler',
             'add-product' => 'Ürün ekle',
             'tags' => 'Etiketler',
+            'product-views' => 'Product Views',
             'all-customers' => 'Tüm müşteriler',
             'reviews' => 'Yorumlar',
             'vouchers' => 'Kuponlar',

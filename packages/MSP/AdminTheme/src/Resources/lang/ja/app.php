@@ -38,6 +38,7 @@ return [
             'all-products' => 'すべての商品',
             'add-product' => '商品を追加',
             'tags' => 'タグ',
+            'product-views' => 'Product Views',
             'all-customers' => 'すべての顧客',
             'reviews' => 'レビュー',
             'vouchers' => 'クーポン',

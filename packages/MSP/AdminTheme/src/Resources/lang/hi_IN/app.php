@@ -38,6 +38,7 @@ return [
             'all-products' => 'सभी उत्पाद',
             'add-product' => 'उत्पाद जोड़ें',
             'tags' => 'टैग',
+            'product-views' => 'Product Views',
             'all-customers' => 'सभी ग्राहक',
             'reviews' => 'समीक्षाएं',
             'vouchers' => 'वाउचर',

@@ -38,6 +38,7 @@ return [
             'all-products' => 'Todos los productos',
             'add-product' => 'Añadir producto',
             'tags' => 'Etiquetas',
+            'product-views' => 'Product Views',
             'all-customers' => 'Todos los clientes',
             'reviews' => 'Reseñas',
             'vouchers' => 'Cupones',

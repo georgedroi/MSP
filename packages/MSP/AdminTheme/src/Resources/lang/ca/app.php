@@ -38,6 +38,7 @@ return [
             'all-products' => 'Tots els productes',
             'add-product' => 'Afegeix producte',
             'tags' => 'Etiquetes',
+            'product-views' => 'Product Views',
             'all-customers' => 'Tots els clients',
             'reviews' => 'Ressenyes',
             'vouchers' => 'Vals',

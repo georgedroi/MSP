@@ -79,6 +79,7 @@ return [
         'name' => 'admin::seller-workspace.pages.products',
         'route' => [
             'admin.seller_workspace.products',
+            'admin.seller_workspace.product_views',
             'admin.seller_workspace.product_lifecycle',
             'admin.seller_center.products',
         ],
